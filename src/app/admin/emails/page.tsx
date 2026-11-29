@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { admin, type EmailStatus, type OutboxEmail } from "@/lib/admin";
+import { admin, type EmailResults, type EmailStatus, type OutboxEmail } from "@/lib/admin";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
 const KIND: Record<string, string> = {
@@ -15,7 +15,7 @@ const KIND: Record<string, string> = {
 const SCENARIOS: { key: string; title: string; when: string; delay?: [string, string, number]; promo?: string }[] = [
   { key: "welcome", title: "Bienvenue", when: "Dès qu'une personne accepte de recevoir vos e-mails (compte créé ou infolettre confirmée).", promo: "emails.welcome_promo_code" },
   { key: "cart_reminder", title: "Panier laissé de côté", when: "Après le dernier ajout au panier, si la commande n'est pas passée. Clients connectés.", delay: ["emails.cart_reminder_hours", "heures", 4] },
-  { key: "reorder_reminder", title: "Rappel de réassort", when: "Après la livraison d'aliments ou de friandises, sauf nouvelle commande entre-temps.", delay: ["emails.reorder_days", "jours", 25] },
+  { key: "reorder_reminder", title: "Rappel de réassort", when: "Après la livraison d'aliments, de friandises ou de litière, sauf nouvelle commande entre-temps.", delay: ["emails.reorder_days", "jours", 25] },
   { key: "review_request", title: "Demande d'avis", when: "Après la livraison. Une seule fois par commande, aux clients ayant un compte.", delay: ["emails.review_request_days", "jours", 5] },
   { key: "price_drop", title: "Baisse de prix sur un favori", when: "Quand le prix d'un produit mis en favori baisse d'au moins 5 %." },
   { key: "winback", title: "Retour après une absence", when: "Après la dernière commande. Reprend les promotions en cours, s'il y en a.", delay: ["emails.winback_days", "jours", 90] },
@@ -25,6 +25,8 @@ const STATUS: Record<EmailStatus, [string, string]> = {
   pending: ["En attente", "badge-wait"], sending: ["Envoi en cours", "badge-wait"], sent: ["Envoyé", "badge-ok"],
   failed: ["Échec", "badge-soft"], skipped: ["Non envoyé", "badge-mute"], expired: ["Expiré", "badge-mute"],
 };
+/** Types pour lesquels « a commandé ensuite » a un sens : un e-mail de suivi de commande n'a pas pour but de faire recommander. */
+const SELLS = new Set(["back_in_stock", "review_request", "welcome", "cart_reminder", "reorder_reminder", "price_drop", "winback", "pet_birthday", "campaign"]);
 const when = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const isEmail = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 
@@ -37,9 +39,10 @@ export default function AdminEmails() {
   const [testing, setTesting] = useState(false);
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const [codes, setCodes] = useState<string[]>([]);
+  const [results, setResults] = useState<EmailResults | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const loadList = () => admin.emails().then(setList).catch((e) => setError(e.message));
+  const loadList = () => { admin.emailResults().then(setResults).catch(() => {}); return admin.emails().then(setList).catch((e) => setError(e.message)); };
   useEffect(() => {
     admin.promoCodes().then((list) => setCodes(list.filter((c) => c.is_active).map((c) => c.code))).catch(() => {});
     admin.settings().then((s) => { setSettings(s); setStaffEmail((s["notifications.staff_email"] as string | null) ?? ""); setSiteUrl((s["site.url"] as string | null) ?? ""); }).catch((e) => setError(e.message));
@@ -170,6 +173,38 @@ export default function AdminEmails() {
             );
           })}
         </ul>
+      </section>
+
+      <section className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="e-resultats">
+        <h2 id="e-resultats" className="font-display text-lg font-extrabold">Résultats des 30 derniers jours</h2>
+        <p className="mt-1 max-w-3xl text-sm text-navy-600">Sans pixel de suivi ni lien traqué. « Ont commandé ensuite » compte les destinataires qui ont passé une commande dans les 7 jours suivant l'e-mail : un constat, pas une preuve que l'e-mail en est la cause.</p>
+        {results == null ? <div className="mt-4 h-24 animate-pulse rounded-xl bg-sand" aria-busy="true" /> : (
+          <>
+            <dl className="mt-4 flex flex-wrap gap-3 text-sm">
+              <div className="rounded-xl bg-sand px-4 py-2"><dt className="text-navy-600">Inscrits aux conseils et offres</dt><dd className="font-display text-xl font-extrabold tabular-nums" id="e-inscrits">{results.subscribers}</dd></div>
+              <div className="rounded-xl bg-sand px-4 py-2"><dt className="text-navy-600">Désabonnements sur la période</dt><dd className="font-display text-xl font-extrabold tabular-nums" id="e-desabonnes">{results.unsubscribed}</dd></div>
+            </dl>
+            {results.kinds.length === 0 ? <p className="mt-4 text-sm text-navy-600">Aucun e-mail sur la période. Les chiffres apparaîtront après les premiers envois.</p> : (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[36rem] text-sm">
+                  <thead><tr className="border-b border-line text-left text-xs font-semibold text-navy-500"><th className="p-2 pl-0" scope="col">Type d'e-mail</th><th className="p-2 text-right" scope="col">Envoyés</th><th className="p-2 text-right" scope="col">En échec</th><th className="p-2 text-right" scope="col">Non envoyés</th><th className="p-2 text-right" scope="col">Destinataires</th><th className="p-2 pr-0 text-right" scope="col">Ont commandé ensuite</th></tr></thead>
+                  <tbody>
+                    {results.kinds.map((k) => (
+                      <tr key={k.kind} className="border-b border-line last:border-0">
+                        <th scope="row" className="p-2 pl-0 text-left font-medium">{KIND[k.kind] ?? k.kind}{k.category === "marketing" && <span className="badge badge-soft ml-2">Offres</span>}</th>
+                        <td className="p-2 text-right tabular-nums">{k.sent}</td>
+                        <td className={`p-2 text-right tabular-nums ${k.failed > 0 ? "font-bold text-coral-700" : ""}`}>{k.failed}</td>
+                        <td className="p-2 text-right tabular-nums text-navy-600">{k.not_sent}</td>
+                        <td className="p-2 text-right tabular-nums">{k.recipients}</td>
+                        <td className="p-2 pr-0 text-right tabular-nums">{SELLS.has(k.kind) ? k.ordered_7d : <span className="text-navy-500" title="Sans objet pour un e-mail de suivi">—</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       <section className="mt-6 rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]" aria-labelledby="e-liste">

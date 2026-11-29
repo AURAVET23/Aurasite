@@ -31,6 +31,11 @@ export const button = (label: string, url: string): Block => ({
   html: `<p style="margin:22px 0"><a href="${esc(url)}" style="display:inline-block;background:${CORAL};color:${NAVY};font-weight:700;font-size:16px;text-decoration:none;padding:13px 26px;border-radius:999px">${esc(label)}</a></p>`,
   text: `${label} : ${url}`,
 });
+/** Lien secondaire, sous le bouton principal : une phrase, puis le lien souligné. */
+export const textLink = (lead: string, label: string, url: string): Block => ({
+  html: `<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:${NAVY}">${esc(lead)} <a href="${esc(url)}" style="color:${NAVY};font-weight:700;text-decoration:underline">${esc(label)}</a></p>`,
+  text: `${lead} ${label} : ${url}`,
+});
 export const box = (rows: [string, string][]): Block => ({
   html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;background:${CREAM};border-radius:14px"><tr><td style="padding:14px 18px">${rows.map(([k, v]) => `<p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:${NAVY}"><span style="color:${MUTED}">${esc(k)} : </span><strong>${esc(v)}</strong></p>`).join("")}</td></tr></table>`,
   text: rows.map(([k, v]) => `${k} : ${v}`).join("\n"),

@@ -1,6 +1,6 @@
 // AURA PET SHOP — modèles des e-mails (suivi de commande, scénarios clients, campagnes).
 // Fichier sans dépendance externe : il sert à la fonction d'envoi et aux essais locaux (tests/emails.mjs).
-import { type Block, type Data, type Mail, box, button, dt, layout, lines, link, list, n, p, products, promo, s, small, tel } from "./layout.ts";
+import { type Block, type Data, type Mail, box, button, dt, layout, lines, link, list, n, p, products, promo, s, small, tel, textLink } from "./layout.ts";
 
 export type { Mail };
 
@@ -140,7 +140,8 @@ export function render(kind: string, d: Data): Mail {
         p("Merci de votre confiance. Voici ce que vous recevrez de notre part : des conseils pour bien choisir, un rappel quand il est temps de recommander, et les offres du moment. Un e-mail de temps en temps, jamais plus."),
         ...promo(d),
         box([["Paiement", "à la livraison, en espèces"], ["Livraison", "partout en Tunisie"], ["Retrait", "gratuit à Hammamet"]]),
-        ...(shop ? [button("Découvrir la boutique", shop)] : []),
+        ...(shop ? [button("Découvrir la boutique", shop),
+          textLink("Vous hésitez entre plusieurs croquettes ?", "Trouver la bonne alimentation en quelques questions", link(d, "/trouver-son-alimentation/"))] : []),
         small("AURA PET SHOP est associée à AURA Clinique Vétérinaire Hammamet.")],
         "Conseils, rappels de réassort et offres : voici ce que vous recevrez.");
     case "cart_reminder": {

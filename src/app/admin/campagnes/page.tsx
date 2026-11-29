@@ -4,7 +4,7 @@ import { Trash2, X } from "lucide-react";
 import { admin, type AdminProduct, type Campaign, type CampaignDraft } from "@/lib/admin";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
-const AUDIENCE: Record<Campaign["audience"], string> = { all: "Toutes les personnes inscrites", chat: "Propriétaires de chat", chien: "Propriétaires de chien" };
+const AUDIENCE: Record<Campaign["audience"], string> = { all: "Toutes les personnes inscrites", chat: "Propriétaires de chat", chien: "Propriétaires de chien", clients: "Clients ayant déjà commandé", prospects: "Inscrits n'ayant jamais commandé" };
 const LINKS: [string, string][] = [["/promotions/", "Page Promotions"], ["/", "Accueil de la boutique"], ["/chat/", "Rayon chat"], ["/chien/", "Rayon chien"], ["/nutrition-veterinaire/", "Nutrition vétérinaire"], ["/guides/", "Guides et conseils"]];
 const blank: CampaignDraft = { subject: "", preheader: "", intro: "", include_promotions: true, product_refs: [], audience: "all", cta_label: "Voir les promotions", cta_path: "/promotions/" };
 const when = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });

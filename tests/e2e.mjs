@@ -152,7 +152,7 @@ await test("Fiche produit : variante obligatoire, prix mis à jour, ajout au pan
   await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();
   const drawer = page.getByRole("dialog", { name: "Votre panier" });
   await drawer.waitFor();
-  assert((await drawer.innerText()).includes(label), "la variante choisie n'est pas dans le panier");
+  await until(async () => (await drawer.innerText()).includes(label), "la variante choisie n'est pas dans le panier", 15000);
 });
 
 await test("Fiche produit : données structurées Product valides", async () => {

@@ -100,6 +100,7 @@ export const admin = {
   },
   /** Dépose un e-mail d'essai à l'adresse de l'équipe ; renvoie cette adresse. */
   async sendTestEmail(): Promise<string> { return ok(await db().rpc("send_test_email")) as string; },
+  async emailResults(days = 30): Promise<EmailResults> { return ok(await db().rpc("email_results", { p_days: days })) as EmailResults; },
   async campaigns(): Promise<Campaign[]> {
     return ok(await db().from("email_campaigns").select("id,subject,preheader,intro,include_promotions,product_refs,audience,cta_label,cta_path,status,recipients,sent_at,created_at").order("created_at", { ascending: false }).limit(50)) as Campaign[];
   },
@@ -119,8 +120,14 @@ export const admin = {
   },
 };
 
-export interface CampaignDraft { subject: string; preheader: string; intro: string; include_promotions: boolean; product_refs: string[]; audience: "all" | "chat" | "chien"; cta_label: string; cta_path: string }
-export interface Campaign { id: string; subject: string; preheader: string | null; intro: string; include_promotions: boolean; product_refs: string[]; audience: "all" | "chat" | "chien"; cta_label: string | null; cta_path: string | null; status: "draft" | "sent"; recipients: number | null; sent_at: string | null; created_at: string }
+export type Audience = "all" | "chat" | "chien" | "clients" | "prospects";
+/** Résultats par type d'e-mail. « ordered_7d » : destinataires ayant commandé dans les 7 jours suivant l'envoi. */
+export interface EmailResults {
+  days: number; subscribers: number; unsubscribed: number;
+  kinds: { kind: string; category: "transactional" | "marketing"; sent: number; failed: number; not_sent: number; waiting: number; recipients: number; ordered_7d: number }[];
+}
+export interface CampaignDraft { subject: string; preheader: string; intro: string; include_promotions: boolean; product_refs: string[]; audience: Audience; cta_label: string; cta_path: string }
+export interface Campaign { id: string; subject: string; preheader: string | null; intro: string; include_promotions: boolean; product_refs: string[]; audience: Audience; cta_label: string | null; cta_path: string | null; status: "draft" | "sent"; recipients: number | null; sent_at: string | null; created_at: string }
 export type EmailStatus = "pending" | "sending" | "sent" | "failed" | "skipped" | "expired";
 export interface OutboxEmail { id: string; kind: string; to_email: string; subject: string; status: EmailStatus; last_error: string | null; created_at: string; sent_at: string | null }
 

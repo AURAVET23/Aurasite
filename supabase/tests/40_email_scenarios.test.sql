@@ -221,5 +221,41 @@ do $$ declare n int; begin
   reset role;
 end $$;
 
+-- 11. Publics « déjà clients » / « pas encore clients » et résultats par type d'e-mail
+do $$ declare r jsonb; j jsonb; k jsonb; begin
+  perform test.login('00000000-0000-4000-8000-0000000000c3');
+  perform test.ok(public.campaign_audience_count('clients') = 1 and public.campaign_audience_count('prospects') = 1, 'publics : 1 cliente ayant déjà commandé, 1 inscrit qui n''a jamais commandé');
+  perform test.expect_error($q$insert into public.email_campaigns (subject, intro, audience) values ('Public inconnu', 'Texte de la campagne', 'tout-le-monde')$q$, '23514');
+  reset role;
+  delete from public.email_outbox;
+  insert into public.email_outbox (kind, category, to_email, user_id, subject, status, sent_at) values
+    ('reorder_reminder', 'marketing', 'oui@test.tn', '00000000-0000-4000-8000-0000000000c1', 'Bientôt la fin du sac ?', 'sent', now() - interval '3 days'),
+    ('reorder_reminder', 'marketing', 'autre@exemple.tn', null, 'Bientôt la fin du sac ?', 'sent', now() - interval '3 days'),
+    ('reorder_reminder', 'marketing', 'refus@exemple.tn', null, 'Bientôt la fin du sac ?', 'failed', null),
+    ('welcome', 'marketing', 'oui@test.tn', '00000000-0000-4000-8000-0000000000c1', 'Bienvenue', 'sent', now() - interval '20 days'),
+    ('test', 'transactional', 'equipe-sc@test.tn', null, 'Essai', 'sent', now());
+  perform test.login('00000000-0000-4000-8000-0000000000c1');
+  r := public.create_order('{"first_name":"Olfa","last_name":"Oui","phone":"20222001","delivery_method":"pickup","items":[{"sku":"AURA-0006-01","quantity":1}]}');
+  perform test.expect_error('select public.email_results(30)', '42501');
+  reset role;
+  update public.orders set created_at = now() - interval '1 day' where number = r->>'number';
+  delete from public.email_outbox where kind like 'order\_%' or kind = 'staff_new_order';
+  perform test.login('00000000-0000-4000-8000-0000000000c3');
+  j := public.email_results(30);
+  reset role;
+  select x into k from jsonb_array_elements(j->'kinds') x where x->>'kind' = 'reorder_reminder';
+  perform test.ok((k->>'sent')::int = 2 and (k->>'failed')::int = 1 and (k->>'recipients')::int = 2 and (k->>'ordered_7d')::int = 1, 'réassort : 2 envoyés, 1 échec, 1 destinataire a commandé dans les 7 jours');
+  select x into k from jsonb_array_elements(j->'kinds') x where x->>'kind' = 'welcome';
+  perform test.ok((k->>'sent')::int = 1 and (k->>'ordered_7d')::int = 0, 'bienvenue : commande trop tardive, non comptée');
+  perform test.ok(not exists (select 1 from jsonb_array_elements(j->'kinds') x where x->>'kind' in ('test', 'staff_new_order')), 'les e-mails internes ne sont pas comptés');
+  perform test.ok((j->>'subscribers')::int = 2 and (j->>'days')::int = 30 and j ? 'unsubscribed', 'abonnés et désabonnements de la période');
+  update public.orders set status = 'cancelled' where number = r->>'number';
+  perform test.login('00000000-0000-4000-8000-0000000000c3');
+  j := public.email_results(30);
+  reset role;
+  select x into k from jsonb_array_elements(j->'kinds') x where x->>'kind' = 'reorder_reminder';
+  perform test.ok((k->>'ordered_7d')::int = 0, 'une commande annulée n''est pas comptée');
+end $$;
+
 rollback;
-\echo '  10 groupes de tests scénarios d''e-mails réussis'
+\echo '  11 groupes de tests scénarios d''e-mails réussis'
