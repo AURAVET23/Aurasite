@@ -67,7 +67,9 @@ def parse_quantity(label):
     if m:
         n = int(m.group(1)); q = float(m.group(2).replace(",", ".")); u, k = UNIT[m.group(3)]
         return round(n * q * k), u, n
-    m = re.search(rf"{NUM}\s*\+\s*{NUM}\s*(kg|g)\b", t)  # ex. 10+2 kg (sac bonus)
+    # Sac bonus : « 10+2 kg », « 15 +3 kg ». Avec une espace après le « + », c'est une tranche d'âge
+    # (« Sterilized 7+ 1,5 kg », « Mini Adult 8+ 2 kg ») : le poids est alors le seul nombre suivi d'une unité.
+    m = re.search(rf"{NUM}\s*\+{NUM}\s*(kg|g)\b", t)
     if m:
         u, k = UNIT[m.group(3)]
         return round((float(m.group(1).replace(",", ".")) + float(m.group(2).replace(",", "."))) * k), u, 1
@@ -76,6 +78,12 @@ def parse_quantity(label):
         q = float(ms[0][0].replace(",", ".")); u, k = UNIT[ms[0][1]]
         return round(q * k), u, 1
     return None
+
+
+# Garde-fou exécuté à chaque génération : cas réels du fichier qui ont déjà été mal lus.
+for _label, _grams in [("10+2 kg", 12000), ("15 +3 kg", 18000), ("Sterilized 7+ 1,5 kg", 1500), ("8+ 2 kg", 2000),
+                       ("12x 85 g", 1020), ("Crunchy Rolls 85 g", 85), ("Sac 10 kg", 10000)]:
+    assert (parse_quantity(_label) or (None,))[0] == _grams, f"parse_quantity({_label!r}) = {parse_quantity(_label)}"
 
 
 LIFE = [

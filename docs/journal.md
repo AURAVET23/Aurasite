@@ -85,6 +85,7 @@ Voir `base-de-donnees.md` : adresse du site, envoi d'e-mails (SMTP), modèles d'
 - Les notifications « retour en stock » et « commande » pointaient vers des pages inexistantes : liens corrigés.
 - Mon scénario d'essai laissait le produit de test en promotion : il remet désormais tout en état lui-même.
 - Les alertes de stock des visiteurs (sans compte) n'étaient jamais servies : elles reçoivent maintenant un e-mail.
+- Deux poids mal lus dans le fichier produits : « Sterilized 7+ 1,5 kg » et « Mini Adult 8+ 2 kg » (le « 7+ » et le « 8+ » désignent l'âge de l'animal, pas un sac bonus). Le prix au kilo affiché et le calcul des frais de livraison étaient faux pour ces deux articles ; corrigé dans le catalogue, le seed et la base réelle, avec un garde-fou dans le script.
 
 ### Non vérifié
 - L'envoi réel d'un e-mail (il faut les identifiants de la boîte de la boutique) : à valider avec le bouton « Envoyer un e-mail d'essai » de l'administration.
