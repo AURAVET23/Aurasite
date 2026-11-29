@@ -7,6 +7,7 @@ import type { Variant } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 import { site, whatsappLink } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
+import { backend, BackendError, useAccount } from "@/lib/backend";
 import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody } from "@/lib/hooks";
@@ -37,6 +38,10 @@ export function BuyBox({ product, variants, gallery }: Props) {
   const [vetOk, setVetOk] = useState(false);
   const [needVet, setNeedVet] = useState(false);
   const [live, setLive] = useState<Live>({});
+  const [liveLoaded, setLiveLoaded] = useState(false);
+  const { account } = useAccount();
+  const [alertContact, setAlertContact] = useState("");
+  const [alertState, setAlertState] = useState<{ done: boolean; error: string | null }>({ done: false, error: null });
   useLockBody(zoom);
 
   // Prix et disponibilités à jour depuis Supabase (les pages sont statiques, la base fait foi).
@@ -45,6 +50,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
     if (!sb) return;
     sb.from("product_variants").select("sku,price_millimes,compare_at_price_millimes,availability").in("sku", variants.map((v) => v.sku)).then(({ data }) => {
       if (!data) return;
+      setLiveLoaded(true);
       setLive(Object.fromEntries(data.map((r) => [r.sku, { price: r.price_millimes, compareAt: r.compare_at_price_millimes, availability: r.availability }])));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,7 +59,8 @@ export function BuyBox({ product, variants, gallery }: Props) {
 
   const selected = variants.find((v) => v.sku === sku) ?? null;
   const priceOf = (v: Variant) => live[v.sku]?.price ?? v.price;
-  const availabilityOf = (v: Variant | null): Availability => (v && live[v.sku]?.availability) || "on_order";
+  // une variante absente de la réponse de la base a été retirée de la vente
+  const availabilityOf = (v: Variant | null): Availability => (v && live[v.sku]?.availability) || (v && liveLoaded ? "discontinued" : "on_order");
   const avail = AVAILABILITY[availabilityOf(selected)];
   const prices = variants.map(priceOf);
   const minPrice = Math.min(...prices);
@@ -68,7 +75,13 @@ export function BuyBox({ product, variants, gallery }: Props) {
   }, [variants]);
   const fav = hydrated && isFav;
 
-  const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); if (v.image) setPhoto(v.image); };
+  const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); setAlertState({ done: false, error: null }); if (v.image) setPhoto(v.image); };
+  const askAlert = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    try { await backend.stockAlert(selected.sku, alertContact); setAlertState({ done: true, error: null }); }
+    catch (err) { setAlertState({ done: false, error: err instanceof BackendError ? err.message : "L'alerte n'a pas pu être enregistrée." }); }
+  };
   const addToCart = () => {
     if (!selected) { setNeedChoice(true); document.getElementById("choix-variante")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (!avail.orderable) return;
@@ -200,6 +213,23 @@ export function BuyBox({ product, variants, gallery }: Props) {
           {avail.tone === "ok" ? <Check size={15} aria-hidden /> : <Clock size={15} aria-hidden />} {avail.label}
         </p>
         <p className="mt-2 text-sm text-navy-600">{product.isVet ? `${site.vetMention} La clinique valide votre commande avant sa préparation.` : avail.help}</p>
+
+        {selected && !avail.orderable && (
+          <form onSubmit={askAlert} className="mt-4 rounded-2xl bg-navy-50 p-4">
+            {alertState.done ? (
+              <p className="flex items-center gap-2 text-sm font-semibold text-leaf-600" role="status"><Check size={16} aria-hidden /> C'est noté : nous vous prévenons dès son retour.</p>
+            ) : (
+              <>
+                <p className="text-sm font-semibold text-navy-900">Être prévenu de son retour</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {!account && <input className="field min-w-0 flex-1" value={alertContact} onChange={(e) => setAlertContact(e.target.value)} placeholder="Votre e-mail ou téléphone" aria-label="Votre e-mail ou téléphone" required />}
+                  <button type="submit" className="btn btn-navy">Me prévenir</button>
+                </div>
+                {alertState.error && <p className="field-error" role="alert">{alertState.error}</p>}
+              </>
+            )}
+          </form>
+        )}
 
         {product.isVet && (
           <div id="confirmation-veterinaire" className={`mt-5 scroll-mt-48 rounded-2xl p-4 ${needVet && !vetOk ? "bg-coral-50 shadow-[inset_0_0_0_2px_var(--color-coral-700)]" : "bg-navy-50"}`}>

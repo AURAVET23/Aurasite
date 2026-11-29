@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { Heart, Plus, Stethoscope } from "lucide-react";
+import { Heart, Plus, Scale, Stethoscope } from "lucide-react";
 import type { ProductCardData } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 import { PriceRange } from "@/components/ui/Price";
@@ -9,6 +9,7 @@ import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated } from "@/lib/hooks";
 import { track } from "@/lib/analytics";
+import { useLive } from "@/lib/live";
 
 const img = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
 
@@ -18,7 +19,17 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
   const isFav = usePrefs((s) => s.favorites.includes(p.id));
   const toggleFav = usePrefs((s) => s.toggleFavorite);
   const fav = hydrated && isFav;
+  const inCompare = usePrefs((s) => s.compare.includes(p.id));
+  const toggleCompare = usePrefs((s) => s.toggleCompare);
+  const comparing = hydrated && inCompare;
   const href = `/p/${p.slug}/`;
+  // Prix, promotion et disponibilité relus en direct quand la base est reliée
+  const live = useLive();
+  const lp = live?.byRef[p.id];
+  const priceMin = lp?.min ?? p.priceMin;
+  const priceMax = lp?.max ?? p.priceMax;
+  const promo = !!lp && lp.discount > 0;
+  const unavailable = !!live && (!lp || !lp.orderable); // absent de la base en direct = retiré de la vente
 
   return (
     <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-pop)] sm:p-4">
@@ -32,11 +43,11 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
           decoding="async"
           className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]"
         />
-        {p.isVet && (
-          <span className="badge badge-vet absolute left-0 top-0">
-            <Stethoscope size={12} aria-hidden /> Gamme vétérinaire
-          </span>
-        )}
+        <div className="absolute left-0 top-0 flex flex-col items-start gap-1">
+          {p.isVet && <span className="badge badge-vet"><Stethoscope size={12} aria-hidden /> Gamme vétérinaire</span>}
+          {promo && <span className="badge bg-coral-500 font-bold text-navy-950">− {lp!.discount} %</span>}
+          {unavailable && <span className="badge badge-mute">Indisponible</span>}
+        </div>
       </div>
       <button
         type="button"
@@ -46,6 +57,16 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
         className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-navy-700 shadow-sm ring-1 ring-navy-100 transition hover:text-coral-600 sm:right-4 sm:top-4"
       >
         <Heart size={18} className={fav ? "animate-pop fill-coral-500 text-coral-500" : ""} aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => toggleCompare(p.id)}
+        aria-pressed={comparing}
+        aria-label={comparing ? `Retirer ${p.name} du comparateur` : `Comparer ${p.name}`}
+        title={comparing ? "Retirer du comparateur" : "Comparer"}
+        className={`absolute right-3 top-14 z-10 hidden h-9 w-9 place-items-center rounded-full shadow-sm ring-1 transition sm:right-4 sm:top-[3.75rem] sm:grid ${comparing ? "bg-navy-900 text-white ring-navy-900" : "bg-white/90 text-navy-700 ring-navy-100 hover:text-navy-900"}`}
+      >
+        <Scale size={17} aria-hidden />
       </button>
 
       <div className="mt-3 flex flex-1 flex-col">
@@ -59,18 +80,19 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div className="min-w-0">
-            <PriceRange min={p.priceMin} max={p.priceMax} />
-            {p.unitPriceMin != null && (
+            <PriceRange min={priceMin} max={priceMax} />
+            {promo && lp!.compareAt && <p className="text-xs text-navy-500 line-through">{formatPrice(lp!.compareAt)}</p>}
+            {p.unitPriceMin != null && priceMin === p.priceMin && (
               <p className="text-xs text-navy-500">
                 {p.variantCount > 1 ? "dès " : ""}
                 {formatPrice(p.unitPriceMin)}/{p.unitLabel}
               </p>
             )}
           </div>
-          {p.singleSku ? (
+          {unavailable ? null : p.singleSku ? (
             <button
               type="button"
-              onClick={() => { add(p.singleSku!); track("add_to_cart", { item_id: p.singleSku, value: p.priceMin / 1000 }); }}
+              onClick={() => { add(p.singleSku!); track("add_to_cart", { item_id: p.singleSku, value: priceMin / 1000 }); }}
               aria-label={`Ajouter ${p.name} au panier`}
               className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-coral-500 text-navy-950 transition hover:bg-coral-400 active:scale-95"
             >

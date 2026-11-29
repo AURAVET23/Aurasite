@@ -98,4 +98,6 @@ export interface VariantIndexEntry {
   w: number | null; // poids en g (null = inconnu)
   b: string | null; // marque
   v: boolean; // gamme vétérinaire
+  c?: number | null; // prix barré (promotion en cours), lu en direct
+  off?: boolean; // variante non commandable actuellement, lu en direct
 }

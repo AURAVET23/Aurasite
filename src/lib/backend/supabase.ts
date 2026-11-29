@@ -4,7 +4,7 @@ import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "../supabase";
 import { loadVariants } from "../hooks";
 import { normalizeTnPhone } from "../format";
-import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type OrderStatus, type Pet } from "./types";
+import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type OrderStatus, type Pet, type Quote, type QuoteInput } from "./types";
 
 const sb = (): SupabaseClient => {
   const c = getSupabase();
@@ -42,17 +42,17 @@ interface OrderRow {
   governorate?: string | null; governorates?: { name: string } | null;
   items?: ItemRow[]; order_items?: ItemRow[]; history?: HistRow[]; order_status_history?: HistRow[];
 }
-interface ItemRow { sku: string; name: string; variant_label: string | null; quantity: number; unit_price_millimes: number; total_millimes: number; position?: number }
+interface ItemRow { id?: string; sku: string; name: string; variant_label: string | null; quantity: number; unit_price_millimes: number; total_millimes: number; position?: number }
 interface HistRow { status: OrderStatus; note: string | null; created_at: string }
 
-async function toOrder(r: OrderRow): Promise<Order> {
+async function toOrder(r: OrderRow, reviews: Map<string, "pending" | "approved" | "rejected"> = new Map()): Promise<Order> {
   const index = await loadVariants().catch(() => ({} as Awaited<ReturnType<typeof loadVariants>>));
   const items = [...(r.items ?? r.order_items ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   const history = [...(r.history ?? r.order_status_history ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
   return {
     number: r.number, token: r.public_token ?? null, createdAt: r.created_at, status: r.status, deliveryMethod: r.delivery_method,
     subtotal: r.subtotal_millimes, discount: r.discount_millimes, shipping: r.shipping_millimes, total: r.total_millimes,
-    lines: items.map((i) => ({ sku: i.sku, name: i.name, label: i.variant_label ?? "Format unique", qty: i.quantity, unitPrice: i.unit_price_millimes, total: i.total_millimes, image: index[i.sku]?.i ?? null, slug: index[i.sku]?.s ?? null })),
+    lines: items.map((i) => ({ sku: i.sku, name: i.name, label: i.variant_label ?? "Format unique", qty: i.quantity, unitPrice: i.unit_price_millimes, total: i.total_millimes, image: index[i.sku]?.i ?? null, slug: index[i.sku]?.s ?? null, itemId: i.id, review: i.id ? reviews.get(i.id) ?? null : null })),
     customer: { firstName: r.customer_first_name ?? "", lastName: r.customer_last_name ?? "", phone: r.phone ?? "", governorate: r.governorate ?? r.governorates?.name ?? "", city: r.city ?? "", address: r.address ?? "" },
     history: history.map((h) => ({ status: h.status, at: h.created_at, note: h.note })),
   };
@@ -110,6 +110,20 @@ export const supabaseBackend: Backend = {
     if (error) fail(error);
   },
 
+  async quote(input: QuoteInput): Promise<Quote> {
+    const gov = input.deliveryMethod === "delivery" && input.governorate ? (await governorates()).find((g) => g.name === input.governorate)?.id ?? null : null;
+    const { data, error } = await sb().rpc("quote_cart", {
+      p_items: input.items.map((i) => ({ sku: i.sku, quantity: i.qty })), p_delivery_method: input.deliveryMethod, p_governorate_id: gov, p_promo_code: input.promoCode.trim() || null,
+    });
+    if (error) fail(error);
+    const reason = data.shipping_to_confirm ? (data.shipping_to_confirm_reason === "unknown_weight" ? "unknown-weight" : "heavy") : null;
+    return {
+      subtotal: data.subtotal_millimes, discount: data.discount_millimes, shipping: data.shipping_millimes, shippingReason: reason, shippingLabel: data.shipping_rate_name ?? null,
+      total: data.total_millimes,
+      promo: data.promo ? { code: data.promo.code, valid: !!data.promo.valid, message: data.promo.valid ? null : data.promo.message ?? "Code promo invalide.", freeShipping: !!data.promo.free_shipping } : null,
+      errors: ((data.messages ?? []) as { level: string; code: string; message: string }[]).filter((m) => m.level === "error" && m.code !== "promo_invalid").map((m) => m.message),
+    };
+  },
   async placeOrder(input: OrderInput) {
     const gov = input.deliveryMethod === "delivery" ? (await governorates()).find((g) => g.name === input.governorate)?.id ?? null : null;
     const key = sessionStorage.getItem("aura-order-key") ?? crypto.randomUUID();
@@ -140,10 +154,40 @@ export const supabaseBackend: Backend = {
   async myOrders() {
     await userId();
     const { data, error } = await sb().from("orders")
-      .select("number,public_token,created_at,status,delivery_method,subtotal_millimes,discount_millimes,shipping_millimes,total_millimes,customer_first_name,customer_last_name,phone,city,address,governorates(name),order_items(sku,name,variant_label,quantity,unit_price_millimes,total_millimes,position),order_status_history(status,note,created_at)")
+      .select("number,public_token,created_at,status,delivery_method,subtotal_millimes,discount_millimes,shipping_millimes,total_millimes,customer_first_name,customer_last_name,phone,city,address,governorates(name),order_items(id,sku,name,variant_label,quantity,unit_price_millimes,total_millimes,position),order_status_history(status,note,created_at)")
       .order("created_at", { ascending: false }).limit(50);
     if (error) fail(error);
-    return Promise.all(((data ?? []) as unknown as OrderRow[]).map(toOrder));
+    const uid = await userId();
+    const { data: mine } = await sb().from("reviews").select("order_item_id,status").eq("user_id", uid);
+    const reviews = new Map((mine ?? []).map((r) => [r.order_item_id as string, r.status as "pending" | "approved" | "rejected"]));
+    return Promise.all(((data ?? []) as unknown as OrderRow[]).map((o) => toOrder(o, reviews)));
+  },
+
+  async reviews(productRef) {
+    const { data, error } = await sb().rpc("product_reviews", { p_ref: productRef });
+    if (error || !data) return { count: 0, average: null, items: [] };
+    return { count: data.count ?? 0, average: data.average ?? null, items: data.items ?? [] };
+  },
+  async submitReview(input) {
+    await userId();
+    const { error } = await sb().from("reviews").insert({ order_item_id: input.itemId, rating: input.rating, title: input.title.trim() || null, body: input.body.trim() || null });
+    if (error) {
+      if (error.code === "23505") throw new BackendError("Vous avez déjà donné votre avis sur cet article.", "exists");
+      throw new BackendError("Votre avis n'a pas pu être enregistré. Seuls les articles d'une commande livrée peuvent être notés.", "review");
+    }
+  },
+  async stockAlert(sku, contact) {
+    const { data: v } = await sb().from("product_variants").select("id").eq("sku", sku).maybeSingle();
+    if (!v) throw new BackendError("Article introuvable.", "variant");
+    const { data: s } = await sb().auth.getSession();
+    const uid = s.session?.user.id;
+    const c = contact.trim();
+    const isEmail = c.includes("@");
+    const phone = isEmail ? null : normalizeTnPhone(c);
+    if (!uid && !isEmail && !phone) throw new BackendError("Indiquez un e-mail ou un numéro tunisien à 8 chiffres.", "contact");
+    const row: Record<string, string | null> = uid ? { user_id: uid, variant_id: v.id, kind: "back_in_stock" } : { variant_id: v.id, kind: "back_in_stock", email: isEmail ? c.toLowerCase() : null, phone };
+    const { error } = await sb().from("stock_alerts").insert(row);
+    if (error && error.code !== "23505") throw new BackendError("L'alerte n'a pas pu être enregistrée. Réessayez.", "alert");
   },
 
   async pets() {

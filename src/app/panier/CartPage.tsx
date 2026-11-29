@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Banknote, MapPin, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { useHydrated, useVariants } from "@/lib/hooks";
-import { computeCart, quoteShipping } from "@/lib/cart-math";
+import { computeCart } from "@/lib/cart-math";
+import { useQuote } from "@/lib/use-quote";
 import { formatPrice, formatWeight } from "@/lib/format";
 import { COMPLEMENTS } from "@/lib/complements";
 import { allCards, type SearchDoc } from "@/lib/search";
@@ -21,7 +22,7 @@ export function CartPage() {
   const [cardsData, setCardsData] = useState<SearchDoc[]>([]);
   useEffect(() => { allCards().then(setCardsData); }, []);
   const totals = index ? computeCart(lines, index) : null;
-  const ship = totals ? quoteShipping("delivery", totals) : null;
+  const { quote } = useQuote(hydrated ? lines : [], "delivery", "", "");
 
   // Vente complémentaire : produits des rayons associés à ceux du panier, absents du panier.
   const suggestions = useMemo(() => {
@@ -65,6 +66,7 @@ export function CartPage() {
                 <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 font-medium leading-snug hover:underline">{l.entry.n}</Link>
                 {l.entry.l !== "Format unique" && <p className="mt-0.5 text-sm text-navy-600">{l.entry.l}</p>}
                 {l.entry.v && <p className="mt-1 text-xs font-semibold text-navy-700">Gamme vétérinaire : la clinique valide la commande.</p>}
+                {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
                   <div className="flex items-center gap-2">
                     <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} />
@@ -72,7 +74,7 @@ export function CartPage() {
                   </div>
                   <div className="text-right">
                     <Price value={l.total} />
-                    {l.qty > 1 && <p className="text-xs text-navy-500">{formatPrice(l.entry.p)} l'unité</p>}
+                    {l.entry.c ? <p className="text-xs text-navy-500"><span className="line-through">{formatPrice(l.entry.c * l.qty)}</span></p> : l.qty > 1 && <p className="text-xs text-navy-500">{formatPrice(l.entry.p)} l'unité</p>}
                   </div>
                 </div>
               </div>
@@ -84,22 +86,22 @@ export function CartPage() {
           <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
             <h2 className="font-display text-lg font-extrabold">Récapitulatif</h2>
             <dl className="mt-4 space-y-2.5 text-[0.9375rem]">
-              <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="font-semibold tabular-nums">{formatPrice(totals.subtotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="font-semibold tabular-nums">{formatPrice(quote?.subtotal ?? totals.subtotal)}</dd></div>
               <div className="flex justify-between gap-4">
                 <dt className="text-navy-600">Livraison à domicile</dt>
-                <dd className="text-right font-semibold tabular-nums">{ship?.kind === "fixed" ? formatPrice(ship.amount) : ship?.kind === "free" ? "Offerte" : "À confirmer"}</dd>
+                <dd className="text-right font-semibold tabular-nums">{quote == null ? "…" : quote.shipping == null ? "À confirmer" : quote.shipping === 0 ? "Offerte" : formatPrice(quote.shipping)}</dd>
               </div>
               <div className="flex justify-between"><dt className="text-navy-600">Retrait à Hammamet</dt><dd className="font-semibold text-leaf-600">Gratuit</dd></div>
             </dl>
-            {ship?.kind === "to-confirm" && (
+            {quote != null && quote.shipping == null && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-600">
-                {ship.reason === "heavy" ? `Votre colis dépasse 5 kg (${formatWeight(totals.weight!)}) : ` : "Le poids d'un article reste à vérifier : "}
+                {quote.shippingReason === "heavy" ? `Votre colis dépasse 5 kg${totals.weight ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Le poids d'un article reste à vérifier : "}
                 nous vous confirmons les frais de livraison par téléphone avant l'envoi. Rien n'est facturé sans votre accord.
               </p>
             )}
             <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
               <span className="font-display font-bold">Total hors livraison</span>
-              <Price value={totals.subtotal} size="lg" />
+              <Price value={quote?.subtotal ?? totals.subtotal} size="lg" />
             </div>
             <Link href="/commande/" className="btn btn-primary btn-lg btn-block mt-5" onClick={() => track("begin_checkout", { value: totals.subtotal / 1000, currency: "TND" })}>Passer la commande</Link>
             <p className="mt-3 text-center text-xs text-navy-500">Sans création de compte. Vous payez à la réception.</p>

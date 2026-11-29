@@ -10,6 +10,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
 import { BuyBox } from "@/components/product/BuyBox";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
+import { ProductReviews } from "@/components/product/ProductReviews";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -123,6 +124,8 @@ export default async function ProductPage({ params }: Props) {
           ))}
         </aside>
       </div>
+
+      <ProductReviews productRef={p.id} />
 
       {complements.length > 0 && (
         <section className="mt-14" aria-labelledby="t-comp">

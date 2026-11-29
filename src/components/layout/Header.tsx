@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Banknote, ChevronDown, ChevronRight, Heart, MapPin, Menu, MessageCircle, ShoppingBag, Stethoscope, Truck, User, X } from "lucide-react";
+import { Banknote, ChevronDown, ChevronRight, Heart, MapPin, Menu, MessageCircle, Percent, ShoppingBag, Stethoscope, Truck, User, X } from "lucide-react";
+import { useLive } from "@/lib/live";
 import type { NavNode } from "@/lib/nav";
 import { site, whatsappLink } from "@/lib/config";
 import { useCart } from "@/store/cart";
@@ -26,6 +27,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
   const [drawer, setDrawer] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wa = whatsappLink("Bonjour AURA PET SHOP, j'ai besoin d'un conseil.");
+  const hasPromos = (useLive()?.promoRefs.length ?? 0) > 0;
   useLockBody(drawer);
 
   useEffect(() => { setMega(null); setDrawer(false); }, [pathname]);
@@ -104,6 +106,11 @@ export function Header({ nav }: { nav: NavNode[] }) {
           <Link href="/nutrition-veterinaire/" onMouseEnter={() => setMega(null)} className={`flex h-12 items-center gap-1.5 border-b-[3px] px-3.5 font-display text-[0.9375rem] font-bold ${pathname.startsWith("/nutrition-veterinaire") ? "border-coral-500" : "border-transparent"} text-navy-800 hover:text-navy-900`}>
             <Stethoscope size={16} aria-hidden className="text-coral-600" /> Nutrition vétérinaire
           </Link>
+          {hasPromos && (
+            <Link href="/promotions/" onMouseEnter={() => setMega(null)} className={`flex h-12 items-center gap-1.5 border-b-[3px] px-3.5 font-display text-[0.9375rem] font-bold text-coral-700 ${pathname.startsWith("/promotions") ? "border-coral-500" : "border-transparent"}`}>
+              <Percent size={16} aria-hidden /> Promotions
+            </Link>
+          )}
           <span className="mx-2 h-5 w-px bg-line" aria-hidden />
           {EXTRA.map((e) => (
             <Link key={e.href} href={e.href} onMouseEnter={() => setMega(null)} className={`flex h-12 items-center border-b-[3px] px-3.5 text-[0.9375rem] font-semibold text-navy-700 hover:text-navy-900 ${pathname.startsWith(e.href) ? "border-coral-500" : "border-transparent"}`}>
@@ -170,6 +177,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
                 </details>
               ))}
               <Link href="/nutrition-veterinaire/" className="flex items-center gap-2 border-b border-line px-3 py-4 font-display text-lg font-extrabold text-navy-900"><Stethoscope size={20} aria-hidden className="text-coral-600" /> Nutrition vétérinaire</Link>
+              {hasPromos && <Link href="/promotions/" className="flex items-center gap-2 border-b border-line px-3 py-4 font-display text-lg font-extrabold text-coral-700"><Percent size={20} aria-hidden /> Promotions</Link>}
               {[...EXTRA, { name: "Mon compte", href: "/compte/" }, { name: "Suivre ma commande", href: "/suivi-commande/" }, { name: "Livraison et retrait", href: "/livraison/" }, { name: "Contact", href: "/contact/" }].map((e) => (
                 <Link key={e.href} href={e.href} className="block px-3 py-3.5 text-[0.9375rem] font-semibold text-navy-800">{e.name}</Link>
               ))}

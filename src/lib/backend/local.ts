@@ -4,7 +4,7 @@
 import { loadVariants } from "../hooks";
 import { computeCart, quoteShipping } from "../cart-math";
 import { normalizeTnPhone } from "../format";
-import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type Pet } from "./types";
+import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type Pet, type Quote, type QuoteInput } from "./types";
 
 const KEY = "aura-demo";
 interface Db { accounts: (Account & { password: string })[]; session: string | null; orders: (Order & { owner: string | null })[]; pets: Record<string, Pet[]>; addresses: Record<string, Address[]>; notices: Record<string, Notice[]>; favorites: Record<string, string[]> }
@@ -40,6 +40,16 @@ export const localBackend: Backend = {
   async updatePassword(password) { const db = read(); const a = need(db); (a as typeof a & { password: string }).password = password; write(db); },
   async updateAccount(patch) { const db = read(); const a = need(db); Object.assign(a, patch); write(db); },
 
+  async quote(input: QuoteInput): Promise<Quote> {
+    const totals = computeCart(input.items.map((i) => ({ sku: i.sku, qty: i.qty })), await loadVariants());
+    const ship = quoteShipping(input.deliveryMethod, totals);
+    const code = input.promoCode.trim();
+    return {
+      subtotal: totals.subtotal, discount: 0, shipping: ship.amount, shippingReason: ship.kind === "to-confirm" ? ship.reason : null, shippingLabel: null,
+      total: totals.subtotal + (ship.amount ?? 0),
+      promo: code ? { code, valid: false, message: "Ce code promo n'est pas reconnu.", freeShipping: false } : null, errors: [],
+    };
+  },
   async placeOrder(input: OrderInput) {
     const index = await loadVariants();
     const totals = computeCart(input.items.map((i) => ({ sku: i.sku, qty: i.qty })), index);
@@ -70,6 +80,10 @@ export const localBackend: Backend = {
     return o.token === tokenOrPhone || (phone && phone === o.customer.phone) ? o : null;
   },
   async myOrders() { const db = read(); const a = need(db); return db.orders.filter((o) => o.owner === a.id); },
+
+  async reviews() { return { count: 0, average: null, items: [] }; },
+  async submitReview() { /* les commandes de démonstration ne sont jamais livrées */ },
+  async stockAlert() { /* rien à enregistrer en démonstration */ },
 
   async pets() { const db = read(); return db.pets[need(db).id] ?? []; },
   async savePet(p) { const db = read(); const a = need(db); const list = (db.pets[a.id] ??= []); const i = list.findIndex((x) => x.id === p.id); if (i >= 0) list[i] = { ...p, id: p.id! }; else list.push({ ...p, id: uid() }); write(db); },

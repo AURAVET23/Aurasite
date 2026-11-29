@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Banknote, Lock, MapPin, Truck } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { useHydrated, useVariants } from "@/lib/hooks";
-import { computeCart, quoteShipping } from "@/lib/cart-math";
+import { computeCart } from "@/lib/cart-math";
+import { useQuote } from "@/lib/use-quote";
 import { formatPrice, formatWeight, normalizeTnPhone } from "@/lib/format";
 import { GOVERNORATES, site } from "@/lib/config";
 import { backend, BackendError, useAccount, type DeliveryMethod, type OrderInput } from "@/lib/backend";
@@ -29,6 +30,8 @@ export function Checkout() {
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
+  const [promoApplied, setPromoApplied] = useState("");
+  const { quote, loading: quoting } = useQuote(hydrated ? lines : [], method, f.governorate, promoApplied);
 
   // Client connecté : coordonnées et adresse par défaut pré-remplies
   useEffect(() => {
@@ -41,7 +44,7 @@ export function Checkout() {
   }, [account]);
 
   const totals = index ? computeCart(lines, index) : null;
-  const ship = totals ? quoteShipping(method, totals) : null;
+  const unavailable = totals?.lines.filter((l) => l.entry.off) ?? [];
   const set = (k: keyof typeof blank) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setF((s) => ({ ...s, [k]: e.target.value })); setErrors((er) => ({ ...er, [k]: undefined, form: undefined })); };
 
   function validate(): Errors {
@@ -56,6 +59,9 @@ export function Checkout() {
       if (f.address.trim().length < 6) e.address = "Indiquez la rue, le numéro et un repère pour le livreur.";
     }
     if (!terms) e.terms = "Acceptez les conditions générales de vente pour continuer.";
+    if (quote?.promo && !quote.promo.valid) e.promoCode = quote.promo.message ?? "Code promo invalide.";
+    if (unavailable.length) e.form = "Un article de votre panier n'est plus disponible. Retirez-le pour continuer.";
+    else if (quote?.errors.length) e.form = quote.errors[0];
     return e;
   }
 
@@ -70,7 +76,7 @@ export function Checkout() {
     }
     setBusy(true);
     try {
-      const order = await backend.placeOrder({ ...f, deliveryMethod: method, items: lines.map((l) => ({ sku: l.sku, qty: l.qty })) });
+      const order = await backend.placeOrder({ ...f, promoCode: promoApplied, deliveryMethod: method, items: lines.map((l) => ({ sku: l.sku, qty: l.qty })) });
       sessionStorage.setItem("aura-last-order", JSON.stringify(order));
       track("purchase", { transaction_id: order.number, value: order.total / 1000, currency: "TND", shipping: (order.shipping ?? 0) / 1000, payment_type: "cod", items: order.lines.map((l) => ({ item_id: l.sku, item_name: l.name, quantity: l.qty, price: l.unitPrice / 1000 })) });
       clear();
@@ -94,7 +100,13 @@ export function Checkout() {
       </div>
     );
 
-  const total = totals.subtotal + (ship?.amount ?? 0);
+  // Le devis de la base fait foi (prix, frais, remise) ; à défaut, le sous-total du panier en attendant la réponse.
+  const subtotal = quote?.subtotal ?? totals.subtotal;
+  const discount = quote?.discount ?? 0;
+  const shippingKnown = quote != null && quote.shipping != null;
+  const toConfirm = quote != null && quote.shipping == null;
+  const total = quote?.total ?? totals.subtotal;
+  const applyPromo = () => { setPromoApplied(f.promoCode.trim().toUpperCase()); setErrors((er) => ({ ...er, promoCode: undefined })); };
   const err = (k: keyof Errors) => errors[k] && <p className="field-error" id={`e-${k}`} role="alert">{errors[k]}</p>;
   const aria = (k: keyof Errors) => ({ id: `f-${k}`, "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? `e-${k}` : undefined });
   const radio = (on: boolean) => `flex cursor-pointer items-start gap-3.5 rounded-2xl bg-white p-4 transition ${on ? "shadow-[inset_0_0_0_2px_var(--color-navy-900)]" : "shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-400)]"}`;
@@ -193,28 +205,42 @@ export function Checkout() {
               {promoOpen ? (
                 <div>
                   <label className="field-label" htmlFor="f-promoCode">Code promo</label>
-                  <input className="field uppercase" value={f.promoCode} onChange={set("promoCode")} autoCapitalize="characters" {...aria("promoCode")} />
-                  {errors.promoCode ? err("promoCode") : <p className="field-hint">Le code est vérifié à la validation de la commande.</p>}
+                  <div className="flex gap-2">
+                    <input className="field uppercase" value={f.promoCode} onChange={set("promoCode")} autoCapitalize="characters" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyPromo(); } }} {...aria("promoCode")} />
+                    <button type="button" className="btn btn-outline shrink-0" onClick={applyPromo} disabled={!f.promoCode.trim()}>Appliquer</button>
+                  </div>
+                  {errors.promoCode ? err("promoCode")
+                    : quote?.promo && !quote.promo.valid ? <p className="field-error" role="alert">{quote.promo.message}</p>
+                    : quote?.promo?.valid ? <p className="mt-1.5 text-[0.8125rem] font-semibold text-leaf-600" role="status">Code {quote.promo.code} appliqué.</p>
+                    : null}
                 </div>
               ) : (
                 <button type="button" className="text-sm font-semibold text-coral-700 underline underline-offset-2" onClick={() => setPromoOpen(true)}>J'ai un code promo</button>
               )}
             </div>
 
-            <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-[0.9375rem]">
-              <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="font-semibold tabular-nums">{formatPrice(totals.subtotal)}</dd></div>
+            <dl className={`mt-4 space-y-2.5 border-t border-line pt-4 text-[0.9375rem] transition-opacity ${quoting ? "opacity-60" : ""}`} aria-busy={quoting}>
+              <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="font-semibold tabular-nums">{formatPrice(subtotal)}</dd></div>
+              {discount > 0 && <div className="flex justify-between"><dt className="text-navy-600">Remise{quote?.promo?.valid ? ` (${quote.promo.code})` : ""}</dt><dd className="font-semibold tabular-nums text-leaf-600">− {formatPrice(discount)}</dd></div>}
               <div className="flex justify-between gap-4">
                 <dt className="text-navy-600">{method === "pickup" ? "Retrait à Hammamet" : "Livraison"}</dt>
-                <dd className={`text-right font-semibold tabular-nums ${ship?.amount === 0 ? "text-leaf-600" : ""}`}>{ship?.kind === "pickup" ? "Gratuit" : ship?.kind === "free" ? "Offerte" : ship?.kind === "fixed" ? formatPrice(ship.amount) : "À confirmer"}</dd>
+                <dd className={`text-right font-semibold tabular-nums ${shippingKnown && quote!.shipping === 0 ? "text-leaf-600" : ""}`}>
+                  {quote == null ? "…" : toConfirm ? "À confirmer" : quote.shipping === 0 ? (method === "pickup" ? "Gratuit" : "Offerte") : formatPrice(quote.shipping!)}
+                </dd>
               </div>
             </dl>
-            {ship?.kind === "to-confirm" && (
+            {toConfirm && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-600">
-                {ship.reason === "heavy" ? `Colis de plus de 5 kg (${formatWeight(totals.weight!)}) : ` : "Poids d'un article à vérifier : "}nous vous confirmons les frais de livraison lors de l'appel de confirmation, avant tout envoi.
+                {quote!.shippingReason === "heavy" ? `Colis de plus de 5 kg${totals.weight ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Poids d'un article à vérifier : "}nous vous confirmons les frais de livraison lors de l'appel de confirmation, avant tout envoi.
+              </p>
+            )}
+            {unavailable.length > 0 && (
+              <p className="mt-3 rounded-xl bg-coral-50 p-3 text-xs font-medium leading-relaxed text-coral-800" role="alert">
+                N'est plus disponible : {unavailable.map((l) => l.entry.n).join(", ")}. <Link href="/panier/" className="underline">Modifier mon panier</Link>
               </p>
             )}
             <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-              <span className="font-display font-bold">{ship?.kind === "to-confirm" ? "Total hors livraison" : "Total à payer"}</span>
+              <span className="font-display font-bold">{toConfirm ? "Total hors livraison" : "Total à payer"}</span>
               <Price value={total} size="lg" />
             </div>
 
@@ -225,7 +251,7 @@ export function Checkout() {
             {err("terms")}
             {errors.form && <p className="mt-3 rounded-xl bg-coral-50 p-3 text-sm font-medium text-coral-800" role="alert">{errors.form}</p>}
 
-            <button type="submit" disabled={busy} className="btn btn-primary btn-lg btn-block mt-5">{busy ? "Enregistrement…" : "Confirmer ma commande"}</button>
+            <button type="submit" disabled={busy || quoting} className="btn btn-primary btn-lg btn-block mt-5">{busy ? "Enregistrement…" : "Confirmer ma commande"}</button>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-navy-500"><Lock size={13} aria-hidden /> Vos coordonnées servent uniquement à traiter la commande.</p>
           </div>
           <Link href="/panier/" className="mt-3 block text-center text-sm font-semibold text-navy-700 underline underline-offset-2">Modifier mon panier</Link>

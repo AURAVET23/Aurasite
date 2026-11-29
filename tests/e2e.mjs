@@ -12,6 +12,12 @@ async function test(name, fn) {
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 const num = (s) => Number(String(s).replace(/[^\d,]/g, "").replace(",", "."));
+// Les totaux sont recalculés par un devis (asynchrone) : on attend le résultat au lieu de lire tout de suite.
+async function until(fn, msg, timeout = 6000) {
+  const end = Date.now() + timeout; let last;
+  while (Date.now() < end) { try { last = await fn(); if (last === true) return; } catch (e) { last = e.message; } await new Promise((r) => setTimeout(r, 100)); }
+  throw new Error(typeof msg === "function" ? msg(last) : msg);
+}
 
 const browser = await chromium.launch();
 const desktop = await browser.newContext({ viewport: { width: 1366, height: 850 } });
@@ -160,12 +166,9 @@ await test("Panier : quantité, total recalculé, suppression", async () => {
   const total = async () => num(await page.locator("aside .font-display.font-extrabold").last().innerText());
   const t1 = await total();
   await page.getByRole("button", { name: "Augmenter la quantité" }).first().click();
-  await page.waitForTimeout(150);
-  const t2 = await total();
-  assert(Math.abs(t2 - 2 * t1) < 0.001, `total attendu ${2 * t1}, obtenu ${t2}`);
+  await until(async () => Math.abs((await total()) - 2 * t1) < 0.001, `total attendu ${2 * t1} après avoir doublé la quantité`);
   await page.getByRole("button", { name: "Diminuer la quantité" }).first().click();
-  await page.waitForTimeout(150);
-  assert(Math.abs((await total()) - t1) < 0.001, "le total ne revient pas à sa valeur");
+  await until(async () => Math.abs((await total()) - t1) < 0.001, "le total ne revient pas à sa valeur");
 });
 
 await test("Commande : erreurs de validation claires", async () => {
@@ -189,6 +192,7 @@ await test("Commande invitée en livraison : confirmation avec numéro", async (
   await page.locator("#f-terms").check();
   await page.getByRole("button", { name: "Confirmer ma commande" }).click();
   await page.waitForURL(/\/commande\/confirmation\//);
+  await page.getByText("Numéro de commande").waitFor({ timeout: 15000 });
   const text = await page.locator("main").innerText();
   orderNumber = text.match(/TEST-\d{6}-\d{4}/)?.[0] ?? "";
   assert(orderNumber, "numéro de commande absent");
@@ -220,16 +224,18 @@ await test("Frais de livraison : 9 DT sous 5 kg, « à confirmer » au-delà, re
   const heavy = Object.entries(variants).find(([, v]) => v.w && v.w >= 10000)[0];
   const unknown = Object.entries(variants).find(([, v]) => v.w == null)[0];
   const setCart = async (lines) => { await page.evaluate((l) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: l }, version: 0 })), lines); await go("/commande/"); await page.locator("aside dl").waitFor(); };
+  const aside = async () => page.locator("aside").innerText();
   await setCart([{ sku: light, qty: 1 }]);
-  assert((await page.locator("aside dl").innerText()).includes("9,000 DT"), "9 DT attendus pour un colis léger");
+  await until(async () => (await page.locator("aside dl").innerText()).includes("9,000 DT"), "9 DT attendus pour un colis léger");
   const sub = variants[light].p / 1000;
-  assert(Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - (sub + 9)) < 0.001, "total = sous-total + 9 DT attendu");
+  await until(async () => Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - (sub + 9)) < 0.001, "total = sous-total + 9 DT attendu");
   await page.getByText("Retrait à Hammamet").first().click();
-  assert((await page.locator("aside dl").innerText()).includes("Gratuit"), "retrait gratuit attendu");
+  await until(async () => (await page.locator("aside dl").innerText()).includes("Gratuit"), "retrait gratuit attendu");
+  await until(async () => Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - sub) < 0.001, "en retrait, total = sous-total attendu");
   await setCart([{ sku: heavy, qty: 1 }]);
-  assert((await page.locator("aside").innerText()).includes("À confirmer"), "colis lourd : frais à confirmer attendus");
+  await until(async () => (await aside()).includes("À confirmer"), "colis lourd : frais à confirmer attendus");
   await setCart([{ sku: unknown, qty: 1 }]);
-  assert((await page.locator("aside").innerText()).includes("À confirmer"), "poids inconnu : frais à confirmer attendus");
+  await until(async () => (await aside()).includes("À confirmer"), "poids inconnu : frais à confirmer attendus");
 });
 
 await test("Favoris : ajout depuis une carte, retrouvé sur /favoris/", async () => {
@@ -386,6 +392,55 @@ await test("Mobile : ajout rapide au panier depuis une carte", async () => {
   await m.getByRole("dialog", { name: "Votre panier" }).waitFor();
   await m.getByRole("link", { name: /Passer la commande/ }).click();
   await m.waitForURL(/\/commande\//);
+});
+
+await test("Comparateur : deux produits côte à côte, retrait, état vide", async () => {
+  await go("/chien/alimentation/croquettes/");
+  const names = await page.locator("article h3, article h2").allInnerTexts();
+  const compareButtons = page.getByRole("button", { name: /^Comparer / });
+  await compareButtons.nth(0).click();
+  await page.getByRole("region", { name: "Comparateur" }).getByText("1 produit à comparer").waitFor();
+  await page.getByRole("button", { name: /^Comparer / }).nth(0).click();   // la 1re carte porte maintenant « Retirer … du comparateur »
+  await page.getByRole("region", { name: "Comparateur" }).getByText("2 produits à comparer").waitFor();
+  await page.getByRole("region", { name: "Comparateur" }).getByRole("link", { name: "Comparer" }).click();
+  await page.waitForURL(/\/comparer\//);
+  await page.getByRole("heading", { name: "Comparer 2 produits" }).waitFor();
+  assert(names.length >= 2, "cartes produit introuvables");
+  await page.getByRole("button", { name: /de la comparaison$/ }).first().click();
+  await page.getByRole("heading", { name: "Choisissez au moins deux produits" }).waitFor();
+});
+
+await test("Promotions et avis : états vides honnêtes (aucune promotion ni avis inventé)", async () => {
+  await go("/promotions/");
+  await page.getByText("Aucune promotion en ce moment").waitFor();
+  const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
+  await go(`/p/${cards[0].slug}/`);
+  await page.getByRole("heading", { name: "Avis clients" }).waitFor();
+  await page.getByText("Aucun avis pour le moment").waitFor();
+  assert(!(await page.content()).includes("aggregateRating"), "aucune note ne doit figurer dans les données structurées sans avis réel");
+});
+
+await test("Code promo inconnu : refusé avec un message clair, total inchangé", async () => {
+  const variants = await (await page.request.get(BASE + "/data/variants.json")).json();
+  const light = Object.entries(variants).find(([, v]) => v.w && v.w <= 1000 && !v.v)[0];
+  await page.evaluate((l) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: l }, version: 0 })), [{ sku: light, qty: 1 }]);
+  await go("/commande/");
+  const total = async () => num(await page.locator("aside .font-display.font-extrabold").last().innerText());
+  const expected = variants[light].p / 1000 + 9;
+  await until(async () => Math.abs((await total()) - expected) < 0.001, "total initial inattendu");
+  await page.getByRole("button", { name: "J'ai un code promo" }).click();
+  await page.locator("#f-promoCode").fill("BIENVENUE"); await page.getByRole("button", { name: "Appliquer" }).click();
+  await page.getByText("Ce code promo n'est pas reconnu.").first().waitFor();
+  await until(async () => Math.abs((await total()) - expected) < 0.001, "le total ne doit pas changer avec un code refusé");
+  await page.evaluate(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [] }, version: 0 })));
+});
+
+await test("Administration : inaccessible sans base ni compte équipe, et jamais indexée", async () => {
+  await go("/admin/");
+  const text = await page.locator("body").innerText();
+  assert(!/Tableau de bord/.test(text), "le tableau de bord ne doit pas s'afficher sans compte équipe");
+  const robots = await (await page.request.get(BASE + "/robots.txt")).text();
+  assert(/Disallow:\s*\/(admin|$)/m.test(robots), "robots.txt doit interdire /admin/ : " + robots.slice(0, 80));
 });
 
 await test("Aucune erreur JavaScript pendant le parcours", async () => {

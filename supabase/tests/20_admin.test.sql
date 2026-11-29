@@ -82,5 +82,33 @@ do $$ begin
   perform test.ok((select count(*) from public.promo_codes where code = 'EQUIPE10') = 1, 'l''équipe crée un code promo');
 end $$;
 
+-- 5. Réglages : un administrateur fixe puis retire le seuil de livraison offerte ; un gestionnaire ne peut pas
+do $$ declare q jsonb; begin
+  insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-4000-8000-0000000000a3', 'admin@test.tn', '{"first_name":"Admin","last_name":"A"}');
+  insert into public.staff (user_id, role) values ('00000000-0000-4000-8000-0000000000a3', 'admin');
+  perform test.login('00000000-0000-4000-8000-0000000000a2');   -- gestionnaire
+  perform test.expect_error($q$select public.set_setting('shipping.free_threshold_millimes', '5000'::jsonb)$q$, '42501');
+  reset role;
+  perform test.login();
+  perform test.expect_error($q$select public.set_setting('shipping.free_threshold_millimes', '5000'::jsonb)$q$, '42501');
+  reset role;
+  perform test.login('00000000-0000-4000-8000-0000000000a3');   -- administrateur
+  perform public.set_setting('shipping.free_threshold_millimes', '10000'::jsonb);
+  reset role;
+  perform test.login();
+  q := public.quote_cart('[{"sku":"AURA-0007-01","quantity":2}]'::jsonb, 'delivery', 16::smallint, null);
+  perform test.ok((q->>'subtotal_millimes')::int >= 10000 and (q->>'shipping_millimes')::int = 0, 'livraison offerte au-dessus du seuil');
+  reset role;
+  perform test.login('00000000-0000-4000-8000-0000000000a3');
+  perform public.set_setting('shipping.free_threshold_millimes', null);
+  perform test.expect_error($q$select public.set_setting('reglage.inconnu', '1'::jsonb)$q$, '42501');
+  reset role;
+  perform test.ok((select value = 'null'::jsonb from public.settings where key = 'shipping.free_threshold_millimes'), 'seuil retiré : valeur JSON null');
+  perform test.login();
+  q := public.quote_cart('[{"sku":"AURA-0007-01","quantity":2}]'::jsonb, 'delivery', 16::smallint, null);
+  perform test.ok(coalesce((q->>'shipping_millimes')::int, -1) <> 0, 'sans seuil, la livraison n''est plus offerte');
+  reset role;
+end $$;
+
 rollback;
-\echo '  4 groupes de tests administration réussis'
+\echo '  5 groupes de tests administration réussis'

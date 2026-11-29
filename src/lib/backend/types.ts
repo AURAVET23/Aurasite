@@ -30,7 +30,9 @@ export interface OrderInput {
   promoCode: string;
 }
 
-export interface OrderLine { sku: string; name: string; label: string; qty: number; unitPrice: number; total: number; image: string | null; slug: string | null }
+export interface OrderLine { sku: string; name: string; label: string; qty: number; unitPrice: number; total: number; image: string | null; slug: string | null; itemId?: string; review?: "pending" | "approved" | "rejected" | null }
+export interface Review { rating: number; title: string | null; body: string | null; date: string; author: string }
+export interface ReviewSummary { count: number; average: number | null; items: Review[] }
 export interface Order {
   number: string;
   token: string | null;
@@ -47,6 +49,21 @@ export interface Order {
   history: { status: OrderStatus; at: string; note: string | null }[];
   isDemo?: boolean;
 }
+
+/** Devis d'un panier. Avec la base reliée, il est calculé par la base (prix, frais, code promo) : c'est lui qui fait foi. */
+export interface Quote {
+  subtotal: number;
+  discount: number;
+  /** null = frais à confirmer par l'équipe. */
+  shipping: number | null;
+  shippingReason: "heavy" | "unknown-weight" | null;
+  shippingLabel: string | null;
+  total: number;
+  promo: { code: string; valid: boolean; message: string | null; freeShipping: boolean } | null;
+  /** Messages bloquants (article retiré de la vente, quantité invalide…). */
+  errors: string[];
+}
+export interface QuoteInput { items: { sku: string; qty: number }[]; deliveryMethod: DeliveryMethod; governorate: string; promoCode: string }
 
 export interface Account { id: string; email: string; firstName: string; lastName: string; phone: string; marketingEmail: boolean; marketingWhatsapp: boolean }
 export interface Pet { id: string; name: string; species: "chat" | "chien"; breed: string; birthDate: string | null; weightKg: number | null; sterilised: boolean | null; notes: string }
@@ -70,9 +87,14 @@ export interface Backend {
   updatePassword(password: string): Promise<void>;
   updateAccount(patch: Partial<Omit<Account, "id" | "email">>): Promise<void>;
   // commandes
+  quote(input: QuoteInput): Promise<Quote>;
   placeOrder(input: OrderInput): Promise<Order>;
   trackOrder(number: string, tokenOrPhone: string): Promise<Order | null>;
   myOrders(): Promise<Order[]>;
+  // avis (réservés aux achats livrés, publiés après modération) et alertes de retour en stock
+  reviews(productRef: string): Promise<ReviewSummary>;
+  submitReview(input: { itemId: string; rating: number; title: string; body: string }): Promise<void>;
+  stockAlert(sku: string, contact: string): Promise<void>;
   // animaux, adresses, notifications, favoris
   pets(): Promise<Pet[]>;
   savePet(pet: Omit<Pet, "id"> & { id?: string }): Promise<void>;

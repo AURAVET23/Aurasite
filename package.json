@@ -11,7 +11,9 @@
     "preview": "npx serve out -l 4173",
     "typecheck": "tsc --noEmit",
     "test:e2e": "node tests/e2e.mjs",
-    "test:supabase": "node tests/e2e-supabase.mjs"
+    "test:supabase": "node tests/e2e-supabase.mjs",
+    "test:admin": "node tests/e2e-admin.mjs",
+    "test:sql": "bash supabase/tests/run_local.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

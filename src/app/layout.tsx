@@ -9,6 +9,8 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 import { FavoritesSync } from "@/components/layout/FavoritesSync";
+import { CompareBar } from "@/components/product/CompareBar";
+import { ShopOnly } from "@/components/layout/ShopOnly";
 
 const manrope = Manrope({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -44,12 +46,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${manrope.variable} ${inter.variable}`}>
       <body className="min-h-dvh">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-white">Aller au contenu</a>
-        <DemoBanner />
-        <Header nav={nav} />
+        <ShopOnly><DemoBanner /><Header nav={nav} /></ShopOnly>
         <main id="contenu">{children}</main>
-        <Footer />
-        <BottomNav />
-        <CartDrawer />
+        <ShopOnly><Footer /><BottomNav /><CartDrawer /><CompareBar /></ShopOnly>
         <FavoritesSync />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </body>
