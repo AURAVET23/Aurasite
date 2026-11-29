@@ -46,6 +46,29 @@ envoyé dans les 12 heures est abandonné. Les identifiants de messagerie sont d
 Pour redéployer la fonction après une modification : `supabase functions deploy send-emails --no-verify-jwt`
 (la fonction vérifie elle-même la clé du projet ; elle ne prend aucun paramètre).
 
+### Vérification de l'adresse, scénarios et campagnes (ajouts du 1er et du 2/12)
+| Élément | Rôle |
+|---|---|
+| `email_outbox.category` | `transactional` (suivi, vérification) ou `marketing` (offres) : deux familles, deux services d'envoi |
+| `email_contacts` | Une ligne par adresse : jeton de désabonnement, date du dernier e-mail d'offres (plafond de 72 h) |
+| `email_campaigns` | Campagnes ponctuelles : brouillon, essai, envoi ; publics `all`, `chat`, `chien`, `clients`, `prospects` |
+| `subscribe_newsletter()`, `confirm_newsletter()` | Infolettre à double confirmation |
+| `unsubscribe_email()`, `resubscribe_email()` | Désabonnement en un clic par jeton, sans connexion |
+| `run_email_automations()` | Passage horaire (9 h – 20 h, heure de Tunis) : bienvenue, panier, réassort, avis, baisse de prix, retour, anniversaire |
+| `send_campaign_test()`, `send_campaign()`, `campaign_audience_count()` | Campagnes, réservées à l'équipe |
+| `email_results(jours)` | Envoyés, échecs, destinataires ayant commandé dans les 7 jours, désabonnements — réservé à l'équipe |
+| Réglages `emails.scenario.*`, `emails.*_days`, `emails.*_hours`, `emails.*_promo_code` | Interrupteurs, délais et codes offerts des scénarios (tous éteints au départ) |
+
+La fonction Edge `send-emails` répond à trois appels : la file d'attente (toutes les 10 minutes), le hook
+« Send Email » de Supabase Auth (signature vérifiée, secret `SEND_EMAIL_HOOK_SECRET`) et le lien de désabonnement
+des messageries (`?desabonner=<jeton>`). Secrets : `MAIL_FROM`, `MAIL_REPLY_TO`, `CLOUDFLARE_ACCOUNT_ID`,
+`CLOUDFLARE_API_TOKEN` (e-mails de service), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (offres, et tout le
+reste si Cloudflare n'est pas branché). Détail des règles : `strategie-emails.md`.
+
+Les migrations et la fonction sont désormais poussées par GitHub (`.github/workflows/base-supabase.yml`) dès que
+les secrets `SUPABASE_ACCESS_TOKEN` et `SUPABASE_DB_PASSWORD` sont saisis. Les données fournisseurs (coûts) ne sont
+pas dans le dépôt public : les tests créent leur propre ligne d'essai.
+
 ## Appliquer sur un autre projet Supabase
 
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
@@ -100,6 +123,6 @@ Téléphone, WhatsApp et adresse (`contact.*`), seuil de livraison offerte, tari
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 85 assertions : comptages, accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 224 assertions (4 fichiers) : comptages, accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

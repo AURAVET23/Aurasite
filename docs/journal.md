@@ -96,3 +96,37 @@ Voir `base-de-donnees.md` : adresse du site, envoi d'e-mails (SMTP), modèles d'
 ### Reste à faire
 - Par AURA : les sept étapes de `mise-en-route.md`.
 - Programme de fidélité, packs, 27 fiches hétérogènes à séparer à la main, 4 produits sans photo.
+
+## 29/11/2026 — Session 5 : avant le dépôt chez Hostinger
+
+Demande : mises à jour par GitHub (relié à Supabase, puis envoi chez Hostinger), vérification par e-mail avec
+Cloudflare, stratégie et scénarios d'e-mails, essais de tous les boutons et parcours sur tous les appareils,
+améliorations commerciales, écrans Figma des nouvelles pages.
+
+### Réalisé et vérifié
+- **Chaîne de mise à jour** : quatre chaînes GitHub — contrôle qualité, base Supabase, site de test, mise en ligne Hostinger (à la demande, après les deux premières). Les quatre sont vertes sur GitHub ; le contrôle qualité complet y tourne en 11 minutes.
+- **Vérification de l'adresse** : inscription en deux temps (lien ou code à 6 chiffres, renvoi du code, lien expiré géré). La fonction d'envoi reçoit le hook « Send Email » de Supabase, vérifie sa signature et envoie par Cloudflare.
+- **E-mails clients** : deux familles séparées (service / offres), accord explicite, double confirmation de l'infolettre, désabonnement en un clic, plafond de 72 h, pas d'envoi la nuit. Sept scénarios automatiques éteints par défaut, campagnes avec essai préalable et cinq publics, tableau de résultats sans pixel de suivi. Règles détaillées dans `strategie-emails.md`.
+- **Boutique** : assistant « Trouver la bonne alimentation », « Acheter par besoin », suggestions pour l'animal enregistré, « Commander à nouveau », panier repris depuis un e-mail ou un autre appareil, jauge de livraison offerte (si un seuil est réglé), commande par WhatsApp (si un numéro est réglé), bouton d'ajout toujours accessible sur mobile.
+- **Essais** : 43 parcours client ; contrôle de 486 pages et 1 487 fichiers liés, 405 boutons pressés, 34 pages sur 10 appareils (iPhone, iPad, Android, tablette, ordinateur), bouton « retour » ; 224 assertions SQL ; 40 vérifications d'e-mails. Nouveau mode « connexion lente » du serveur d'essai.
+- **Vraie base** : 15 migrations installées avec contrôle d'empreinte et enregistrées dans l'historique ; fonction d'envoi redéployée (version 3) ; réponses vérifiées (clé absente, signature invalide, lien de désabonnement invalide).
+- **Figma** : page « Nouvelles pages — mobile et ordinateur » — vérification de l'adresse, assistant (question, résultats, version ordinateur), panier et sa variante avec jauge, infolettre, désabonnement.
+
+### Erreurs trouvées et corrigées en chemin
+- Les essais de la base supposaient la présence des coûts fournisseurs, absents du dépôt public : ils échouaient sur GitHub. Ils créent maintenant leur propre ligne d'essai et vérifient qu'un client n'en lit aucune.
+- Le tiroir du panier était vide une fraction de seconde sur une connexion lente (détail des lignes chargé après l'ouverture) : lignes fantômes pendant le chargement, et essais qui attendent l'affichage.
+- L'assistant classait « Persan Adult » avant « Sterilised » pour un chat stérilisé : la réponse explicite du client pèse désormais plus que le simple « adulte ».
+- Cibles tactiles trop petites (fil d'Ariane, liens de section) et champ de l'infolettre écrasé à 20 px sur mobile.
+- Deux barres d'ajout au panier superposées sur mobile : une seule, qui se masque quand le bouton principal est visible.
+- La stratégie e-mails décrivait des publics de campagne et un tableau de résultats qui n'existaient pas encore : construits et testés avant publication du document.
+
+### Non vérifié
+- **L'envoi réel d'un e-mail** : aucun identifiant de messagerie, pas de domaine pour la boutique. L'appel à Cloudflare suit sa documentation ; le connecteur Cloudflare n'a pas pu se connecter depuis cet environnement.
+- **Le hook « Send Email »** : à activer dans le tableau de bord Supabase (étape 4c de `mise-en-route.md`).
+- **Un vrai Safari** : les appareils Apple sont simulés par Chromium (tailles, tactile, agent), pas par le moteur de Safari.
+- Les pages Campagnes et Résultats de l'administration n'ont pas été rejouées sur la vraie base avec un compte d'équipe (leurs règles le sont en base locale).
+
+### Reste à faire
+- Par AURA : `mise-en-route.md` (secrets GitHub et Supabase, domaine, Cloudflare, hook, compte administrateur).
+- Décisions en attente : seuil de livraison offerte, tarifs au-delà de 5 kg, numéro WhatsApp, mentions légales, règles de fidélité.
+- Idées non construites, faute de règles ou de moyens décidés : fidélité et parrainage, abonnement de réassort, lots, notifications sur le téléphone.

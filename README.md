@@ -9,13 +9,13 @@ Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, co
 |---|---|
 | Catalogue (386 fiches, 1 175 variantes) | Normalisé depuis le fichier Excel (369 fiches, dont 17 scindées croquettes / humide), audité (`docs/audit-donnees.md`) |
 | Photos | 1 104 photos sur 1 111 optimisées ; 57 variantes sans photo chez le fournisseur |
-| Site | Accueil, rayons + filtres, fiches produit, recherche, panier, commande, suivi, compte client, promotions, comparateur, avis vérifiés, alerte de retour en stock, guides, pages d'information |
-| Administration (`/admin/`) | Tableau de bord, commandes, produits et prix, codes promo, clients, avis, e-mails, réglages. Les changements de prix et de disponibilité sont visibles sur la boutique sans reconstruire le site |
-| Base Supabase | **Appliquée au projet AURAVET23** : 13 migrations, référentiels, 386 fiches, 1 175 variantes, fournisseurs, fonction d'envoi d'e-mails. Sécurité (RLS) active sur toutes les tables |
-| E-mails automatiques | Suivi de commande et retour en stock : préparés et testés ; l'envoi attend les identifiants de la boîte de la boutique |
-| Tests | 35 tests en mode démonstration, 14 essais boutique et 15 étapes d'administration sur la vraie base, 153 assertions SQL, 14 modèles d'e-mail : tous au vert |
-| Design | Fichier Figma : design system (couleurs, textes, 15 composants, photothèque), écrans accueil ordinateur et mobile, rayon, fiche produit, commande, comparatif concurrents |
-| Site de test | Construit automatiquement par GitHub à chaque modification ; publication sur GitHub Pages à activer une fois (`docs/mise-en-route.md`) |
+| Site | Accueil (dont « Acheter par besoin »), rayons + filtres, fiches produit, recherche, assistant « Trouver la bonne alimentation », panier (reprise depuis un e-mail ou un autre appareil), commande, suivi, compte client avec vérification de l'adresse, « Commander à nouveau », promotions, comparateur, avis vérifiés, alerte de retour en stock, infolettre à double confirmation, désabonnement en un clic, guides, pages d'information |
+| Administration (`/admin/`) | Tableau de bord, commandes, produits et prix, codes promo, clients, avis, e-mails (scénarios, résultats), campagnes, réglages. Les changements de prix et de disponibilité sont visibles sur la boutique sans reconstruire le site |
+| Base Supabase | **Appliquée au projet AURAVET23** : 15 migrations enregistrées, référentiels, 386 fiches, 1 175 variantes, fournisseurs, fonction d'envoi d'e-mails. Sécurité (RLS) active sur toutes les tables |
+| E-mails automatiques | Vérification de l'adresse, suivi de commande, retour en stock, 7 scénarios d'offres (tous éteints) et campagnes : construits et testés ; l'envoi attend le domaine et les identifiants (`docs/mise-en-route.md`, `docs/strategie-emails.md`) |
+| Tests | 43 parcours client, contrôle de tous les liens et boutons sur 10 appareils (22 contrôles), 224 assertions SQL, 40 vérifications d'e-mails : tous au vert, en local et sur GitHub à chaque modification. 14 essais boutique et 15 étapes d'administration sur la vraie base (avant les ajouts de la session 5) |
+| Design | Fichier Figma : design system (couleurs, textes, 15 composants, photothèque), écrans accueil ordinateur et mobile, rayon, fiche produit, commande, vérification de l'adresse, assistant de choix (mobile et ordinateur), panier, infolettre, désabonnement, comparatif concurrents |
+| Mise à jour | Tout passe par GitHub : contrôle qualité, base Supabase, site de test, puis Hostinger à la demande (`docs/mise-en-route.md`). Secrets à saisir une fois par le propriétaire |
 | Mise en ligne | Aucune. Workflow Hostinger manuel, à lancer après validation. Le site bloque l'indexation tant qu'il n'est pas validé |
 
 **À faire de votre côté : `docs/mise-en-route.md`.**
@@ -36,9 +36,11 @@ Copiez `.env.example` en `.env.local` : le site se branche sur le projet Supabas
 ```bash
 NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build   # build en mode démonstration
 python3 tests/serve.py 4173 &         # sert out/ (ajouter « /aurasite » pour simuler le sous-dossier du site de test)
-npm run test:e2e                      # 35 tests : parcours client complet (démonstration)
-npm run test:sql                      # 153 assertions : schéma, sécurité, commandes, e-mails (PostgreSQL 16 local)
-npm run test:emails                   # 14 modèles d'e-mail (ajouter un dossier pour obtenir les aperçus HTML)
+npm run test:e2e                      # 43 parcours client complets (démonstration)
+npm run test:parcours                 # tous les liens, tous les boutons, 10 appareils, retour arrière (5 minutes)
+npm run test:sql                      # 224 assertions : schéma, sécurité, commandes, e-mails, scénarios (PostgreSQL 16 local)
+npm run test:emails                   # 40 vérifications des modèles d'e-mail (ajouter un dossier pour obtenir les aperçus HTML)
+AURA_SLOW_MS=900 python3 tests/serve.py 4175 &   # même site sur une connexion lente : BASE=http://localhost:4175 npm run test:e2e
 
 npm run build                         # build branché sur la vraie base (.env.local)
 npm run test:supabase                 # 14 essais boutique sur la vraie base (TEST_EMAIL, TEST_PASSWORD)
@@ -58,8 +60,8 @@ src/app/            pages (Next.js App Router, export statique)
 src/components/     interface (en-tête, cartes produit, panier, compte…)
 src/lib/backend/    accès aux données : supabase.ts (réel) / local.ts (démonstration)
 supabase/           migrations, seed, tests SQL, fonction d'envoi d'e-mails
-.github/workflows/   site de test (automatique) et mise en ligne Hostinger (manuelle)
-docs/               audit des données, architecture, base de données, journal
+.github/workflows/   contrôle qualité, base Supabase, site de test (automatiques), mise en ligne Hostinger (à la demande)
+docs/               audit des données, architecture, base de données, mise en route, stratégie e-mails, journal
 tests/              tests de bout en bout
 ```
 

@@ -516,6 +516,12 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   assert((await page.locator("body").innerText()).includes("Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet."), "mention vétérinaire exacte absente");
   await page.getByRole("link", { name: "Voir tout le rayon avec ces filtres" }).click();
   await page.waitForURL(/\/chat\/alimentation\/croquettes\/\?life=chaton/);
+  // Chat stérilisé : les aliments « stérilisé » passent avant ceux qui conviennent simplement à un adulte.
+  await go("/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=oui&type=croquettes");
+  await page.getByRole("heading", { name: /\d+ aliments? pour votre chat/ }).waitFor();
+  const ranked = (await page.locator("#contenu article h3, #contenu article h2").allInnerTexts()).map((n) => cards.find((x) => x.name === n.trim()));
+  const firstOther = ranked.findIndex((c) => c && !c.sterilised), lastSter = ranked.map((c) => !!c?.sterilised).lastIndexOf(true);
+  assert(ranked[0]?.sterilised && (firstOther === -1 || lastSter < firstOther), "les aliments pour chat stérilisé doivent être en tête : " + ranked.slice(0, 4).map((c) => c?.name).join(" / "));
   // Adresse partagée : on retombe directement sur les résultats.
   await go("/trouver-son-alimentation/?animal=chien&age=adulte&taille=mini&type=tout");
   await page.getByRole("heading", { name: /\d+ aliments? pour votre chien/ }).waitFor();
