@@ -100,8 +100,9 @@ await test("Variantes couleur × taille : choix à deux niveaux et photo de la v
   await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();
   const drawer = page.getByRole("dialog", { name: "Votre panier" });
   await drawer.waitFor();
-  assert(/bleu 2\s?cm/i.test(await drawer.innerText()), "la variante Bleu 2 cm doit être dans le panier");
-  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+  // Le détail des lignes arrive avec l'index du catalogue : on attend son affichage, comme un client sur une connexion lente.
+  try { await until(async () => /bleu 2\s?cm/i.test(await drawer.innerText()), "la variante Bleu 2 cm doit être dans le panier", 15000); }
+  finally { await page.evaluate(() => localStorage.removeItem("aura-cart")); }
 });
 
 await test("Recherche par code EAN", async () => {

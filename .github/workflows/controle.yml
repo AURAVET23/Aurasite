@@ -21,6 +21,7 @@ jobs:
   code:
     name: Code, e-mails et base
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,6 +41,7 @@ jobs:
   parcours:
     name: Parcours client dans un navigateur
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,9 +58,12 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ""
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
-      - name: Parcours complet, boutons et appareils
+      - name: Servir le site construit
         run: |
-          python3 tests/serve.py 4173 &
-          sleep 2
-          npm run test:e2e
-          npm run test:parcours
+          python3 tests/serve.py 4173 > serveur.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4173/ && exit 0; sleep 1; done
+          echo "Le serveur de test ne répond pas." && exit 1
+      - name: Parcours d'achat, compte, e-mails (43 scénarios)
+        run: npm run test:e2e
+      - name: Tous les liens, tous les boutons, dix appareils, retour arrière
+        run: npm run test:parcours

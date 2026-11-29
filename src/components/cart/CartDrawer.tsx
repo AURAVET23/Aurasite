@@ -59,7 +59,17 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <ul className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-busy={!totals}>
+              {!totals && lines.map((l) => (
+                <li key={l.sku} className="flex gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)]" aria-hidden>
+                  <span className="h-[4.75rem] w-[4.75rem] shrink-0 animate-pulse rounded-xl bg-navy-100" />
+                  <span className="flex-1 space-y-2 py-1">
+                    <span className="block h-4 w-4/5 animate-pulse rounded bg-navy-100" />
+                    <span className="block h-3 w-2/5 animate-pulse rounded bg-navy-100" />
+                    <span className="block h-7 w-24 animate-pulse rounded bg-navy-100" />
+                  </span>
+                </li>
+              ))}
               {totals?.lines.map((l) => (
                 <li key={l.sku} className="flex gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)]">
                   <Link href={`/p/${l.entry.s}/`} className="shrink-0"><img src={thumb(l.entry.i)} alt="" width={76} height={76} className="h-[4.75rem] w-[4.75rem] rounded-xl object-contain" /></Link>

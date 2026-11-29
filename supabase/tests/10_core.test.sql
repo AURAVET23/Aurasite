@@ -11,6 +11,14 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-00000000000c', 'staff@test.tn', '{"first_name":"Staff","last_name":"S"}');
 insert into public.staff (user_id, role) values ('00000000-0000-4000-8000-00000000000c', 'admin');
 
+-- Les données fournisseurs réelles sont privées : elles ne sont pas dans le dépôt public. Une ligne d'essai
+-- garantit que les contrôles de confidentialité portent toujours sur une table non vide, avec ou sans elles.
+insert into public.suppliers (name) values ('Fournisseur d''essai') on conflict (name) do nothing;
+insert into public.variant_suppliers (variant_id, supplier_id, cost_millimes)
+select (select id from public.product_variants order by sku limit 1), s.id, 1000
+from public.suppliers s where s.name = 'Fournisseur d''essai'
+on conflict (variant_id, supplier_id) do nothing;
+
 -- 1. Seed -------------------------------------------------------------------------------------
 do $$ begin
   perform test.ok((select count(*) from public.products) = 386, '386 produits attendus (369 fiches de la base + 17 fiches scindées croquettes / humide)');
@@ -134,14 +142,16 @@ do $$ declare r jsonb; begin
 end $$;
 
 -- 7. Staff : transitions de statut, historique, notification -------------------------------------------
-do $$ declare oid uuid; begin
+do $$ declare oid uuid; n_sup bigint; begin
   select id into oid from public.orders where user_id = '00000000-0000-4000-8000-00000000000a';
   perform test.login('00000000-0000-4000-8000-00000000000b');
   perform test.expect_error(format('select public.set_order_status(%L, ''confirmed'', null)', oid), '42501');
+  perform test.ok((select count(*) from public.variant_suppliers) = 0 and (select count(*) from public.suppliers) = 0, 'un client connecté ne lit aucun coût ni fournisseur');
   reset role;
+  select count(*) into n_sup from public.variant_suppliers;   -- compté hors règles d'accès
   perform test.login('00000000-0000-4000-8000-00000000000c');
   perform test.ok((select count(*) from public.orders) >= 3, 'le staff voit toutes les commandes');
-  perform test.ok((select count(*) from public.variant_suppliers) = 1175, 'le staff lit les données fournisseurs');
+  perform test.ok(n_sup > 0 and (select count(*) from public.variant_suppliers) = n_sup, 'le staff lit toutes les données fournisseurs');
   perform test.expect_error(format('select public.set_order_status(%L, ''delivered'', null)', oid), 'invalid_transition');
   perform public.set_order_status(oid, 'pending_confirmation', null);
   perform public.set_order_status(oid, 'confirmed', 'Confirmée par téléphone');
