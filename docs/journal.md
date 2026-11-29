@@ -35,3 +35,20 @@
 
 ### Informations à fournir par AURA
 Téléphone, WhatsApp, e-mail, adresse de la clinique ; raison sociale, RNE, matricule fiscal ; tarifs de livraison au-delà de 5 kg ; validation des textes légaux et des guides santé par la clinique ; photos d'animaux ou accord pour en générer.
+
+## 29/11/2026 — Session 2
+
+### Réalisé et vérifié
+- Prix : affichage strictement identique à la base, plus aucun arrondi.
+- Photos : 734 photos de variantes récupérées à la source et contrôlées contre le Drive (1 104 sur 1 111).
+- Regroupement produit / variantes vérifié : 17 fiches croquettes + humide scindées, choix à deux niveaux couleur puis taille sur 9 fiches (voir `audit-donnees.md`).
+- Gamme vétérinaire : confirmation « recommandé par un vétérinaire » obligatoire avant l'ajout au panier.
+- Dépôt GitHub `AURAVET23/aurasite` alimenté. Le dépôt étant public, le fichier Excel, `data/private/` et le seed fournisseurs ne sont pas versionnés.
+- Figma : design system (variables de couleur, styles de texte, composants), page d'accueil 1440 px en calques éditables, comparatif concurrents.
+- Concurrent animalzone.tn étudié (page d'accueil) : livraison offerte dès 99 TND, points de fidélité, favoris, blog, page promotions, application mobile.
+- 30 tests de bout en bout et 85 assertions SQL réussis.
+
+### Reste à faire
+- Supabase : le projet reste inaccessible depuis le connecteur ; rien n'est appliqué à distance.
+- Administration, e-mails et notifications push, pages Figma des autres écrans (rayon, fiche produit, commande, mobile).
+- 4 produits sans aucune photo ; 27 fiches à séparer à la main ; seuil de livraison offerte et barème de fidélité à décider.

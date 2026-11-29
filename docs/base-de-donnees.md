@@ -7,7 +7,8 @@ Fichiers : `supabase/migrations/` (9 fichiers, à appliquer dans l'ordre), `supa
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
 1. toutes les migrations, dans l'ordre des noms ;
 2. `seed/000_reference.sql` (24 gouvernorats, tarif de livraison, réglages) ;
-3. `seed/001_catalogue.sql` (369 produits, 1 175 variantes, images, fournisseurs).
+3. `seed/001_catalogue.sql` (386 fiches, 1 175 variantes, images) ;
+4. `seed/002_fournisseurs.private.sql` (fournisseurs et références : fichier privé, non versionné, généré par `scripts/build_seed.py`).
 
 Les scripts sont idempotents : les relancer ne duplique rien. Ne jamais appliquer `tests/00_supabase_stub.sql` sur Supabase (il simule Supabase pour les tests locaux).
 

@@ -7,11 +7,12 @@ Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, co
 
 | Élément | État |
 |---|---|
-| Catalogue (369 produits, 1 175 variantes) | Normalisé depuis le fichier Excel, audité (`docs/audit-donnees.md`) |
-| Photos | 369 photos principales optimisées ; 741 photos de variantes restent à transférer du Drive |
+| Catalogue (386 fiches, 1 175 variantes) | Normalisé depuis le fichier Excel (369 fiches, dont 17 scindées croquettes / humide), audité (`docs/audit-donnees.md`) |
+| Photos | 1 104 photos sur 1 111 optimisées ; 57 variantes sans photo chez le fournisseur |
 | Site | Accueil, rayons + filtres, fiches produit, recherche, panier, commande, suivi, compte client, guides, pages d'information |
 | Base Supabase | Migrations, sécurité (RLS), fonctions, import : validés en local (85 assertions). **Pas encore appliqués au projet distant** |
-| Tests | 27 tests de bout en bout (Playwright) + tests SQL, tous au vert en local |
+| Tests | 30 tests de bout en bout (Playwright) + 85 assertions SQL, tous au vert en local |
+| Design | Fichier Figma : design system, page d'accueil en calques éditables, comparatif concurrents |
 | Déploiement | Aucun. Le site n'est pas en ligne et bloque l'indexation tant qu'il n'est pas validé |
 
 ## Démarrer
@@ -36,8 +37,8 @@ bash supabase/tests/run_local.sh      # schéma + sécurité + commandes (Postgr
 ## Organisation
 
 ```
-data/source/        fichier Excel d'origine (privé)
-data/private/       données fournisseurs (privé, jamais publié sur le site)
+data/source/        fichier Excel d'origine (privé, non versionné : à déposer à la main)
+data/private/       données fournisseurs (privé, non versionné)
 data/catalog.json   catalogue public normalisé
 scripts/            build_catalog.py, build_images.mjs, build_seed.py
 src/app/            pages (Next.js App Router, export statique)

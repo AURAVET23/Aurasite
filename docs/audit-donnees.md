@@ -37,8 +37,8 @@ Quatre produits n'ont aucune photo ; les autres ont une photo sur au moins une v
 ### 4. Photos en basse résolution (201)
 Moins de 400 px : nettes en vignette, floues en grand format. À remplacer en priorité sur les produits mis en avant.
 
-### 5. Prix avec artefacts d'arrondi (465)
-Des prix comme 119,999 ou 800,001 DT viennent de la conversion HT/TTC du fournisseur. Le site affiche le prix arrondi aux 5 millimes les plus proches (écart maximal : 0,002 DT) et conserve le prix source dans la base. **À valider** : c'est un choix d'affichage, pas une modification tarifaire.
+### 5. Prix
+Le site affiche exactement le prix de la base, sans arrondi (par exemple 119,999 DT). 415 prix se terminent par ,999 ou ,001 : ils viennent de la conversion HT/TTC du fournisseur. Les corriger relève d'AURA, dans le fichier Excel.
 
 ### 6. Libellés de variantes à nettoyer
 Certains libellés reprennent des fautes du fournisseur (« Ajsutable », « Ajuistable », « 71-965cm »). Ils sont affichés tels quels pour l'instant.
@@ -58,6 +58,13 @@ Comportement & anti-stress (`sante/comportement-et-anti-stress`), Santé & compl
 - Âge (chaton, chiot, adulte, senior) : 73 produits ; chat stérilisé : 6.
 - Poids logistique inconnu pour 820 variantes : pour ces articles, les frais de livraison sont « à confirmer » au lieu d'être devinés.
 
+## Regroupement produit / variantes (cahier des charges §7)
+
+- **17 fiches scindées automatiquement** : elles mêlaient croquettes et aliment humide (formulations différentes). Chaque fiche d'origine garde son identifiant et son adresse pour les croquettes ; une fiche « Pâtée » ou « Mousse » est créée (identifiant suffixé `H`). Les SKU des variantes ne changent pas. Liste : `data/audit.json`, clé `fiche_scindee_sec_humide`. Le catalogue passe de 369 à 386 fiches.
+- **9 fiches à deux axes** (couleur × taille ou modèle) : le site propose des pastilles de couleur puis les tailles, et la photo suit la couleur.
+- **27 fiches regroupent des articles de nature différente** (option « Produit », « Assortiment », « Outil »…), par exemple un collier et des mousquetons, un râteau et un rouleau adhésif. Elles sont laissées telles quelles : les séparer demande de réécrire noms et descriptions, ce qui revient à AURA. À traiter en priorité : AURA-0300, AURA-0206, AURA-0214, AURA-0060, AURA-0301, AURA-0018, AURA-0020, AURA-0034.
+- **1 paire proche non fusionnée** : AURA-0258 et AURA-0259 (Miglior Cane 405 g et 1,25 kg) n'ont pas les mêmes recettes ; deux fiches restent justifiées.
+
 ## État des photos dans le projet
 
-369 photos principales (une par produit) sont téléchargées, vérifiées à l'octet près et converties en WebP (13 Mo). Il reste 741 photos de variantes à transférer depuis le Drive.
+1 104 photos sur 1 111 sont récupérées, vérifiées à l'octet près et converties en WebP. Les 7 restantes sont des visuels Virbac présents dans le Drive mais pas chez le fournisseur principal. 57 variantes n'ont de photo nulle part : le fournisseur ne renvoie qu'une image vide pour 45 d'entre elles et aucune adresse pour 12. Seuls 4 produits restent sans aucune photo (8in1 Delights Sticks, Royal Canin Savour Exigent, Virbac Ostopet, Virbac Nutrich) ; les autres variantes affichent la photo d'une variante voisine.
