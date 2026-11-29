@@ -16,3 +16,6 @@ test-results/
 data/source/
 data/private/
 supabase/seed/*.private.sql
+
+# Fichiers de travail de l'outil Supabase
+supabase/.temp/

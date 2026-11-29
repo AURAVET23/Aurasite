@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, ClipboardList, ExternalLink, LayoutDashboard, LogOut, MessageSquareText, Package, Settings, Users, Mail } from "lucide-react";
+import { BadgePercent, ClipboardList, ExternalLink, LayoutDashboard, LogOut, MessageSquareText, Package, Settings, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
 import { admin } from "@/lib/admin";
@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/clients/", label: "Clients", icon: Users },
   { href: "/admin/avis/", label: "Avis", icon: MessageSquareText },
   { href: "/admin/emails/", label: "E-mails", icon: Mail },
+  { href: "/admin/campagnes/", label: "Campagnes", icon: Megaphone },
   { href: "/admin/reglages/", label: "Réglages", icon: Settings },
 ];
 

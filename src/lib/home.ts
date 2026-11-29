@@ -49,7 +49,20 @@ export function homeData() {
     return { path, label, count: getCategory(path)?.count ?? 0, image: first?.image ?? null };
   }).filter((c) => c.count > 0);
 
+  // « Acheter par besoin » : entrées vers les rayons d'alimentation déjà filtrés. Un besoin n'apparaît
+  // que si au moins trois fiches du catalogue y répondent explicitement.
+  const food = (species: "chat" | "chien") => products.filter((p) => !p.isVet && p.category.startsWith(`${species}/alimentation/`));
+  const needs = ([
+    ["Chaton", "/chat/alimentation/?life=chaton", food("chat").filter((p) => p.attrs.lifeStage.includes("chaton"))],
+    ["Chat stérilisé", "/chat/alimentation/?flags=sterilise", food("chat").filter((p) => p.attrs.sterilised)],
+    ["Chiot", "/chien/alimentation/?life=chiot", food("chien").filter((p) => p.attrs.lifeStage.includes("chiot"))],
+    ["Petit chien", "/chien/alimentation/?size=mini", food("chien").filter((p) => p.attrs.dogSize.includes("mini"))],
+    ["Grand chien", "/chien/alimentation/?size=maxi", food("chien").filter((p) => p.attrs.dogSize.includes("maxi"))],
+    ["Chien senior", "/chien/alimentation/?life=senior", food("chien").filter((p) => p.attrs.lifeStage.includes("senior"))],
+    ["Chat senior", "/chat/alimentation/?life=senior", food("chat").filter((p) => p.attrs.lifeStage.includes("senior"))],
+  ] as [string, string, Product[]][]).filter(([, , list]) => list.length >= 3).map(([label, href, list]) => ({ label, href, count: list.length }));
+
   const selection = diversify(cards(withPhoto(products.filter((p) => !p.isVet))), 10, 1);
   const topBrands = brands.filter((b) => !b.generic).slice(0, 12);
-  return { cat, dog, vet, hero, popular, selection, topBrands, total: products.length, toCard };
+  return { cat, dog, vet, hero, popular, needs, selection, topBrands, total: products.length, toCard };
 }

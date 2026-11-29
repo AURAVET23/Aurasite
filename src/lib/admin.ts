@@ -100,11 +100,27 @@ export const admin = {
   },
   /** Dépose un e-mail d'essai à l'adresse de l'équipe ; renvoie cette adresse. */
   async sendTestEmail(): Promise<string> { return ok(await db().rpc("send_test_email")) as string; },
+  async campaigns(): Promise<Campaign[]> {
+    return ok(await db().from("email_campaigns").select("id,subject,preheader,intro,include_promotions,product_refs,audience,cta_label,cta_path,status,recipients,sent_at,created_at").order("created_at", { ascending: false }).limit(50)) as Campaign[];
+  },
+  async saveCampaign(c: CampaignDraft & { id?: string }): Promise<string> {
+    const row = { subject: c.subject.trim(), preheader: c.preheader.trim() || null, intro: c.intro.trim(), include_promotions: c.include_promotions, product_refs: c.product_refs, audience: c.audience, cta_label: c.cta_label.trim() || null, cta_path: c.cta_path || null };
+    const rows = ok(c.id ? await db().from("email_campaigns").update(row).eq("id", c.id).select("id") : await db().from("email_campaigns").insert(row).select("id")) as { id: string }[];
+    if (!rows.length) throw new Error("Cette campagne a déjà été envoyée : elle ne peut plus être modifiée.");
+    return rows[0].id;
+  },
+  async deleteCampaign(id: string) { ok(await db().from("email_campaigns").delete().eq("id", id).select("id")); },
+  /** Nombre de personnes ayant donné leur accord, pour le public choisi. */
+  async campaignAudience(audience: Campaign["audience"]): Promise<number> { return ok(await db().rpc("campaign_audience_count", { p_audience: audience })) as number; },
+  async sendCampaignTest(id: string): Promise<string> { return ok(await db().rpc("send_campaign_test", { p_id: id })) as string; },
+  async sendCampaign(id: string): Promise<number> { return ok(await db().rpc("send_campaign", { p_id: id })) as number; },
   async stockAlerts(): Promise<StockAlert[]> {
     return ok(await db().from("stock_alerts").select("id,email,phone,user_id,created_at,notified_at,product_variants(sku,label,products(name))").is("notified_at", null).order("created_at", { ascending: false }).limit(100)) as unknown as StockAlert[];
   },
 };
 
+export interface CampaignDraft { subject: string; preheader: string; intro: string; include_promotions: boolean; product_refs: string[]; audience: "all" | "chat" | "chien"; cta_label: string; cta_path: string }
+export interface Campaign { id: string; subject: string; preheader: string | null; intro: string; include_promotions: boolean; product_refs: string[]; audience: "all" | "chat" | "chien"; cta_label: string | null; cta_path: string | null; status: "draft" | "sent"; recipients: number | null; sent_at: string | null; created_at: string }
 export type EmailStatus = "pending" | "sending" | "sent" | "failed" | "skipped" | "expired";
 export interface OutboxEmail { id: string; kind: string; to_email: string; subject: string; status: EmailStatus; last_error: string | null; created_at: string; sent_at: string | null }
 

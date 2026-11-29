@@ -11,6 +11,8 @@ interface CartState {
   setQty: (sku: string, qty: number) => void;
   remove: (sku: string) => void;
   clear: () => void;
+  /** Reprend des articles (lien d'un e-mail, « commander à nouveau », panier d'un autre appareil) sans jamais doubler les quantités. */
+  restore: (lines: CartLine[]) => void;
   setOpen: (open: boolean) => void;
 }
 export const MAX_QTY = 20;
@@ -33,6 +35,17 @@ export const useCart = create<CartState>()(
         set((s) => ({ lines: qty <= 0 ? s.lines.filter((l) => l.sku !== sku) : s.lines.map((l) => (l.sku === sku ? { ...l, qty: Math.min(MAX_QTY, qty) } : l)) })),
       remove: (sku) => set((s) => ({ lines: s.lines.filter((l) => l.sku !== sku) })),
       clear: () => set({ lines: [], lastAdded: null }),
+      restore: (incoming) =>
+        set((s) => {
+          const lines = [...s.lines];
+          for (const n of incoming) {
+            const qty = Math.min(MAX_QTY, Math.max(1, Math.floor(n.qty)));
+            const i = lines.findIndex((l) => l.sku === n.sku);
+            if (i >= 0) lines[i] = { ...lines[i], qty: Math.max(lines[i].qty, qty) };
+            else lines.push({ sku: n.sku, qty });
+          }
+          return { lines };
+        }),
       setOpen: (open) => set({ open }),
     }),
     { name: "aura-cart", partialize: (s) => ({ lines: s.lines }) },

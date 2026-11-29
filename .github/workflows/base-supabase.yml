@@ -1,0 +1,82 @@
+# GitHub -> Supabase : applique les nouvelles migrations et redéploie les fonctions Edge.
+# Se lance tout seul quand le dossier supabase/ change sur main, ou à la main (onglet Actions).
+#
+# À saisir une fois dans GitHub (Settings > Secrets and variables > Actions > Secrets) :
+#   SUPABASE_ACCESS_TOKEN   jeton personnel : supabase.com > Account > Access Tokens
+#   SUPABASE_DB_PASSWORD    mot de passe de la base : Supabase > Project Settings > Database
+# Sans ces deux secrets, le workflow s'arrête proprement avec un rappel (rien n'est modifié).
+#
+# Les fichiers de supabase/seed/ (catalogue) ne sont jamais rejoués automatiquement :
+# ils écraseraient les prix modifiés dans l'administration.
+name: Base Supabase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      obligatoire:
+        description: "Échouer si les secrets manquent (utilisé avant une mise en ligne)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: base-supabase
+  cancel-in-progress: false
+
+env:
+  SUPABASE_PROJECT_REF: kejuzvithfgkvuhxguon
+  SUPABASE_CLI: supabase@3.4.0
+
+jobs:
+  appliquer:
+    name: Migrations et fonctions
+    runs-on: ubuntu-24.04
+    steps:
+      - id: secrets
+        name: Les accès Supabase sont-ils renseignés ?
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          OBLIGATOIRE: ${{ inputs.obligatoire }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$PASSWORD" ]; then
+            echo "pret=true" >> "$GITHUB_OUTPUT"
+          elif [ "$OBLIGATOIRE" = "true" ]; then
+            echo "::error title=Accès Supabase manquants::Ajoutez les secrets SUPABASE_ACCESS_TOKEN et SUPABASE_DB_PASSWORD (Settings > Secrets and variables > Actions)."
+            exit 1
+          else
+            echo "pret=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Base non mise à jour::Ajoutez les secrets SUPABASE_ACCESS_TOKEN et SUPABASE_DB_PASSWORD pour que GitHub mette à jour Supabase."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.pret == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.pret == 'true'
+        with:
+          node-version: 22
+      - name: Migrations à appliquer (aperçu)
+        if: steps.secrets.outputs.pret == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: npx -y "$SUPABASE_CLI" db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --include-all --skip-vault --dry-run
+      - name: Appliquer les migrations
+        if: steps.secrets.outputs.pret == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: npx -y "$SUPABASE_CLI" db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --include-all --skip-vault --yes
+      - name: Déployer les fonctions Edge
+        if: steps.secrets.outputs.pret == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: npx -y "$SUPABASE_CLI" functions deploy --remote="$SUPABASE_PROJECT_REF" --no-verify-jwt --use-api --yes

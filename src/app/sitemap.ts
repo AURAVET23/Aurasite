@@ -14,6 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...brands.filter((b) => !b.generic).map((b) => u(`/marques/${b.slug}/`, 0.6)),
     ...products.map((p) => u(`/p/${p.slug}/`, 0.7)),
     ...guides.map((g) => u(`/guides/${g.slug}/`, 0.5, "monthly")),
-    ...["/livraison/", "/retrait-hammamet/", "/retours/", "/faq/", "/a-propos/", "/contact/", "/cgv/", "/confidentialite/", "/mentions-legales/"].map((p) => u(p, 0.3, "monthly")),
+    ...["/livraison/", "/retrait-hammamet/", "/retours/", "/faq/", "/a-propos/", "/contact/", "/infolettre/", "/trouver-son-alimentation/", "/cgv/", "/confidentialite/", "/mentions-legales/"].map((p) => u(p, 0.3, "monthly")),
   ];
 }

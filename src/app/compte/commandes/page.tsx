@@ -1,15 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RotateCcw } from "lucide-react";
 import { backend, type Order } from "@/lib/backend";
-import { useCart } from "@/store/cart";
 import { OrderCard } from "@/components/account/OrderCard";
 import { ReviewPrompt } from "@/components/account/ReviewPrompt";
+import { ReorderButton } from "@/components/account/ReorderButton";
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
-  const add = useCart((s) => s.add);
   const load = () => backend.myOrders().then(setOrders).catch(() => setOrders([]));
   useEffect(() => { load(); }, []);
   return (
@@ -26,7 +24,7 @@ export default function OrdersPage() {
             <li key={o.number}>
               <OrderCard order={o} />
               <ReviewPrompt order={o} onDone={load} />
-              <button type="button" className="btn btn-outline btn-sm mt-3" onClick={() => o.lines.forEach((l) => add(l.sku, l.qty))}><RotateCcw size={15} aria-hidden /> Commander à nouveau</button>
+              <div className="mt-3"><ReorderButton order={o} /></div>
             </li>
           ))}
         </ul>

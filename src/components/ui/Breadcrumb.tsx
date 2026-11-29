@@ -18,7 +18,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
         {all.map((c, i) => (
           <li key={i} className="flex items-center gap-1.5">
             {i > 0 && <ChevronRight size={13} aria-hidden className="text-navy-300" />}
-            {c.href && i < all.length - 1 ? <Link href={c.href} className="hover:text-navy-900 hover:underline">{c.name}</Link> : <span aria-current="page" className="font-semibold text-navy-900">{c.name}</span>}
+            {c.href && i < all.length - 1 ? <Link href={c.href} className="inline-flex min-h-6 items-center hover:text-navy-900 hover:underline">{c.name}</Link> : <span aria-current="page" className="font-semibold text-navy-900">{c.name}</span>}
           </li>
         ))}
       </ol>

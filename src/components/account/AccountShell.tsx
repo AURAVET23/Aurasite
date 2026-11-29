@@ -25,7 +25,12 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const [unread, setUnread] = useState(0);
   const leaving = useRef(false);
 
-  useEffect(() => { if (!loading && !account && !leaving.current) router.replace(`/connexion/?retour=${encodeURIComponent(pathname)}`); }, [loading, account, pathname, router]);
+  useEffect(() => {
+    if (loading || account || leaving.current) return;
+    // Retour d'un lien de confirmation refusé par le service (expiré, déjà utilisé) : on l'explique au lieu d'un simple renvoi.
+    const expired = /error_code=|error=access_denied/.test(window.location.hash);
+    router.replace(expired ? "/connexion/?mode=lien-expire" : `/connexion/?retour=${encodeURIComponent(pathname)}`);
+  }, [loading, account, pathname, router]);
   useEffect(() => { if (account) backend.notices().then((n) => setUnread(n.filter((x) => !x.readAt).length)).catch(() => {}); }, [account, pathname]);
 
   if (loading || !account) return <div className="container-page py-10"><div className="h-96 animate-pulse rounded-[var(--radius-tile)] bg-white" aria-busy="true" aria-label="Chargement du compte" /></div>;

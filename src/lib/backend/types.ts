@@ -80,6 +80,10 @@ export interface Backend {
   currentAccount(): Promise<Account | null>;
   onAuthChange(cb: () => void): () => void;
   signUp(input: { email: string; password: string; firstName: string; lastName: string; phone: string; marketing: boolean }): Promise<{ needsEmailConfirmation: boolean }>;
+  /** Confirme l'adresse avec le code reçu par e-mail, puis connecte le client. */
+  verifyEmail(email: string, code: string): Promise<void>;
+  /** Renvoie l'e-mail de confirmation (nouveau code). */
+  resendVerification(email: string): Promise<void>;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   resetPassword(email: string): Promise<void>;
@@ -104,6 +108,14 @@ export interface Backend {
   deleteAddress(id: string): Promise<void>;
   notices(): Promise<Notice[]>;
   markNoticesRead(): Promise<void>;
+  // conseils et offres par e-mail : inscription (confirmée par un clic dans un e-mail), désabonnement en un clic
+  subscribeNewsletter(email: string, source: string): Promise<void>;
+  confirmNewsletter(token: string): Promise<string>;
+  unsubscribe(token: string): Promise<string>;
+  resubscribe(token: string): Promise<string>;
+  // panier du client connecté : il le retrouve sur ses autres appareils
+  loadCart(): Promise<{ sku: string; qty: number }[]>;
+  saveCart(lines: { sku: string; qty: number }[]): Promise<void>;
   syncFavorites(local: string[]): Promise<string[]>;
   setFavorite(productId: string, on: boolean): Promise<void>;
 }

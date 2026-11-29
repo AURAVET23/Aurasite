@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { getSupabase } from "./supabase";
 import { AVAILABILITY, type Availability } from "./availability";
+import { shipping } from "./config";
 
 export interface LiveVariant { p: number; c: number | null; a: Availability; ref: string }
 export interface LiveProduct { min: number; max: number; compareAt: number | null; discount: number; orderable: boolean }
@@ -52,4 +53,14 @@ export function useLive(): Live | null {
     return () => { alive = false; };
   }, []);
   return live;
+}
+
+/** Seuil de livraison offerte réglé dans l'administration (millimes), ou null s'il n'y en a pas. */
+let thresholdPromise: Promise<number | null> | null = null;
+export function loadFreeShippingThreshold(): Promise<number | null> {
+  const sb = getSupabase();
+  if (!sb) return Promise.resolve(shipping.freeThresholdMillimes);
+  return (thresholdPromise ??= Promise.resolve(sb.from("settings").select("value").eq("key", "shipping.free_threshold_millimes").maybeSingle())
+    .then(({ data }) => (typeof data?.value === "number" && data.value > 0 ? data.value : null))
+    .catch(() => { thresholdPromise = null; return null; }));
 }

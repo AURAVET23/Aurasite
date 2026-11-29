@@ -27,6 +27,7 @@ export function Checkout() {
   const [method, setMethod] = useState<DeliveryMethod>("delivery");
   const [f, setF] = useState(blank);
   const [terms, setTerms] = useState(false);
+  const [offers, setOffers] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
@@ -79,6 +80,8 @@ export function Checkout() {
       const order = await backend.placeOrder({ ...f, promoCode: promoApplied, deliveryMethod: method, items: lines.map((l) => ({ sku: l.sku, qty: l.qty })) });
       sessionStorage.setItem("aura-last-order", JSON.stringify(order));
       track("purchase", { transaction_id: order.number, value: order.total / 1000, currency: "TND", shipping: (order.shipping ?? 0) / 1000, payment_type: "cod", items: order.lines.map((l) => ({ item_id: l.sku, item_name: l.name, quantity: l.qty, price: l.unitPrice / 1000 })) });
+      // Accord donné à la commande : l'inscription est confirmée par un clic dans un e-mail avant tout envoi.
+      if (offers && f.email.trim()) backend.subscribeNewsletter(f.email, "commande").catch(() => {});
       clear();
       router.push(`/commande/confirmation/?n=${encodeURIComponent(order.number)}`);
     } catch (err) {
@@ -215,7 +218,7 @@ export function Checkout() {
                     : null}
                 </div>
               ) : (
-                <button type="button" className="text-sm font-semibold text-coral-700 underline underline-offset-2" onClick={() => setPromoOpen(true)}>J'ai un code promo</button>
+                <button type="button" className="inline-flex min-h-6 items-center text-sm font-semibold text-coral-700 underline underline-offset-2" onClick={() => setPromoOpen(true)}>J'ai un code promo</button>
               )}
             </div>
 
@@ -249,12 +252,18 @@ export function Checkout() {
               <span>J'accepte les <Link href="/cgv/" target="_blank" className="font-semibold underline underline-offset-2">conditions générales de vente</Link> et la <Link href="/confidentialite/" target="_blank" className="font-semibold underline underline-offset-2">politique de confidentialité</Link>.</span>
             </label>
             {err("terms")}
+            {f.email.trim() && !account?.marketingEmail && (
+              <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm text-navy-700">
+                <input type="checkbox" id="f-offers" checked={offers} onChange={(e) => setOffers(e.target.checked)} className="mt-0.5 h-[1.125rem] w-[1.125rem] shrink-0 accent-navy-900" />
+                <span>Je souhaite recevoir les conseils et les offres d'AURA PET SHOP par e-mail <span className="text-navy-500">(facultatif, désinscription en un clic)</span>.</span>
+              </label>
+            )}
             {errors.form && <p className="mt-3 rounded-xl bg-coral-50 p-3 text-sm font-medium text-coral-800" role="alert">{errors.form}</p>}
 
             <button type="submit" disabled={busy || quoting} className="btn btn-primary btn-lg btn-block mt-5">{busy ? "Enregistrement…" : "Confirmer ma commande"}</button>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-navy-500"><Lock size={13} aria-hidden /> Vos coordonnées servent uniquement à traiter la commande.</p>
           </div>
-          <Link href="/panier/" className="mt-3 block text-center text-sm font-semibold text-navy-700 underline underline-offset-2">Modifier mon panier</Link>
+          <Link href="/panier/" className="mt-3 block min-h-6 text-center text-sm font-semibold leading-6 text-navy-700 underline underline-offset-2">Modifier mon panier</Link>
         </aside>
       </form>
     </div>

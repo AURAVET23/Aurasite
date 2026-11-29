@@ -1,0 +1,10 @@
+# Projet Supabase d'AURA PET SHOP (identifiant public, visible dans l'adresse de l'API).
+project_id = "kejuzvithfgkvuhxguon"
+
+# Les fonctions vérifient elles-mêmes qui les appelle (clé du projet ou signature de Supabase Auth) :
+# la vérification de jeton intégrée ne comprend pas les nouvelles clés « publishable ».
+[functions.send-emails]
+verify_jwt = false
+
+[functions.auth-email]
+verify_jwt = false

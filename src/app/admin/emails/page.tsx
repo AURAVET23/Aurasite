@@ -7,7 +7,20 @@ const KIND: Record<string, string> = {
   order_received: "Commande reçue", order_confirmed: "Commande confirmée", order_awaiting_supplier: "Réapprovisionnement",
   order_ready: "Prête à retirer", order_shipped: "Expédiée", order_delivered: "Livrée / retirée", order_cancelled: "Annulée",
   staff_new_order: "Nouvelle commande (équipe)", back_in_stock: "Retour en stock", test: "Essai",
+  auth_signup: "Confirmation d'adresse", auth_recovery: "Mot de passe oublié", auth_email_change: "Changement d'adresse", auth_other: "Connexion",
+  newsletter_confirm: "Confirmation d'infolettre", review_request: "Demande d'avis", welcome: "Bienvenue", cart_reminder: "Panier laissé de côté",
+  reorder_reminder: "Rappel de réassort", price_drop: "Baisse de prix", winback: "Retour après absence", pet_birthday: "Anniversaire", campaign: "Campagne",
 };
+/** Scénarios automatiques : tous éteints au départ, chacun s'allume ici. */
+const SCENARIOS: { key: string; title: string; when: string; delay?: [string, string, number]; promo?: string }[] = [
+  { key: "welcome", title: "Bienvenue", when: "Dès qu'une personne accepte de recevoir vos e-mails (compte créé ou infolettre confirmée).", promo: "emails.welcome_promo_code" },
+  { key: "cart_reminder", title: "Panier laissé de côté", when: "Après le dernier ajout au panier, si la commande n'est pas passée. Clients connectés.", delay: ["emails.cart_reminder_hours", "heures", 4] },
+  { key: "reorder_reminder", title: "Rappel de réassort", when: "Après la livraison d'aliments ou de friandises, sauf nouvelle commande entre-temps.", delay: ["emails.reorder_days", "jours", 25] },
+  { key: "review_request", title: "Demande d'avis", when: "Après la livraison. Une seule fois par commande, aux clients ayant un compte.", delay: ["emails.review_request_days", "jours", 5] },
+  { key: "price_drop", title: "Baisse de prix sur un favori", when: "Quand le prix d'un produit mis en favori baisse d'au moins 5 %." },
+  { key: "winback", title: "Retour après une absence", when: "Après la dernière commande. Reprend les promotions en cours, s'il y en a.", delay: ["emails.winback_days", "jours", 90] },
+  { key: "pet_birthday", title: "Anniversaire de l'animal", when: "Le jour de l'anniversaire enregistré dans le compte.", promo: "emails.birthday_promo_code" },
+];
 const STATUS: Record<EmailStatus, [string, string]> = {
   pending: ["En attente", "badge-wait"], sending: ["Envoi en cours", "badge-wait"], sent: ["Envoyé", "badge-ok"],
   failed: ["Échec", "badge-soft"], skipped: ["Non envoyé", "badge-mute"], expired: ["Expiré", "badge-mute"],
@@ -22,11 +35,14 @@ export default function AdminEmails() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
+  const [settings, setSettings] = useState<Record<string, unknown>>({});
+  const [codes, setCodes] = useState<string[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadList = () => admin.emails().then(setList).catch((e) => setError(e.message));
   useEffect(() => {
-    admin.settings().then((s) => { setStaffEmail((s["notifications.staff_email"] as string | null) ?? ""); setSiteUrl((s["site.url"] as string | null) ?? ""); }).catch((e) => setError(e.message));
+    admin.promoCodes().then((list) => setCodes(list.filter((c) => c.is_active).map((c) => c.code))).catch(() => {});
+    admin.settings().then((s) => { setSettings(s); setStaffEmail((s["notifications.staff_email"] as string | null) ?? ""); setSiteUrl((s["site.url"] as string | null) ?? ""); }).catch((e) => setError(e.message));
     loadList();
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, []);
@@ -61,6 +77,10 @@ export default function AdminEmails() {
         else done("E-mail d'essai en cours d'envoi : rechargez la liste dans un instant.");
       }, 6000);
     } catch (er) { setTesting(false); fail(er); }
+  }
+
+  async function setScenario(key: string, value: unknown, message: string) {
+    try { await admin.setSetting(key, value); setSettings((s) => ({ ...s, [key]: value })); done(message); } catch (er) { fail(er); }
   }
 
   const lastSent = list?.find((r) => r.status === "sent");
@@ -117,6 +137,39 @@ export default function AdminEmails() {
             <button type="submit" className="btn btn-navy">Enregistrer</button>
           </div>
         </form>
+      </section>
+
+      <section className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="e-scenarios">
+        <h2 id="e-scenarios" className="font-display text-lg font-extrabold">Scénarios automatiques</h2>
+        <p className="mt-1 max-w-3xl text-sm text-navy-600">Chaque scénario est éteint tant que vous ne l'allumez pas. Les e-mails d'offres ne partent qu'aux personnes qui ont donné leur accord, entre 9 h et 20 h, au plus un tous les trois jours par personne, avec un lien de désabonnement. Ils passent par la boîte de la boutique (SMTP) : Cloudflare n'accepte que les e-mails de suivi.</p>
+        <ul className="mt-4 divide-y divide-line">
+          {SCENARIOS.map((sc) => {
+            const on = settings[`emails.scenario.${sc.key}`] === true;
+            return (
+              <li key={sc.key} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
+                <label className="flex min-w-0 flex-1 basis-72 cursor-pointer items-start gap-3">
+                  <input type="checkbox" role="switch" aria-checked={on} checked={on} onChange={(e) => setScenario(`emails.scenario.${sc.key}`, e.target.checked, e.target.checked ? `Scénario « ${sc.title} » allumé.` : `Scénario « ${sc.title} » éteint.`)} className="mt-1 h-5 w-5 shrink-0 accent-navy-900" aria-label={`Scénario ${sc.title}`} />
+                  <span><span className="font-display font-bold">{sc.title}</span><span className="mt-0.5 block text-sm text-navy-600">{sc.when}</span></span>
+                </label>
+                {sc.delay && (
+                  <label className="flex items-center gap-2 text-sm text-navy-700">Délai
+                    <input type="number" min={1} max={365} className="field !min-h-9 w-20 !py-1" aria-label={`Délai du scénario ${sc.title}, en ${sc.delay[1]}`} defaultValue={typeof settings[sc.delay[0]] === "number" ? (settings[sc.delay[0]] as number) : sc.delay[2]} key={String(settings[sc.delay[0]])}
+                      onBlur={(e) => { const v = Number(e.target.value); if (!Number.isInteger(v) || v < 1 || v > 365) return fail(new Error("Délai : saisissez un nombre entier entre 1 et 365.")); if (v !== settings[sc.delay![0]]) setScenario(sc.delay![0], v, `Délai enregistré : ${v} ${sc.delay![1]}.`); }} />
+                    {sc.delay[1]}
+                  </label>
+                )}
+                {sc.promo && (
+                  <label className="flex items-center gap-2 text-sm text-navy-700">Code offert
+                    <select className="field !min-h-9 !py-1" aria-label={`Code promo du scénario ${sc.title}`} value={typeof settings[sc.promo] === "string" ? (settings[sc.promo] as string) : ""} onChange={(e) => setScenario(sc.promo!, e.target.value || null, e.target.value ? `Le code ${e.target.value} sera offert.` : "Aucun code offert.")}>
+                      <option value="">Aucun</option>
+                      {codes.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </label>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="mt-6 rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]" aria-labelledby="e-liste">

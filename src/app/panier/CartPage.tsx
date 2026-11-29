@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Banknote, MapPin, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { Banknote, Check, MapPin, MessageCircle, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { useHydrated, useVariants } from "@/lib/hooks";
 import { computeCart } from "@/lib/cart-math";
@@ -11,14 +11,31 @@ import { formatPrice, formatWeight } from "@/lib/format";
 import { COMPLEMENTS } from "@/lib/complements";
 import { allCards, type SearchDoc } from "@/lib/search";
 import { track } from "@/lib/analytics";
+import { loadFreeShippingThreshold } from "@/lib/live";
+import { whatsappLink } from "@/lib/config";
 import { Price } from "@/components/ui/Price";
 import { QtyStepper, thumb } from "@/components/cart/CartDrawer";
 import { ProductRow } from "@/components/product/ProductRow";
 
 export function CartPage() {
   const hydrated = useHydrated();
-  const { lines, setQty, remove } = useCart();
+  const { lines, setQty, remove, restore } = useCart();
   const index = useVariants(hydrated);
+  const [restored, setRestored] = useState<number | null>(null);
+  const [threshold, setThreshold] = useState<number | null>(null);
+  useEffect(() => { loadFreeShippingThreshold().then(setThreshold); }, []);
+  // Lien « Reprendre mon panier » ou « Recommander » reçu par e-mail : /panier/?reprendre=SKU:2,SKU:1
+  useEffect(() => {
+    if (!hydrated || !index) return;
+    const q = new URLSearchParams(window.location.search), raw = q.get("reprendre");
+    if (!raw) return;
+    const wanted = raw.split(",").map((part) => { const [sku, n] = part.split(":"); return { sku: (sku ?? "").trim(), qty: Number(n) }; })
+      .filter((l) => l.sku in index && !index[l.sku].off && Number.isInteger(l.qty) && l.qty > 0).slice(0, 30);
+    if (wanted.length) restore(wanted);
+    setRestored(wanted.length);
+    q.delete("reprendre");
+    window.history.replaceState(null, "", window.location.pathname + (q.toString() ? `?${q}` : ""));
+  }, [hydrated, index, restore]);
   const [cardsData, setCardsData] = useState<SearchDoc[]>([]);
   useEffect(() => { allCards().then(setCardsData); }, []);
   const totals = index ? computeCart(lines, index) : null;
@@ -44,6 +61,7 @@ export function CartPage() {
   if (totals.lines.length === 0)
     return (
       <div className="container-page py-14">
+        {restored === 0 && <p className="mx-auto mb-5 max-w-lg rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">Les articles de ce lien ne sont plus disponibles. Retrouvez des produits équivalents dans les rayons.</p>}
         <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-[var(--radius-tile)] bg-white p-10 text-center shadow-[var(--shadow-card)]">
           <span className="grid h-20 w-20 place-items-center rounded-full bg-peach text-coral-700"><ShoppingBag size={34} aria-hidden /></span>
           <h1 className="text-2xl font-extrabold">Votre panier est vide</h1>
@@ -56,6 +74,7 @@ export function CartPage() {
   return (
     <div className="container-page pb-8 pt-8">
       <h1 className="text-3xl font-extrabold">Mon panier <span className="text-lg font-semibold text-navy-500">({totals.count} article{totals.count > 1 ? "s" : ""})</span></h1>
+      {restored != null && restored > 0 && <p className="mt-4 flex items-center gap-2 rounded-xl bg-leaf-50 p-3 text-sm font-semibold text-leaf-600" role="status"><Check size={18} aria-hidden /> Vos articles sont dans le panier. Vérifiez les quantités avant de commander.</p>}
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_23rem]">
         <ul className="space-y-3">
           {totals.lines.map((l) => (
@@ -63,7 +82,7 @@ export function CartPage() {
               <Link href={`/p/${l.entry.s}/`} className="shrink-0"><img src={thumb(l.entry.i)} alt="" width={104} height={104} className="h-20 w-20 rounded-xl object-contain sm:h-[6.5rem] sm:w-[6.5rem]" /></Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 {l.entry.b && <p className="text-xs font-semibold text-navy-500">{l.entry.b}</p>}
-                <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 font-medium leading-snug hover:underline">{l.entry.n}</Link>
+                <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 min-h-6 font-medium leading-snug hover:underline">{l.entry.n}</Link>
                 {l.entry.l !== "Format unique" && <p className="mt-0.5 text-sm text-navy-600">{l.entry.l}</p>}
                 {l.entry.v && <p className="mt-1 text-xs font-semibold text-navy-700">Gamme vétérinaire : la clinique valide la commande.</p>}
                 {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
@@ -85,6 +104,15 @@ export function CartPage() {
         <aside className="lg:sticky lg:top-44 lg:self-start" aria-label="Récapitulatif">
           <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
             <h2 className="font-display text-lg font-extrabold">Récapitulatif</h2>
+            {threshold != null && (() => {
+              const sub = quote?.subtotal ?? totals.subtotal, left = threshold - sub;
+              return (
+                <div className="mt-4 rounded-xl bg-sand p-3" role="status">
+                  <p className="text-sm font-semibold text-navy-900">{left > 0 ? <>Plus que {formatPrice(left)} pour la livraison offerte</> : "Livraison offerte sur cette commande"}</p>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-white" aria-hidden><div className="h-full rounded-full bg-coral-500" style={{ width: `${Math.min(100, Math.round((sub / threshold) * 100))}%` }} /></div>
+                </div>
+              );
+            })()}
             <dl className="mt-4 space-y-2.5 text-[0.9375rem]">
               <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="font-semibold tabular-nums">{formatPrice(quote?.subtotal ?? totals.subtotal)}</dd></div>
               <div className="flex justify-between gap-4">
@@ -105,6 +133,11 @@ export function CartPage() {
             </div>
             <Link href="/commande/" className="btn btn-primary btn-lg btn-block mt-5" onClick={() => track("begin_checkout", { value: totals.subtotal / 1000, currency: "TND" })}>Passer la commande</Link>
             <p className="mt-3 text-center text-xs text-navy-500">Sans création de compte. Vous payez à la réception.</p>
+            {(() => {
+              // Commande par WhatsApp : proposée seulement si la boutique a renseigné son numéro.
+              const wa = whatsappLink(["Bonjour AURA PET SHOP, je souhaite commander :", ...totals.lines.map((l) => `- ${l.qty} × ${l.entry.n}${l.entry.l !== "Format unique" ? ` (${l.entry.l})` : ""}`), `Total hors livraison : ${formatPrice(quote?.subtotal ?? totals.subtotal)}`].join("\n"));
+              return wa ? <a href={wa} target="_blank" rel="noopener" className="btn btn-outline btn-block mt-3" onClick={() => track("whatsapp_order", { value: totals.subtotal / 1000 })}><MessageCircle size={18} aria-hidden /> Commander sur WhatsApp</a> : null;
+            })()}
           </div>
           <ul className="mt-4 space-y-2.5 px-2 text-sm text-navy-700">
             <li className="flex items-center gap-2.5"><Banknote size={18} aria-hidden className="text-coral-600" /> Paiement à la livraison</li>

@@ -265,8 +265,43 @@ await test("Compte : accès protégé, inscription, tableau de bord", async () =
   await page.getByText("au moins 8 caractères").waitFor();
   await page.locator("#a-pass").fill("motdepasse-solide");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
+  // Vérification de l'adresse : le compte ne s'ouvre qu'avec le code reçu par e-mail.
+  await page.getByRole("heading", { name: "Vérifiez votre adresse e-mail" }).waitFor();
+  assert((await page.locator("main").innerText()).includes(email), "l'adresse à vérifier n'est pas rappelée");
+  assert(!(await page.url()).endsWith("/compte/"), "le compte ne doit pas s'ouvrir avant la vérification");
+  await page.getByRole("button", { name: "Confirmer mon adresse" }).click();
+  await page.getByText("Saisissez le code à chiffres reçu par e-mail.").waitFor();
+  await page.locator("#a-code").fill("000000");
+  await page.getByRole("button", { name: "Confirmer mon adresse" }).click();
+  await page.getByText("Ce code est incorrect ou a expiré").waitFor();
+  assert(await page.getByRole("button", { name: /Renvoyer le code dans \d+ s/ }).isDisabled(), "le renvoi doit être temporisé juste après l'envoi");
+  await page.locator("#a-code").fill("123 456");
+  await page.getByRole("button", { name: "Confirmer mon adresse" }).click();
   await page.waitForURL(/\/compte\/$/);
   await page.getByText("Bonjour Amira").waitFor();
+});
+
+await test("Vérification de l'adresse : un compte non confirmé ne peut pas se connecter, la connexion renvoie un code", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const p = await ctx.newPage();
+  const mail = `non-confirme-${Date.now()}@exemple.tn`;
+  await p.goto(BASE + "/connexion/?mode=inscription", { waitUntil: "networkidle" });
+  await p.locator("#a-first").fill("Sami"); await p.locator("#a-last").fill("Test"); await p.locator("#a-email").fill(mail); await p.locator("#a-pass").fill("motdepasse-solide");
+  await p.getByRole("button", { name: "Créer mon compte" }).click();
+  await p.getByRole("heading", { name: "Vérifiez votre adresse e-mail" }).waitFor();
+  // Il ferme la page sans saisir le code, puis revient se connecter.
+  await p.goto(BASE + "/connexion/", { waitUntil: "networkidle" });
+  await p.locator("#a-email").fill(mail); await p.locator("#a-pass").fill("motdepasse-solide");
+  await p.getByRole("button", { name: "Me connecter" }).click();
+  await p.getByRole("heading", { name: "Vérifiez votre adresse e-mail" }).waitFor();
+  await p.getByText("n'est pas encore confirmée").waitFor();
+  await p.getByRole("button", { name: "Modifier mon adresse" }).click();
+  await p.getByRole("heading", { name: "Créer mon compte" }).waitFor();
+  // Lien de confirmation expiré : message clair sur la page de connexion.
+  await p.goto(BASE + "/compte/#error=access_denied&error_code=otp_expired", { waitUntil: "networkidle" });
+  await p.waitForURL(/\/connexion\/\?mode=lien-expire/);
+  await p.getByText("Ce lien a expiré ou a déjà été utilisé").waitFor();
+  await ctx.close();
 });
 
 await test("Compte : fiche animal (création, affichage, lien rayon)", async () => {
@@ -304,6 +339,23 @@ await test("Compte : adresse enregistrée puis pré-remplie à la commande", asy
 await test("Compte : commande visible, notification reçue, déconnexion", async () => {
   await go("/compte/commandes/");
   await page.getByRole("heading", { name: /Commande TEST-/ }).first().waitFor();
+  // Commander à nouveau : les articles reviennent dans le panier, sans doublon si l'on clique deux fois.
+  await page.evaluate(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [] }, version: 0 })));
+  await go("/compte/commandes/");
+  await page.getByRole("button", { name: "Commander à nouveau" }).first().click();
+  await page.waitForURL(/\/panier\/$/);
+  await page.locator("main li").first().waitFor();
+  const firstCount = await page.locator("main ul").first().locator("> li").count();
+  await go("/compte/commandes/");
+  await page.getByRole("button", { name: "Commander à nouveau" }).first().click();
+  await page.waitForURL(/\/panier\/$/);
+  await page.locator("main li").first().waitFor();
+  assert((await page.locator("main ul").first().locator("> li").count()) === firstCount, "commander deux fois ne doit pas doubler les lignes");
+  // Suggestions personnalisées : Mimi (chat adulte) est enregistrée dans le compte.
+  await go("/");
+  await page.getByRole("heading", { name: "Pour Mimi" }).waitFor({ timeout: 15000 });
+  const forMimi = page.getByRole("region", { name: "Suggestions pour Mimi" });
+  assert((await forMimi.locator("article").count()) >= 3, "suggestions pour Mimi absentes");
   await go("/compte/notifications/");
   await page.getByText(/Commande TEST-.* reçue/).first().waitFor();
   await page.getByRole("button", { name: "Me déconnecter" }).click();
@@ -437,6 +489,125 @@ await test("Code promo inconnu : refusé avec un message clair, total inchangé"
   await page.getByText("Ce code promo n'est pas reconnu.").first().waitFor();
   await until(async () => Math.abs((await total()) - expected) < 0.001, "le total ne doit pas changer avec un code refusé");
   await page.evaluate(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [] }, version: 0 })));
+});
+
+await test("Assistant « Trouver la bonne alimentation » : questions, retour arrière, résultats cohérents", async () => {
+  await go("/");
+  await page.getByRole("link", { name: "Trouver la bonne alimentation" }).first().click();
+  await page.waitForURL(/\/trouver-son-alimentation\/$/);
+  await page.getByRole("heading", { name: "Pour qui cherchez-vous ?" }).waitFor();
+  await page.getByRole("button", { name: "Un chat" }).click();
+  await page.getByRole("heading", { name: "Quel âge a votre chat ?" }).waitFor();
+  await page.getByRole("button", { name: /Chaton/ }).click();
+  await page.getByRole("heading", { name: "Est-il stérilisé ?" }).waitFor();
+  await page.goBack();   // bouton « retour » du navigateur : question précédente, pas une autre page
+  await page.getByRole("heading", { name: "Quel âge a votre chat ?" }).waitFor();
+  assert(page.url().includes("animal=chat") && !page.url().includes("age="), "l'adresse doit refléter la question en cours : " + page.url());
+  await page.goForward();
+  await page.getByRole("heading", { name: "Est-il stérilisé ?" }).waitFor();
+  await page.getByRole("button", { name: "Non", exact: true }).click();
+  await page.getByRole("button", { name: "Croquettes", exact: true }).click();
+  await page.getByRole("heading", { name: /\d+ aliments? pour votre chat/ }).waitFor();
+  const names = await page.locator("#contenu article h3, #contenu article h2").allInnerTexts();
+  assert(names.length >= 3, "résultats attendus");
+  const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
+  for (const n of names) { const c = cards.find((x) => x.name === n.trim()); assert(c && c.lifeStage.includes("chaton") && c.category === "chat/alimentation/croquettes" && !c.isVet && !c.sterilised, "résultat hors profil : " + n); }
+  assert((await page.locator("body").innerText()).includes("Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet."), "mention vétérinaire exacte absente");
+  await page.getByRole("link", { name: "Voir tout le rayon avec ces filtres" }).click();
+  await page.waitForURL(/\/chat\/alimentation\/croquettes\/\?life=chaton/);
+  // Adresse partagée : on retombe directement sur les résultats.
+  await go("/trouver-son-alimentation/?animal=chien&age=adulte&taille=mini&type=tout");
+  await page.getByRole("heading", { name: /\d+ aliments? pour votre chien/ }).waitFor();
+  await page.getByRole("button", { name: "Recommencer" }).click();
+  await page.getByRole("heading", { name: "Pour qui cherchez-vous ?" }).waitFor();
+});
+
+await test("Accueil : « Acheter par besoin » ouvre le rayon déjà filtré", async () => {
+  await go("/");
+  const need = page.getByRole("link", { name: /^Chat stérilisé \d+$/ });
+  const announced = Number((await need.innerText()).match(/\d+/)[0]);
+  await need.click();
+  await page.waitForURL(/\/chat\/alimentation\/\?flags=sterilise/);
+  await until(async () => num(await page.locator("p[aria-live=polite]").innerText()) === announced, `le rayon filtré doit montrer les ${announced} produits annoncés`);
+});
+
+await test("Lien d'e-mail « Reprendre mon panier » : articles restaurés, quantités non doublées, lien nettoyé", async () => {
+  const variants = await (await page.request.get(BASE + "/data/variants.json")).json();
+  const [a, b] = Object.keys(variants).filter((k) => !variants[k].v).slice(0, 2);
+  await page.evaluate((sku) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [{ sku, qty: 1 }] }, version: 0 })), a);
+  await go(`/panier/?reprendre=${a}:3,${b}:2,INCONNU:5,${b}:abc`);
+  await page.getByText("Vos articles sont dans le panier.").waitFor();
+  assert(!page.url().includes("reprendre"), "le paramètre doit disparaître de l'adresse");
+  const cart = await page.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
+  assert(cart.length === 2 && cart.find((l) => l.sku === a).qty === 3 && cart.find((l) => l.sku === b).qty === 2, "panier inattendu : " + JSON.stringify(cart));
+  await page.reload({ waitUntil: "networkidle" });
+  const again = await page.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
+  assert(again.find((l) => l.sku === a).qty === 3, "recharger la page ne doit rien ajouter");
+  await page.evaluate(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [] }, version: 0 })));
+  await go("/panier/?reprendre=INCONNU:1");
+  await page.getByText("Les articles de ce lien ne sont plus disponibles.").waitFor();
+});
+
+await test("Désabonnement en un clic, réabonnement, lien invalide", async () => {
+  await go("/desabonnement/?t=00000000-0000-4000-8000-000000000001");
+  await page.getByRole("heading", { name: "Vous êtes désabonné" }).waitFor();
+  await page.getByText("v•••@exemple.tn").waitFor();
+  await page.getByRole("button", { name: "Me réabonner" }).click();
+  await page.getByRole("heading", { name: "Vous êtes de nouveau inscrit" }).waitFor();
+  await go("/desabonnement/?t=11111111-1111-4111-8111-111111111111");
+  await page.getByRole("heading", { name: "Désabonnement impossible" }).waitFor();
+  await page.getByText("Ce lien de désabonnement n'est plus valable.").waitFor();
+  await go("/desabonnement/");
+  await page.getByText("Ce lien de désabonnement est incomplet.").waitFor();
+  assert((await page.locator('meta[name="robots"]').getAttribute("content")).includes("noindex"), "la page de désabonnement ne doit pas être indexée");
+});
+
+await test("Infolettre : page dédiée, inscription, confirmation par lien", async () => {
+  await go("/infolettre/");
+  await page.getByRole("heading", { name: "Des conseils utiles, pas de spam", level: 1 }).waitFor();
+  const form = page.locator("section[aria-labelledby=t-inscription]");
+  assert(await form.getByRole("button", { name: "S'inscrire" }).isDisabled(), "l'inscription doit attendre l'accord");
+  await page.locator("#nlp-email").fill("visiteur@exemple.tn");
+  await form.getByRole("checkbox").check();
+  await form.getByRole("button", { name: "S'inscrire" }).click();
+  await form.getByText("Inscription enregistrée.").waitFor();
+  await go("/infolettre/?confirmer=00000000-0000-4000-8000-000000000001");
+  await page.getByText("Inscription confirmée").waitFor();
+  await go("/infolettre/?confirmer=11111111-1111-4111-8111-111111111111");
+  await page.getByText("Confirmation impossible").waitFor();
+});
+
+await test("Commande : case « conseils et offres » facultative, décochée par défaut, visible seulement avec un e-mail", async () => {
+  const variants = await (await page.request.get(BASE + "/data/variants.json")).json();
+  const light = Object.entries(variants).find(([, v]) => v.w && v.w <= 1000 && !v.v)[0];
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });   // visiteur sans compte
+  const p = await ctx.newPage();
+  await p.goto(BASE + "/", { waitUntil: "networkidle" });
+  await p.evaluate((l) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: l }, version: 0 })), [{ sku: light, qty: 1 }]);
+  await p.goto(BASE + "/commande/", { waitUntil: "networkidle" });
+  await p.locator("#f-firstName").waitFor();
+  assert((await p.locator("#f-offers").count()) === 0, "la case ne doit pas apparaître sans e-mail");
+  await p.locator("#f-email").fill("client@exemple.tn");
+  await p.locator("#f-offers").waitFor();
+  assert(!(await p.locator("#f-offers").isChecked()), "la case doit être décochée par défaut");
+  await ctx.close();
+});
+
+await test("Mobile : bouton d'ajout au panier toujours accessible sur la fiche produit", async () => {
+  const cards = await (await m.request.get(BASE + "/data/cards.json")).json();
+  const single = cards.find((c) => c.singleSku && c.image && !c.isVet);
+  await m.evaluate(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [] }, version: 0 })));
+  await m.goto(BASE + `/p/${single.slug}/`, { waitUntil: "networkidle" });
+  const bar = m.getByRole("region", { name: "Ajout rapide au panier" });
+  await m.getByRole("button", { name: "Ajouter au panier", exact: true }).scrollIntoViewIfNeeded();
+  await bar.waitFor({ state: "detached" });   // le bouton principal est à l'écran : pas de doublon
+  await m.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await bar.waitFor();
+  await bar.getByRole("button", { name: "Ajouter" }).click();
+  await m.getByRole("dialog", { name: "Votre panier" }).waitFor();
+  const cart = await m.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
+  assert(cart.length === 1 && cart[0].sku === single.singleSku, "article non ajouté depuis la barre");
+  assert(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "défilement horizontal sur la fiche");
 });
 
 await test("Administration : inaccessible sans base ni compte équipe, et jamais indexée", async () => {

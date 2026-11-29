@@ -27,8 +27,11 @@ const AUTH_MESSAGES: [RegExp, string][] = [
   [/password should be at least/i, "Le mot de passe est trop court."],
   [/different from the old password/i, "Choisissez un mot de passe différent de l'ancien."],
   [/weak|pwned/i, "Ce mot de passe est trop simple. Choisissez-en un plus long."],
-  [/rate limit|too many/i, "Trop de tentatives. Patientez quelques minutes avant de réessayer."],
+  [/rate limit|too many|security purposes/i, "Trop de tentatives. Patientez quelques minutes avant de réessayer."],
+  [/sending|send email|hook|smtp/i, "Nous n'avons pas pu envoyer l'e-mail de confirmation. Réessayez dans quelques minutes."],
+  [/signups? not allowed|signup is disabled/i, "Les inscriptions sont momentanément fermées."],
 ];
+const RATE = /rate limit|too many|security purposes/i;
 const authFail = (message: string): never => { throw new BackendError(AUTH_MESSAGES.find(([rx]) => rx.test(message))?.[1] ?? "La connexion n'a pas abouti. Vérifiez vos informations et réessayez.", "auth"); };
 
 let govCache: Promise<{ id: number; name: string }[]> | null = null;
@@ -86,10 +89,24 @@ export const supabaseBackend: Backend = {
       options: { data: { first_name: i.firstName.trim(), last_name: i.lastName.trim(), phone: i.phone || null, marketing_email: i.marketing }, emailRedirectTo: `${window.location.origin}${basePath}/compte/` },
     });
     if (error) authFail(error.message);
+    // Adresse déjà inscrite et confirmée : Supabase répond sans erreur, avec un compte vide de toute identité.
+    if (data.user && !data.session && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new BackendError("Un compte existe déjà avec cet e-mail. Connectez-vous.", "exists");
     return { needsEmailConfirmation: !data.session };
+  },
+  async verifyEmail(email, code) {
+    const e = email.trim(), token = code.replace(/\s/g, "");
+    let { error } = await sb().auth.verifyOtp({ email: e, token, type: "signup" });
+    // Selon la version du service, le code d'inscription se valide sous le type « signup » ou « email ».
+    if (error && !RATE.test(error.message)) ({ error } = await sb().auth.verifyOtp({ email: e, token, type: "email" }));
+    if (error) throw new BackendError(RATE.test(error.message) ? "Trop de tentatives. Patientez quelques minutes avant de réessayer." : "Ce code est incorrect ou a expiré. Demandez-en un nouveau.", "code");
+  },
+  async resendVerification(email) {
+    const { error } = await sb().auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${window.location.origin}${basePath}/compte/` } });
+    if (error) authFail(error.message);
   },
   async signIn(email, password) {
     const { error } = await sb().auth.signInWithPassword({ email: email.trim(), password });
+    if (error && /email not confirmed/i.test(error.message)) throw new BackendError("Votre adresse e-mail n'est pas encore confirmée. Saisissez le code reçu par e-mail.", "unverified");
     if (error) authFail(error.message);
   },
   async signOut() { await sb().auth.signOut(); },
@@ -231,6 +248,25 @@ export const supabaseBackend: Backend = {
     const uid = await userId();
     const { error } = await sb().from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", uid).is("read_at", null);
     if (error) fail(error);
+  },
+  async subscribeNewsletter(email, source) {
+    const { error } = await sb().rpc("subscribe_newsletter", { p_email: email.trim().toLowerCase(), p_source: source });
+    if (error) fail(error);
+  },
+  async confirmNewsletter(token) { const { data, error } = await sb().rpc("confirm_newsletter", { p_token: token }); if (error) fail(error); return data as string; },
+  async unsubscribe(token) { const { data, error } = await sb().rpc("unsubscribe_email", { p_token: token }); if (error) fail(error); return data as string; },
+  async resubscribe(token) { const { data, error } = await sb().rpc("resubscribe_email", { p_token: token }); if (error) fail(error); return data as string; },
+  async loadCart() {
+    const { data: s } = await sb().auth.getSession();
+    if (!s.session) return [];
+    const { data } = await sb().from("carts").select("items").maybeSingle();
+    const items = Array.isArray(data?.items) ? (data.items as { sku?: unknown; qty?: unknown }[]) : [];
+    return items.filter((i) => typeof i?.sku === "string" && Number.isInteger(i.qty) && (i.qty as number) > 0).map((i) => ({ sku: i.sku as string, qty: Math.min(i.qty as number, 20) }));
+  },
+  async saveCart(lines) {
+    const { data: s } = await sb().auth.getSession();
+    if (!s.session) return;
+    await sb().from("carts").upsert({ user_id: s.session.user.id, items: lines.slice(0, 40).map((l) => ({ sku: l.sku, qty: l.qty })) }, { onConflict: "user_id" });
   },
   async syncFavorites(local) {
     const { data: s } = await sb().auth.getSession();

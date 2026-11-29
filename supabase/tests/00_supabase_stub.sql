@@ -34,6 +34,8 @@ create table if not exists auth.users (
   raw_user_meta_data jsonb,
   created_at         timestamptz not null default now()
 );
+-- Adresse vérifiée (sur Supabase : posée quand le client clique le lien ou saisit le code reçu).
+alter table auth.users add column if not exists email_confirmed_at timestamptz default now();
 
 -- Identité de l'appelant : lue dans les « claims » JWT posés par PostgREST.
 create or replace function auth.uid()

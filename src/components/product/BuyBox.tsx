@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import { Banknote, Check, Clock, Heart, MapPin, MessageCircle, ShoppingBag, Stethoscope, Truck, X, ZoomIn } from "lucide-react";
 import type { Variant } from "@/lib/types";
@@ -82,6 +82,16 @@ export function BuyBox({ product, variants, gallery }: Props) {
     try { await backend.stockAlert(selected.sku, alertContact); setAlertState({ done: true, error: null }); }
     catch (err) { setAlertState({ done: false, error: err instanceof BackendError ? err.message : "L'alerte n'a pas pu être enregistrée." }); }
   };
+  // Sur mobile, quand le bouton d'ajout sort de l'écran, une barre le garde sous le pouce.
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const [ctaHidden, setCtaHidden] = useState(false);
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setCtaHidden(!entry.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const addToCart = () => {
     if (!selected) { setNeedChoice(true); document.getElementById("choix-variante")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (!avail.orderable) return;
@@ -242,7 +252,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div ref={ctaRef} className="mt-6 flex flex-wrap items-center gap-3">
           <QtyStepper value={qty} onChange={setQty} label={product.name} />
           <button type="button" onClick={addToCart} disabled={!!selected && !avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1">
             <ShoppingBag size={20} aria-hidden /> {added ? "Ajouté au panier" : "Ajouter au panier"}
@@ -271,14 +281,16 @@ export function BuyBox({ product, variants, gallery }: Props) {
         {selected?.ean && <p className="mt-4 text-xs text-navy-500">Réf. {selected.sku} · EAN {selected.ean}</p>}
       </div>
 
-      {/* Barre d'achat collante sur mobile */}
-      <div className="fixed inset-x-0 bottom-16 z-20 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-xs text-navy-600">{selected ? (selected.label === "Format unique" ? product.name : selected.label) : `${variants.length} choix`}</p>
-          <Price value={price} size="md" />
+      {/* Barre d'achat collante sur mobile : présente tant que le bouton principal n'est pas à l'écran, jamais pour un article indisponible. */}
+      {hydrated && ctaHidden && (!selected || avail.orderable) && (
+        <div className="fixed inset-x-0 bottom-16 z-20 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2.5 shadow-[0_-8px_24px_rgba(15,42,77,0.08)] backdrop-blur lg:hidden" role="region" aria-label="Ajout rapide au panier">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs text-navy-600">{selected ? (selected.label === "Format unique" ? product.name : selected.label) : `${variants.length} choix`}</p>
+            <Price value={price} size="md" />
+          </div>
+          <button type="button" onClick={addToCart} className="btn btn-primary shrink-0"><ShoppingBag size={18} aria-hidden /> {selected ? "Ajouter" : "Choisir"}</button>
         </div>
-        <button type="button" onClick={addToCart} className="btn btn-primary"><ShoppingBag size={18} aria-hidden /> Ajouter</button>
-      </div>
+      )}
 
       {zoom && photo && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-navy-950/85 p-4" role="dialog" aria-modal="true" aria-label="Photo agrandie" onClick={() => setZoom(false)}>

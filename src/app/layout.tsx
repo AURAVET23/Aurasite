@@ -9,6 +9,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 import { FavoritesSync } from "@/components/layout/FavoritesSync";
+import { CartSync } from "@/components/cart/CartSync";
 import { CompareBar } from "@/components/product/CompareBar";
 import { ShopOnly } from "@/components/layout/ShopOnly";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="contenu">{children}</main>
         <ShopOnly><Footer /><BottomNav /><CartDrawer /><CompareBar /></ShopOnly>
         <FavoritesSync />
+        <CartSync />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </body>
     </html>

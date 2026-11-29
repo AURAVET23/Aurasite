@@ -1,0 +1,64 @@
+# Contrôle qualité : rien n'est mis à jour (base, site de test, Hostinger) si ces essais échouent.
+#   - code : types, modèles d'e-mail, règles de la base (PostgreSQL 16 local, sans toucher Supabase)
+#   - parcours : le site construit en mode démonstration est parcouru dans un vrai navigateur
+name: Contrôle qualité
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controle-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Code, e-mails et base
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Modèles d'e-mail
+        run: npm run test:emails
+      - name: Règles de la base (PostgreSQL 16 local)
+        run: |
+          test -x /usr/lib/postgresql/16/bin/initdb || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-16; }
+          npm run test:sql
+
+  parcours:
+    name: Parcours client dans un navigateur
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Navigateur de test
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Construire le site (mode démonstration, sans base)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ""
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      - name: Parcours complet, boutons et appareils
+        run: |
+          python3 tests/serve.py 4173 &
+          sleep 2
+          npm run test:e2e
+          npm run test:parcours

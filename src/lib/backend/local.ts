@@ -7,7 +7,11 @@ import { normalizeTnPhone } from "../format";
 import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type Pet, type Quote, type QuoteInput } from "./types";
 
 const KEY = "aura-demo";
-interface Db { accounts: (Account & { password: string })[]; session: string | null; orders: (Order & { owner: string | null })[]; pets: Record<string, Pet[]>; addresses: Record<string, Address[]>; notices: Record<string, Notice[]>; favorites: Record<string, string[]> }
+/** Code de vérification du mode démonstration (affiché à l'écran : aucun e-mail n'est envoyé). */
+export const DEMO_CODE = "123456";
+/** Jeton accepté par les pages de désabonnement et de confirmation en démonstration. */
+export const DEMO_TOKEN = "00000000-0000-4000-8000-000000000001";
+interface Db { accounts: (Account & { password: string; verified?: boolean })[]; session: string | null; orders: (Order & { owner: string | null })[]; pets: Record<string, Pet[]>; addresses: Record<string, Address[]>; notices: Record<string, Notice[]>; favorites: Record<string, string[]> }
 const empty: Db = { accounts: [], session: null, orders: [], pets: {}, addresses: {}, notices: {}, favorites: {} };
 const read = (): Db => { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { ...empty }; } };
 const write = (db: Db) => { localStorage.setItem(KEY, JSON.stringify(db)); window.dispatchEvent(new Event("aura:auth")); };
@@ -17,22 +21,31 @@ const need = (db: Db) => { const a = me(db); if (!a) throw new BackendError("Con
 
 export const localBackend: Backend = {
   demo: true,
-  async currentAccount() { const a = me(read()); if (!a) return null; const { password: _p, ...rest } = a; void _p; return rest; },
+  async currentAccount() { const a = me(read()); if (!a) return null; const { password: _p, verified: _v, ...rest } = a; void _p; void _v; return rest; },
   onAuthChange(cb) { window.addEventListener("aura:auth", cb); window.addEventListener("storage", cb); return () => { window.removeEventListener("aura:auth", cb); window.removeEventListener("storage", cb); }; },
   async signUp(i) {
     const db = read();
     const email = i.email.trim().toLowerCase();
     if (db.accounts.some((a) => a.email === email)) throw new BackendError("Un compte existe déjà avec cet e-mail. Connectez-vous.", "exists");
-    const acc = { id: uid(), email, password: i.password, firstName: i.firstName.trim(), lastName: i.lastName.trim(), phone: i.phone, marketingEmail: i.marketing, marketingWhatsapp: false };
-    db.accounts.push(acc); db.session = acc.id;
+    // Comme sur le site réel, le compte s'active avec le code reçu par e-mail (ici : DEMO_CODE, aucun e-mail n'est envoyé).
+    const acc = { id: uid(), email, password: i.password, firstName: i.firstName.trim(), lastName: i.lastName.trim(), phone: i.phone, marketingEmail: i.marketing, marketingWhatsapp: false, verified: false };
+    db.accounts.push(acc);
     db.notices[acc.id] = [{ id: uid(), title: "Bienvenue chez AURA PET SHOP", body: "Ajoutez votre animal à votre compte pour retrouver plus vite ce qui lui convient.", url: "/compte/animaux/", createdAt: new Date().toISOString(), readAt: null }];
     write(db);
-    return { needsEmailConfirmation: false };
+    return { needsEmailConfirmation: true };
   },
+  async verifyEmail(email, code) {
+    const db = read();
+    const acc = db.accounts.find((a) => a.email === email.trim().toLowerCase());
+    if (!acc || code.replace(/\s/g, "") !== DEMO_CODE) throw new BackendError("Ce code est incorrect ou a expiré. Demandez-en un nouveau.", "code");
+    acc.verified = true; db.session = acc.id; write(db);
+  },
+  async resendVerification() { /* aucun e-mail en démonstration : le code reste DEMO_CODE */ },
   async signIn(email, password) {
     const db = read();
     const acc = db.accounts.find((a) => a.email === email.trim().toLowerCase() && a.password === password);
     if (!acc) throw new BackendError("E-mail ou mot de passe incorrect.", "credentials");
+    if (acc.verified === false) throw new BackendError("Votre adresse e-mail n'est pas encore confirmée. Saisissez le code reçu par e-mail.", "unverified");
     db.session = acc.id; write(db);
   },
   async signOut() { const db = read(); db.session = null; write(db); },
@@ -99,6 +112,12 @@ export const localBackend: Backend = {
   async deleteAddress(id) { const db = read(); const a = need(db); db.addresses[a.id] = (db.addresses[a.id] ?? []).filter((x) => x.id !== id); write(db); },
   async notices() { const db = read(); return db.notices[need(db).id] ?? []; },
   async markNoticesRead() { const db = read(); const a = need(db); db.notices[a.id] = (db.notices[a.id] ?? []).map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })); write(db); },
+  async subscribeNewsletter() { /* rien à enregistrer en démonstration */ },
+  async confirmNewsletter(token) { if (token !== DEMO_TOKEN) throw new BackendError("Ce lien de confirmation n'est plus valable. Inscrivez-vous de nouveau depuis le site.", "invalid_token"); return "v•••@exemple.tn"; },
+  async unsubscribe(token) { if (token !== DEMO_TOKEN) throw new BackendError("Ce lien de désabonnement n'est plus valable.", "invalid_token"); return "v•••@exemple.tn"; },
+  async resubscribe(token) { if (token !== DEMO_TOKEN) throw new BackendError("Ce lien n'est plus valable.", "invalid_token"); return "v•••@exemple.tn"; },
+  async loadCart() { return []; },
+  async saveCart() { /* le panier de démonstration reste sur l'appareil */ },
   async syncFavorites(local) { const db = read(); const a = me(db); if (!a) return local; const merged = [...new Set([...(db.favorites[a.id] ?? []), ...local])]; db.favorites[a.id] = merged; localStorage.setItem(KEY, JSON.stringify(db)); return merged; },
   async setFavorite(productId, on) { const db = read(); const a = me(db); if (!a) return; const s = new Set(db.favorites[a.id] ?? []); if (on) s.add(productId); else s.delete(productId); db.favorites[a.id] = [...s]; localStorage.setItem(KEY, JSON.stringify(db)); },
 };

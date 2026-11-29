@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { ArrowRight, Banknote, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
+import { ArrowRight, Banknote, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { homeData } from "@/lib/home";
 import { guides } from "@/lib/guides";
 import { site, whatsappLink, asset } from "@/lib/config";
@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/format";
 import { Mascot } from "@/components/ui/Mascot";
 import { ProductRow } from "@/components/product/ProductRow";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ForYourPet } from "@/components/product/ForYourPet";
 
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
@@ -16,7 +17,7 @@ function SectionHead({ title, href, link }: { title: string; href?: string; link
     <div className="mb-6 flex items-end justify-between gap-4">
       <h2 className="text-2xl font-extrabold sm:text-[1.75rem]">{title}</h2>
       {href && (
-        <Link href={href} className="group hidden shrink-0 items-center gap-1 text-sm font-bold text-navy-900 hover:text-coral-700 sm:inline-flex">
+        <Link href={href} className="group hidden min-h-6 shrink-0 items-center gap-1 text-sm font-bold text-navy-900 hover:text-coral-700 sm:inline-flex">
           {link} <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" />
         </Link>
       )}
@@ -122,6 +123,33 @@ export default function HomePage() {
         </ul>
       </section>
 
+      {/* ───── Suggestions pour l'animal du client connecté ───── */}
+      <ForYourPet className="container-page mt-16" />
+
+      {/* ───── Acheter par besoin + assistant de choix ───── */}
+      <section className="container-page mt-16" aria-labelledby="t-besoin">
+        <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+          <div className="rounded-[var(--radius-tile)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <h2 id="t-besoin" className="text-2xl font-extrabold sm:text-[1.75rem]">Acheter par besoin</h2>
+            <p className="mt-1.5 text-navy-600">L'alimentation adaptée à son âge, à sa taille ou à sa stérilisation.</p>
+            <ul className="mt-5 flex flex-wrap gap-2.5">
+              {d.needs.map((n) => (
+                <li key={n.href}><Link href={n.href} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-sand px-4 py-2 font-display text-[0.9375rem] font-bold text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-line)] transition hover:bg-peach">{n.label} <span className="text-xs font-semibold text-navy-500">{n.count}</span></Link></li>
+              ))}
+              <li><Link href="/nutrition-veterinaire/" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy-900 px-4 py-2 font-display text-[0.9375rem] font-bold text-white transition hover:bg-navy-800"><Stethoscope size={16} aria-hidden /> Nutrition vétérinaire</Link></li>
+            </ul>
+          </div>
+          <div className="flex flex-col justify-between gap-5 rounded-[var(--radius-tile)] bg-peach p-6 sm:p-8">
+            <div>
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-white text-coral-700"><ListChecks size={22} aria-hidden /></span>
+              <h2 className="mt-4 text-2xl font-extrabold">Vous hésitez ?</h2>
+              <p className="mt-1.5 text-navy-700">Répondez à quatre questions sur votre compagnon : nous vous montrons les aliments qui lui correspondent.</p>
+            </div>
+            <Link href="/trouver-son-alimentation/" className="btn btn-navy self-start">Trouver la bonne alimentation</Link>
+          </div>
+        </div>
+      </section>
+
       {/* ───── Notre sélection ───── */}
       <section className="container-page mt-16" aria-labelledby="t-sel">
         <SectionHead title="Notre sélection" />
@@ -185,7 +213,7 @@ export default function HomePage() {
       <section className="container-page mt-16" aria-labelledby="t-brands">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 id="t-brands" className="text-2xl font-extrabold sm:text-[1.75rem]">Les marques du catalogue</h2>
-          <Link href="/marques/" className="group hidden items-center gap-1 text-sm font-bold hover:text-coral-700 sm:inline-flex">Toutes les marques <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></Link>
+          <Link href="/marques/" className="group hidden min-h-6 items-center gap-1 text-sm font-bold hover:text-coral-700 sm:inline-flex">Toutes les marques <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></Link>
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {d.topBrands.map((b) => (
@@ -203,7 +231,7 @@ export default function HomePage() {
       <section className="container-page mt-16" aria-labelledby="t-guides">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 id="t-guides" className="text-2xl font-extrabold sm:text-[1.75rem]">Bien choisir, bien utiliser</h2>
-          <Link href="/guides/" className="group hidden items-center gap-1 text-sm font-bold hover:text-coral-700 sm:inline-flex">Tous les guides <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></Link>
+          <Link href="/guides/" className="group hidden min-h-6 items-center gap-1 text-sm font-bold hover:text-coral-700 sm:inline-flex">Tous les guides <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></Link>
         </div>
         <ul className="scroll-row -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0">
           {guides.slice(0, 4).map((g) => (
