@@ -130,3 +130,10 @@ améliorations commerciales, écrans Figma des nouvelles pages.
 - Par AURA : `mise-en-route.md` (secrets GitHub et Supabase, domaine, Cloudflare, hook, compte administrateur).
 - Décisions en attente : seuil de livraison offerte, tarifs au-delà de 5 kg, numéro WhatsApp, mentions légales, règles de fidélité.
 - Idées non construites, faute de règles ou de moyens décidés : fidélité et parrainage, abonnement de réassort, lots, notifications sur le téléphone.
+
+### Complément : site de test en ligne
+- Le site de test est publié par la branche `gh-pages` (GitHub Pages s'est activé à son arrivée) : la version branchée sur la base à la racine, la démonstration dans `demo/`. La chaîne « Site de test » construit et pousse les deux à chaque modification.
+- Vérifié avant l'envoi, sur une copie servie comme le fait GitHub : 43 parcours sur la démonstration dans son sous-dossier ; contrôle de la version réelle sur ordinateur et iPhone (prix relus dans la base, devis, assistant, administration fermée, aucune erreur).
+- Non vérifié : l'ouverture de l'adresse publique elle-même (hôte non accessible depuis l'environnement de travail). GitHub indique un déploiement réussi.
+- Constat sur le vrai projet : l'adresse de retour des e-mails est encore `localhost:3000` et aucune messagerie n'est branchée ; la création de compte n'y est donc pas utilisable avant les étapes 3 et 4 de `mise-en-route.md` (ou la création du compte depuis le tableau de bord Supabase, étape 5).
+

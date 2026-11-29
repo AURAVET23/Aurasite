@@ -1,7 +1,10 @@
-# Publie le site de TEST à chaque modification de la branche main :
-#   https://<compte>.github.io/<dépôt>/      (ici https://auravet23.github.io/aurasite/)
-# Adresse non indexée par les moteurs de recherche, branchée sur la base Supabase du projet.
-# Activation (une seule fois) : dépôt GitHub > Settings > Pages > Source : « GitHub Actions ».
+# Publie le site de TEST à chaque modification de la branche main, sur la branche « gh-pages » :
+#   https://<compte>.github.io/<dépôt>/        le site branché sur la base Supabase du projet
+#   https://<compte>.github.io/<dépôt>/demo/   la démonstration : tout est simulé dans le navigateur
+#                                              (comptes, commandes, code de vérification affiché à l'écran)
+# Aucune des deux adresses n'est indexée par les moteurs de recherche.
+# Si le site ne s'affiche pas : dépôt GitHub > Settings > Pages > Source « Deploy from a branch »,
+# branche « gh-pages », dossier « / (root) », puis Save.
 name: Site de test
 
 on:
@@ -10,18 +13,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write   # pour pousser le site construit sur la branche gh-pages
 
 concurrency:
   group: site-de-test
   cancel-in-progress: true
 
 jobs:
-  construire:
-    name: Construire le site
+  publier:
+    name: Construire et publier le site de test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,43 +32,32 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - name: Construire (sous-dossier du dépôt, non indexé)
-        run: npm run build
+      - name: Version branchée sur la base (sous-dossier du dépôt, non indexée)
+        run: npm run build && mv out "$RUNNER_TEMP/site"
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_PUBLIC_NOINDEX: "true"
           # Valeurs publiques du projet Supabase (visibles par tout visiteur du site) — pas des secrets.
           NEXT_PUBLIC_SUPABASE_URL: https://kejuzvithfgkvuhxguon.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_B-ELK0PknUgmCQ0YqYHn0Q_KFrOMu6s
-      - name: Fichiers propres à GitHub Pages
-        run: |
-          touch out/.nojekyll
-          rm -f out/.htaccess
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: out
-
-  publier:
-    name: Publier sur GitHub Pages
-    needs: construire
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
-    steps:
-      # Tant que GitHub Pages n'est pas activé sur le dépôt, on n'essaie pas de publier :
-      # le workflow reste vert et rappelle la marche à suivre, au lieu d'envoyer un e-mail d'échec à chaque modification.
-      - id: etat
-        name: GitHub Pages est-il activé ?
+      - name: Version de démonstration (sans base, non indexée)
+        run: npm run build && mv out "$RUNNER_TEMP/site/demo"
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}/demo
+          NEXT_PUBLIC_NOINDEX: "true"
+          NEXT_PUBLIC_SUPABASE_URL: ""
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      - name: Publier sur la branche gh-pages
+        working-directory: ${{ runner.temp }}/site
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh api "repos/${{ github.repository }}/pages" --silent 2>/dev/null; then
-            echo "active=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "active=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Site de test non publié::Activez GitHub Pages (Settings > Pages > Source : GitHub Actions), puis relancez ce workflow."
-          fi
-      - id: pages
-        if: steps.etat.outputs.active == 'true'
-        uses: actions/deploy-pages@v4
+          touch .nojekyll
+          rm -f .htaccess demo/.htaccess
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site de test — ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "Site de test publié : https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/ et …/demo/" >> "$GITHUB_STEP_SUMMARY"

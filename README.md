@@ -16,6 +16,7 @@ Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, co
 | Tests | 43 parcours client, contrôle de tous les liens et boutons sur 10 appareils (22 contrôles), 224 assertions SQL, 40 vérifications d'e-mails : tous au vert, en local et sur GitHub à chaque modification. 14 essais boutique et 15 étapes d'administration sur la vraie base (avant les ajouts de la session 5) |
 | Design | Fichier Figma : design system (couleurs, textes, 15 composants, photothèque), écrans accueil ordinateur et mobile, rayon, fiche produit, commande, vérification de l'adresse, assistant de choix (mobile et ordinateur), panier, infolettre, désabonnement, comparatif concurrents |
 | Mise à jour | Tout passe par GitHub : contrôle qualité, base Supabase, site de test, puis Hostinger à la demande (`docs/mise-en-route.md`). Secrets à saisir une fois par le propriétaire |
+| Site de test | En ligne, non référencé : https://auravet23.github.io/Aurasite/ (branché sur la base) et https://auravet23.github.io/Aurasite/demo/ (démonstration, tout est simulé dans le navigateur) |
 | Mise en ligne | Aucune. Workflow Hostinger manuel, à lancer après validation. Le site bloque l'indexation tant qu'il n'est pas validé |
 
 **À faire de votre côté : `docs/mise-en-route.md`.**

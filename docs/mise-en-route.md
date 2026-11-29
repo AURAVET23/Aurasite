@@ -12,23 +12,27 @@ modification poussée sur GitHub (branche main)
         ├─ Contrôle qualité ......... types, modèles d'e-mail, 224 règles de la base,
         │                             43 parcours client, tous les liens et boutons sur 10 appareils
         ├─ Base Supabase ............ nouvelles migrations + fonction d'envoi (si le dossier supabase/ a changé)
-        ├─ Site de test ............. https://auravet23.github.io/Aurasite/ (non référencé)
+        ├─ Site de test ............. https://auravet23.github.io/Aurasite/ et …/Aurasite/demo/ (non référencés)
         └─ Mise en ligne Hostinger .. seulement à votre demande, et seulement si les deux premiers sont verts
 ```
 
 Rien ne part chez Hostinger par surprise : la mise en ligne se déclenche à la main (étape 6), ou
 automatiquement le jour où vous le décidez (variable `MISE_EN_LIGNE_AUTO`).
 
-## 1. Ouvrir le site de test en ligne (2 minutes)
+## 1. Le site de test est en ligne
 
-1. Sur GitHub, ouvrez le dépôt `AURAVET23/Aurasite`, puis **Settings → Pages**.
-2. Sous « Build and deployment », choisissez **Source : GitHub Actions**.
-3. Onglet **Actions → Site de test → Run workflow**.
-4. Après 2 à 3 minutes, le site est à l'adresse **https://auravet23.github.io/Aurasite/**.
+Deux adresses, aucune n'est référencée par Google (balise « noindex » sur chaque page) :
 
-Cette adresse n'est pas référencée par Google (balise « noindex » sur chaque page). Elle est branchée sur la
-vraie base : les commandes que vous y passez arrivent dans l'administration. Cochez « Commande d'essai » sur
-chacune, ou supprimez-les avant l'ouverture (étape 8).
+| Adresse | Ce que c'est | Ce qu'on peut y essayer |
+|---|---|---|
+| **https://auravet23.github.io/Aurasite/demo/** | La démonstration : tout est simulé dans votre navigateur, rien n'est enregistré ailleurs | Tout le parcours client sans aucun réglage : recherche, assistant de choix, panier, commande, création de compte (le code de vérification s'affiche à l'écran), suivi, avis, favoris. Pas d'administration |
+| **https://auravet23.github.io/Aurasite/** | Le site branché sur la vraie base Supabase | Catalogue et prix en direct, commande sans compte (elle arrive dans l'administration), suivi de commande. La création de compte et l'administration demandent les étapes 3 à 5 |
+
+GitHub reconstruit les deux à chaque modification (chaîne « Site de test », qui pousse le site sur la branche `gh-pages`).
+Si un jour elles ne s'affichent plus : dépôt GitHub → **Settings → Pages** → Source « Deploy from a branch »,
+branche `gh-pages`, dossier `/ (root)`, puis Save.
+
+Les commandes passées sur la seconde adresse sont de vraies lignes dans la base : supprimez-les avant l'ouverture (étape 8).
 
 ## 2. Relier GitHub à Supabase (5 minutes, une seule fois)
 
@@ -106,7 +110,10 @@ pour l'ordre dans lequel les allumer.
 
 ## 5. Créer votre compte administrateur (5 minutes)
 
-1. Sur le site de test, créez votre compte (« Mon compte → Créer un compte ») et confirmez votre adresse.
+1. Créez votre compte, de l'une des deux façons :
+   - sur le site de test (« Mon compte → Créer un compte »), une fois les e-mails branchés (étape 4) ;
+   - **ou tout de suite, sans e-mail** : Supabase → Authentication → Users → **Add user → Create new user**,
+     avec votre adresse, un mot de passe de votre choix, et la case **Auto Confirm User** cochée.
 2. Supabase → SQL Editor, exécutez en remplaçant l'adresse :
 
 ```sql
