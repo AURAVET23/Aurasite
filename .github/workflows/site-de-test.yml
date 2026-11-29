@@ -54,5 +54,19 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
+      # Tant que GitHub Pages n'est pas activé sur le dépôt, on n'essaie pas de publier :
+      # le workflow reste vert et rappelle la marche à suivre, au lieu d'envoyer un e-mail d'échec à chaque modification.
+      - id: etat
+        name: GitHub Pages est-il activé ?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" --silent 2>/dev/null; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "active=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Site de test non publié::Activez GitHub Pages (Settings > Pages > Source : GitHub Actions), puis relancez ce workflow."
+          fi
       - id: pages
+        if: steps.etat.outputs.active == 'true'
         uses: actions/deploy-pages@v4
