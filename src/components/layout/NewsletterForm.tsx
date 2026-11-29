@@ -14,9 +14,9 @@ export function NewsletterForm() {
     setState("busy");
     const sb = getSupabase();
     if (sb) {
-      const { error } = await sb.from("newsletter_subscribers").insert({ email: email.trim().toLowerCase(), source: "footer", consent_at: new Date().toISOString() });
-      // 23505 = déjà inscrit : on confirme sans révéler l'information
-      if (error && error.code !== "23505") { setState("error"); return; }
+      // Inscription par fonction SQL : idempotente, ne révèle pas si l'adresse est déjà inscrite
+      const { error } = await sb.rpc("subscribe_newsletter", { p_email: email.trim().toLowerCase(), p_source: "footer" });
+      if (error) { setState("error"); return; }
     }
     setState("done");
   }

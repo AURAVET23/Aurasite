@@ -24,6 +24,8 @@ const AUTH_MESSAGES: [RegExp, string][] = [
   [/email not confirmed/i, "Votre e-mail n'est pas encore confirmé. Ouvrez le message d'activation que nous vous avons envoyé."],
   [/already registered|already been registered/i, "Un compte existe déjà avec cet e-mail. Connectez-vous."],
   [/password should be at least/i, "Le mot de passe est trop court."],
+  [/different from the old password/i, "Choisissez un mot de passe différent de l'ancien."],
+  [/weak|pwned/i, "Ce mot de passe est trop simple. Choisissez-en un plus long."],
   [/rate limit|too many/i, "Trop de tentatives. Patientez quelques minutes avant de réessayer."],
 ];
 const authFail = (message: string): never => { throw new BackendError(AUTH_MESSAGES.find(([rx]) => rx.test(message))?.[1] ?? "La connexion n'a pas abouti. Vérifiez vos informations et réessayez.", "auth"); };
@@ -73,7 +75,8 @@ export const supabaseBackend: Backend = {
     return { id: user.id, email: user.email ?? "", firstName: p?.first_name ?? "", lastName: p?.last_name ?? "", phone: p?.phone ?? "", marketingEmail: !!p?.marketing_email, marketingWhatsapp: !!p?.marketing_whatsapp };
   },
   onAuthChange(cb) {
-    const { data } = sb().auth.onAuthStateChange(() => cb());
+    // Différé : la doc Supabase déconseille d'appeler d'autres méthodes du client pendant la notification elle-même.
+    const { data } = sb().auth.onAuthStateChange(() => { setTimeout(cb, 0); });
     return () => data.subscription.unsubscribe();
   },
   async signUp(i) {
@@ -92,6 +95,10 @@ export const supabaseBackend: Backend = {
   async resetPassword(email) {
     const { error } = await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/connexion/?mode=nouveau-mot-de-passe` });
     if (error && /rate limit|too many/i.test(error.message)) authFail(error.message);
+  },
+  async updatePassword(password) {
+    const { error } = await sb().auth.updateUser({ password });
+    if (error) authFail(error.message);
   },
   async updateAccount(patch) {
     const id = await userId();

@@ -66,6 +66,8 @@ export interface Backend {
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   resetPassword(email: string): Promise<void>;
+  /** Change le mot de passe du compte connecté (après un lien de réinitialisation, ou depuis le profil). */
+  updatePassword(password: string): Promise<void>;
   updateAccount(patch: Partial<Omit<Account, "id" | "email">>): Promise<void>;
   // commandes
   placeOrder(input: OrderInput): Promise<Order>;

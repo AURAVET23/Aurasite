@@ -4,10 +4,9 @@ import { useRouter } from "next/navigation";
 import { Bell, Heart, PawPrint, RotateCcw } from "lucide-react";
 import { backend, BackendError, useAccount } from "@/lib/backend";
 import { normalizeTnPhone } from "@/lib/format";
-import { usePrefs } from "@/store/prefs";
 import { track } from "@/lib/analytics";
 
-type Mode = "signin" | "signup" | "reset";
+type Mode = "signin" | "signup" | "reset" | "newpass";
 
 export function AuthForm() {
   const router = useRouter();
@@ -24,8 +23,10 @@ export function AuthForm() {
     const r = q.get("retour");
     if (r && r.startsWith("/") && !r.startsWith("//")) setBack(r);
     if (q.get("mode") === "inscription") setMode("signup");
+    if (q.get("mode") === "nouveau-mot-de-passe") setMode("newpass");
   }, []);
-  useEffect(() => { if (!loading && account) router.replace(back); }, [account, loading, back, router]);
+  // Arrivée par un lien de réinitialisation : le client est connecté, mais doit d'abord choisir son mot de passe.
+  useEffect(() => { if (!loading && account && mode !== "newpass") router.replace(back); }, [account, loading, back, router, mode]);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => { setF((s) => ({ ...s, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value })); setError(null); };
 
@@ -39,29 +40,30 @@ export function AuthForm() {
     }
     setBusy(true);
     try {
-      if (mode === "reset") {
+      if (mode === "newpass") {
+        await backend.updatePassword(f.password);
+        router.replace("/compte/");
+      } else if (mode === "reset") {
         await backend.resetPassword(f.email);
         setInfo("Si un compte existe avec cet e-mail, un lien de réinitialisation vient de lui être envoyé.");
       } else if (mode === "signup") {
         const r = await backend.signUp({ ...f, phone: normalizeTnPhone(f.phone) ?? "" });
         track("sign_up", { method: "email" });
         if (r.needsEmailConfirmation) setInfo("Compte créé. Ouvrez l'e-mail que nous venons de vous envoyer pour l'activer, puis connectez-vous.");
-        else usePrefs.getState().setFavorites(await backend.syncFavorites(usePrefs.getState().favorites));
       } else {
         await backend.signIn(f.email, f.password);
         track("login", { method: "email" });
-        usePrefs.getState().setFavorites(await backend.syncFavorites(usePrefs.getState().favorites));
       }
     } catch (err) {
       setError(err instanceof BackendError ? err.message : "Une erreur est survenue. Vérifiez votre connexion et réessayez.");
     } finally { setBusy(false); }
   }
 
-  const title = mode === "signin" ? "Connexion" : mode === "signup" ? "Créer mon compte" : "Mot de passe oublié";
+  const title = mode === "signin" ? "Connexion" : mode === "signup" ? "Créer mon compte" : mode === "newpass" ? "Nouveau mot de passe" : "Mot de passe oublié";
   return (
     <div className="container-page grid gap-10 pb-12 pt-10 lg:grid-cols-[1fr_1fr] lg:items-start">
       <div className="mx-auto w-full max-w-md rounded-[var(--radius-tile)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
-        {mode !== "reset" && (
+        {(mode === "signin" || mode === "signup") && (
           <div className="mb-6 grid grid-cols-2 rounded-full bg-navy-50 p-1" role="tablist" aria-label="Connexion ou inscription">
             {(["signin", "signup"] as Mode[]).map((m) => (
               <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); setInfo(null); }} className={`h-10 rounded-full font-display text-sm font-bold transition ${mode === m ? "bg-white text-navy-900 shadow-sm" : "text-navy-600"}`}>
@@ -78,13 +80,14 @@ export function AuthForm() {
               <div><label className="field-label" htmlFor="a-last">Nom</label><input id="a-last" className="field" autoComplete="family-name" value={f.lastName} onChange={set("lastName")} required /></div>
             </div>
           )}
-          <div><label className="field-label" htmlFor="a-email">E-mail</label><input id="a-email" className="field" type="email" autoComplete="email" value={f.email} onChange={set("email")} required /></div>
+          {mode === "newpass" && !loading && !account && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="alert">Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau depuis « Mot de passe oublié ».</p>}
+          {mode !== "newpass" && <div><label className="field-label" htmlFor="a-email">E-mail</label><input id="a-email" className="field" type="email" autoComplete="email" value={f.email} onChange={set("email")} required /></div>}
           {mode === "signup" && <div><label className="field-label" htmlFor="a-phone">Téléphone <span className="font-normal text-navy-500">(facultatif)</span></label><input id="a-phone" className="field" type="tel" inputMode="tel" autoComplete="tel" placeholder="20 123 456" value={f.phone} onChange={set("phone")} /></div>}
           {mode !== "reset" && (
             <div>
-              <label className="field-label" htmlFor="a-pass">Mot de passe</label>
-              <input id="a-pass" className="field" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={f.password} onChange={set("password")} required minLength={8} />
-              {mode === "signup" && <p className="field-hint">8 caractères au minimum.</p>}
+              <label className="field-label" htmlFor="a-pass">{mode === "newpass" ? "Votre nouveau mot de passe" : "Mot de passe"}</label>
+              <input id="a-pass" className="field" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} value={f.password} onChange={set("password")} required minLength={8} />
+              {mode !== "signin" && <p className="field-hint">8 caractères au minimum.</p>}
             </div>
           )}
           {mode === "signup" && (
@@ -95,7 +98,7 @@ export function AuthForm() {
           )}
           {error && <p className="rounded-xl bg-coral-50 p-3 text-sm font-medium text-coral-800" role="alert">{error}</p>}
           {info && <p className="rounded-xl bg-leaf-50 p-3 text-sm font-medium text-leaf-600" role="status">{info}</p>}
-          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? "Un instant…" : mode === "signin" ? "Me connecter" : mode === "signup" ? "Créer mon compte" : "Recevoir le lien"}</button>
+          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy || (mode === "newpass" && !account)}>{busy ? "Un instant…" : mode === "signin" ? "Me connecter" : mode === "signup" ? "Créer mon compte" : mode === "newpass" ? "Enregistrer le mot de passe" : "Recevoir le lien"}</button>
         </form>
         <p className="mt-4 text-center text-sm">
           {mode === "signin" && <button type="button" className="font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("reset"); setError(null); }}>Mot de passe oublié ?</button>}

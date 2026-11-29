@@ -2,7 +2,26 @@
 
 Fichiers : `supabase/migrations/` (9 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/tests/` (validation locale).
 
-## Appliquer au projet Supabase
+## État du projet Supabase AURAVET23 (29/11/2026)
+
+Tout est appliqué : 10 migrations, `000_reference.sql`, `001_catalogue.sql`, `002_fournisseurs.private.sql`. Chaque fichier a été vérifié par empreinte MD5 avant exécution. Le contrôle de sécurité Supabase ne signale aucune erreur ; les avertissements restants concernent les fonctions volontairement publiques (devis, commande, suivi, infolettre).
+
+La table `supabase_migrations.schema_migrations` n'existe pas sur ce projet : si vous utilisez un jour la CLI `supabase db push`, marquez d'abord ces 10 migrations comme appliquées (`supabase migration repair --status applied <version>`).
+
+### Devenir administrateur de la boutique
+Créez votre compte sur le site, confirmez l'e-mail, puis exécutez dans l'éditeur SQL de Supabase :
+
+```sql
+insert into public.staff (user_id, role)
+select id, 'admin' from auth.users where email = 'votre-adresse@exemple.tn';
+```
+
+### Réglages à faire dans le tableau de bord Supabase (non accessibles par script)
+- **Authentication → URL Configuration** : indiquer l'adresse du site (Site URL) et l'ajouter aux « Redirect URLs », sinon les liens de confirmation et de réinitialisation pointent vers `localhost`.
+- **Authentication → Emails → SMTP** : le service d'e-mail intégré est limité à quelques messages par heure et réservé aux essais. Brancher une boîte d'envoi (par exemple une adresse Hostinger) avant l'ouverture.
+- **Authentication → Emails → Templates** : traduire en français les messages de confirmation et de réinitialisation.
+
+## Appliquer sur un autre projet Supabase
 
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
 1. toutes les migrations, dans l'ordre des noms ;

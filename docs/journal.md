@@ -52,3 +52,20 @@ Téléphone, WhatsApp, e-mail, adresse de la clinique ; raison sociale, RNE, mat
 - Supabase : le projet reste inaccessible depuis le connecteur ; rien n'est appliqué à distance.
 - Administration, e-mails et notifications push, pages Figma des autres écrans (rayon, fiche produit, commande, mobile).
 - 4 produits sans aucune photo ; 27 fiches à séparer à la main ; seuil de livraison offerte et barème de fidélité à décider.
+
+## 29/11/2026 — Session 3 : branchement de Supabase
+
+### Réalisé et vérifié
+- Accès au projet `kejuzvithfgkvuhxguon` obtenu. Base appliquée : 10 migrations, 24 gouvernorats, tarif de livraison, réglages, 386 fiches, 1 175 variantes, 2 227 images, 2 fournisseurs et 1 175 liens variante-fournisseur. Empreinte MD5 de chaque fichier vérifiée avant exécution.
+- Les données fournisseurs ont transité directement de l'environnement de travail vers la base (dépôt temporaire protégé par un jeton à usage unique, supprimé ensuite). Elles ne sont ni sur GitHub ni ailleurs.
+- Outils temporaires d'installation supprimés (fonctions, table, extension `http`).
+- Site branché sur la vraie base (`.env.local`). 14 essais réussis : fiche produit relue dans la base, commande invitée (livraison et retrait), suivi, rejet d'un téléphone invalide par la base, infolettre, connexion, animaux, adresses, commande rattachée au compte, favoris retrouvés sur un second appareil, profil, déconnexion.
+- Circuit équipe vérifié en base : un client ne peut pas changer un statut ; l'équipe le peut ; historique et notifications créés.
+- Données d'essai supprimées (commandes, compte de test, infolettre) ; numérotation des commandes remise à 0001.
+- Corrections issues de ces essais : inscription à l'infolettre par la fonction prévue, synchronisation des favoris à chaque ouverture du site, page « nouveau mot de passe » après un lien de réinitialisation.
+
+### Non vérifié
+- L'inscription réelle avec e-mail de confirmation et le lien de réinitialisation : ils demandent une vraie boîte de réception et les réglages d'adresse du site dans Supabase.
+
+### À faire par AURA dans Supabase
+Voir `base-de-donnees.md` : adresse du site, envoi d'e-mails (SMTP), modèles d'e-mails en français, création du premier administrateur.

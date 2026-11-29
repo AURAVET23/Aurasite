@@ -37,6 +37,7 @@ export const localBackend: Backend = {
   },
   async signOut() { const db = read(); db.session = null; write(db); },
   async resetPassword() { /* rien à envoyer en démonstration */ },
+  async updatePassword(password) { const db = read(); const a = need(db); (a as typeof a & { password: string }).password = password; write(db); },
   async updateAccount(patch) { const db = read(); const a = need(db); Object.assign(a, patch); write(db); },
 
   async placeOrder(input: OrderInput) {

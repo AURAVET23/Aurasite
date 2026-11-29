@@ -10,8 +10,8 @@ Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, co
 | Catalogue (386 fiches, 1 175 variantes) | Normalisé depuis le fichier Excel (369 fiches, dont 17 scindées croquettes / humide), audité (`docs/audit-donnees.md`) |
 | Photos | 1 104 photos sur 1 111 optimisées ; 57 variantes sans photo chez le fournisseur |
 | Site | Accueil, rayons + filtres, fiches produit, recherche, panier, commande, suivi, compte client, guides, pages d'information |
-| Base Supabase | Migrations, sécurité (RLS), fonctions, import : validés en local (85 assertions). **Pas encore appliqués au projet distant** |
-| Tests | 30 tests de bout en bout (Playwright) + 85 assertions SQL, tous au vert en local |
+| Base Supabase | **Appliquée au projet AURAVET23** : 10 migrations, référentiels, 386 fiches, 1 175 variantes, fournisseurs. Sécurité (RLS) active sur toutes les tables |
+| Tests | 31 tests en mode démonstration, 14 essais sur la vraie base, 85 assertions SQL : tous au vert |
 | Design | Fichier Figma : design system, page d'accueil en calques éditables, comparatif concurrents |
 | Déploiement | Aucun. Le site n'est pas en ligne et bloque l'indexation tant qu'il n'est pas validé |
 
@@ -24,13 +24,15 @@ npm run images    # photos originales -> WebP (public/media)
 npm run dev       # http://localhost:3000
 ```
 
-Sans clés Supabase (`.env.local`, voir `.env.example`), le site tourne en **mode démonstration** : commandes et comptes sont simulés dans le navigateur, rien n'est envoyé.
+Copiez `.env.example` en `.env.local` : le site se branche sur le projet Supabase (l'adresse et la clé « publishable » sont publiques par nature). Sans ces deux valeurs, il tourne en **mode démonstration** : commandes et comptes simulés dans le navigateur, rien n'est envoyé.
 
 ## Tester
 
 ```bash
 npm run build && python3 tests/serve.py 4173 &
-npm run test:e2e                      # parcours client complet
+NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build   # build en mode démonstration
+npm run test:e2e                      # parcours client complet (démonstration)
+npm run test:supabase                 # essais sur la vraie base : crée des commandes « TEST AUTOMATIQUE » à supprimer ensuite
 bash supabase/tests/run_local.sh      # schéma + sécurité + commandes (PostgreSQL 16 local)
 ```
 

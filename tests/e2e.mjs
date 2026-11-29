@@ -313,6 +313,24 @@ await test("Connexion : mauvais mot de passe refusé, bon mot de passe accepté"
   await page.waitForURL(/\/compte\/$/);
 });
 
+await test("Nouveau mot de passe : changement puis reconnexion avec le nouveau", async () => {
+  await go("/connexion/?mode=nouveau-mot-de-passe");
+  await page.getByRole("heading", { name: "Nouveau mot de passe" }).waitFor();
+  await page.locator("#a-pass").fill("nouveau-motdepasse-2");
+  await page.getByRole("button", { name: "Enregistrer le mot de passe" }).click();
+  await page.waitForURL(/\/compte\/$/);
+  await page.getByRole("button", { name: "Me déconnecter" }).click();
+  await page.waitForURL(BASE + "/");
+  await go("/connexion/");
+  await page.locator("#a-email").fill(email);
+  await page.locator("#a-pass").fill("motdepasse-solide");
+  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.getByText("E-mail ou mot de passe incorrect.").waitFor();
+  await page.locator("#a-pass").fill("nouveau-motdepasse-2");
+  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.waitForURL(/\/compte\/$/);
+});
+
 await test("Pages d'information, guides, marques, 404", async () => {
   for (const p of ["/livraison/", "/retrait-hammamet/", "/retours/", "/faq/", "/a-propos/", "/contact/", "/cgv/", "/confidentialite/", "/mentions-legales/", "/guides/", "/guides/choisir-la-litiere-de-son-chat/", "/marques/", "/marques/royal-canin/", "/nutrition-veterinaire/", "/hygiene-et-soins/", "/sante/", "/transport/"]) {
     const r = await go(p);
