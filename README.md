@@ -14,7 +14,7 @@ Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, co
 | Base Supabase | **Appliquée au projet AURAVET23** : 13 migrations, référentiels, 386 fiches, 1 175 variantes, fournisseurs, fonction d'envoi d'e-mails. Sécurité (RLS) active sur toutes les tables |
 | E-mails automatiques | Suivi de commande et retour en stock : préparés et testés ; l'envoi attend les identifiants de la boîte de la boutique |
 | Tests | 35 tests en mode démonstration, 14 essais boutique et 15 étapes d'administration sur la vraie base, 153 assertions SQL, 14 modèles d'e-mail : tous au vert |
-| Design | Fichier Figma : design system, page d'accueil en calques éditables, comparatif concurrents |
+| Design | Fichier Figma : design system (couleurs, textes, 15 composants, photothèque), écrans accueil ordinateur et mobile, rayon, fiche produit, commande, comparatif concurrents |
 | Site de test | Construit automatiquement par GitHub à chaque modification ; publication sur GitHub Pages à activer une fois (`docs/mise-en-route.md`) |
 | Mise en ligne | Aucune. Workflow Hostinger manuel, à lancer après validation. Le site bloque l'indexation tant qu'il n'est pas validé |
 
