@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+.DS_Store
+# originaux lourds des photos (les versions optimisées sont dans public/media)
+data/photos-originales/
+test-results/
+
+# ── Données privées : jamais dans le dépôt (dépôt public) ──
+# fichier Excel d'origine, références et liens fournisseurs, seed fournisseurs
+data/source/
+data/private/
+supabase/seed/*.private.sql

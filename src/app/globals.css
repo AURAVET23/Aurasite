@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+/* ───────────── Design system AURA PET SHOP ─────────────
+   Couleurs relevées sur le logo et les visuels de marque existants :
+   corail #E8705F, bleu nuit #0F2A4D, crème #FFF9F3, pêche #F9E4DA, brume #E8EDF5. */
+@theme {
+  --color-coral-50: #fff4ef;
+  --color-coral-100: #fce5dc;
+  --color-coral-200: #f9cfc2;
+  --color-coral-300: #f3a998;
+  --color-coral-400: #ed8a77;
+  --color-coral-500: #e8705f;
+  --color-coral-600: #d2553f;
+  --color-coral-700: #b3412e;
+  --color-coral-800: #8f3425;
+
+  --color-navy-50: #f3f6fa;
+  --color-navy-100: #e8edf5;
+  --color-navy-200: #ccd6e5;
+  --color-navy-300: #a1b1c9;
+  --color-navy-400: #6f82a1;
+  --color-navy-500: #51647f;
+  --color-navy-600: #384b69;
+  --color-navy-700: #243a5c;
+  --color-navy-800: #17315a;
+  --color-navy-900: #0f2a4d;
+  --color-navy-950: #0a1d37;
+
+  --color-cream: #fff9f3;
+  --color-sand: #f7eee4;
+  --color-peach: #f9e4da;
+  --color-mist: #e8edf5;
+  --color-sage-100: #e5efe8;
+  --color-sage-500: #759a85;
+  --color-leaf-600: #287a50;
+  --color-leaf-50: #e8f4ed;
+  --color-amber-600: #a8620a;
+  --color-amber-50: #fdf3e1;
+  --color-line: #ecdfd2;
+
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-tile: 1.75rem;
+  --shadow-card: 0 1px 2px rgb(15 42 77 / 0.04), 0 8px 24px -12px rgb(15 42 77 / 0.12);
+  --shadow-pop: 0 12px 40px -12px rgb(15 42 77 / 0.28);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-cream);
+    color: var(--color-navy-900);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 2px solid var(--color-navy-900);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection { background: var(--color-coral-200); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  input, select, textarea { font: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) { .container-page { padding-inline: 1.5rem; } }
+  @media (min-width: 1024px) { .container-page { padding-inline: 2rem; } }
+
+  /* Boutons — le corail porte l'action d'achat, le bleu nuit les actions secondaires. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.875rem; padding: 0.625rem 1.375rem; border-radius: 999px;
+    font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; line-height: 1.2;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--color-coral-500); color: var(--color-navy-950); }
+  .btn-primary:hover { background: var(--color-coral-400); box-shadow: 0 6px 18px -8px var(--color-coral-600); }
+  .btn-primary:disabled { background: var(--color-navy-100); color: var(--color-navy-400); box-shadow: none; }
+  .btn-navy { background: var(--color-navy-900); color: #fff; }
+  .btn-navy:hover { background: var(--color-navy-700); }
+  .btn-outline { background: #fff; color: var(--color-navy-900); box-shadow: inset 0 0 0 1.5px var(--color-navy-200); }
+  .btn-outline:hover { box-shadow: inset 0 0 0 1.5px var(--color-navy-900); }
+  .btn-ghost { color: var(--color-navy-900); }
+  .btn-ghost:hover { background: var(--color-navy-50); }
+  .btn-sm { min-height: 2.25rem; padding: 0.375rem 0.875rem; font-size: 0.8125rem; }
+  .btn-lg { min-height: 3.375rem; padding: 0.875rem 1.75rem; font-size: 1.0625rem; }
+  .btn-block { width: 100%; }
+
+  .field-label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--color-navy-900); margin-bottom: 0.375rem; }
+  .field {
+    width: 100%; min-height: 2.875rem; padding: 0.625rem 0.875rem; border-radius: 0.875rem;
+    background: #fff; color: var(--color-navy-900); box-shadow: inset 0 0 0 1.5px var(--color-navy-200);
+    transition: box-shadow 0.15s;
+  }
+  .field::placeholder { color: var(--color-navy-400); }
+  .field:hover { box-shadow: inset 0 0 0 1.5px var(--color-navy-300); }
+  .field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--color-navy-900); }
+  .field[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--color-coral-700); }
+  .field-error { margin-top: 0.375rem; font-size: 0.8125rem; color: var(--color-coral-700); font-weight: 500; }
+  .field-hint { margin-top: 0.375rem; font-size: 0.8125rem; color: var(--color-navy-500); }
+
+  .card { background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.25rem; padding: 0.375rem 0.875rem;
+    border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--color-navy-200);
+    font-size: 0.875rem; font-weight: 600; color: var(--color-navy-900); transition: box-shadow 0.15s, background-color 0.15s;
+  }
+  .chip:hover { box-shadow: inset 0 0 0 1.5px var(--color-navy-900); }
+  .chip[aria-pressed="true"], .chip[aria-checked="true"], .chip[aria-current="true"] { background: var(--color-navy-900); color: #fff; box-shadow: none; }
+  .chip:disabled { opacity: 0.45; }
+
+  .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1875rem 0.5625rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.3; }
+  .badge-vet { background: var(--color-navy-900); color: #fff; }
+  .badge-soft { background: var(--color-peach); color: var(--color-coral-800); }
+  .badge-ok { background: var(--color-leaf-50); color: var(--color-leaf-600); }
+  .badge-wait { background: var(--color-amber-50); color: var(--color-amber-600); }
+  .badge-mute { background: var(--color-navy-50); color: var(--color-navy-600); }
+
+  /* Les packshots ont un fond blanc : sur fond coloré on les fond dans la surface. */
+  .blend { mix-blend-mode: multiply; }
+
+  /* Le motif « aura » : disque pêche + croissant corail, repris du logo. */
+  .aura { position: relative; isolation: isolate; }
+  .aura::before {
+    content: ""; position: absolute; inset: 6%; border-radius: 50%; background: var(--color-peach); z-index: -2;
+  }
+  .aura::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1;
+    border: 0.45em solid transparent; border-right-color: var(--color-coral-500); border-bottom-color: var(--color-coral-500);
+    transform: rotate(8deg); clip-path: polygon(52% 0, 100% 0, 100% 100%, 0 100%, 0 78%);
+    mask: radial-gradient(farthest-side at 30% 22%, transparent 78%, #000 79%);
+    opacity: 0.95;
+  }
+  .aura-blue::before { background: var(--color-mist); }
+  .aura-plain::after { display: none; }
+
+  .scroll-row { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 0.5rem; -webkit-overflow-scrolling: touch; }
+  .scroll-row::-webkit-scrollbar { display: none; }
+  .scroll-row > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+  .prose-aura h3 { font-size: 1.0625rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--color-navy-900); }
+  .prose-aura p { margin: 0 0 0.875rem; line-height: 1.7; color: var(--color-navy-700); max-width: 70ch; }
+  .prose-aura ul { margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+  .prose-aura li { position: relative; padding-left: 1.5rem; line-height: 1.6; color: var(--color-navy-700); max-width: 70ch; }
+  .prose-aura li::before { content: ""; position: absolute; left: 0.25rem; top: 0.6em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-coral-500); }
+  .prose-aura h2 { font-size: 1.375rem; font-weight: 800; margin: 2rem 0 0.75rem; }
+  .prose-aura a { color: var(--color-coral-700); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-rise { animation: rise 0.7s var(--ease-out-soft) both; }
+.animate-pop { animation: pop 0.35s var(--ease-out-soft); }
+@keyframes drawer-left { from { transform: translateX(-100%); } to { transform: none; } }

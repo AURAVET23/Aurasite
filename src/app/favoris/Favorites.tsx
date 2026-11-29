@@ -1,0 +1,36 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Heart } from "lucide-react";
+import { allCards, type SearchDoc } from "@/lib/search";
+import { usePrefs } from "@/store/prefs";
+import { useHydrated } from "@/lib/hooks";
+import { ProductCard } from "@/components/product/ProductCard";
+
+export function Favorites() {
+  const hydrated = useHydrated();
+  const favorites = usePrefs((s) => s.favorites);
+  const [all, setAll] = useState<SearchDoc[] | null>(null);
+  useEffect(() => { allCards().then(setAll); }, []);
+  const items = hydrated && all ? favorites.map((id) => all.find((c) => c.id === id)).filter(Boolean) as SearchDoc[] : null;
+
+  return (
+    <div className="container-page pb-8 pt-8">
+      <h1 className="text-3xl font-extrabold">Mes favoris</h1>
+      {items == null ? (
+        <div className="mt-8 h-72 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />
+      ) : items.length === 0 ? (
+        <div className="mt-8 flex max-w-xl flex-col items-start gap-4 rounded-[var(--radius-card)] bg-white p-8 shadow-[var(--shadow-card)]">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-peach text-coral-700"><Heart size={26} aria-hidden /></span>
+          <p className="font-display text-lg font-bold">Aucun favori pour le moment</p>
+          <p className="text-navy-600">Touchez le cœur sur un produit pour le retrouver ici et le commander plus tard.</p>
+          <div className="flex flex-wrap gap-3"><Link href="/chat/" className="btn btn-primary">Rayon chat</Link><Link href="/chien/" className="btn btn-outline">Rayon chien</Link></div>
+        </div>
+      ) : (
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+          {items.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}
+        </ul>
+      )}
+    </div>
+  );
+}

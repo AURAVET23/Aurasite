@@ -1,0 +1,85 @@
+export type DeliveryMethod = "delivery" | "pickup";
+export type OrderStatus = "new" | "pending_confirmation" | "confirmed" | "preparing" | "awaiting_supplier" | "ready_to_ship" | "shipped" | "delivered" | "refused" | "cancelled" | "returned";
+
+export const ORDER_STATUS: Record<OrderStatus, { label: string; help: string; tone: "ok" | "wait" | "mute" | "bad"; step: number }> = {
+  new: { label: "Commande reçue", help: "Nous avons bien reçu votre commande.", tone: "wait", step: 0 },
+  pending_confirmation: { label: "En attente de confirmation", help: "Nous allons vous appeler pour confirmer la commande.", tone: "wait", step: 0 },
+  confirmed: { label: "Confirmée", help: "Votre commande est confirmée.", tone: "ok", step: 1 },
+  preparing: { label: "En préparation", help: "Nous préparons votre colis.", tone: "ok", step: 2 },
+  awaiting_supplier: { label: "En attente du fournisseur", help: "Un article arrive de chez notre fournisseur.", tone: "wait", step: 2 },
+  ready_to_ship: { label: "Prête", help: "Votre commande est prête à partir ou à être retirée.", tone: "ok", step: 2 },
+  shipped: { label: "Expédiée", help: "Votre colis est en route.", tone: "ok", step: 3 },
+  delivered: { label: "Livrée", help: "Votre commande a été remise.", tone: "ok", step: 4 },
+  refused: { label: "Refusée à la livraison", help: "Le colis a été refusé à la livraison.", tone: "bad", step: -1 },
+  cancelled: { label: "Annulée", help: "Cette commande a été annulée.", tone: "bad", step: -1 },
+  returned: { label: "Retournée", help: "Cette commande a été retournée.", tone: "bad", step: -1 },
+};
+
+export interface OrderInput {
+  items: { sku: string; qty: number }[];
+  deliveryMethod: DeliveryMethod;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  governorate: string;
+  city: string;
+  postalCode: string;
+  address: string;
+  notes: string;
+  promoCode: string;
+}
+
+export interface OrderLine { sku: string; name: string; label: string; qty: number; unitPrice: number; total: number; image: string | null; slug: string | null }
+export interface Order {
+  number: string;
+  token: string | null;
+  createdAt: string;
+  status: OrderStatus;
+  deliveryMethod: DeliveryMethod;
+  subtotal: number;
+  discount: number;
+  /** null = frais à confirmer par l'équipe (colis lourd ou poids inconnu). */
+  shipping: number | null;
+  total: number;
+  lines: OrderLine[];
+  customer: { firstName: string; lastName: string; phone: string; governorate: string; city: string; address: string };
+  history: { status: OrderStatus; at: string; note: string | null }[];
+  isDemo?: boolean;
+}
+
+export interface Account { id: string; email: string; firstName: string; lastName: string; phone: string; marketingEmail: boolean; marketingWhatsapp: boolean }
+export interface Pet { id: string; name: string; species: "chat" | "chien"; breed: string; birthDate: string | null; weightKg: number | null; sterilised: boolean | null; notes: string }
+export interface Address { id: string; label: string; fullName: string; phone: string; governorate: string; city: string; postalCode: string; street: string; isDefault: boolean }
+export interface Notice { id: string; title: string; body: string; url: string | null; createdAt: string; readAt: string | null }
+
+export class BackendError extends Error {
+  constructor(message: string, public code?: string) { super(message); }
+}
+
+export interface Backend {
+  readonly demo: boolean;
+  // session
+  currentAccount(): Promise<Account | null>;
+  onAuthChange(cb: () => void): () => void;
+  signUp(input: { email: string; password: string; firstName: string; lastName: string; phone: string; marketing: boolean }): Promise<{ needsEmailConfirmation: boolean }>;
+  signIn(email: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+  resetPassword(email: string): Promise<void>;
+  updateAccount(patch: Partial<Omit<Account, "id" | "email">>): Promise<void>;
+  // commandes
+  placeOrder(input: OrderInput): Promise<Order>;
+  trackOrder(number: string, tokenOrPhone: string): Promise<Order | null>;
+  myOrders(): Promise<Order[]>;
+  // animaux, adresses, notifications, favoris
+  pets(): Promise<Pet[]>;
+  savePet(pet: Omit<Pet, "id"> & { id?: string }): Promise<void>;
+  deletePet(id: string): Promise<void>;
+  addresses(): Promise<Address[]>;
+  saveAddress(a: Omit<Address, "id"> & { id?: string }): Promise<void>;
+  deleteAddress(id: string): Promise<void>;
+  notices(): Promise<Notice[]>;
+  markNoticesRead(): Promise<void>;
+  syncFavorites(local: string[]): Promise<string[]>;
+  setFavorite(productId: string, on: boolean): Promise<void>;
+}

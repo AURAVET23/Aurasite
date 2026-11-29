@@ -1,0 +1,380 @@
+// Tests de bout en bout sur le site exporté (mode démonstration) : node tests/e2e.mjs
+// Prérequis : `npm run build` puis un serveur statique sur out/ (BASE, défaut http://localhost:4173).
+import { createRequire } from "node:module";
+const { chromium, devices } = createRequire(import.meta.url)("playwright");
+
+const BASE = process.env.BASE || "http://localhost:4173";
+const results = [];
+let failures = 0;
+async function test(name, fn) {
+  try { await fn(); results.push(`  ok   ${name}`); }
+  catch (e) { failures++; results.push(`  FAIL ${name}\n       ${String(e.message || e).split("\n")[0]}`); }
+}
+const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+const num = (s) => Number(String(s).replace(/[^\d,]/g, "").replace(",", "."));
+
+const browser = await chromium.launch();
+const desktop = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+const page = await desktop.newPage();
+const consoleErrors = [];
+page.on("pageerror", (e) => consoleErrors.push(`${page.url()} : ${e.message}`));
+page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) consoleErrors.push(`${page.url()} : ${m.text()}`); });
+const go = (p) => page.goto(BASE + p, { waitUntil: "networkidle" });
+
+await test("Accueil : titre, H1 unique, sections clés", async () => {
+  await go("/");
+  assert((await page.title()).includes("AURA PET SHOP"), "titre absent");
+  assert((await page.locator("h1").count()) === 1, "il faut exactement un H1");
+  for (const t of ["Notre sélection", "Nutrition vétérinaire", "Pour votre chat", "Pour votre chien", "Les marques du catalogue"]) assert(await page.getByRole("heading", { name: t }).first().isVisible(), `section manquante : ${t}`);
+  assert((await page.locator("article").count()) >= 20, "peu de cartes produit");
+});
+
+await test("Accueil : mention vétérinaire exacte du cahier des charges", async () => {
+  const body = await page.locator("body").innerText();
+  assert(body.includes("Sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet"), "formulation imposée absente");
+  assert(!/sous (supervision|expertise) vétérinaire/i.test(body), "formulation interdite présente");
+});
+
+await test("Liens internes de l'accueil : aucun lien cassé", async () => {
+  const hrefs = [...new Set(await page.locator("a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href").split("?")[0])))];
+  const bad = [];
+  for (const h of hrefs) { const r = await page.request.get(BASE + h); if (r.status() !== 200) bad.push(`${h} -> ${r.status()}`); }
+  assert(hrefs.length > 60, `seulement ${hrefs.length} liens`);
+  assert(bad.length === 0, "liens cassés : " + bad.slice(0, 5).join(", "));
+});
+
+await test("Recherche : suggestions tolérantes aux fautes (« croquete chat »)", async () => {
+  await go("/");
+  const input = page.getByRole("combobox").first();
+  await input.fill("croquete chat");
+  await page.waitForSelector("[role=option]", { timeout: 8000 });
+  assert((await page.locator("[role=option]").count()) >= 3, "pas assez de suggestions");
+  await input.press("Enter");
+  await page.waitForURL(/\/recherche\/\?q=/);
+  await page.waitForSelector("article");
+  assert((await page.locator("article").count()) >= 6, "résultats insuffisants");
+});
+
+await test("Gamme vétérinaire : confirmation obligatoire avant l'ajout au panier", async () => {
+  await go("/nutrition-veterinaire/");
+  const href = await page.locator("article a").first().getAttribute("href");
+  await go(href);
+  const radios = page.locator("[role=radio]");
+  if (await radios.count()) await radios.first().click();
+  await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();
+  await page.getByText("Cochez cette confirmation").waitFor();
+  assert((await page.getByRole("dialog", { name: "Votre panier" }).count()) === 0, "le panier ne doit pas s'ouvrir sans confirmation");
+  await page.getByLabel(/recommandé pour mon animal par un vétérinaire/).check();
+  await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();
+  await page.getByRole("dialog", { name: "Votre panier" }).waitFor();
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+});
+
+await test("Prix affichés identiques à la base (aucun arrondi)", async () => {
+  const variants = await (await page.request.get(BASE + "/data/variants.json")).json();
+  assert(variants["AURA-0148-01"] && Object.values(variants).some((v) => v.p % 5 !== 0), "des prix comme 119,999 DT doivent être conservés tels quels");
+});
+
+await test("Variantes couleur × taille : choix à deux niveaux et photo de la variante", async () => {
+  await go("/p/felican-premium-uni-harnais-pour-chien/");
+  const colors = page.getByRole("radiogroup", { name: "Couleur" }).getByRole("radio");
+  const sizes = page.getByRole("radiogroup", { name: "Taille ou modèle" }).getByRole("radio");
+  assert((await colors.count()) >= 5 && (await sizes.count()) >= 4, "pastilles de couleur et tailles attendues");
+  await page.getByRole("radio", { name: "Rouge" }).click();
+  await sizes.filter({ hasText: "2 cm" }).first().click();
+  const main = page.locator("img[fetchpriority=high]");
+  const red = await main.getAttribute("src");
+  await page.getByRole("radio", { name: "Bleu" }).click();
+  const blue = await main.getAttribute("src");
+  assert(red !== blue && /rouge/.test(red) && /bleu/.test(blue), `la photo doit suivre la couleur (${red} / ${blue})`);
+  await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();
+  const drawer = page.getByRole("dialog", { name: "Votre panier" });
+  await drawer.waitFor();
+  assert(/bleu 2\s?cm/i.test(await drawer.innerText()), "la variante Bleu 2 cm doit être dans le panier");
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+});
+
+await test("Recherche par code EAN", async () => {
+  await go("/recherche/?q=4048422108764");
+  await page.waitForSelector("article");
+  assert((await page.locator("article").count()) === 1, "l'EAN doit donner exactement un produit");
+});
+
+await test("Recherche sans résultat : message utile", async () => {
+  await go("/recherche/?q=zzzzqqqq");
+  await page.getByText("Aucun produit trouvé").waitFor();
+});
+
+await test("Catégorie : filtre marque + tri prix croissant", async () => {
+  await go("/chien/alimentation/croquettes/");
+  const count = async () => num(await page.locator("p[aria-live=polite]").innerText());
+  const before = await count();
+  await page.locator("aside label", { hasText: "Royal Canin" }).first().click();
+  await page.waitForTimeout(200);
+  const after = await count();
+  assert(after > 0 && after < before, `filtre sans effet (${before} -> ${after})`);
+  assert(page.url().includes("brand=royal-canin"), "filtre absent de l'URL");
+  await page.getByLabel("Trier les produits").selectOption("prix-asc");
+  await page.waitForTimeout(200);
+  const prices = await page.locator("article .font-display.font-extrabold").evaluateAll((els) => els.map((e) => Number(e.textContent.replace(/[^\d,]/g, "").replace(",", "."))));
+  assert(prices.length >= 2 && prices.every((p, i) => i === 0 || prices[i - 1] <= p), "tri par prix incorrect : " + prices.slice(0, 6).join(" "));
+  await page.getByRole("button", { name: "Tout effacer" }).click();
+  assert((await count()) === before, "la remise à zéro ne restaure pas la liste");
+});
+
+let productUrl = "";
+await test("Fiche produit : variante obligatoire, prix mis à jour, ajout au panier", async () => {
+  await go("/chat/alimentation/croquettes/");
+  productUrl = await page.locator("article", { hasText: "choix disponibles" }).first().locator("a").first().getAttribute("href");
+  await go(productUrl);
+  assert((await page.locator("h1").count()) === 1, "H1 unique attendu");
+  await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();
+  await page.getByText(/avant d'ajouter au panier/).waitFor();
+  const radios = page.locator("[role=radio]");
+  const n = await radios.count();
+  assert(n >= 2, "variantes absentes");
+  await radios.nth(n - 1).click();
+  const label = await radios.nth(n - 1).locator("span.font-semibold").innerText();
+  const priceText = await radios.nth(n - 1).locator("span.tabular-nums").innerText();
+  const shown = num(await page.locator("h1 + div .font-display.font-extrabold").first().innerText());
+  assert(Math.abs(shown - num(priceText.split("·")[0])) < 0.001, `prix affiché ${shown} ≠ prix variante ${priceText}`);
+  await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();
+  const drawer = page.getByRole("dialog", { name: "Votre panier" });
+  await drawer.waitFor();
+  assert((await drawer.innerText()).includes(label), "la variante choisie n'est pas dans le panier");
+});
+
+await test("Fiche produit : données structurées Product valides", async () => {
+  await go(productUrl);
+  const blocks = await page.locator('script[type="application/ld+json"]').allInnerTexts();
+  const product = blocks.map((b) => JSON.parse(b)).find((j) => j["@type"] === "Product");
+  assert(product && product.offers.length >= 2, "JSON-LD Product absent");
+  assert(product.offers.every((o) => o.priceCurrency === "TND" && Number(o.price) > 0), "offres invalides");
+  assert(await page.locator('link[rel="canonical"]').count() === 1, "canonical absent");
+  assert((await page.locator('meta[name="description"]').getAttribute("content")).length > 50, "meta description trop courte");
+});
+
+await test("Panier : quantité, total recalculé, suppression", async () => {
+  await go("/panier/");
+  await page.locator("main li").first().waitFor();
+  const total = async () => num(await page.locator("aside .font-display.font-extrabold").last().innerText());
+  const t1 = await total();
+  await page.getByRole("button", { name: "Augmenter la quantité" }).first().click();
+  await page.waitForTimeout(150);
+  const t2 = await total();
+  assert(Math.abs(t2 - 2 * t1) < 0.001, `total attendu ${2 * t1}, obtenu ${t2}`);
+  await page.getByRole("button", { name: "Diminuer la quantité" }).first().click();
+  await page.waitForTimeout(150);
+  assert(Math.abs((await total()) - t1) < 0.001, "le total ne revient pas à sa valeur");
+});
+
+await test("Commande : erreurs de validation claires", async () => {
+  await go("/commande/");
+  await page.getByRole("button", { name: "Confirmer ma commande" }).click();
+  for (const t of ["Indiquez votre prénom.", "Indiquez un numéro tunisien", "Choisissez votre gouvernorat.", "Acceptez les conditions générales"]) await page.getByText(t).first().waitFor({ timeout: 3000 });
+  await page.locator("#f-phone").fill("123");
+  await page.getByRole("button", { name: "Confirmer ma commande" }).click();
+  await page.getByText("Indiquez un numéro tunisien").first().waitFor();
+});
+
+let orderNumber = "";
+await test("Commande invitée en livraison : confirmation avec numéro", async () => {
+  await go("/commande/");
+  await page.locator("#f-firstName").fill("Test");
+  await page.locator("#f-lastName").fill("Automatique");
+  await page.locator("#f-phone").fill("+216 20 123 456");
+  await page.locator("#f-governorate").selectOption("Nabeul");
+  await page.locator("#f-city").fill("Hammamet");
+  await page.locator("#f-address").fill("12 rue des Jasmins, près de la pharmacie");
+  await page.locator("#f-terms").check();
+  await page.getByRole("button", { name: "Confirmer ma commande" }).click();
+  await page.waitForURL(/\/commande\/confirmation\//);
+  const text = await page.locator("main").innerText();
+  orderNumber = text.match(/TEST-\d{6}-\d{4}/)?.[0] ?? "";
+  assert(orderNumber, "numéro de commande absent");
+  assert(text.includes("20 123 456"), "téléphone normalisé absent");
+  assert(text.includes("Commande de test"), "la mention commande de test doit apparaître en démonstration");
+});
+
+await test("Panier vidé après commande", async () => {
+  await go("/panier/");
+  await page.getByText("Votre panier est vide").waitFor();
+});
+
+await test("Suivi de commande : numéro + téléphone", async () => {
+  await go("/suivi-commande/");
+  await page.locator("#t-number").fill(orderNumber);
+  await page.locator("#t-phone").fill("20123456");
+  await page.getByRole("button", { name: "Voir ma commande" }).click();
+  await page.getByRole("heading", { name: `Commande ${orderNumber}` }).waitFor();
+  await page.locator("#t-phone").fill("99999999");
+  await page.getByRole("button", { name: "Voir ma commande" }).click();
+  await page.getByText("Aucune commande ne correspond").waitFor();
+});
+
+await test("Frais de livraison : 9 DT sous 5 kg, « à confirmer » au-delà, retrait gratuit", async () => {
+  // article léger au poids connu
+  await page.evaluate(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [] }, version: 0 })));
+  const variants = await (await page.request.get(BASE + "/data/variants.json")).json();
+  const light = Object.entries(variants).find(([, v]) => v.w && v.w <= 1000)[0];
+  const heavy = Object.entries(variants).find(([, v]) => v.w && v.w >= 10000)[0];
+  const unknown = Object.entries(variants).find(([, v]) => v.w == null)[0];
+  const setCart = async (lines) => { await page.evaluate((l) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: l }, version: 0 })), lines); await go("/commande/"); await page.locator("aside dl").waitFor(); };
+  await setCart([{ sku: light, qty: 1 }]);
+  assert((await page.locator("aside dl").innerText()).includes("9,000 DT"), "9 DT attendus pour un colis léger");
+  const sub = variants[light].p / 1000;
+  assert(Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - (sub + 9)) < 0.001, "total = sous-total + 9 DT attendu");
+  await page.getByText("Retrait à Hammamet").first().click();
+  assert((await page.locator("aside dl").innerText()).includes("Gratuit"), "retrait gratuit attendu");
+  await setCart([{ sku: heavy, qty: 1 }]);
+  assert((await page.locator("aside").innerText()).includes("À confirmer"), "colis lourd : frais à confirmer attendus");
+  await setCart([{ sku: unknown, qty: 1 }]);
+  assert((await page.locator("aside").innerText()).includes("À confirmer"), "poids inconnu : frais à confirmer attendus");
+});
+
+await test("Favoris : ajout depuis une carte, retrouvé sur /favoris/", async () => {
+  await go("/chien/jouets/");
+  const card = page.locator("article").first();
+  const name = await card.locator("h3").innerText();
+  await card.getByRole("button", { name: /aux favoris/ }).click();
+  await go("/favoris/");
+  await page.locator("article").first().waitFor();
+  assert((await page.locator("main").innerText()).includes(name), "favori absent");
+});
+
+const email = `test-${Date.now()}@exemple.tn`;
+await test("Compte : accès protégé, inscription, tableau de bord", async () => {
+  await go("/compte/");
+  await page.waitForURL(/\/connexion\//);
+  await page.getByRole("tab", { name: "Créer un compte" }).click();
+  await page.locator("#a-first").fill("Amira");
+  await page.locator("#a-last").fill("Test");
+  await page.locator("#a-email").fill(email);
+  await page.locator("#a-pass").fill("court");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.getByText("au moins 8 caractères").waitFor();
+  await page.locator("#a-pass").fill("motdepasse-solide");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.waitForURL(/\/compte\/$/);
+  await page.getByText("Bonjour Amira").waitFor();
+});
+
+await test("Compte : fiche animal (création, affichage, lien rayon)", async () => {
+  await go("/compte/animaux/");
+  await page.getByRole("button", { name: "Ajouter un animal" }).click();
+  await page.locator("#p-name").fill("Mimi");
+  await page.locator("#p-weight").fill("3.8");
+  await page.getByRole("button", { name: "Oui", exact: true }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByRole("heading", { name: "Mimi" }).waitFor();
+  assert(await page.getByRole("link", { name: "Alimentation pour chat stérilisé" }).isVisible(), "lien rayon adapté absent");
+});
+
+await test("Compte : adresse enregistrée puis pré-remplie à la commande", async () => {
+  await go("/compte/adresses/");
+  await page.getByRole("button", { name: "Ajouter une adresse" }).click();
+  await page.locator("#ad-phone").fill("22 333 444");
+  await page.locator("#ad-gov").selectOption("Sousse");
+  await page.locator("#ad-city").fill("Sousse Ville");
+  await page.locator("#ad-street").fill("5 avenue Habib Bourguiba");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByText("5 avenue Habib Bourguiba").waitFor();
+  const variants = await (await page.request.get(BASE + "/data/variants.json")).json();
+  await page.evaluate((sku) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [{ sku, qty: 2 }] }, version: 0 })), Object.keys(variants)[5]);
+  await go("/commande/");
+  await page.waitForFunction(() => document.querySelector("#f-city")?.value === "Sousse Ville", null, { timeout: 5000 });
+  assert((await page.locator("#f-governorate").inputValue()) === "Sousse", "gouvernorat non pré-rempli");
+  assert((await page.locator("#f-firstName").inputValue()) === "Amira", "prénom non pré-rempli");
+  await page.locator("#f-phone").fill("22333444");
+  await page.locator("#f-terms").check();
+  await page.getByRole("button", { name: "Confirmer ma commande" }).click();
+  await page.waitForURL(/\/commande\/confirmation\//);
+});
+
+await test("Compte : commande visible, notification reçue, déconnexion", async () => {
+  await go("/compte/commandes/");
+  await page.getByRole("heading", { name: /Commande TEST-/ }).first().waitFor();
+  await go("/compte/notifications/");
+  await page.getByText(/Commande TEST-.* reçue/).first().waitFor();
+  await page.getByRole("button", { name: "Me déconnecter" }).click();
+  await page.waitForURL(BASE + "/");
+  await go("/compte/");
+  await page.waitForURL(/\/connexion\//);
+});
+
+await test("Connexion : mauvais mot de passe refusé, bon mot de passe accepté", async () => {
+  await go("/connexion/");
+  await page.locator("#a-email").fill(email);
+  await page.locator("#a-pass").fill("mauvais-mot-de-passe");
+  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.getByText("E-mail ou mot de passe incorrect.").waitFor();
+  await page.locator("#a-pass").fill("motdepasse-solide");
+  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.waitForURL(/\/compte\/$/);
+});
+
+await test("Pages d'information, guides, marques, 404", async () => {
+  for (const p of ["/livraison/", "/retrait-hammamet/", "/retours/", "/faq/", "/a-propos/", "/contact/", "/cgv/", "/confidentialite/", "/mentions-legales/", "/guides/", "/guides/choisir-la-litiere-de-son-chat/", "/marques/", "/marques/royal-canin/", "/nutrition-veterinaire/", "/hygiene-et-soins/", "/sante/", "/transport/"]) {
+    const r = await go(p);
+    assert(r.status() === 200, `${p} -> ${r.status()}`);
+    assert((await page.locator("h1").count()) === 1, `${p} : H1 unique attendu`);
+  }
+  const r = await page.request.get(BASE + "/page-qui-n-existe-pas/");
+  assert(r.status() === 404, "une page inconnue doit répondre 404");
+  for (const f of ["/sitemap.xml", "/robots.txt", "/manifest.webmanifest"]) assert((await page.request.get(BASE + f)).status() === 200, `${f} manquant`);
+  assert((await (await page.request.get(BASE + "/robots.txt")).text()).includes("Disallow: /"), "le site de test doit bloquer l'indexation");
+});
+
+await test("Catalogue : 386 fiches produit accessibles, sans donnée fournisseur exposée", async () => {
+  const sitemap = await (await page.request.get(BASE + "/sitemap.xml")).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]*\/p\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert(urls.length === 386, `${urls.length} fiches dans le sitemap`);
+  let bad = 0;
+  for (const u of urls.filter((_, i) => i % 9 === 0)) { const r = await page.request.get(BASE + new URL(u, BASE).pathname); if (r.status() !== 200) bad++; }
+  assert(bad === 0, `${bad} fiches en erreur`);
+  for (const f of ["/data/cards.json", "/data/variants.json"]) { const t = await (await page.request.get(BASE + f)).text(); assert(!/supplier_ref|supplier_url|supplier_|cost_|pack_size|match_quality/i.test(t), `${f} expose des données fournisseur`); }
+});
+
+// ── Mobile ──
+const mobile = await browser.newContext({ ...devices["iPhone 13"] });
+const m = await mobile.newPage();
+m.on("pageerror", (e) => consoleErrors.push(`[mobile] ${m.url()} : ${e.message}`));
+await test("Mobile : pas de défilement horizontal (accueil, catégorie, fiche, panier, commande)", async () => {
+  for (const p of ["/", "/chat/", "/chien/alimentation/croquettes/", productUrl, "/panier/", "/connexion/", "/nutrition-veterinaire/"]) {
+    await m.goto(BASE + p, { waitUntil: "networkidle" });
+    const over = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert(over <= 1, `${p} déborde de ${over}px`);
+  }
+});
+await test("Mobile : menu des rayons, navigation basse, filtres en volet", async () => {
+  await m.goto(BASE + "/", { waitUntil: "networkidle" });
+  await m.getByRole("button", { name: "Ouvrir le menu des rayons" }).click();
+  await m.getByRole("dialog", { name: "Rayons" }).waitFor();
+  await m.getByRole("dialog", { name: "Rayons" }).locator("summary", { hasText: "Chat" }).click();
+  await m.getByRole("dialog", { name: "Rayons" }).getByRole("link", { name: /Litières/ }).click();
+  await m.waitForURL(/\/chat\/litieres-et-accessoires\//);
+  assert(await m.getByRole("navigation", { name: "Navigation rapide" }).isVisible(), "navigation basse absente");
+  await m.getByRole("button", { name: /Filtrer/ }).click();
+  await m.getByRole("dialog", { name: "Filtres" }).waitFor();
+  await m.getByRole("dialog", { name: "Filtres" }).locator("label").first().click();
+  await m.getByRole("button", { name: /^Voir \d+ produit/ }).click();
+  assert(m.url().includes("brand="), "filtre mobile non appliqué");
+});
+await test("Mobile : ajout rapide au panier depuis une carte", async () => {
+  const cards = await (await m.request.get(BASE + "/data/cards.json")).json();
+  const single = cards.find((c) => c.singleSku && c.image);
+  await m.goto(BASE + `/${single.category}/`, { waitUntil: "networkidle" });
+  await m.getByRole("button", { name: `Ajouter ${single.name} au panier` }).click();
+  await m.getByRole("dialog", { name: "Votre panier" }).waitFor();
+  await m.getByRole("link", { name: /Passer la commande/ }).click();
+  await m.waitForURL(/\/commande\//);
+});
+
+await test("Aucune erreur JavaScript pendant le parcours", async () => {
+  assert(consoleErrors.length === 0, consoleErrors.slice(0, 4).join(" | "));
+});
+
+await browser.close();
+console.log(results.join("\n"));
+console.log(`\n${results.length - failures}/${results.length} tests réussis`);
+process.exit(failures ? 1 : 0);

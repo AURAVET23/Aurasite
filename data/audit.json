@@ -1,0 +1,1681 @@
+{
+ "photo_manquante": [
+  {
+   "sku": "AURA-0001-01",
+   "produit": "8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien",
+   "variante": "Bœuf S"
+  },
+  {
+   "sku": "AURA-0001-02",
+   "produit": "8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien",
+   "variante": "Bœuf L"
+  },
+  {
+   "sku": "AURA-0003-01",
+   "produit": "8in1 Delights Sticks – Bâtonnets à mâcher pour chien (3 pièces)",
+   "variante": "Bœuf"
+  },
+  {
+   "sku": "AURA-0003-02",
+   "produit": "8in1 Delights Sticks – Bâtonnets à mâcher pour chien (3 pièces)",
+   "variante": "Poulet"
+  },
+  {
+   "sku": "AURA-0005-02",
+   "produit": "8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g",
+   "variante": "Dental"
+  },
+  {
+   "sku": "AURA-0051-01",
+   "produit": "Royal Canin Yorkshire Terrier Adult – Croquettes & pâtée",
+   "variante": "Adult 1,5 kg"
+  },
+  {
+   "sku": "AURA-0075-02",
+   "produit": "Chat & Chat Expert – Croquettes pour chat adulte",
+   "variante": "Sterilised Poulet 2 kg"
+  },
+  {
+   "sku": "AURA-0075-04",
+   "produit": "Chat & Chat Expert – Croquettes pour chat adulte",
+   "variante": "Sterilised Poulet 14 kg"
+  },
+  {
+   "sku": "AURA-0076-02",
+   "produit": "Chat & Chat Expert Kitten – Croquettes pour chaton",
+   "variante": "14 kg"
+  },
+  {
+   "sku": "AURA-0088-03",
+   "produit": "Ciuffi Croquettes pour chien adulte",
+   "variante": "Raffinato Maintenance 4 kg"
+  },
+  {
+   "sku": "AURA-0095-01",
+   "produit": "Dog & Dog – Croquettes pour chien adulte 20 kg",
+   "variante": "Costante"
+  },
+  {
+   "sku": "AURA-0116-02",
+   "produit": "Felican Birba – Bac à litière pour chat et kit chaton",
+   "variante": "Litiére Medium"
+  },
+  {
+   "sku": "AURA-0132-01",
+   "produit": "Felican Brosse double face pour chien et chat",
+   "variante": "Double M"
+  },
+  {
+   "sku": "AURA-0137-11",
+   "produit": "Felican Gipsy – Cage de transport pour chat et petit chien",
+   "variante": "ECOLine 2 large Metal Bleu"
+  },
+  {
+   "sku": "AURA-0139-03",
+   "produit": "Felican Canne à pêche pour chat – Jouet plumeau interactif",
+   "variante": "Willow (réf. FJ1025)"
+  },
+  {
+   "sku": "AURA-0142-02",
+   "produit": "Felican City Bag – Sac de transport pour chien et chat",
+   "variante": "Marron T 1 40x 25x 22cm"
+  },
+  {
+   "sku": "AURA-0142-03",
+   "produit": "Felican City Bag – Sac de transport pour chien et chat",
+   "variante": "MarronT 2 48x 32x 26cm"
+  },
+  {
+   "sku": "AURA-0142-04",
+   "produit": "Felican City Bag – Sac de transport pour chien et chat",
+   "variante": "Rouge MarronT 2 48x 32x 26cm"
+  },
+  {
+   "sku": "AURA-0142-06",
+   "produit": "Felican City Bag – Sac de transport pour chien et chat",
+   "variante": "Violet T 2 48x 32x 26cm"
+  },
+  {
+   "sku": "AURA-0153-01",
+   "produit": "Felican Gamelle inox antidérapante classique",
+   "variante": "Regular base antidérapante"
+  },
+  {
+   "sku": "AURA-0153-02",
+   "produit": "Felican Gamelle inox antidérapante classique",
+   "variante": "0,9 L"
+  },
+  {
+   "sku": "AURA-0155-01",
+   "produit": "Felican Gamelle inox antidérapante Design Patte",
+   "variante": "0,25 L"
+  },
+  {
+   "sku": "AURA-0155-02",
+   "produit": "Felican Gamelle inox antidérapante Design Patte",
+   "variante": "Regular Design 1,8 L"
+  },
+  {
+   "sku": "AURA-0158-01",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "0,45 L (réf. ID 21)"
+  },
+  {
+   "sku": "AURA-0158-03",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "0,9 L (réf. ID 414)"
+  },
+  {
+   "sku": "AURA-0158-05",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "1,8 L (réf. ID 415)"
+  },
+  {
+   "sku": "AURA-0159-02",
+   "produit": "Felican Gamelle anti-glouton Slow Feeder",
+   "variante": "Slow Feeder inox 1,2 L"
+  },
+  {
+   "sku": "AURA-0178-01",
+   "produit": "Felican Go Fetch – Jouets corde & balle pour chien",
+   "variante": "Corde + balle"
+  },
+  {
+   "sku": "AURA-0178-04",
+   "produit": "Felican Go Fetch – Jouets corde & balle pour chien",
+   "variante": "Balle avec corde"
+  },
+  {
+   "sku": "AURA-0179-04",
+   "produit": "Felican Jouets en corde pour chien",
+   "variante": "OS en Corde 19cm"
+  },
+  {
+   "sku": "AURA-0203-01",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Beige 1CM"
+  },
+  {
+   "sku": "AURA-0203-07",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Beige 1,5cm"
+  },
+  {
+   "sku": "AURA-0203-13",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Beige 2CM"
+  },
+  {
+   "sku": "AURA-0212-02",
+   "produit": "Felican Curvy & Pretty – Maison de toilette design pour chat",
+   "variante": "Curvy vert"
+  },
+  {
+   "sku": "AURA-0220-02",
+   "produit": "Royal Canin Mother & Babycat – Croquettes & mousse pour chaton et mère",
+   "variante": "Croquettes 2 kg"
+  },
+  {
+   "sku": "AURA-0223-01",
+   "produit": "Royal Canin Savour Exigent – Croquettes pour chat difficile 2 kg",
+   "variante": "2 kg"
+  },
+  {
+   "sku": "AURA-0226-02",
+   "produit": "Royal Canin Kitten – Croquettes pour chaton",
+   "variante": "2 kg"
+  },
+  {
+   "sku": "AURA-0234-02",
+   "produit": "Josera Active Nature – Croquettes sans céréales pour chien actif",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0238-02",
+   "produit": "Josera Kids – Croquettes pour chiot de taille moyenne à grande",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0240-02",
+   "produit": "Josera Agneau & Riz – Croquettes pour chien sensible",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0240-03",
+   "produit": "Josera Agneau & Riz – Croquettes pour chien sensible",
+   "variante": "12,5 kg"
+  },
+  {
+   "sku": "AURA-0240-04",
+   "produit": "Josera Agneau & Riz – Croquettes pour chien sensible",
+   "variante": "12,5 kg + 2,5 kgGRATUIT"
+  },
+  {
+   "sku": "AURA-0241-03",
+   "produit": "Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte",
+   "variante": "Fiesta Plus 3 kg"
+  },
+  {
+   "sku": "AURA-0241-04",
+   "produit": "Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte",
+   "variante": "Sensi Plus 3 kg"
+  },
+  {
+   "sku": "AURA-0242-04",
+   "produit": "Josera Croquettes chiot & senior (Mini, Young Star)",
+   "variante": "Junior Grain Free 3 kg"
+  },
+  {
+   "sku": "AURA-0268-04",
+   "produit": "Flexi Black Design – Laisse rétractable pour chien",
+   "variante": "S Tape 5m Silver"
+  },
+  {
+   "sku": "AURA-0268-05",
+   "produit": "Flexi Black Design – Laisse rétractable pour chien",
+   "variante": "M Tape 5m silver"
+  },
+  {
+   "sku": "AURA-0270-05",
+   "produit": "Flexi New Classic – Laisse rétractable pour chien",
+   "variante": "L tape 5m rouge"
+  },
+  {
+   "sku": "AURA-0271-01",
+   "produit": "Flexi New Neon – Laisse rétractable réfléchissante",
+   "variante": "S orange"
+  },
+  {
+   "sku": "AURA-0283-02",
+   "produit": "Miglior Gatto Professional – Pâté en boîte pour chat 400 g",
+   "variante": "Bœuf Légumes"
+  },
+  {
+   "sku": "AURA-0323-01",
+   "produit": "Royal Canin Veterinary Gastrointestinal – Chat adulte",
+   "variante": "Moderate Calorie – sachets 12 x 85 g"
+  },
+  {
+   "sku": "AURA-0323-03",
+   "produit": "Royal Canin Veterinary Gastrointestinal – Chat adulte",
+   "variante": "Croquettes 2 kg"
+  },
+  {
+   "sku": "AURA-0329-03",
+   "produit": "Royal Canin Veterinary Urinary S/O – Chat",
+   "variante": "MC 12x 85 g"
+  },
+  {
+   "sku": "AURA-0339-01",
+   "produit": "Royal Canin Veterinary Renal – Chien",
+   "variante": "410 g"
+  },
+  {
+   "sku": "AURA-0365-01",
+   "produit": "Virbac Ostopet – Aliment complémentaire chien et chat 150 ml",
+   "variante": "150 ml"
+  },
+  {
+   "sku": "AURA-0367-01",
+   "produit": "Virbac Nutrich – Complément nutritionnel en comprimés",
+   "variante": "Pot de 30 comprimés"
+  },
+  {
+   "sku": "AURA-0367-02",
+   "produit": "Virbac Nutrich – Complément nutritionnel en comprimés",
+   "variante": "Pot de 60 comprimés"
+  }
+ ],
+ "photo_basse_resolution": [
+  {
+   "sku": "AURA-0006-01",
+   "fichier": "8in1-flavourites-crunchy-rolls-85-g.jpg"
+  },
+  {
+   "sku": "AURA-0006-02",
+   "fichier": "8in1-flavourites-meaty-biscuits-100-g.jpg"
+  },
+  {
+   "sku": "AURA-0006-03",
+   "fichier": "8in1-flavourites-skewer-bites-100-g.png"
+  },
+  {
+   "sku": "AURA-0007-04",
+   "fichier": "8in1-meaty-treats-canard-pomme-50-g.jpg"
+  },
+  {
+   "sku": "AURA-0008-02",
+   "fichier": "8in1-tasty-poulet-chips.jpg"
+  },
+  {
+   "sku": "AURA-0008-04",
+   "fichier": "8in1-tasty-sushi-rolls-32-xh.jpg"
+  },
+  {
+   "sku": "AURA-0008-05",
+   "fichier": "8in1-tasty-twisters-32-xh.jpg"
+  },
+  {
+   "sku": "AURA-0009-01",
+   "fichier": "batonnets-a-macher-en-peau-de-boeuf.jpg"
+  },
+  {
+   "sku": "AURA-0011-01",
+   "fichier": "batonnets-au-canard-pour-chien.jpg"
+  },
+  {
+   "sku": "AURA-0012-01",
+   "fichier": "batonnets-de-poulet-pour-chien-poulet-et-riz-pot-60-g.jpg"
+  },
+  {
+   "sku": "AURA-0012-02",
+   "fichier": "batonnets-de-poulet-pour-chien-poulet-sachet-60-g.jpg"
+  },
+  {
+   "sku": "AURA-0013-01",
+   "fichier": "cubes-de-cheval-pour-chien.jpg"
+  },
+  {
+   "sku": "AURA-0014-01",
+   "fichier": "friandises-viande-et-cabillaud-pour-chien-petits-cubes-avec-agneau.jpg"
+  },
+  {
+   "sku": "AURA-0014-02",
+   "fichier": "friandises-viande-et-cabillaud-pour-chien-petits-triangles-a-l-agneau.jpg"
+  },
+  {
+   "sku": "AURA-0014-03",
+   "fichier": "friandises-viande-et-cabillaud-pour-chien-sandwich-au-poulet.jpg"
+  },
+  {
+   "sku": "AURA-0055-01",
+   "fichier": "camon-collier-reglable-doublepremium-bicolore-pour-chien-ajustable-rose-gris-10x-200-30.jpg"
+  },
+  {
+   "sku": "AURA-0055-02",
+   "fichier": "camon-collier-reglable-doublepremium-bicolore-pour-chien-reglable-orange-bleu-10x-200.jpg"
+  },
+  {
+   "sku": "AURA-0055-03",
+   "fichier": "camon-collier-reglable-doublepremium-bicolore-pour-chien-ajustable-rouge-bleu-5x-300-400mm.jpg"
+  },
+  {
+   "sku": "AURA-0055-04",
+   "fichier": "camon-collier-reglable-doublepremium-bicolore-pour-chien-ajusteble-rose-gris-15x-300-40.jpg"
+  },
+  {
+   "sku": "AURA-0055-05",
+   "fichier": "camon-collier-reglable-doublepremium-bicolore-pour-chien-reglable-rose-gris-20x-360-480mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-01",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-ajsutable-rouge-bleu-10x-250-400mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-02",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-ajuistable-orange-bleu-10x-250-400mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-03",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-rouge-bleu-15x-350-600mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-04",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-orange-bleu-15x-350-600mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-05",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-ajusable-rose-gris-20x-450-750mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-06",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-orange-bleu-20x-450-750mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-07",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-rouge-bleu-20x-450-750mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-08",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-orange-bleu-25x-600-1000mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-09",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-rose-gris-25x-600-1000mm.jpg"
+  },
+  {
+   "sku": "AURA-0056-10",
+   "fichier": "camon-harnais-ajustable-doublepremium-pour-chien-rouge-bleu-25x-600-1000mm.jpg"
+  },
+  {
+   "sku": "AURA-0057-01",
+   "fichier": "camon-harnais-ajustable-bicolor-pour-chien-aqua-deep-15x-350-500mm.jpg"
+  },
+  {
+   "sku": "AURA-0057-02",
+   "fichier": "camon-harnais-ajustable-bicolor-pour-chien-cyan-bondi-15x-350-500mm.png"
+  },
+  {
+   "sku": "AURA-0057-03",
+   "fichier": "camon-harnais-ajustable-bicolor-pour-chien-creme-ivoire-15x-350-500mm.png"
+  },
+  {
+   "sku": "AURA-0057-04",
+   "fichier": "camon-harnais-ajustable-bicolor-pour-chien-aqua-deep-20x-450-690mm.png"
+  },
+  {
+   "sku": "AURA-0057-05",
+   "fichier": "camon-harnais-ajustable-bicolor-pour-chien-cyan-bondi-20x-450-690mm.jpg"
+  },
+  {
+   "sku": "AURA-0057-06",
+   "fichier": "camon-harnais-ajustable-bicolor-pour-chien-ivoire-creme-20x-450-690mm.png"
+  },
+  {
+   "sku": "AURA-0058-01",
+   "fichier": "camon-harnais-a-double-reglage-pour-chien.jpg"
+  },
+  {
+   "sku": "AURA-0059-01",
+   "fichier": "camon-ensemble-harnais-laisse-120-cm-pour-chien-xs.jpg"
+  },
+  {
+   "sku": "AURA-0059-02",
+   "fichier": "camon-ensemble-harnais-laisse-120-cm-pour-chien-s.jpg"
+  },
+  {
+   "sku": "AURA-0059-03",
+   "fichier": "camon-ensemble-harnais-laisse-120-cm-pour-chien-m.jpg"
+  },
+  {
+   "sku": "AURA-0064-01",
+   "fichier": "camon-sac-de-transport-pour-chien-et-chat.jpg"
+  },
+  {
+   "sku": "AURA-0118-04",
+   "fichier": "felican-balles-et-frisbee-pour-chien-balle-dure-assortie-puppy-6cm.png"
+  },
+  {
+   "sku": "AURA-0118-05",
+   "fichier": "felican-balles-et-frisbee-pour-chien-balle-football-7-5cm.png"
+  },
+  {
+   "sku": "AURA-0128-01",
+   "fichier": "felican-biberon-et-accessoires-pour-petits-animaux.png"
+  },
+  {
+   "sku": "AURA-0134-01",
+   "fichier": "felican-bracco-travel-1.png"
+  },
+  {
+   "sku": "AURA-0134-02",
+   "fichier": "felican-bracco-travel-3.png"
+  },
+  {
+   "sku": "AURA-0136-04",
+   "fichier": "felican-vision-vision-luxo-50.jpg"
+  },
+  {
+   "sku": "AURA-0136-05",
+   "fichier": "felican-vision-vision-60-porte-plastique-couleurs-assorties.jpg"
+  },
+  {
+   "sku": "AURA-0139-05",
+   "fichier": "felican-canne-a-peche-pour-chat-mystic-feathers-dahlia.png"
+  },
+  {
+   "sku": "AURA-0139-06",
+   "fichier": "felican-canne-a-peche-pour-chat-mystic-feathers-livia.jpg"
+  },
+  {
+   "sku": "AURA-0139-08",
+   "fichier": "felican-canne-a-peche-pour-chat-willow-ref-fj1027.png"
+  },
+  {
+   "sku": "AURA-0140-03",
+   "fichier": "felican-catmio-4-balles-rugby.png"
+  },
+  {
+   "sku": "AURA-0140-04",
+   "fichier": "felican-catmio-4-balles-souples.png"
+  },
+  {
+   "sku": "AURA-0140-06",
+   "fichier": "felican-catmio-4-souris-en-peluche.png"
+  },
+  {
+   "sku": "AURA-0140-07",
+   "fichier": "felican-catmio-4-souris-multicolors.png"
+  },
+  {
+   "sku": "AURA-0140-10",
+   "fichier": "felican-catmio-wild-cat-souris-a-plume.png"
+  },
+  {
+   "sku": "AURA-0144-01",
+   "fichier": "felican-crocky-phontom-4-8-l.png"
+  },
+  {
+   "sku": "AURA-0144-02",
+   "fichier": "felican-crocky-moka-12-l.png"
+  },
+  {
+   "sku": "AURA-0144-03",
+   "fichier": "felican-crocky-moka-25-l.png"
+  },
+  {
+   "sku": "AURA-0144-04",
+   "fichier": "felican-crocky-moka-50-l.png"
+  },
+  {
+   "sku": "AURA-0149-01",
+   "fichier": "felican-gamelle-anti-fourmis.jpg"
+  },
+  {
+   "sku": "AURA-0150-01",
+   "fichier": "felican-gamelle-inox-decoree-antiderapante-couleur-avec-fashion.png"
+  },
+  {
+   "sku": "AURA-0150-02",
+   "fichier": "felican-gamelle-inox-decoree-antiderapante-twing-swing-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0150-03",
+   "fichier": "felican-gamelle-inox-decoree-antiderapante-fish-motif-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0150-04",
+   "fichier": "felican-gamelle-inox-decoree-antiderapante-martele-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0150-06",
+   "fichier": "felican-gamelle-inox-decoree-antiderapante-martele-1-8-l.jpg"
+  },
+  {
+   "sku": "AURA-0150-07",
+   "fichier": "felican-gamelle-inox-decoree-antiderapante-silver-stripes-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0151-01",
+   "fichier": "felican-gamelle-bunny.jpg"
+  },
+  {
+   "sku": "AURA-0153-03",
+   "fichier": "felican-gamelle-inox-antiderapante-classique-1-8-l.jpg"
+  },
+  {
+   "sku": "AURA-0153-04",
+   "fichier": "felican-gamelle-inox-antiderapante-classique-2-8-l.jpg"
+  },
+  {
+   "sku": "AURA-0153-05",
+   "fichier": "felican-gamelle-inox-antiderapante-classique-4-5-l.jpg"
+  },
+  {
+   "sku": "AURA-0154-01",
+   "fichier": "felican-gamelle-inox-antiderapante-a-nervures-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0154-02",
+   "fichier": "felican-gamelle-inox-antiderapante-a-nervures-1-8-l.jpg"
+  },
+  {
+   "sku": "AURA-0154-03",
+   "fichier": "felican-gamelle-inox-antiderapante-a-nervures-2-8-l.jpg"
+  },
+  {
+   "sku": "AURA-0155-05",
+   "fichier": "felican-gamelle-inox-antiderapante-design-patte-couleur-0-9-l-ref-an604-0-9.jpg"
+  },
+  {
+   "sku": "AURA-0155-07",
+   "fichier": "felican-gamelle-inox-antiderapante-design-patte-couleur-0-9-l-ref-an605-1-8.jpg"
+  },
+  {
+   "sku": "AURA-0156-02",
+   "fichier": "felican-gamelle-inox-antiderapante-etoile-ou-fleur-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0157-01",
+   "fichier": "felican-gamelle-inox-a-base-detachable-0-3-l.jpg"
+  },
+  {
+   "sku": "AURA-0157-02",
+   "fichier": "felican-gamelle-inox-a-base-detachable-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0157-03",
+   "fichier": "felican-gamelle-inox-a-base-detachable-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0158-02",
+   "fichier": "felican-gamelle-double-inox-antiderapante-detachable-0-45-l-ref-an1602-0-45.jpg"
+  },
+  {
+   "sku": "AURA-0158-04",
+   "fichier": "felican-gamelle-double-inox-antiderapante-detachable-0-9-l-ref-an1603-0-9.jpg"
+  },
+  {
+   "sku": "AURA-0159-01",
+   "fichier": "felican-gamelle-anti-glouton-slow-feeder-slow-food-plastique.png"
+  },
+  {
+   "sku": "AURA-0160-01",
+   "fichier": "felican-yummy-yummy-inox-antiderapante-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0160-02",
+   "fichier": "felican-yummy-yummy-inox-antiderapante-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0160-03",
+   "fichier": "felican-yummy-yummy-classique-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0160-04",
+   "fichier": "felican-yummy-emb-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0160-05",
+   "fichier": "felican-yummy-color-et-print-0-45-l.png"
+  },
+  {
+   "sku": "AURA-0160-06",
+   "fichier": "felican-yummy-hammered-et-color-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0160-07",
+   "fichier": "felican-yummy-emb-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0160-08",
+   "fichier": "felican-yummy-color-et-print-0-9-l.png"
+  },
+  {
+   "sku": "AURA-0160-09",
+   "fichier": "felican-yummy-hammered-et-color-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0161-02",
+   "fichier": "felican-soucoupe-inox-pour-chiots-plat-soucoupe-29cm.jpg"
+  },
+  {
+   "sku": "AURA-0161-03",
+   "fichier": "felican-soucoupe-inox-pour-chiots-plat-soucoupe-37cm.jpg"
+  },
+  {
+   "sku": "AURA-0165-01",
+   "fichier": "felican-twin-diner.jpg"
+  },
+  {
+   "sku": "AURA-0167-01",
+   "fichier": "felican-wooden-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0167-02",
+   "fichier": "felican-wooden-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0167-03",
+   "fichier": "felican-wooden-round-0-45-l.jpg"
+  },
+  {
+   "sku": "AURA-0168-01",
+   "fichier": "felican-support-2-gamelles-inox-0-9-l.jpg"
+  },
+  {
+   "sku": "AURA-0168-02",
+   "fichier": "felican-support-2-gamelles-inox-1-8-l.jpg"
+  },
+  {
+   "sku": "AURA-0168-03",
+   "fichier": "felican-support-2-gamelles-inox-2-8-l.jpg"
+  },
+  {
+   "sku": "AURA-0169-01",
+   "fichier": "felican-lifter-moka.png"
+  },
+  {
+   "sku": "AURA-0169-02",
+   "fichier": "felican-lifter-violet.png"
+  },
+  {
+   "sku": "AURA-0179-01",
+   "fichier": "felican-jouets-en-corde-pour-chien-os-en-coton-2-nouds-20cm.png"
+  },
+  {
+   "sku": "AURA-0179-02",
+   "fichier": "felican-jouets-en-corde-pour-chien-avec-balle-anka-28cm.png"
+  },
+  {
+   "sku": "AURA-0179-05",
+   "fichier": "felican-jouets-en-corde-pour-chien-tireur-20-cm.png"
+  },
+  {
+   "sku": "AURA-0179-06",
+   "fichier": "felican-jouets-en-corde-pour-chien-2-balles-23cm.png"
+  },
+  {
+   "sku": "AURA-0179-07",
+   "fichier": "felican-jouets-en-corde-pour-chien-os-en-coton-2-nouds-40cm.png"
+  },
+  {
+   "sku": "AURA-0179-08",
+   "fichier": "felican-jouets-en-corde-pour-chien-tennis-huit-48cm.png"
+  },
+  {
+   "sku": "AURA-0180-01",
+   "fichier": "felican-jouet-distributeur-de-croquettes-pour-chien-balle-picots-9-5cm.png"
+  },
+  {
+   "sku": "AURA-0180-02",
+   "fichier": "felican-jouet-distributeur-de-croquettes-pour-chien-grenade-10cm.png"
+  },
+  {
+   "sku": "AURA-0181-01",
+   "fichier": "felican-toothcleaner-balle-touthcleaner-blue.png"
+  },
+  {
+   "sku": "AURA-0181-02",
+   "fichier": "felican-toothcleaner-os-touthcleaner-grelot.png"
+  },
+  {
+   "sku": "AURA-0181-03",
+   "fichier": "felican-toothcleaner-balle-touthcleaner-minta.png"
+  },
+  {
+   "sku": "AURA-0181-05",
+   "fichier": "felican-toothcleaner-os-a-macher-touthcleaner-orca-bone.png"
+  },
+  {
+   "sku": "AURA-0181-06",
+   "fichier": "felican-toothcleaner-os-a-macher-touthcleaner-orca-bone-chew.png"
+  },
+  {
+   "sku": "AURA-0181-07",
+   "fichier": "felican-toothcleaner-os-a-macher-touthcleaner-orca-bone-spiral.png"
+  },
+  {
+   "sku": "AURA-0181-08",
+   "fichier": "felican-toothcleaner-ostouthcleaner-dura.png"
+  },
+  {
+   "sku": "AURA-0182-01",
+   "fichier": "felican-peluche-couineur-pour-chien-cochon-malcom.jpg"
+  },
+  {
+   "sku": "AURA-0182-02",
+   "fichier": "felican-peluche-couineur-pour-chien-herisson-barney.png"
+  },
+  {
+   "sku": "AURA-0182-03",
+   "fichier": "felican-peluche-couineur-pour-chien-mankey.png"
+  },
+  {
+   "sku": "AURA-0183-03",
+   "fichier": "felican-jouets-dentaires-en-caoutchouc-pour-chien-dentaire-anneau-7-5cm.png"
+  },
+  {
+   "sku": "AURA-0183-05",
+   "fichier": "felican-jouets-dentaires-en-caoutchouc-pour-chien-os-dentaire-moulin-18cm.png"
+  },
+  {
+   "sku": "AURA-0183-06",
+   "fichier": "felican-jouets-dentaires-en-caoutchouc-pour-chien-dentaire-balingo-8cm.png"
+  },
+  {
+   "sku": "AURA-0183-10",
+   "fichier": "felican-jouets-dentaires-en-caoutchouc-pour-chien-os-puppy-18cm.png"
+  },
+  {
+   "sku": "AURA-0184-01",
+   "fichier": "felican-jouets-latex-sonores-pour-chien-ours-6-5cm.png"
+  },
+  {
+   "sku": "AURA-0184-05",
+   "fichier": "felican-jouets-latex-sonores-pour-chien-forme-poulet-18cm.png"
+  },
+  {
+   "sku": "AURA-0185-01",
+   "fichier": "felican-denta-fun-avec-picot-floppy-s.png"
+  },
+  {
+   "sku": "AURA-0185-02",
+   "fichier": "felican-denta-fun-gustavo.png"
+  },
+  {
+   "sku": "AURA-0185-03",
+   "fichier": "felican-denta-fun-titan.png"
+  },
+  {
+   "sku": "AURA-0186-01",
+   "fichier": "felican-os-extreme-fillipo-s.png"
+  },
+  {
+   "sku": "AURA-0186-02",
+   "fichier": "felican-os-extreme-scouby-m.png"
+  },
+  {
+   "sku": "AURA-0186-03",
+   "fichier": "felican-os-extreme-fillipo-m.png"
+  },
+  {
+   "sku": "AURA-0186-04",
+   "fichier": "felican-os-extreme-scouby-l.png"
+  },
+  {
+   "sku": "AURA-0186-05",
+   "fichier": "felican-os-extreme-fillipo-l.png"
+  },
+  {
+   "sku": "AURA-0186-06",
+   "fichier": "felican-os-extreme-scouby-xl.png"
+  },
+  {
+   "sku": "AURA-0188-03",
+   "fichier": "felican-ariel-deca-good-morning.png"
+  },
+  {
+   "sku": "AURA-0188-04",
+   "fichier": "felican-ariel-top-free-design-violet.png"
+  },
+  {
+   "sku": "AURA-0189-02",
+   "fichier": "felican-romeo-romeo-bleu-modele-2.png"
+  },
+  {
+   "sku": "AURA-0193-01",
+   "fichier": "felican-niche-ring-pour-chat-et-petit-chien-moka.png"
+  },
+  {
+   "sku": "AURA-0193-02",
+   "fichier": "felican-niche-ring-pour-chat-et-petit-chien-violet.png"
+  },
+  {
+   "sku": "AURA-0201-01",
+   "fichier": "felican-plumeau-catfun-pour-chat.png"
+  },
+  {
+   "sku": "AURA-0206-01",
+   "fichier": "felican-anti-poils-rouleau-adhesif-anti-poils.png"
+  },
+  {
+   "sku": "AURA-0213-01",
+   "fichier": "felican-walky.png"
+  },
+  {
+   "sku": "AURA-0214-01",
+   "fichier": "felican-walky-distributeur-sac-a-dejection-chien.png"
+  },
+  {
+   "sku": "AURA-0214-02",
+   "fichier": "felican-walky-sac-a-dejection-chien-3-pieces.png"
+  },
+  {
+   "sku": "AURA-0245-01",
+   "fichier": "josidog-active-900-g.jpg"
+  },
+  {
+   "sku": "AURA-0245-02",
+   "fichier": "josidog-master-mix-900-g.jpg"
+  },
+  {
+   "sku": "AURA-0290-03",
+   "fichier": "os-et-rouleaux-en-peau-de-boeuf-pour-chien-rouleaux-a-macher-100-pieces.jpg"
+  },
+  {
+   "sku": "AURA-0292-01",
+   "fichier": "pawgether-gourde-de-promenade-pour-chien.png"
+  },
+  {
+   "sku": "AURA-0293-01",
+   "fichier": "pawgether-the-circle-1a.png"
+  },
+  {
+   "sku": "AURA-0293-02",
+   "fichier": "pawgether-avec-piles-teaser-toy-1.png"
+  },
+  {
+   "sku": "AURA-0293-03",
+   "fichier": "pawgether-the-circle-1.png"
+  },
+  {
+   "sku": "AURA-0293-04",
+   "fichier": "pawgether-avec-piles-play-1-se.png"
+  },
+  {
+   "sku": "AURA-0293-05",
+   "fichier": "pawgether-rechargable-play-1-series.png"
+  },
+  {
+   "sku": "AURA-0293-06",
+   "fichier": "pawgether-avec-piles-play-2.png"
+  },
+  {
+   "sku": "AURA-0294-01",
+   "fichier": "pawgether-smart-5-5-l-100.png"
+  },
+  {
+   "sku": "AURA-0294-02",
+   "fichier": "pawgether-smart-wifi-5-5-l-100.png"
+  },
+  {
+   "sku": "AURA-0294-03",
+   "fichier": "pawgether-smart-wifi-4-l-2.png"
+  },
+  {
+   "sku": "AURA-0304-01",
+   "fichier": "rocat-orange-5-l.jpg"
+  },
+  {
+   "sku": "AURA-0304-05",
+   "fichier": "rocat-orange-10-l.jpg"
+  },
+  {
+   "sku": "AURA-0308-04",
+   "fichier": "royal-canin-kitten-sterilised-jelly.jpg"
+  },
+  {
+   "sku": "AURA-0341-01",
+   "fichier": "royal-canin-veterinary-skin-care.jpg"
+  },
+  {
+   "sku": "AURA-0345-01",
+   "fichier": "virbac-veterinary-hpm-puppy-small-et-toy.png"
+  },
+  {
+   "sku": "AURA-0345-02",
+   "fichier": "virbac-veterinary-hpm-puppy-small-et-toy.png"
+  },
+  {
+   "sku": "AURA-0346-01",
+   "fichier": "virbac-veterinary-hpm-adult-small-et-toy.png"
+  },
+  {
+   "sku": "AURA-0346-02",
+   "fichier": "virbac-veterinary-hpm-adult-small-et-toy.png"
+  },
+  {
+   "sku": "AURA-0346-03",
+   "fichier": "virbac-veterinary-hpm-adult-small-et-toy.png"
+  },
+  {
+   "sku": "AURA-0347-01",
+   "fichier": "virbac-veterinary-hpm-adult-neutered-small-et-toy.png"
+  },
+  {
+   "sku": "AURA-0348-01",
+   "fichier": "virbac-veterinary-hpm-puppy-large-et-medium.png"
+  },
+  {
+   "sku": "AURA-0348-02",
+   "fichier": "virbac-veterinary-hpm-puppy-large-et-medium.png"
+  },
+  {
+   "sku": "AURA-0349-01",
+   "fichier": "virbac-veterinary-hpm-junior-special-large.png"
+  },
+  {
+   "sku": "AURA-0350-01",
+   "fichier": "virbac-veterinary-hpm-adult-large-et-medium.png"
+  },
+  {
+   "sku": "AURA-0350-02",
+   "fichier": "virbac-veterinary-hpm-adult-large-et-medium.png"
+  },
+  {
+   "sku": "AURA-0351-01",
+   "fichier": "virbac-veterinary-hpm-dermatology-support.png"
+  },
+  {
+   "sku": "AURA-0351-02",
+   "fichier": "virbac-veterinary-hpm-dermatology-support.png"
+  },
+  {
+   "sku": "AURA-0352-01",
+   "fichier": "virbac-veterinary-hpm-joint-et-mobility.png"
+  },
+  {
+   "sku": "AURA-0352-02",
+   "fichier": "virbac-veterinary-hpm-joint-et-mobility.png"
+  },
+  {
+   "sku": "AURA-0353-01",
+   "fichier": "virbac-veterinary-hpm-digestive-support.png"
+  },
+  {
+   "sku": "AURA-0354-01",
+   "fichier": "virbac-veterinary-hpm-weight-loss-et-diabetes.png"
+  },
+  {
+   "sku": "AURA-0356-01",
+   "fichier": "virbac-veterinary-hpm-urology-dissolution-et-prevention.png"
+  },
+  {
+   "sku": "AURA-0357-01",
+   "fichier": "virbac-veterinary-hpm-kitten-pre-neutered.png"
+  },
+  {
+   "sku": "AURA-0357-02",
+   "fichier": "virbac-veterinary-hpm-kitten-pre-neutered.png"
+  },
+  {
+   "sku": "AURA-0358-01",
+   "fichier": "virbac-veterinary-hpm-adult-saumon-neutered-et-entire.png"
+  },
+  {
+   "sku": "AURA-0358-02",
+   "fichier": "virbac-veterinary-hpm-adult-saumon-neutered-et-entire.png"
+  },
+  {
+   "sku": "AURA-0358-03",
+   "fichier": "virbac-veterinary-hpm-adult-saumon-neutered-et-entire.png"
+  },
+  {
+   "sku": "AURA-0360-01",
+   "fichier": "virbac-veterinary-hpm-digestive-support-2.png"
+  },
+  {
+   "sku": "AURA-0361-01",
+   "fichier": "virbac-veterinary-hpm-weight-loss-et-diabetes-2.png"
+  },
+  {
+   "sku": "AURA-0362-01",
+   "fichier": "virbac-veterinary-hpm-urology-urology-sachets-12-x-85-g.png"
+  },
+  {
+   "sku": "AURA-0362-02",
+   "fichier": "virbac-veterinary-hpm-urology.png"
+  },
+  {
+   "sku": "AURA-0362-03",
+   "fichier": "virbac-veterinary-hpm-urology.png"
+  },
+  {
+   "sku": "AURA-0362-04",
+   "fichier": "virbac-veterinary-hpm-urology-dissolution-et-prevention-u2-3-kg.png"
+  },
+  {
+   "sku": "AURA-0362-05",
+   "fichier": "virbac-veterinary-hpm-urology-urinary-wib-3-kg.png"
+  },
+  {
+   "sku": "AURA-0363-01",
+   "fichier": "virbac-veterinary-hpm-dermatology-support-2.png"
+  },
+  {
+   "sku": "AURA-0364-01",
+   "fichier": "virbac-veterinary-hpm-kidney-et-joint-early-kidney-et-joint-sachets-12-x-85-g.png"
+  },
+  {
+   "sku": "AURA-0364-02",
+   "fichier": "virbac-veterinary-hpm-kidney-et-joint-mousse-stades-intermediaire-et-avance-12-x-85-g.png"
+  },
+  {
+   "sku": "AURA-0364-03",
+   "fichier": "virbac-veterinary-hpm-kidney-et-joint.png"
+  },
+  {
+   "sku": "AURA-0364-04",
+   "fichier": "virbac-veterinary-hpm-kidney-et-joint.png"
+  },
+  {
+   "sku": "AURA-0364-05",
+   "fichier": "virbac-veterinary-hpm-kidney-et-joint-kidney-et-joint-stade-intermediaire-3-kg.png"
+  },
+  {
+   "sku": "AURA-0364-06",
+   "fichier": "virbac-veterinary-hpm-kidney-et-joint-advanced-kidney-et-joint-stade-avance-3-kg.png"
+  },
+  {
+   "sku": "AURA-0368-01",
+   "fichier": "virbac-nutri-plus-gel.png"
+  }
+ ],
+ "ean_manquant": [
+  {
+   "sku": "AURA-0120-03",
+   "produit": "Felican Bi-Couleur Poulet – Friandises à mâcher pour chien",
+   "variante": "OS 70 g"
+  },
+  {
+   "sku": "AURA-0125-06",
+   "produit": "Felican Snack – Friandises au poulet pour chien 70 g",
+   "variante": "Fillet Poulet & fromage 70 g"
+  },
+  {
+   "sku": "AURA-0142-04",
+   "produit": "Felican City Bag – Sac de transport pour chien et chat",
+   "variante": "Rouge MarronT 2 48x 32x 26cm"
+  },
+  {
+   "sku": "AURA-0144-04",
+   "produit": "Felican Crocky – Conteneur hermétique à croquettes",
+   "variante": "Moka 50 L"
+  },
+  {
+   "sku": "AURA-0150-01",
+   "produit": "Felican Gamelle inox décorée antidérapante",
+   "variante": "Couleur avec Fashion"
+  },
+  {
+   "sku": "AURA-0150-02",
+   "produit": "Felican Gamelle inox décorée antidérapante",
+   "variante": "Twing swing 0,45 L"
+  },
+  {
+   "sku": "AURA-0150-07",
+   "produit": "Felican Gamelle inox décorée antidérapante",
+   "variante": "Silver stripes 0,9 L"
+  },
+  {
+   "sku": "AURA-0155-04",
+   "produit": "Felican Gamelle inox antidérapante Design Patte",
+   "variante": "0,9 L"
+  },
+  {
+   "sku": "AURA-0158-01",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "0,45 L (réf. ID 21)"
+  },
+  {
+   "sku": "AURA-0158-03",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "0,9 L (réf. ID 414)"
+  },
+  {
+   "sku": "AURA-0158-05",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "1,8 L (réf. ID 415)"
+  },
+  {
+   "sku": "AURA-0159-01",
+   "produit": "Felican Gamelle anti-glouton Slow Feeder",
+   "variante": "Slow Food (plastique)"
+  },
+  {
+   "sku": "AURA-0160-03",
+   "produit": "Felican Yummy – Gamelle inox design",
+   "variante": "Yummy classique 0,45 L"
+  },
+  {
+   "sku": "AURA-0160-04",
+   "produit": "Felican Yummy – Gamelle inox design",
+   "variante": "EMB 0,45 L"
+  },
+  {
+   "sku": "AURA-0160-05",
+   "produit": "Felican Yummy – Gamelle inox design",
+   "variante": "Color& print 0,45 L"
+  },
+  {
+   "sku": "AURA-0160-07",
+   "produit": "Felican Yummy – Gamelle inox design",
+   "variante": "EMB 0,9 L"
+  },
+  {
+   "sku": "AURA-0160-08",
+   "produit": "Felican Yummy – Gamelle inox design",
+   "variante": "Color& print 0,9 L"
+  },
+  {
+   "sku": "AURA-0165-01",
+   "produit": "Felican Twin Diner – Gamelle double",
+   "variante": "11 cm"
+  },
+  {
+   "sku": "AURA-0177-01",
+   "produit": "Felican Huile de saumon pour chien et chat",
+   "variante": "5 ml"
+  },
+  {
+   "sku": "AURA-0177-02",
+   "produit": "Felican Huile de saumon pour chien et chat",
+   "variante": "10 ml"
+  },
+  {
+   "sku": "AURA-0183-01",
+   "produit": "Felican Jouets dentaires en caoutchouc pour chien",
+   "variante": "OS TPR 14cm"
+  },
+  {
+   "sku": "AURA-0193-01",
+   "produit": "Felican Niche Ring pour chat et petit chien",
+   "variante": "Moka"
+  },
+  {
+   "sku": "AURA-0193-02",
+   "produit": "Felican Niche Ring pour chat et petit chien",
+   "variante": "Violet"
+  },
+  {
+   "sku": "AURA-0203-06",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Vert 1CM"
+  },
+  {
+   "sku": "AURA-0203-10",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Noir 1,5cm"
+  },
+  {
+   "sku": "AURA-0203-12",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Vert 1,5cm"
+  },
+  {
+   "sku": "AURA-0204-01",
+   "produit": "Felican Premium Uni – Laisse pour chien",
+   "variante": "Fuchsia 1CM"
+  },
+  {
+   "sku": "AURA-0204-06",
+   "produit": "Felican Premium Uni – Laisse pour chien",
+   "variante": "Vert 1,5cm"
+  },
+  {
+   "sku": "AURA-0204-12",
+   "produit": "Felican Premium Uni – Laisse pour chien",
+   "variante": "Bleu 2,5cm"
+  },
+  {
+   "sku": "AURA-0238-04",
+   "produit": "Josera Kids – Croquettes pour chiot de taille moyenne à grande",
+   "variante": "12,5 kg + 2,5 kgGRATUIT"
+  },
+  {
+   "sku": "AURA-0240-04",
+   "produit": "Josera Agneau & Riz – Croquettes pour chien sensible",
+   "variante": "12,5 kg + 2,5 kgGRATUIT"
+  },
+  {
+   "sku": "AURA-0250-03",
+   "produit": "Julius-K9 Harnais IDC pour chien",
+   "variante": "Mini noir 49-67cm, 7-15 kg"
+  },
+  {
+   "sku": "AURA-0345-01",
+   "produit": "Virbac Veterinary HPM Puppy Small & Toy – Croquettes chiot petite race",
+   "variante": "1,5 kg"
+  },
+  {
+   "sku": "AURA-0345-02",
+   "produit": "Virbac Veterinary HPM Puppy Small & Toy – Croquettes chiot petite race",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0346-01",
+   "produit": "Virbac Veterinary HPM Adult Small & Toy – Croquettes petit chien adulte",
+   "variante": "1,5 kg"
+  },
+  {
+   "sku": "AURA-0346-02",
+   "produit": "Virbac Veterinary HPM Adult Small & Toy – Croquettes petit chien adulte",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0346-03",
+   "produit": "Virbac Veterinary HPM Adult Small & Toy – Croquettes petit chien adulte",
+   "variante": "7 kg"
+  },
+  {
+   "sku": "AURA-0347-01",
+   "produit": "Virbac Veterinary HPM Adult Neutered Small & Toy – Petit chien stérilisé 3 kg",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0348-01",
+   "produit": "Virbac Veterinary HPM Puppy Large & Medium – Croquettes chiot moyenne et grande race",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0348-02",
+   "produit": "Virbac Veterinary HPM Puppy Large & Medium – Croquettes chiot moyenne et grande race",
+   "variante": "12 kg"
+  },
+  {
+   "sku": "AURA-0349-01",
+   "produit": "Virbac Veterinary HPM Junior Special Large – Croquettes jeune chien grande race 12 kg",
+   "variante": "12 kg"
+  },
+  {
+   "sku": "AURA-0350-01",
+   "produit": "Virbac Veterinary HPM Adult Large & Medium – Croquettes chien adulte moyen et grand",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0350-02",
+   "produit": "Virbac Veterinary HPM Adult Large & Medium – Croquettes chien adulte moyen et grand",
+   "variante": "16 kg"
+  },
+  {
+   "sku": "AURA-0351-01",
+   "produit": "Virbac Veterinary HPM Dermatology Support – Chien",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0351-02",
+   "produit": "Virbac Veterinary HPM Dermatology Support – Chien",
+   "variante": "12 kg"
+  },
+  {
+   "sku": "AURA-0352-01",
+   "produit": "Virbac Veterinary HPM Joint & Mobility – Chien",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0352-02",
+   "produit": "Virbac Veterinary HPM Joint & Mobility – Chien",
+   "variante": "12 kg"
+  },
+  {
+   "sku": "AURA-0353-01",
+   "produit": "Virbac Veterinary HPM Digestive Support – Chien 3 kg",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0354-01",
+   "produit": "Virbac Veterinary HPM Weight Loss & Diabetes – Chien 12 kg",
+   "variante": "12 kg"
+  },
+  {
+   "sku": "AURA-0355-01",
+   "produit": "Virbac Veterinary HPM Kidney Support – Chien 3 kg",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0356-01",
+   "produit": "Virbac Veterinary HPM Urology Dissolution & Prevention – Chien 3 kg",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0357-01",
+   "produit": "Virbac Veterinary HPM Kitten Pre-Neutered – Croquettes chaton",
+   "variante": "1,5 kg"
+  },
+  {
+   "sku": "AURA-0357-02",
+   "produit": "Virbac Veterinary HPM Kitten Pre-Neutered – Croquettes chaton",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0358-01",
+   "produit": "Virbac Veterinary HPM Adult Saumon Neutered & Entire – Croquettes chat adulte",
+   "variante": "1,5 kg"
+  },
+  {
+   "sku": "AURA-0358-02",
+   "produit": "Virbac Veterinary HPM Adult Saumon Neutered & Entire – Croquettes chat adulte",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0358-03",
+   "produit": "Virbac Veterinary HPM Adult Saumon Neutered & Entire – Croquettes chat adulte",
+   "variante": "7 kg"
+  },
+  {
+   "sku": "AURA-0359-01",
+   "produit": "Virbac Veterinary HPM Adult Neutered au saumon – Pâtée chat 12 x 85 g",
+   "variante": "12 x 85 g"
+  },
+  {
+   "sku": "AURA-0360-01",
+   "produit": "Virbac Veterinary HPM Digestive Support – Chat 3 kg",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0361-01",
+   "produit": "Virbac Veterinary HPM Weight Loss & Diabetes – Chat 1,5 kg",
+   "variante": "1,5 kg"
+  },
+  {
+   "sku": "AURA-0362-01",
+   "produit": "Virbac Veterinary HPM Urology – Croquettes & pâtée chat",
+   "variante": "Urology – sachets 12 x 85 g"
+  },
+  {
+   "sku": "AURA-0362-02",
+   "produit": "Virbac Veterinary HPM Urology – Croquettes & pâtée chat",
+   "variante": "Struvite Dissolution – 1,5 kg"
+  },
+  {
+   "sku": "AURA-0362-03",
+   "produit": "Virbac Veterinary HPM Urology – Croquettes & pâtée chat",
+   "variante": "Struvite Dissolution – 3 kg"
+  },
+  {
+   "sku": "AURA-0362-04",
+   "produit": "Virbac Veterinary HPM Urology – Croquettes & pâtée chat",
+   "variante": "Dissolution & Prevention U2 – 3 kg"
+  },
+  {
+   "sku": "AURA-0362-05",
+   "produit": "Virbac Veterinary HPM Urology – Croquettes & pâtée chat",
+   "variante": "Urinary WIB – 3 kg"
+  },
+  {
+   "sku": "AURA-0363-01",
+   "produit": "Virbac Veterinary HPM Dermatology Support – Chat 3 kg",
+   "variante": "3 kg"
+  },
+  {
+   "sku": "AURA-0364-01",
+   "produit": "Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat",
+   "variante": "Early Kidney & Joint – sachets 12 x 85 g"
+  },
+  {
+   "sku": "AURA-0364-02",
+   "produit": "Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat",
+   "variante": "Mousse stades intermédiaire & avancé – 12 x 85 g"
+  },
+  {
+   "sku": "AURA-0364-03",
+   "produit": "Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat",
+   "variante": "Early Kidney & Joint (stade précoce) – 1,5 kg"
+  },
+  {
+   "sku": "AURA-0364-04",
+   "produit": "Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat",
+   "variante": "Early Kidney & Joint (stade précoce) – 3 kg"
+  },
+  {
+   "sku": "AURA-0364-05",
+   "produit": "Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat",
+   "variante": "Kidney & Joint (stade intermédiaire) – 3 kg"
+  },
+  {
+   "sku": "AURA-0364-06",
+   "produit": "Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat",
+   "variante": "Advanced Kidney & Joint (stade avancé) – 3 kg"
+  },
+  {
+   "sku": "AURA-0365-01",
+   "produit": "Virbac Ostopet – Aliment complémentaire chien et chat 150 ml",
+   "variante": "150 ml"
+  },
+  {
+   "sku": "AURA-0366-01",
+   "produit": "Virbac Canitone – Comprimés soutien osseux (30 comprimés)",
+   "variante": "Pot de 30 comprimés"
+  },
+  {
+   "sku": "AURA-0367-01",
+   "produit": "Virbac Nutrich – Complément nutritionnel en comprimés",
+   "variante": "Pot de 30 comprimés"
+  },
+  {
+   "sku": "AURA-0367-02",
+   "produit": "Virbac Nutrich – Complément nutritionnel en comprimés",
+   "variante": "Pot de 60 comprimés"
+  },
+  {
+   "sku": "AURA-0368-01",
+   "produit": "Virbac Nutri-Plus Gel – Complément énergétique chien et chat 120 g",
+   "variante": "120 g"
+  },
+  {
+   "sku": "AURA-0369-01",
+   "produit": "Virbac Pronefra – Soutien de la fonction rénale chien et chat 60 ml",
+   "variante": "60 ml"
+  }
+ ],
+ "rapprochement_a_verifier": [
+  {
+   "sku": "AURA-0128-01",
+   "produit": "Felican Biberon et accessoires pour petits animaux",
+   "variante": "Format unique"
+  },
+  {
+   "sku": "AURA-0194-01",
+   "produit": "Felican Niche Sprint Eco pour chien",
+   "variante": "1"
+  },
+  {
+   "sku": "AURA-0286-01",
+   "produit": "Morando Professional Puppy – Croquettes pour chiot 4 kg",
+   "variante": "4 kg"
+  },
+  {
+   "sku": "AURA-0287-01",
+   "produit": "Morando Professional Sterilised Bœuf – Croquettes chat stérilisé 1,5 kg",
+   "variante": "1,5 kg"
+  }
+ ],
+ "ean_invalide": [
+  {
+   "sku": "AURA-0140-08",
+   "ean": "79949328905",
+   "produit": "Felican CatMio – Lot de balles & souris pour chat",
+   "variante": "4 souris Stripes"
+  },
+  {
+   "sku": "AURA-0241-06",
+   "ean": "4032254775214",
+   "produit": "Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte",
+   "variante": "Fiesta Plus 12,5 kg"
+  },
+  {
+   "sku": "AURA-0251-02",
+   "ean": "5999053694536",
+   "produit": "Julius-K9 Manchettes & chiffon de motivation",
+   "variante": "Manchette Nylon 20x 9cm"
+  },
+  {
+   "sku": "AURA-0321-10",
+   "ean": "869924587849",
+   "produit": "Vancat Compact – Litière agglomérante pour chat",
+   "variante": "Lavender 10 kg"
+  },
+  {
+   "sku": "AURA-0337-04",
+   "ean": "3182250939904",
+   "produit": "Royal Canin Veterinary Hypoallergenic – Chien",
+   "variante": "14 kg"
+  }
+ ],
+ "fiche_scindee_sec_humide": [
+  {
+   "origine": "AURA-0039",
+   "croquettes": "Royal Canin Chihuahua Adult – Croquettes pour chien adulte",
+   "humide": "Royal Canin Chihuahua Adult – Pâtée pour chien adulte",
+   "variantes_humides": [
+    "AURA-0039-02"
+   ]
+  },
+  {
+   "origine": "AURA-0051",
+   "croquettes": "Royal Canin Yorkshire Terrier Adult – Croquettes",
+   "humide": "Royal Canin Yorkshire Terrier Adult – Pâtée",
+   "variantes_humides": [
+    "AURA-0051-02"
+   ]
+  },
+  {
+   "origine": "AURA-0096",
+   "croquettes": "Royal Canin Persan Adult – Croquettes pour chat persan",
+   "humide": "Royal Canin Persan Adult – Pâtée pour chat persan",
+   "variantes_humides": [
+    "AURA-0096-01"
+   ]
+  },
+  {
+   "origine": "AURA-0099",
+   "croquettes": "Royal Canin Urinary Care – Croquettes pour chat adulte",
+   "humide": "Royal Canin Urinary Care – Pâtée pour chat adulte",
+   "variantes_humides": [
+    "AURA-0099-02"
+   ]
+  },
+  {
+   "origine": "AURA-0220",
+   "croquettes": "Royal Canin Mother & Babycat – Croquettes pour chaton et mère",
+   "humide": "Royal Canin Mother & Babycat – Mousse pour chaton et mère",
+   "variantes_humides": [
+    "AURA-0220-01"
+   ]
+  },
+  {
+   "origine": "AURA-0228",
+   "croquettes": "Royal Canin Sterilised – Croquettes pour chat stérilisé",
+   "humide": "Royal Canin Sterilised – Pâtée pour chat stérilisé",
+   "variantes_humides": [
+    "AURA-0228-02",
+    "AURA-0228-03"
+   ]
+  },
+  {
+   "origine": "AURA-0313",
+   "croquettes": "Royal Canin Maxi Puppy – Croquettes pour chiot grande race",
+   "humide": "Royal Canin Maxi Puppy – Pâtée pour chiot grande race",
+   "variantes_humides": [
+    "AURA-0313-02"
+   ]
+  },
+  {
+   "origine": "AURA-0314",
+   "croquettes": "Royal Canin Starter Mother & Babydog – Mini & Maxi – Croquettes",
+   "humide": "Royal Canin Starter Mother & Babydog – Mini & Maxi – Mousse",
+   "variantes_humides": [
+    "AURA-0314-01"
+   ]
+  },
+  {
+   "origine": "AURA-0317",
+   "croquettes": "Royal Canin Mini Adult – Croquettes pour petit chien",
+   "humide": "Royal Canin Mini Adult – Pâtée pour petit chien",
+   "variantes_humides": [
+    "AURA-0317-01"
+   ]
+  },
+  {
+   "origine": "AURA-0318",
+   "croquettes": "Royal Canin Mini Puppy – Croquettes pour chiot de petite race",
+   "humide": "Royal Canin Mini Puppy – Pâtée pour chiot de petite race",
+   "variantes_humides": [
+    "AURA-0318-02"
+   ]
+  },
+  {
+   "origine": "AURA-0322",
+   "croquettes": "Royal Canin Veterinary Gastrointestinal Kitten – Chaton – Croquettes",
+   "humide": "Royal Canin Veterinary Gastrointestinal Kitten – Chaton – Mousse",
+   "variantes_humides": [
+    "AURA-0322-01"
+   ]
+  },
+  {
+   "origine": "AURA-0323",
+   "croquettes": "Royal Canin Veterinary Gastrointestinal – Chat adulte – Croquettes",
+   "humide": "Royal Canin Veterinary Gastrointestinal – Chat adulte – Pâtée",
+   "variantes_humides": [
+    "AURA-0323-01",
+    "AURA-0323-02"
+   ]
+  },
+  {
+   "origine": "AURA-0325",
+   "croquettes": "Royal Canin Veterinary Renal – Chat – Croquettes",
+   "humide": "Royal Canin Veterinary Renal – Chat – Pâtée",
+   "variantes_humides": [
+    "AURA-0325-01",
+    "AURA-0325-02",
+    "AURA-0325-03"
+   ]
+  },
+  {
+   "origine": "AURA-0326",
+   "croquettes": "Royal Canin Veterinary Fibre Response – Chat – Croquettes",
+   "humide": "Royal Canin Veterinary Fibre Response – Chat – Pâtée",
+   "variantes_humides": [
+    "AURA-0326-01"
+   ]
+  },
+  {
+   "origine": "AURA-0329",
+   "croquettes": "Royal Canin Veterinary Urinary S/O – Chat – Croquettes",
+   "humide": "Royal Canin Veterinary Urinary S/O – Chat – Pâtée",
+   "variantes_humides": [
+    "AURA-0329-01",
+    "AURA-0329-02",
+    "AURA-0329-03"
+   ]
+  },
+  {
+   "origine": "AURA-0362",
+   "croquettes": "Virbac Veterinary HPM Urology – Croquettes chat",
+   "humide": "Virbac Veterinary HPM Urology – Pâtée chat",
+   "variantes_humides": [
+    "AURA-0362-01"
+   ]
+  },
+  {
+   "origine": "AURA-0364",
+   "croquettes": "Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat – Croquettes",
+   "humide": "Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat – Pâtée",
+   "variantes_humides": [
+    "AURA-0364-01",
+    "AURA-0364-02"
+   ]
+  }
+ ]
+}

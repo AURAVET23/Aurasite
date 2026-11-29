@@ -1,0 +1,60 @@
+# Base de données Supabase
+
+Fichiers : `supabase/migrations/` (9 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/tests/` (validation locale).
+
+## Appliquer au projet Supabase
+
+Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
+1. toutes les migrations, dans l'ordre des noms ;
+2. `seed/000_reference.sql` (24 gouvernorats, tarif de livraison, réglages) ;
+3. `seed/001_catalogue.sql` (369 produits, 1 175 variantes, images, fournisseurs).
+
+Les scripts sont idempotents : les relancer ne duplique rien. Ne jamais appliquer `tests/00_supabase_stub.sql` sur Supabase (il simule Supabase pour les tests locaux).
+
+Pour régénérer le seed après une mise à jour de l'Excel : `npm run catalog && python3 scripts/build_seed.py`.
+
+## Domaines
+
+- **Catalogue** : `brands`, `categories`, `products`, `product_variants`, `product_images`, `product_relations`, `collections`, `banners`, `bundles`, `promo_codes`.
+- **Privé (équipe uniquement)** : `suppliers`, `variant_suppliers`, `supplier_price_imports`, `supplier_price_changes`, `order_item_costs`, `audit_log`.
+- **Clients** : `profiles`, `staff`, `addresses`, `pets`, `favorites`, `stock_alerts`, `reviews`, `notifications`, `push_subscriptions`, `newsletter_subscribers`, `carts`, `repeat_reminders`.
+- **Commandes** : `governorates`, `shipping_rates`, `settings`, `orders`, `order_items`, `order_status_history`.
+- **Fidélité et contenu** : `loyalty_transactions`, `articles`, `search_log`.
+
+Montants en millimes (entiers). Téléphones stockés au format `+216XXXXXXXX`.
+
+## Statuts
+
+Disponibilité d'une variante : `in_stock` (stock AURA), `consignment`, `supplier`, `on_order`, puis non commandables : `unavailable`, `out_of_stock`, `discontinued`.
+
+Commande : `new` → `pending_confirmation` → `confirmed` → `preparing` → (`awaiting_supplier`) → `ready_to_ship` → `shipped` → `delivered`, avec `refused`, `cancelled`, `returned`. Un retrait passe de `ready_to_ship` à `delivered` sans expédition.
+
+## Sécurité (RLS active sur toutes les tables)
+
+- Visiteur : lecture du catalogue publié, des gouvernorats, des tarifs, des réglages publics. Aucune lecture des commandes ni des données fournisseurs.
+- Client connecté : ses propres profil, adresses, animaux, favoris, notifications, commandes (lecture seule).
+- Création de commande uniquement par la fonction `create_order`. Avis réservés aux achats livrés, publiés après modération.
+- Équipe : table `staff` (`admin`, `manager`, `support`). Pour créer le premier administrateur, insérer son `user_id` dans `staff` depuis l'éditeur SQL.
+
+## Fonctions appelées par le site
+
+| Fonction | Rôle |
+|---|---|
+| `quote_cart(p_items, p_delivery_method, p_governorate_id, p_promo_code)` | Devis : lignes au prix de la base, remise, livraison (ou « à confirmer »), total |
+| `create_order(p_payload)` | Crée la commande. Clés : `items[{sku, quantity}]`, `first_name`, `last_name`, `phone`, `email`, `delivery_method`, `governorate_id`, `city`, `postal_code`, `address`, `notes`, `promo_code`, `idempotency_key`. Renvoie `number`, `public_token`, totaux, `status` |
+| `get_order_tracking(p_number, p_token)` | Suivi par lien de confirmation |
+| `get_order_tracking_by_phone(p_number, p_phone)` | Suivi par numéro de commande + téléphone |
+| `set_order_status(p_order_id, p_status, p_note)` | Équipe : change le statut, historise, notifie le client |
+| `search_products(p_query, p_limit)` | Recherche tolérante (texte, EAN, SKU) |
+
+Erreurs métier : code SQL `P0001`, message en français, code dans `details` (`invalid_phone`, `missing_address`, `variant_not_found`, `invalid_quantity`, `promo_invalid`, `too_many_orders`…).
+
+## Valeurs laissées vides, à confirmer par AURA
+
+Téléphone, WhatsApp et adresse (`contact.*`), seuil de livraison offerte, tarifs au-delà de 5 kg, barème de fidélité (`loyalty.enabled = false`), coûts d'achat (`variant_suppliers.cost_millimes`).
+
+## Validation
+
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 85 assertions : comptages, accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+
+Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

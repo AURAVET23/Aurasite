@@ -1,0 +1,110 @@
+/* eslint-disable @next/next/no-img-element */
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cards, categories, categoryTrail, childCategories, getCategory, productsInCategory } from "@/lib/catalog";
+import { CATEGORY_COPY } from "@/lib/category-copy";
+import { guides } from "@/lib/guides";
+import { hasImage } from "@/lib/media";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { ProductListing } from "@/components/product/ProductListing";
+import { Mascot } from "@/components/ui/Mascot";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return categories.map((c) => ({ slug: c.path.split("/") }));
+}
+
+type Props = { params: Promise<{ slug: string[] }> };
+const thumb = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
+const animalOf = (path: string) => (path.startsWith("chat") ? "chat" : path.startsWith("chien") ? "chien" : "chat et chien");
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const path = (await params).slug.join("/");
+  const cat = getCategory(path);
+  if (!cat) return {};
+  const copy = CATEGORY_COPY[path];
+  const title = copy?.title ?? (cat.depth === 0 ? copy?.h1 ?? cat.name : `${cat.name} pour ${animalOf(path)} en Tunisie`);
+  const description = `${copy?.intro ?? `${cat.name} pour ${animalOf(path)}.`} ${cat.count} produits, paiement à la livraison.`.slice(0, 158);
+  return { title, description, alternates: { canonical: `/${path}/` }, openGraph: { title, description } };
+}
+
+export default async function CategoryPage({ params }: Props) {
+  const path = (await params).slug.join("/");
+  const cat = getCategory(path);
+  if (!cat) notFound();
+  const trail = categoryTrail(path);
+  const kids = childCategories(path);
+  const siblings = cat.parent ? childCategories(cat.parent) : [];
+  const list = productsInCategory(path);
+  const items = cards(list);
+  const copy = CATEGORY_COPY[path];
+  const isRoot = cat.depth === 0;
+  const guide = guides.find((g) => g.category === path || (g.category.startsWith(path + "/") && !isRoot));
+  const tint = path.startsWith("chien") ? "bg-mist" : path.startsWith("chat") ? "bg-peach" : "bg-sand";
+
+  return (
+    <div className="container-page pb-8">
+      <Breadcrumb items={trail.map((c) => ({ name: c.name, href: `/${c.path}/` }))} />
+
+      <header className={`relative overflow-hidden rounded-[var(--radius-tile)] ${tint} px-6 py-8 sm:px-10 sm:py-10`}>
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-extrabold sm:text-4xl">{copy?.h1 ?? cat.name}</h1>
+          <p className="mt-3 text-[1.0625rem] leading-relaxed text-navy-700">{copy?.intro ?? `${cat.name} pour ${animalOf(path)}, livraison partout en Tunisie et retrait à Hammamet.`}</p>
+        </div>
+        {(path === "chat" || path === "chien") && <Mascot kind={path} className="absolute -bottom-5 right-8 hidden h-44 w-auto md:block" />}
+      </header>
+
+      {kids.length > 0 && (
+        <nav aria-label={`Sous-rayons de ${cat.name}`} className="mt-6">
+          {isRoot ? (
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {kids.map((k) => {
+                const first = cards(productsInCategory(k.path).filter((p) => hasImage(p.image)))[0];
+                return (
+                  <li key={k.path}>
+                    <Link href={`/${k.path}/`} className="group flex h-full items-center gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">
+                      <img src={thumb(first?.image ?? null)} alt="" width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 object-contain" />
+                      <span className="min-w-0">
+                        <span className="block font-display text-sm font-bold leading-tight group-hover:text-coral-700">{k.name}</span>
+                        <span className="text-xs text-navy-500">{k.count} produits</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {kids.map((k) => (
+                <li key={k.path}><Link href={`/${k.path}/`} className="chip">{k.name} <span className="text-xs font-medium text-navy-500">{k.count}</span></Link></li>
+              ))}
+            </ul>
+          )}
+        </nav>
+      )}
+      {kids.length === 0 && siblings.length > 1 && (
+        <nav aria-label="Rayons voisins" className="scroll-row mt-6 !gap-2">
+          {siblings.map((s) => (
+            <Link key={s.path} href={`/${s.path}/`} className="chip" aria-current={s.path === path ? "true" : undefined}>{s.name}</Link>
+          ))}
+        </nav>
+      )}
+
+      <section className="mt-8" aria-label={`Produits : ${cat.name}`}>
+        <ProductListing items={items} showSpecies={!path.startsWith("chat") && !path.startsWith("chien")} />
+      </section>
+
+      {guide && (
+        <aside className="mt-12 flex flex-col items-start gap-5 rounded-[var(--radius-tile)] bg-white p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-center">
+          <img src={`/media/guides/${guide.image}.webp`} alt="" width={140} height={140} loading="lazy" className="h-28 w-28 shrink-0 rounded-2xl object-cover object-top" />
+          <div>
+            <h2 className="font-display text-xl font-extrabold">{guide.title}</h2>
+            <p className="mt-1 max-w-xl text-[0.9375rem] text-navy-600">{guide.excerpt}</p>
+            <Link href={`/guides/${guide.slug}/`} className="btn btn-outline btn-sm mt-4">Lire le guide</Link>
+          </div>
+        </aside>
+      )}
+    </div>
+  );
+}

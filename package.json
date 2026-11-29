@@ -1,0 +1,35 @@
+{
+  "name": "aura-pet-shop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AURA PET SHOP — animalerie en ligne (Tunisie)",
+  "scripts": {
+    "catalog": "python3 scripts/build_catalog.py",
+    "images": "node scripts/build_images.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "npx serve out -l 4173",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.84.0",
+    "minisearch": "^7.2.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "postcss": "^8.5.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3"
+  }
+}

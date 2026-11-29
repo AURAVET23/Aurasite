@@ -1,0 +1,70 @@
+/* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { ORDER_STATUS, type Order } from "@/lib/backend/types";
+import { formatPrice } from "@/lib/format";
+
+const STEPS = ["Reçue", "Confirmée", "Préparée", "Expédiée", "Livrée"];
+const thumb = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
+export const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+export function StatusBadge({ status }: { status: Order["status"] }) {
+  const s = ORDER_STATUS[status];
+  const tone = s.tone === "ok" ? "badge-ok" : s.tone === "wait" ? "badge-wait" : s.tone === "bad" ? "bg-coral-50 text-coral-800" : "badge-mute";
+  return <span className={`badge ${tone}`}>{s.label}</span>;
+}
+
+/** Récapitulatif d'une commande : statut, étapes, lignes, totaux. */
+export function OrderCard({ order, expanded = true }: { order: Order; expanded?: boolean }) {
+  const s = ORDER_STATUS[order.status];
+  const steps = order.deliveryMethod === "pickup" ? ["Reçue", "Confirmée", "Préparée", "Prête au retrait", "Retirée"] : STEPS;
+  return (
+    <article className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-lg font-extrabold">Commande {order.number}</h2>
+          <p className="text-sm text-navy-600">Passée le {dateFr(order.createdAt)} · {order.deliveryMethod === "pickup" ? "Retrait à Hammamet" : "Livraison à domicile"}</p>
+        </div>
+        <StatusBadge status={order.status} />
+      </header>
+
+      {s.step >= 0 ? (
+        <ol className="mt-6 grid grid-cols-5 gap-1" aria-label="Avancement de la commande">
+          {steps.map((label, i) => {
+            const done = i <= s.step;
+            return (
+              <li key={label} className="text-center" aria-current={i === s.step ? "step" : undefined}>
+                <span className={`relative mx-auto grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${done ? "bg-navy-900 text-white" : "bg-navy-100 text-navy-500"}`}>{done ? <Check size={14} aria-hidden /> : i + 1}</span>
+                <span className={`mt-1.5 block text-[0.6875rem] leading-tight sm:text-xs ${done ? "font-semibold text-navy-900" : "text-navy-500"}`}>{label}</span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+      <p className="mt-4 text-sm text-navy-700">{s.help}</p>
+
+      {expanded && (
+        <>
+          <ul className="mt-5 divide-y divide-line border-y border-line">
+            {order.lines.map((l) => (
+              <li key={l.sku} className="flex items-center gap-3 py-3 text-sm">
+                <img src={thumb(l.image)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-lg object-contain ring-1 ring-navy-100" />
+                <span className="min-w-0 flex-1">
+                  {l.slug ? <Link href={`/p/${l.slug}/`} className="line-clamp-1 font-medium hover:underline">{l.name}</Link> : <span className="line-clamp-1 font-medium">{l.name}</span>}
+                  <span className="text-xs text-navy-500">{l.label !== "Format unique" ? `${l.label} · ` : ""}Quantité {l.qty}</span>
+                </span>
+                <span className="shrink-0 font-semibold tabular-nums">{formatPrice(l.total)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-4 space-y-1.5 text-sm">
+            <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="tabular-nums">{formatPrice(order.subtotal)}</dd></div>
+            {order.discount > 0 && <div className="flex justify-between"><dt className="text-navy-600">Remise</dt><dd className="tabular-nums text-leaf-600">− {formatPrice(order.discount)}</dd></div>}
+            <div className="flex justify-between"><dt className="text-navy-600">{order.deliveryMethod === "pickup" ? "Retrait" : "Livraison"}</dt><dd className="tabular-nums">{order.shipping == null ? "À confirmer par téléphone" : order.shipping === 0 ? "Gratuit" : formatPrice(order.shipping)}</dd></div>
+            <div className="flex justify-between pt-1.5 font-display text-base font-extrabold"><dt>{order.shipping == null ? "Total hors livraison" : "Total"}</dt><dd className="tabular-nums">{formatPrice(order.total)}</dd></div>
+          </dl>
+        </>
+      )}
+    </article>
+  );
+}

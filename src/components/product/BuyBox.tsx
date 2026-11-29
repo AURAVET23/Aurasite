@@ -1,0 +1,261 @@
+"use client";
+/* eslint-disable @next/next/no-img-element */
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Banknote, Check, Clock, Heart, MapPin, MessageCircle, ShoppingBag, Stethoscope, Truck, X, ZoomIn } from "lucide-react";
+import type { Variant } from "@/lib/types";
+import { formatPrice } from "@/lib/format";
+import { site, whatsappLink } from "@/lib/config";
+import { getSupabase } from "@/lib/supabase";
+import { useCart } from "@/store/cart";
+import { usePrefs } from "@/store/prefs";
+import { useHydrated, useLockBody } from "@/lib/hooks";
+import { track } from "@/lib/analytics";
+import { Price } from "@/components/ui/Price";
+import { QtyStepper } from "@/components/cart/CartDrawer";
+import { AVAILABILITY, type Availability } from "@/lib/availability";
+
+interface Props {
+  product: { id: string; slug: string; name: string; brand: string | null; brandSlug: string; isVet: boolean; optionLabel: string | null; alt: string; category: string };
+  variants: Variant[];
+  gallery: string[];
+}
+type Live = Record<string, { price: number; compareAt: number | null; availability: Availability }>;
+const url = (file: string, size: "s" | "l" = "l") => `/media/p/${size === "s" ? "s/" : ""}${file.replace(/\.[^.]+$/, "")}.webp`;
+
+export function BuyBox({ product, variants, gallery }: Props) {
+  const hydrated = useHydrated();
+  const add = useCart((s) => s.add);
+  const isFav = usePrefs((s) => s.favorites.includes(product.id));
+  const toggleFav = usePrefs((s) => s.toggleFavorite);
+  const [sku, setSku] = useState(variants.length === 1 ? variants[0].sku : "");
+  const [qty, setQty] = useState(1);
+  const [photo, setPhoto] = useState(gallery[0] ?? null);
+  const [zoom, setZoom] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [needChoice, setNeedChoice] = useState(false);
+  const [vetOk, setVetOk] = useState(false);
+  const [needVet, setNeedVet] = useState(false);
+  const [live, setLive] = useState<Live>({});
+  useLockBody(zoom);
+
+  // Prix et disponibilités à jour depuis Supabase (les pages sont statiques, la base fait foi).
+  useEffect(() => {
+    const sb = getSupabase();
+    if (!sb) return;
+    sb.from("product_variants").select("sku,price_millimes,compare_at_price_millimes,availability").in("sku", variants.map((v) => v.sku)).then(({ data }) => {
+      if (!data) return;
+      setLive(Object.fromEntries(data.map((r) => [r.sku, { price: r.price_millimes, compareAt: r.compare_at_price_millimes, availability: r.availability }])));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
+  useEffect(() => { track("view_item", { item_id: product.id, item_name: product.name, item_brand: product.brand }); }, [product.id, product.name, product.brand]);
+
+  const selected = variants.find((v) => v.sku === sku) ?? null;
+  const priceOf = (v: Variant) => live[v.sku]?.price ?? v.price;
+  const availabilityOf = (v: Variant | null): Availability => (v && live[v.sku]?.availability) || "on_order";
+  const avail = AVAILABILITY[availabilityOf(selected)];
+  const prices = variants.map(priceOf);
+  const minPrice = Math.min(...prices);
+  const price = selected ? priceOf(selected) : minPrice;
+  const compareAt = selected ? live[selected.sku]?.compareAt ?? null : null;
+  const unit = selected?.qty && selected.unitPrice != null ? { value: Math.round((price * 1000) / selected.qty.value), label: selected.qty.unit === "ml" ? "L" : "kg" } : null;
+  const bestUnit = useMemo(() => {
+    const u = variants.filter((v) => v.unitPrice != null);
+    if (u.length < 2) return null;
+    const best = u.reduce((a, b) => (a.unitPrice! <= b.unitPrice! ? a : b));
+    return u.some((v) => v.unitPrice! > best.unitPrice!) ? best.sku : null;
+  }, [variants]);
+  const fav = hydrated && isFav;
+
+  const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); if (v.image) setPhoto(v.image); };
+  const addToCart = () => {
+    if (!selected) { setNeedChoice(true); document.getElementById("choix-variante")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!avail.orderable) return;
+    if (product.isVet && !vetOk) { setNeedVet(true); document.getElementById("confirmation-veterinaire")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    add(selected.sku, qty);
+    setAdded(true);
+    track("add_to_cart", { item_id: selected.sku, item_name: product.name, quantity: qty, value: (price * qty) / 1000, currency: "TND" });
+  };
+  const wa = whatsappLink(`Bonjour, je souhaite commander : ${product.name}${selected && selected.label !== "Format unique" ? ` – ${selected.label}` : ""} (réf. ${selected?.sku ?? product.id}).`);
+  const optionTitle = product.optionLabel ?? "Format";
+  const useSwatches = variants.length > 1 && variants.every((v) => v.color);
+  const twoAxes = variants.length > 1 && variants.every((v) => v.axes);
+  const colors = twoAxes ? [...new Map(variants.map((v) => [v.axes!.color, { name: v.axes!.color, hex: v.color! }])).values()] : [];
+  const sizes = twoAxes ? [...new Set(variants.map((v) => v.axes!.size))] : [];
+  /** Choix sur deux axes : on prend la variante exacte, sinon la première disponible pour l'axe qui vient d'être touché. */
+  const pickAxis = (color: string | null, size: string | null) => {
+    const exact = variants.find((v) => (color == null || v.axes!.color === color) && (size == null || v.axes!.size === size));
+    const fallback = variants.find((v) => (size != null && selected?.axes?.size !== size ? v.axes!.size === size : v.axes!.color === color));
+    const v = exact ?? fallback;
+    if (v) choose(v);
+  };
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+      {/* Galerie */}
+      <div className="lg:sticky lg:top-44 lg:self-start">
+        <div className="relative overflow-hidden rounded-[var(--radius-tile)] bg-white shadow-[var(--shadow-card)]">
+          <button type="button" onClick={() => photo && setZoom(true)} className="block aspect-square w-full cursor-zoom-in" aria-label="Agrandir la photo" disabled={!photo}>
+            <img src={photo ? url(photo) : "/brand/photo-a-venir.webp"} alt={selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" className="h-full w-full object-contain p-6 sm:p-10" />
+          </button>
+          {product.isVet && <span className="badge badge-vet absolute left-4 top-4"><Stethoscope size={13} aria-hidden /> Gamme vétérinaire</span>}
+          {photo && <span className="pointer-events-none absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-navy-700 shadow ring-1 ring-navy-100"><ZoomIn size={18} aria-hidden /></span>}
+        </div>
+        {gallery.length > 1 && (
+          <ul className="scroll-row mt-3 !gap-2" aria-label="Photos du produit">
+            {gallery.map((g, i) => (
+              <li key={g}>
+                <button type="button" onClick={() => setPhoto(g)} aria-label={`Photo ${i + 1}`} aria-current={photo === g ? "true" : undefined} className={`block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-xl bg-white p-1 transition ${photo === g ? "ring-2 ring-navy-900" : "ring-1 ring-navy-100 hover:ring-navy-300"}`}>
+                  <img src={url(g, "s")} alt="" width={72} height={72} loading="lazy" className="h-full w-full object-contain" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* Achat */}
+      <div>
+        {product.brand && <Link href={`/marques/${product.brandSlug}/`} className="text-sm font-bold text-coral-700 hover:underline">{product.brand}</Link>}
+        <h1 className="mt-1 text-[1.75rem] font-extrabold leading-tight sm:text-[2.125rem]">{product.name}</h1>
+
+        <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          {!selected && variants.length > 1 && <span className="text-sm font-medium text-navy-600">À partir de</span>}
+          <Price value={price} size="xl" />
+          {compareAt && compareAt > price && <span className="text-base font-semibold text-navy-500 line-through">{formatPrice(compareAt)}</span>}
+          {unit && <span className="text-sm text-navy-600">soit {formatPrice(unit.value)} / {unit.label}</span>}
+        </div>
+
+        {twoAxes ? (
+          <div id="choix-variante" className="mt-6 scroll-mt-48 space-y-5">
+            <fieldset>
+              <legend className="mb-2.5 text-sm font-bold">Couleur : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected?.axes?.color ?? "à choisir"}</span></legend>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Couleur">
+                {colors.map((c) => {
+                  const on = selected?.axes?.color === c.name;
+                  return (
+                    <button key={c.name} type="button" role="radio" aria-checked={on} aria-label={c.name} title={c.name} onClick={() => pickAxis(c.name, selected?.axes?.size ?? null)}
+                      className={`flex h-11 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-semibold transition ${on ? "bg-navy-900 text-white" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"}`}>
+                      <span className="h-8 w-8 rounded-full ring-1 ring-black/15" style={{ background: c.hex }} aria-hidden /> {c.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="mb-2.5 text-sm font-bold">Taille ou modèle : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected?.axes?.size ?? "à choisir"}</span></legend>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Taille ou modèle">
+                {sizes.map((sz) => {
+                  const on = selected?.axes?.size === sz;
+                  const match = variants.find((v) => v.axes!.size === sz && (!selected || v.axes!.color === selected.axes!.color));
+                  return (
+                    <button key={sz} type="button" role="radio" aria-checked={on} onClick={() => pickAxis(selected?.axes?.color ?? null, sz)}
+                      title={match ? undefined : `Non proposé en ${selected?.axes?.color ?? ""} : un autre coloris sera sélectionné`}
+                      className={`min-h-11 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"} ${match ? "" : "opacity-50"}`}>
+                      <span className="block font-semibold leading-tight">{sz}</span>
+                      {match && <span className={`block text-xs tabular-nums ${on ? "text-navy-200" : "text-navy-500"}`}>{formatPrice(priceOf(match))}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            {needChoice && <p className="field-error" role="alert">Choisissez une couleur et une taille avant d'ajouter au panier.</p>}
+          </div>
+        ) : variants.length > 1 && (
+          <fieldset id="choix-variante" className="mt-6 scroll-mt-48">
+            <legend className="mb-2.5 text-sm font-bold">
+              {optionTitle} : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected ? selected.label : "à choisir"}</span>
+            </legend>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={optionTitle}>
+              {variants.map((v) => {
+                const on = v.sku === sku;
+                const off = !AVAILABILITY[availabilityOf(v)].orderable;
+                return (
+                  <button
+                    key={v.sku}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => choose(v)}
+                    className={`relative flex min-h-12 items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white shadow-none" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"} ${off ? "opacity-55" : ""}`}
+                  >
+                    {useSwatches && <span className="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/15" style={{ background: v.color }} aria-hidden />}
+                    <span>
+                      <span className="block font-semibold leading-tight">{v.label}</span>
+                      <span className={`block text-xs tabular-nums ${on ? "text-navy-200" : "text-navy-500"}`}>
+                        {formatPrice(priceOf(v))}{v.unitPrice != null ? ` · ${formatPrice(v.unitPrice)}/${v.qty?.unit === "ml" ? "L" : "kg"}` : ""}
+                      </span>
+                    </span>
+                    {bestUnit === v.sku && <span className="badge badge-ok absolute -top-2.5 right-2 whitespace-nowrap">Le moins cher au kilo</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {needChoice && <p className="field-error" role="alert">Choisissez {optionTitle.toLowerCase().startsWith("a") || /^[eéiouy]/i.test(optionTitle) ? "une option" : "une option"} avant d'ajouter au panier.</p>}
+          </fieldset>
+        )}
+
+        <p className={`badge mt-6 ${avail.tone === "ok" ? "badge-ok" : avail.tone === "wait" ? "badge-wait" : "badge-mute"} !px-3 !py-1.5 !text-[0.8125rem]`}>
+          {avail.tone === "ok" ? <Check size={15} aria-hidden /> : <Clock size={15} aria-hidden />} {avail.label}
+        </p>
+        <p className="mt-2 text-sm text-navy-600">{product.isVet ? `${site.vetMention} La clinique valide votre commande avant sa préparation.` : avail.help}</p>
+
+        {product.isVet && (
+          <div id="confirmation-veterinaire" className={`mt-5 scroll-mt-48 rounded-2xl p-4 ${needVet && !vetOk ? "bg-coral-50 shadow-[inset_0_0_0_2px_var(--color-coral-700)]" : "bg-navy-50"}`}>
+            <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-navy-900">
+              <input type="checkbox" checked={vetOk} onChange={(e) => { setVetOk(e.target.checked); setNeedVet(false); }} className="mt-0.5 h-[1.125rem] w-[1.125rem] shrink-0 accent-navy-900" />
+              <span>Je confirme que cet aliment a été recommandé pour mon animal par un vétérinaire.</span>
+            </label>
+            {needVet && !vetOk && <p className="field-error" role="alert">Cochez cette confirmation pour ajouter un aliment vétérinaire au panier.</p>}
+            <p className="mt-2 pl-[1.875rem] text-xs leading-relaxed text-navy-600">Pas encore d'avis vétérinaire ? L'équipe d'{site.clinic} peut vous conseiller avant la commande.</p>
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <QtyStepper value={qty} onChange={setQty} label={product.name} />
+          <button type="button" onClick={addToCart} disabled={!!selected && !avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1">
+            <ShoppingBag size={20} aria-hidden /> {added ? "Ajouté au panier" : "Ajouter au panier"}
+          </button>
+          <button type="button" onClick={() => toggleFav(product.id)} aria-pressed={fav} aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"} className="grid h-[3.375rem] w-[3.375rem] shrink-0 place-items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] transition hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]">
+            <Heart size={22} aria-hidden className={fav ? "animate-pop fill-coral-500 text-coral-500" : "text-navy-800"} />
+          </button>
+        </div>
+        {added && (
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-leaf-600" role="status">
+            <span className="flex items-center gap-1.5"><Check size={16} aria-hidden /> Ajouté au panier.</span>
+            <Link href="/panier/" className="text-navy-900 underline underline-offset-2">Voir le panier</Link>
+          </p>
+        )}
+        {wa && (
+          <a href={wa} target="_blank" rel="noopener" className="btn btn-outline btn-block mt-3" onClick={() => track("whatsapp_click", { location: "product", item_id: product.id })}>
+            <MessageCircle size={18} aria-hidden /> Commander par WhatsApp
+          </a>
+        )}
+
+        <ul className="mt-7 divide-y divide-line rounded-[var(--radius-card)] bg-white px-5 shadow-[var(--shadow-card)]">
+          <li className="flex gap-3.5 py-4"><Truck size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Livraison partout en Tunisie.</strong> <span className="text-navy-600">9 DT pour les colis de moins de 5 kg. Pour les colis plus lourds, nous confirmons les frais avec vous avant l'envoi.</span></p></li>
+          <li className="flex gap-3.5 py-4"><MapPin size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Retrait gratuit à Hammamet.</strong> <span className="text-navy-600">À {site.clinic}, dès que votre commande est prête.</span></p></li>
+          <li className="flex gap-3.5 py-4"><Banknote size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Paiement à la livraison.</strong> <span className="text-navy-600">Vous réglez en espèces à la réception ou au retrait.</span></p></li>
+        </ul>
+        {selected?.ean && <p className="mt-4 text-xs text-navy-500">Réf. {selected.sku} · EAN {selected.ean}</p>}
+      </div>
+
+      {/* Barre d'achat collante sur mobile */}
+      <div className="fixed inset-x-0 bottom-16 z-20 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs text-navy-600">{selected ? (selected.label === "Format unique" ? product.name : selected.label) : `${variants.length} choix`}</p>
+          <Price value={price} size="md" />
+        </div>
+        <button type="button" onClick={addToCart} className="btn btn-primary"><ShoppingBag size={18} aria-hidden /> Ajouter</button>
+      </div>
+
+      {zoom && photo && (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-navy-950/85 p-4" role="dialog" aria-modal="true" aria-label="Photo agrandie" onClick={() => setZoom(false)}>
+          <img src={url(photo)} alt={selected?.alt ?? product.alt} className="max-h-full max-w-full rounded-2xl bg-white object-contain p-4" />
+          <button className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white text-navy-900" aria-label="Fermer la photo" onClick={() => setZoom(false)}><X size={22} aria-hidden /></button>
+        </div>
+      )}
+    </div>
+  );
+}

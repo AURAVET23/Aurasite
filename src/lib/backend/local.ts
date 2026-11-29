@@ -1,0 +1,89 @@
+"use client";
+/** Mode démonstration : aucune donnée ne quitte l'appareil. Sert à tester tout le parcours
+ *  (commande, compte, animaux, notifications) avant le branchement de Supabase. */
+import { loadVariants } from "../hooks";
+import { computeCart, quoteShipping } from "../cart-math";
+import { normalizeTnPhone } from "../format";
+import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type Pet } from "./types";
+
+const KEY = "aura-demo";
+interface Db { accounts: (Account & { password: string })[]; session: string | null; orders: (Order & { owner: string | null })[]; pets: Record<string, Pet[]>; addresses: Record<string, Address[]>; notices: Record<string, Notice[]>; favorites: Record<string, string[]> }
+const empty: Db = { accounts: [], session: null, orders: [], pets: {}, addresses: {}, notices: {}, favorites: {} };
+const read = (): Db => { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { ...empty }; } };
+const write = (db: Db) => { localStorage.setItem(KEY, JSON.stringify(db)); window.dispatchEvent(new Event("aura:auth")); };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+const me = (db: Db) => db.accounts.find((a) => a.id === db.session) ?? null;
+const need = (db: Db) => { const a = me(db); if (!a) throw new BackendError("Connectez-vous pour continuer.", "auth"); return a; };
+
+export const localBackend: Backend = {
+  demo: true,
+  async currentAccount() { const a = me(read()); if (!a) return null; const { password: _p, ...rest } = a; void _p; return rest; },
+  onAuthChange(cb) { window.addEventListener("aura:auth", cb); window.addEventListener("storage", cb); return () => { window.removeEventListener("aura:auth", cb); window.removeEventListener("storage", cb); }; },
+  async signUp(i) {
+    const db = read();
+    const email = i.email.trim().toLowerCase();
+    if (db.accounts.some((a) => a.email === email)) throw new BackendError("Un compte existe déjà avec cet e-mail. Connectez-vous.", "exists");
+    const acc = { id: uid(), email, password: i.password, firstName: i.firstName.trim(), lastName: i.lastName.trim(), phone: i.phone, marketingEmail: i.marketing, marketingWhatsapp: false };
+    db.accounts.push(acc); db.session = acc.id;
+    db.notices[acc.id] = [{ id: uid(), title: "Bienvenue chez AURA PET SHOP", body: "Ajoutez votre animal à votre compte pour retrouver plus vite ce qui lui convient.", url: "/compte/animaux/", createdAt: new Date().toISOString(), readAt: null }];
+    write(db);
+    return { needsEmailConfirmation: false };
+  },
+  async signIn(email, password) {
+    const db = read();
+    const acc = db.accounts.find((a) => a.email === email.trim().toLowerCase() && a.password === password);
+    if (!acc) throw new BackendError("E-mail ou mot de passe incorrect.", "credentials");
+    db.session = acc.id; write(db);
+  },
+  async signOut() { const db = read(); db.session = null; write(db); },
+  async resetPassword() { /* rien à envoyer en démonstration */ },
+  async updateAccount(patch) { const db = read(); const a = need(db); Object.assign(a, patch); write(db); },
+
+  async placeOrder(input: OrderInput) {
+    const index = await loadVariants();
+    const totals = computeCart(input.items.map((i) => ({ sku: i.sku, qty: i.qty })), index);
+    if (!totals.lines.length) throw new BackendError("Votre panier est vide.", "empty");
+    const phone = normalizeTnPhone(input.phone);
+    if (!phone) throw new BackendError("Numéro de téléphone invalide.", "phone");
+    if (input.promoCode.trim()) throw new BackendError("Ce code promo n'est pas reconnu.", "promo");
+    const ship = quoteShipping(input.deliveryMethod, totals);
+    const db = read();
+    const now = new Date();
+    const number = `TEST-${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(db.orders.length + 1).padStart(4, "0")}`;
+    const order: Order & { owner: string | null } = {
+      number, token: uid(), createdAt: now.toISOString(), status: "new", deliveryMethod: input.deliveryMethod,
+      subtotal: totals.subtotal, discount: 0, shipping: ship.amount, total: totals.subtotal + (ship.amount ?? 0),
+      lines: totals.lines.map((l) => ({ sku: l.sku, name: l.entry.n, label: l.entry.l, qty: l.qty, unitPrice: l.entry.p, total: l.total, image: l.entry.i, slug: l.entry.s })),
+      customer: { firstName: input.firstName.trim(), lastName: input.lastName.trim(), phone, governorate: input.governorate, city: input.city.trim(), address: input.address.trim() },
+      history: [{ status: "new", at: now.toISOString(), note: null }], isDemo: true, owner: db.session,
+    };
+    db.orders.unshift(order);
+    if (db.session) (db.notices[db.session] ??= []).unshift({ id: uid(), title: `Commande ${number} reçue`, body: "Nous vous appelons pour la confirmer.", url: "/compte/commandes/", createdAt: now.toISOString(), readAt: null });
+    write(db);
+    return order;
+  },
+  async trackOrder(number, tokenOrPhone) {
+    const o = read().orders.find((x) => x.number.toLowerCase() === number.trim().toLowerCase());
+    if (!o) return null;
+    const phone = normalizeTnPhone(tokenOrPhone);
+    return o.token === tokenOrPhone || (phone && phone === o.customer.phone) ? o : null;
+  },
+  async myOrders() { const db = read(); const a = need(db); return db.orders.filter((o) => o.owner === a.id); },
+
+  async pets() { const db = read(); return db.pets[need(db).id] ?? []; },
+  async savePet(p) { const db = read(); const a = need(db); const list = (db.pets[a.id] ??= []); const i = list.findIndex((x) => x.id === p.id); if (i >= 0) list[i] = { ...p, id: p.id! }; else list.push({ ...p, id: uid() }); write(db); },
+  async deletePet(id) { const db = read(); const a = need(db); db.pets[a.id] = (db.pets[a.id] ?? []).filter((x) => x.id !== id); write(db); },
+  async addresses() { const db = read(); return db.addresses[need(db).id] ?? []; },
+  async saveAddress(x) {
+    const db = read(); const a = need(db); let list = (db.addresses[a.id] ??= []);
+    if (x.isDefault || !list.length) list = list.map((y) => ({ ...y, isDefault: false }));
+    const row = { ...x, id: x.id ?? uid(), isDefault: x.isDefault || !list.length };
+    const i = list.findIndex((y) => y.id === row.id); if (i >= 0) list[i] = row; else list.push(row);
+    db.addresses[a.id] = list; write(db);
+  },
+  async deleteAddress(id) { const db = read(); const a = need(db); db.addresses[a.id] = (db.addresses[a.id] ?? []).filter((x) => x.id !== id); write(db); },
+  async notices() { const db = read(); return db.notices[need(db).id] ?? []; },
+  async markNoticesRead() { const db = read(); const a = need(db); db.notices[a.id] = (db.notices[a.id] ?? []).map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })); write(db); },
+  async syncFavorites(local) { const db = read(); const a = me(db); if (!a) return local; const merged = [...new Set([...(db.favorites[a.id] ?? []), ...local])]; db.favorites[a.id] = merged; localStorage.setItem(KEY, JSON.stringify(db)); return merged; },
+  async setFavorite(productId, on) { const db = read(); const a = me(db); if (!a) return; const s = new Set(db.favorites[a.id] ?? []); if (on) s.add(productId); else s.delete(productId); db.favorites[a.id] = [...s]; localStorage.setItem(KEY, JSON.stringify(db)); },
+};
