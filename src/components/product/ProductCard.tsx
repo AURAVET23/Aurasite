@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
+import { useState } from "react";
 import Link from "next/link";
 import { Heart, Plus, Scale, Stethoscope } from "lucide-react";
 import type { ProductCardData } from "@/lib/types";
@@ -11,6 +12,7 @@ import { usePrefs } from "@/store/prefs";
 import { useHydrated } from "@/lib/hooks";
 import { track } from "@/lib/analytics";
 import { useLive } from "@/lib/live";
+import { QuickPick } from "./QuickPick";
 
 const img = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
@@ -31,6 +33,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
   const priceMax = lp?.max ?? p.priceMax;
   const promo = !!lp && lp.discount > 0;
   const unavailable = !!live && (!lp || !lp.orderable); // absent de la base en direct = retiré de la vente
+  const [picking, setPicking] = useState(false);
 
   return (
     <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-pop)] sm:p-4">
@@ -99,13 +102,17 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
             >
               <Plus size={22} strokeWidth={2.5} aria-hidden />
             </button>
+          ) : p.isVet ? (
+            // Gamme vétérinaire : le choix se fait sur la fiche, où la recommandation du vétérinaire est confirmée.
+            <Link href={href} aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10">Choisir</Link>
           ) : (
-            <span aria-hidden className="relative shrink-0 rounded-full px-3 py-2 text-xs font-bold text-navy-900 ring-1.5 ring-navy-200 transition group-hover:bg-navy-900 group-hover:text-white group-hover:ring-navy-900" style={{ boxShadow: "inset 0 0 0 1.5px var(--color-navy-200)" }}>
+            <button type="button" onClick={() => setPicking(true)} aria-haspopup="dialog" aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10">
               Choisir
-            </span>
+            </button>
           )}
         </div>
       </div>
+      {picking && <QuickPick p={p} onClose={() => setPicking(false)} />}
     </article>
   );
 }

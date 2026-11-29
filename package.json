@@ -15,7 +15,8 @@
     "test:admin": "node tests/e2e-admin.mjs",
     "test:sql": "bash supabase/tests/run_local.sh",
     "test:emails": "node --experimental-strip-types --no-warnings tests/emails.mjs",
-    "test:parcours": "node tests/parcours.mjs"
+    "test:parcours": "node tests/parcours.mjs",
+    "test:cliquable": "node tests/cliquable.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

@@ -53,7 +53,7 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
           autoFocus={autoFocus}
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="Rechercher un produit, une marque…"
+          placeholder="Rechercher un produit…"
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}

@@ -13,6 +13,7 @@ import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody } from "@/lib/hooks";
 import { track } from "@/lib/analytics";
 import { Price } from "@/components/ui/Price";
+import { QuickPick } from "./QuickPick";
 import { QtyStepper } from "@/components/cart/CartDrawer";
 import { AVAILABILITY, type Availability } from "@/lib/availability";
 
@@ -35,6 +36,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
   const [zoom, setZoom] = useState(false);
   const [added, setAdded] = useState(false);
   const [needChoice, setNeedChoice] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [vetOk, setVetOk] = useState(false);
   const [needVet, setNeedVet] = useState(false);
   const [live, setLive] = useState<Live>({});
@@ -215,7 +217,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
                 );
               })}
             </div>
-            {needChoice && <p className="field-error" role="alert">Choisissez {optionTitle.toLowerCase().startsWith("a") || /^[eéiouy]/i.test(optionTitle) ? "une option" : "une option"} avant d'ajouter au panier.</p>}
+            {needChoice && <p className="field-error" role="alert">Choisissez une option avant d'ajouter au panier.</p>}
           </fieldset>
         )}
 
@@ -288,8 +290,24 @@ export function BuyBox({ product, variants, gallery }: Props) {
             <p className="truncate text-xs text-navy-600">{selected ? (selected.label === "Format unique" ? product.name : selected.label) : `${variants.length} choix`}</p>
             <Price value={price} size="md" />
           </div>
-          <button type="button" onClick={addToCart} className="btn btn-primary shrink-0"><ShoppingBag size={18} aria-hidden /> {selected ? "Ajouter" : "Choisir"}</button>
+          {/* Sans format choisi, « Choisir » ouvre la liste des formats : un appui choisit et ajoute.
+              Gamme vétérinaire : on ramène au choix sur la fiche, où la recommandation du vétérinaire est confirmée. */}
+          <button type="button" onClick={() => (selected || product.isVet ? addToCart() : setPicking(true))} aria-haspopup={selected || product.isVet ? undefined : "dialog"} className="btn btn-primary shrink-0"><ShoppingBag size={18} aria-hidden /> {selected ? "Ajouter" : "Choisir"}</button>
         </div>
+      )}
+      {picking && (
+        <QuickPick
+          p={{ slug: product.slug, name: product.name, brand: product.brand, image: gallery[0] ?? null }}
+          onClose={() => setPicking(false)}
+          onPick={(pickedSku) => {
+            const v = variants.find((x) => x.sku === pickedSku);
+            if (!v) return;
+            choose(v);
+            add(v.sku, qty);
+            setAdded(true);
+            track("add_to_cart", { item_id: v.sku, item_name: product.name, quantity: qty, value: (priceOf(v) * qty) / 1000, currency: "TND" });
+          }}
+        />
       )}
 
       {zoom && photo && (

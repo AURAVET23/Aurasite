@@ -451,6 +451,50 @@ await test("Mobile : ajout rapide au panier depuis une carte", async () => {
   await m.waitForURL(/\/commande\//);
 });
 
+await test("Carte produit : « Choisir » ouvre le choix du format et ajoute au panier (téléphone et ordinateur)", async () => {
+  const cards = await (await m.request.get(BASE + "/data/cards.json")).json();
+  const variants = await (await m.request.get(BASE + "/data/variants.json")).json();
+  const multi = cards.find((c) => !c.singleSku && !c.isVet && c.image && c.category === "chat/alimentation/croquettes");
+  const own = Object.values(variants).filter((v) => v.s === multi.slug);
+  for (const [label, pg] of [["téléphone", m], ["ordinateur", page]]) {
+    await pg.evaluate(() => localStorage.removeItem("aura-cart"));
+    await pg.goto(BASE + `/${multi.category}/`, { waitUntil: "networkidle" });
+    const btn = pg.getByRole("button", { name: `Choisir un format : ${multi.name}` });
+    await btn.scrollIntoViewIfNeeded();
+    // Le clic vise le centre du bouton lui-même : c'est là que le client appuie.
+    const box = await btn.boundingBox();
+    assert(box && box.height >= 40, `${label} : bouton « Choisir » trop petit (${box?.height})`);
+    const hit = await pg.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label") ?? null, [box.x + box.width / 2, box.y + box.height / 2]);
+    assert(hit === `Choisir un format : ${multi.name}`, `${label} : un autre élément recouvre le bouton « Choisir » (${hit})`);
+    await pg.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const sheet = pg.getByRole("dialog", { name: `Choisir un format : ${multi.name}` });
+    await sheet.waitFor();
+    await until(async () => (await sheet.getByRole("button", { name: /^Ajouter au panier : / }).count()) === own.length, `${label} : ${own.length} formats attendus dans le choix rapide`, 15000);
+    assert(!pg.url().includes("/p/"), `${label} : « Choisir » ne doit pas quitter la liste`);
+    await pg.keyboard.press("Escape");
+    await sheet.waitFor({ state: "detached" });
+    await pg.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await sheet.waitFor();
+    const first = sheet.getByRole("button", { name: /^Ajouter au panier : / }).first();
+    const chosen = (await first.getAttribute("aria-label")).replace(/^Ajouter au panier : /, "").replace(/, [^,]+,\d{3}.*$/, "");
+    await first.click();
+    await sheet.waitFor({ state: "detached" });
+    const drawer = pg.getByRole("dialog", { name: "Votre panier" });
+    await drawer.waitFor();
+    await until(async () => (await drawer.innerText()).includes(multi.name), `${label} : le produit choisi doit être dans le panier`, 15000);
+    const cart = await pg.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
+    assert(cart.length === 1 && cart[0].qty === 1 && variants[cart[0].sku].s === multi.slug && variants[cart[0].sku].l === chosen, `${label} : panier inattendu ${JSON.stringify(cart)} (choisi : ${chosen})`);
+    await pg.evaluate(() => localStorage.removeItem("aura-cart"));
+  }
+  // Gamme vétérinaire : « Choisir » mène à la fiche, où la recommandation est confirmée.
+  const vet = cards.find((c) => !c.singleSku && c.isVet);
+  if (vet) {
+    await go(`/${vet.category}/`);
+    const link = page.getByRole("link", { name: `Choisir un format : ${vet.name}` });
+    if (await link.count()) { await link.first().click(); await page.waitForURL(new RegExp(`/p/${vet.slug}/$`)); }
+  }
+});
+
 await test("Comparateur : deux produits côte à côte, retrait, état vide", async () => {
   await go("/chien/alimentation/croquettes/");
   const names = await page.locator("article h3, article h2").allInnerTexts();
@@ -615,6 +659,44 @@ await test("Mobile : bouton d'ajout au panier toujours accessible sur la fiche p
   const cart = await m.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
   assert(cart.length === 1 && cart[0].sku === single.singleSku, "article non ajouté depuis la barre");
   assert(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "défilement horizontal sur la fiche");
+});
+
+await test("Mobile, fiche à plusieurs formats : « Choisir » ouvre la liste des formats, un appui choisit et ajoute", async () => {
+  const cards = await (await m.request.get(BASE + "/data/cards.json")).json();
+  const variants = await (await m.request.get(BASE + "/data/variants.json")).json();
+  const multi = cards.find((c) => !c.singleSku && !c.isVet && c.image && c.category === "chat/alimentation/croquettes");
+  await m.evaluate(() => localStorage.removeItem("aura-cart"));
+  await m.goto(BASE + `/p/${multi.slug}/`, { waitUntil: "networkidle" });
+  await m.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const bar = m.getByRole("region", { name: "Ajout rapide au panier" });
+  await bar.waitFor();
+  await bar.getByRole("button", { name: "Choisir" }).click();
+  const sheet = m.getByRole("dialog", { name: `Choisir un format : ${multi.name}` });
+  await sheet.waitFor();
+  const options = sheet.getByRole("button", { name: /^Ajouter au panier : / });
+  await until(async () => (await options.count()) >= 2, "formats attendus dans la liste", 15000);
+  await options.nth(1).click();
+  await sheet.waitFor({ state: "detached" });
+  const drawer = m.getByRole("dialog", { name: "Votre panier" });
+  await drawer.waitFor();
+  const cart = await m.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
+  assert(cart.length === 1 && cart[0].qty === 1 && variants[cart[0].sku]?.s === multi.slug, "format non ajouté depuis la fiche : " + JSON.stringify(cart));
+  await drawer.getByRole("button", { name: "Fermer le panier" }).last().click();   // la croix : sur téléphone le tiroir recouvre le fond
+  await drawer.waitFor({ state: "detached" });
+  // La fiche retient le format choisi : la barre propose maintenant « Ajouter ».
+  await bar.getByRole("button", { name: "Ajouter" }).waitFor();
+  assert((await bar.innerText()).includes(variants[cart[0].sku].l), "la barre doit afficher le format choisi");
+  await m.evaluate(() => localStorage.removeItem("aura-cart"));
+  // Gamme vétérinaire : « Choisir » ramène au choix sur la fiche (recommandation à confirmer), sans ouvrir la liste.
+  const vet = cards.find((c) => !c.singleSku && c.isVet);
+  if (vet) {
+    await m.goto(BASE + `/p/${vet.slug}/`, { waitUntil: "networkidle" });
+    await m.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await bar.waitFor();
+    await bar.getByRole("button", { name: "Choisir" }).click();
+    await m.getByRole("alert").filter({ hasText: /avant d'ajouter au panier/ }).first().waitFor();
+    assert((await m.getByRole("dialog").count()) === 0, "gamme vétérinaire : pas d'ajout rapide");
+  }
 });
 
 await test("Administration : inaccessible sans base ni compte équipe, et jamais indexée", async () => {
