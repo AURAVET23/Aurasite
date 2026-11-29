@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLive } from "./live";
+import { asset } from "./config";
 import { AVAILABILITY } from "./availability";
 import type { VariantIndexEntry } from "./types";
 
@@ -12,7 +13,7 @@ export function useHydrated(): boolean {
 
 let variantsPromise: Promise<Record<string, VariantIndexEntry>> | null = null;
 export function loadVariants(): Promise<Record<string, VariantIndexEntry>> {
-  if (!variantsPromise) variantsPromise = fetch("/data/variants.json").then((r) => r.json());
+  if (!variantsPromise) variantsPromise = fetch(asset("/data/variants.json")).then((r) => r.json());
   return variantsPromise;
 }
 /** Index des variantes (libellés, poids, photos) chargé à la demande pour le panier,

@@ -3,13 +3,13 @@ import Link from "next/link";
 import { ArrowRight, Banknote, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { homeData } from "@/lib/home";
 import { guides } from "@/lib/guides";
-import { site, whatsappLink } from "@/lib/config";
+import { site, whatsappLink, asset } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
 import { Mascot } from "@/components/ui/Mascot";
 import { ProductRow } from "@/components/product/ProductRow";
 import { ProductCard } from "@/components/product/ProductCard";
 
-const thumb = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
+const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
 function SectionHead({ title, href, link }: { title: string; href?: string; link?: string }) {
   return (
@@ -209,7 +209,7 @@ export default function HomePage() {
           {guides.slice(0, 4).map((g) => (
             <li key={g.slug} className="w-[70vw] max-w-xs lg:w-auto lg:max-w-none">
               <Link href={`/guides/${g.slug}/`} className="group block overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">
-                <img src={`/media/guides/${g.image}.webp`} alt="" width={600} height={600} loading="lazy" className="aspect-[4/3] w-full object-cover object-top" />
+                <img src={asset(`/media/guides/${g.image}.webp`)} alt="" width={600} height={600} loading="lazy" className="aspect-[4/3] w-full object-cover object-top" />
                 <div className="p-5">
                   <h3 className="font-display text-lg font-bold leading-snug group-hover:text-coral-700">{g.title}</h3>
                   <p className="mt-1.5 line-clamp-2 text-sm text-navy-600">{g.excerpt}</p>
@@ -235,7 +235,7 @@ export default function HomePage() {
           </div>
           <div className="relative mx-auto hidden aspect-square w-56 lg:block">
             <div className="aura absolute inset-0 text-[1.2rem]" aria-hidden />
-            <img src="/brand/symbole.png" alt="" width={269} height={320} className="absolute inset-[22%] h-[56%] w-[56%] object-contain" />
+            <img src={asset("/brand/symbole.png")} alt="" width={269} height={320} className="absolute inset-[22%] h-[56%] w-[56%] object-contain" />
           </div>
         </div>
       </section>

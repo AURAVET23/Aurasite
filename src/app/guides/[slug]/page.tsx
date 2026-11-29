@@ -7,7 +7,7 @@ import { ProductRow } from "@/components/product/ProductRow";
 import { getGuide, guides } from "@/lib/guides";
 import { cards, products, productsInCategory } from "@/lib/catalog";
 import { hasImage } from "@/lib/media";
-import { site } from "@/lib/config";
+import { site, asset } from "@/lib/config";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const g = getGuide(slug);
   if (!g) return {};
-  return { title: g.title, description: g.excerpt, alternates: { canonical: `/guides/${g.slug}/` }, openGraph: { title: g.title, description: g.excerpt, type: "article", images: [`/media/guides/${g.image}.webp`] } };
+  return { title: g.title, description: g.excerpt, alternates: { canonical: `/guides/${g.slug}/` }, openGraph: { title: g.title, description: g.excerpt, type: "article", images: [asset(`/media/guides/${g.image}.webp`)] } };
 }
 
 export default async function GuidePage({ params }: Props) {
@@ -48,7 +48,7 @@ export default async function GuidePage({ params }: Props) {
           </div>
           <Link href={href} className="btn btn-primary mt-6">{g.categoryLabel}</Link>
         </div>
-        <img src={`/media/guides/${g.image}.webp`} alt={`Schéma : ${g.title}`} width={1200} height={1200} className="w-full rounded-[var(--radius-tile)] shadow-[var(--shadow-card)] lg:sticky lg:top-44" />
+        <img src={asset(`/media/guides/${g.image}.webp`)} alt={`Schéma : ${g.title}`} width={1200} height={1200} className="w-full rounded-[var(--radius-tile)] shadow-[var(--shadow-card)] lg:sticky lg:top-44" />
       </article>
       {related.length > 0 && (
         <section className="mt-14" aria-labelledby="t-rel">

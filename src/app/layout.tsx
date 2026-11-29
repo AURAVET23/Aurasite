@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import { buildNav } from "@/lib/nav";
-import { site } from "@/lib/config";
+import { site, asset } from "@/lib/config";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   applicationName: "AURA PET SHOP",
   robots: site.noindex ? { index: false, follow: false } : { index: true, follow: true },
   openGraph: { type: "website", siteName: "AURA PET SHOP", locale: "fr_TN" },
-  manifest: "/manifest.webmanifest",
-  icons: { apple: "/brand/apple-touch-icon.png" },
+  manifest: asset("/manifest.webmanifest"),
+  icons: { apple: asset("/brand/apple-touch-icon.png") },
 };
 export const viewport: Viewport = { themeColor: "#0f2a4d", width: "device-width", initialScale: 1 };
 

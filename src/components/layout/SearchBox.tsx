@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { asset } from "@/lib/config";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -97,7 +98,7 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
                       onClick={() => setOpen(false)}
                       className={`flex items-center gap-3 rounded-2xl p-2 transition ${i === active ? "bg-navy-50" : "hover:bg-navy-50"}`}
                     >
-                      <img src={r.image ? `/media/p/s/${r.image.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp"} alt="" width={52} height={52} className="h-13 w-13 shrink-0 rounded-xl bg-white object-contain ring-1 ring-navy-100" style={{ width: 52, height: 52 }} />
+                      <img src={r.image ? asset(`/media/p/s/${r.image.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp")} alt="" width={52} height={52} className="h-13 w-13 shrink-0 rounded-xl bg-white object-contain ring-1 ring-navy-100" style={{ width: 52, height: 52 }} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-navy-900">{r.name}</span>
                         <span className="block text-xs text-navy-500">{r.categoryName}</span>

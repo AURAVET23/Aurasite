@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BadgePercent, ClipboardList, ExternalLink, LayoutDashboard, LogOut, MessageSquareText, Package, Settings, Users } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
-import { isDemo } from "@/lib/config";
+import { isDemo, asset } from "@/lib/config";
 import { admin } from "@/lib/admin";
 import { Logo } from "@/components/ui/Mascot";
 
@@ -53,7 +53,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="hidden border-t border-white/10 px-3 py-3 lg:block">
           <Link href="/" className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><ExternalLink size={18} aria-hidden /> Voir la boutique</Link>
-          <button type="button" onClick={() => backend.signOut().finally(() => window.location.assign("/"))} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><LogOut size={18} aria-hidden /> Me déconnecter</button>
+          <button type="button" onClick={() => backend.signOut().finally(() => window.location.assign(asset("/")))} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><LogOut size={18} aria-hidden /> Me déconnecter</button>
           <p className="mt-2 truncate px-3.5 text-xs text-navy-300">{account.email}</p>
         </div>
       </aside>

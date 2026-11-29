@@ -1,5 +1,6 @@
 "use client";
 /** Implémentation Supabase : Auth + tables protégées par RLS + fonctions RPC (voir docs/base-de-donnees.md). */
+import { basePath } from "../config";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "../supabase";
 import { loadVariants } from "../hooks";
@@ -82,7 +83,7 @@ export const supabaseBackend: Backend = {
   async signUp(i) {
     const { data, error } = await sb().auth.signUp({
       email: i.email.trim(), password: i.password,
-      options: { data: { first_name: i.firstName.trim(), last_name: i.lastName.trim(), phone: i.phone || null, marketing_email: i.marketing }, emailRedirectTo: `${window.location.origin}/compte/` },
+      options: { data: { first_name: i.firstName.trim(), last_name: i.lastName.trim(), phone: i.phone || null, marketing_email: i.marketing }, emailRedirectTo: `${window.location.origin}${basePath}/compte/` },
     });
     if (error) authFail(error.message);
     return { needsEmailConfirmation: !data.session };
@@ -93,7 +94,7 @@ export const supabaseBackend: Backend = {
   },
   async signOut() { await sb().auth.signOut(); },
   async resetPassword(email) {
-    const { error } = await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/connexion/?mode=nouveau-mot-de-passe` });
+    const { error } = await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}${basePath}/connexion/?mode=nouveau-mot-de-passe` });
     if (error && /rate limit|too many/i.test(error.message)) authFail(error.message);
   },
   async updatePassword(password) {

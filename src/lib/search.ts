@@ -1,5 +1,6 @@
 "use client";
 import MiniSearch from "minisearch";
+import { asset } from "./config";
 import type { ProductCardData } from "./types";
 
 export type SearchDoc = ProductCardData & { e: string; k: string; l: string; c: string };
@@ -11,7 +12,7 @@ let ready: Promise<{ docs: SearchDoc[]; byId: Map<string, SearchDoc>; index: Min
 
 export function loadSearch() {
   if (!ready) {
-    ready = fetch("/data/cards.json")
+    ready = fetch(asset("/data/cards.json"))
       .then((r) => r.json())
       .then((docs: SearchDoc[]) => {
         const index = new MiniSearch<SearchDoc>({

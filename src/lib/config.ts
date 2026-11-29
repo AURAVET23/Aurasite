@@ -21,6 +21,11 @@ export const site = {
   },
 };
 
+/** Sous-dossier éventuel du site (adresse de test GitHub Pages : « /aurasite »). Vide en production. */
+export const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+/** Chemin d'un fichier statique (image, données) ou d'une page hors routeur, sous-dossier compris. */
+export const asset = (path: string): string => basePath + path;
+
 export const shipping = {
   /** Tarif de référence : 9 DT pour les colis de moins de 5 kg (à confirmer avant publication). */
   standardMillimes: 9000,

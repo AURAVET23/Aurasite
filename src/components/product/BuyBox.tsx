@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Banknote, Check, Clock, Heart, MapPin, MessageCircle, ShoppingBag, Stethoscope, Truck, X, ZoomIn } from "lucide-react";
 import type { Variant } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
-import { site, whatsappLink } from "@/lib/config";
+import { site, whatsappLink, asset } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 import { backend, BackendError, useAccount } from "@/lib/backend";
 import { useCart } from "@/store/cart";
@@ -22,7 +22,7 @@ interface Props {
   gallery: string[];
 }
 type Live = Record<string, { price: number; compareAt: number | null; availability: Availability }>;
-const url = (file: string, size: "s" | "l" = "l") => `/media/p/${size === "s" ? "s/" : ""}${file.replace(/\.[^.]+$/, "")}.webp`;
+const url = (file: string, size: "s" | "l" = "l") => asset(`/media/p/${size === "s" ? "s/" : ""}${file.replace(/\.[^.]+$/, "")}.webp`);
 
 export function BuyBox({ product, variants, gallery }: Props) {
   const hydrated = useHydrated();
@@ -110,7 +110,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
       <div className="lg:sticky lg:top-44 lg:self-start">
         <div className="relative overflow-hidden rounded-[var(--radius-tile)] bg-white shadow-[var(--shadow-card)]">
           <button type="button" onClick={() => photo && setZoom(true)} className="block aspect-square w-full cursor-zoom-in" aria-label="Agrandir la photo" disabled={!photo}>
-            <img src={photo ? url(photo) : "/brand/photo-a-venir.webp"} alt={selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" className="h-full w-full object-contain p-6 sm:p-10" />
+            <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" className="h-full w-full object-contain p-6 sm:p-10" />
           </button>
           {product.isVet && <span className="badge badge-vet absolute left-4 top-4"><Stethoscope size={13} aria-hidden /> Gamme vétérinaire</span>}
           {photo && <span className="pointer-events-none absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-navy-700 shadow ring-1 ring-navy-100"><ZoomIn size={18} aria-hidden /></span>}

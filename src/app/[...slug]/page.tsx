@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { asset } from "@/lib/config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 }
 
 type Props = { params: Promise<{ slug: string[] }> };
-const thumb = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
+const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 const animalOf = (path: string) => (path.startsWith("chat") ? "chat" : path.startsWith("chien") ? "chien" : "chat et chien");
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -97,7 +98,7 @@ export default async function CategoryPage({ params }: Props) {
 
       {guide && (
         <aside className="mt-12 flex flex-col items-start gap-5 rounded-[var(--radius-tile)] bg-white p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-center">
-          <img src={`/media/guides/${guide.image}.webp`} alt="" width={140} height={140} loading="lazy" className="h-28 w-28 shrink-0 rounded-2xl object-cover object-top" />
+          <img src={asset(`/media/guides/${guide.image}.webp`)} alt="" width={140} height={140} loading="lazy" className="h-28 w-28 shrink-0 rounded-2xl object-cover object-top" />
           <div>
             <h2 className="font-display text-xl font-extrabold">{guide.title}</h2>
             <p className="mt-1 max-w-xl text-[0.9375rem] text-navy-600">{guide.excerpt}</p>

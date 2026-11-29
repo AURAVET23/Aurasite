@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { asset } from "@/lib/config";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,7 +11,7 @@ import { computeCart } from "@/lib/cart-math";
 import { formatPrice } from "@/lib/format";
 import { Price } from "@/components/ui/Price";
 
-export const thumb = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
+export const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
 export function QtyStepper({ value, onChange, label, small = false }: { value: number; onChange: (n: number) => void; label: string; small?: boolean }) {
   const b = `grid place-items-center rounded-full text-navy-900 transition hover:bg-navy-50 disabled:opacity-35 ${small ? "h-8 w-8" : "h-10 w-10"}`;

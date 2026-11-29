@@ -1,0 +1,75 @@
+# Mise en ligne sur Hostinger — MANUELLE uniquement, après validation du site de test.
+# Ne se lance jamais toute seule : onglet « Actions » > « Mise en ligne Hostinger » > « Run workflow »,
+# puis saisir le mot PUBLIER.
+#
+# À renseigner une fois dans GitHub (Settings > Secrets and variables > Actions) — jamais dans le code :
+#   Secrets   : HOSTINGER_FTP_HOST, HOSTINGER_FTP_USER, HOSTINGER_FTP_PASSWORD
+#   Variables : HOSTINGER_FTP_DIR  (dossier du site AURA PET SHOP, ex. /domains/<domaine>/public_html/)
+#               SITE_URL           (adresse publique, ex. https://www.<domaine>)
+#               WHATSAPP, PHONE, EMAIL, ADDRESS (coordonnées affichées, facultatives)
+#
+# Le dossier HOSTINGER_FTP_DIR doit être celui de la boutique : ne jamais viser le site
+# d'AURA Clinique Vétérinaire.
+name: Mise en ligne Hostinger
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Saisir PUBLIER pour mettre le site en ligne"
+        required: true
+      indexable:
+        description: "Autoriser les moteurs de recherche (lancement officiel)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mise-en-ligne
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    name: Construire et envoyer
+    if: ${{ inputs.confirmation == 'PUBLIER' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier la configuration
+        env:
+          FTP_DIR: ${{ vars.HOSTINGER_FTP_DIR }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          FTP_HOST: ${{ secrets.HOSTINGER_FTP_HOST }}
+        run: |
+          test -n "$FTP_HOST" || { echo "::error::Secret HOSTINGER_FTP_HOST manquant"; exit 1; }
+          test -n "$FTP_DIR"  || { echo "::error::Variable HOSTINGER_FTP_DIR manquante (dossier du site AURA PET SHOP)"; exit 1; }
+          test -n "$SITE_URL" || { echo "::error::Variable SITE_URL manquante"; exit 1; }
+          case "$FTP_DIR" in */) ;; *) echo "::error::HOSTINGER_FTP_DIR doit se terminer par /"; exit 1;; esac
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Construire le site
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+          NEXT_PUBLIC_NOINDEX: ${{ inputs.indexable && 'false' || 'true' }}
+          NEXT_PUBLIC_SUPABASE_URL: https://kejuzvithfgkvuhxguon.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_B-ELK0PknUgmCQ0YqYHn0Q_KFrOMu6s
+          NEXT_PUBLIC_WHATSAPP: ${{ vars.WHATSAPP }}
+          NEXT_PUBLIC_PHONE: ${{ vars.PHONE }}
+          NEXT_PUBLIC_EMAIL: ${{ vars.EMAIL }}
+          NEXT_PUBLIC_ADDRESS: ${{ vars.ADDRESS }}
+      - name: Envoyer sur Hostinger (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_FTP_HOST }}
+          username: ${{ secrets.HOSTINGER_FTP_USER }}
+          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./out/
+          server-dir: ${{ vars.HOSTINGER_FTP_DIR }}

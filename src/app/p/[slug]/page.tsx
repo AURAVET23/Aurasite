@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { alternativesFor, categoryTrail, complementsFor, getProduct, products } from "@/lib/catalog";
 import { hasImage, imageUrl } from "@/lib/media";
 import { guideForFile } from "@/lib/guides";
-import { site } from "@/lib/config";
+import { site, asset } from "@/lib/config";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
 import { BuyBox } from "@/components/product/BuyBox";
@@ -115,7 +115,7 @@ export default async function ProductPage({ params }: Props) {
 
           {linkedGuides.map((g) => (
             <Link key={g.slug} href={`/guides/${g.slug}/`} className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-white p-4 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">
-              <img src={`/media/guides/${g.image}.webp`} alt="" width={88} height={88} loading="lazy" className="h-[5.5rem] w-[5.5rem] shrink-0 rounded-xl object-cover object-top" />
+              <img src={asset(`/media/guides/${g.image}.webp`)} alt="" width={88} height={88} loading="lazy" className="h-[5.5rem] w-[5.5rem] shrink-0 rounded-xl object-cover object-top" />
               <span>
                 <span className="text-xs font-semibold text-navy-500">Guide</span>
                 <span className="block font-display text-base font-bold leading-snug group-hover:text-coral-700">{g.title}</span>

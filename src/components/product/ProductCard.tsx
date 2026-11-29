@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { asset } from "@/lib/config";
 import Link from "next/link";
 import { Heart, Plus, Scale, Stethoscope } from "lucide-react";
 import type { ProductCardData } from "@/lib/types";
@@ -11,7 +12,7 @@ import { useHydrated } from "@/lib/hooks";
 import { track } from "@/lib/analytics";
 import { useLive } from "@/lib/live";
 
-const img = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
+const img = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
 export function ProductCard({ p, priority = false, compact = false }: { p: ProductCardData; priority?: boolean; compact?: boolean }) {
   const add = useCart((s) => s.add);

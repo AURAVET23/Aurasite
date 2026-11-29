@@ -1,0 +1,58 @@
+# Publie le site de TEST à chaque modification de la branche main :
+#   https://<compte>.github.io/<dépôt>/      (ici https://auravet23.github.io/aurasite/)
+# Adresse non indexée par les moteurs de recherche, branchée sur la base Supabase du projet.
+# Activation (une seule fois) : dépôt GitHub > Settings > Pages > Source : « GitHub Actions ».
+name: Site de test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site-de-test
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    name: Construire le site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Construire (sous-dossier du dépôt, non indexé)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_NOINDEX: "true"
+          # Valeurs publiques du projet Supabase (visibles par tout visiteur du site) — pas des secrets.
+          NEXT_PUBLIC_SUPABASE_URL: https://kejuzvithfgkvuhxguon.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_B-ELK0PknUgmCQ0YqYHn0Q_KFrOMu6s
+      - name: Fichiers propres à GitHub Pages
+        run: |
+          touch out/.nojekyll
+          rm -f out/.htaccess
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  publier:
+    name: Publier sur GitHub Pages
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

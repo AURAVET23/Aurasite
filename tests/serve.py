@@ -1,11 +1,24 @@
-"""Serveur statique de test pour le dossier out/ : renvoie 404.html avec le code 404 (comme Apache/Hostinger)."""
+"""Serveur statique de test pour le dossier out/ : renvoie 404.html avec le code 404 (comme Apache/Hostinger).
+
+    python3 tests/serve.py [port] [sous-dossier]
+
+Le sous-dossier facultatif (ex. /aurasite) reproduit une adresse de test GitHub Pages : le site
+est alors servi sous http://localhost:PORT/aurasite/ et rien n'est servi à la racine."""
 import http.server, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "out")
+PREFIX = (sys.argv[2] if len(sys.argv) > 2 else "").rstrip("/")
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=ROOT, **k)
+    def translate_path(self, path):
+        if PREFIX:
+            bare = path.split("?", 1)[0].split("#", 1)[0]
+            if bare != PREFIX and not bare.startswith(PREFIX + "/"):
+                return os.path.join(ROOT, "__hors_sous_dossier__")   # inexistant -> 404
+            path = path[len(PREFIX):] or "/"
+        return super().translate_path(path)
     def send_error(self, code, message=None, explain=None):
         if code == 404:
             body = open(os.path.join(ROOT, "404.html"), "rb").read()

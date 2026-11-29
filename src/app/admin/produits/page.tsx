@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/config";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ExternalLink, Search } from "lucide-react";
 import { admin, parsePrice, priceInput, type AdminProduct, type AdminVariant } from "@/lib/admin";
@@ -97,7 +98,7 @@ function ProductEditor({ product, onSaved, onError }: { product: AdminProduct; o
             {Object.entries(STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </label>
-        <a href={`/p/${product.slug}/`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-coral-700 underline underline-offset-2">Voir sur la boutique <ExternalLink size={14} aria-hidden /></a>
+        <a href={asset(`/p/${product.slug}/`)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-coral-700 underline underline-offset-2">Voir sur la boutique <ExternalLink size={14} aria-hidden /></a>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] text-sm">

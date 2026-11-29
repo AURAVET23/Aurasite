@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
+import { asset } from "@/lib/config";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { ORDER_STATUS, type Order } from "@/lib/backend/types";
 import { formatPrice } from "@/lib/format";
 
 const STEPS = ["Reçue", "Confirmée", "Préparée", "Expédiée", "Livrée"];
-const thumb = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
+const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 export const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
 export function StatusBadge({ status }: { status: Order["status"] }) {

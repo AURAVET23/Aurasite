@@ -3,7 +3,10 @@
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
-const BASE = process.env.BASE || "http://localhost:4173";
+const BASE = (process.env.BASE || "http://localhost:4173").replace(/\/$/, "");
+// Site servi dans un sous-dossier (BASE=http://localhost:4173/aurasite) : les liens lus dans la page le contiennent déjà.
+const PREFIX = new URL(BASE).pathname.replace(/\/$/, "");
+const bare = (href) => (PREFIX && href && href.startsWith(PREFIX) ? href.slice(PREFIX.length) || "/" : href);
 const results = [];
 let failures = 0;
 async function test(name, fn) {
@@ -44,7 +47,8 @@ await test("Accueil : mention vétérinaire exacte du cahier des charges", async
 await test("Liens internes de l'accueil : aucun lien cassé", async () => {
   const hrefs = [...new Set(await page.locator("a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href").split("?")[0])))];
   const bad = [];
-  for (const h of hrefs) { const r = await page.request.get(BASE + h); if (r.status() !== 200) bad.push(`${h} -> ${r.status()}`); }
+  assert(hrefs.every((h) => !PREFIX || h.startsWith(PREFIX)), "lien hors du sous-dossier du site : " + hrefs.find((h) => !h.startsWith(PREFIX)));
+  for (const h of hrefs.map(bare)) { const r = await page.request.get(BASE + h); if (r.status() !== 200) bad.push(`${h} -> ${r.status()}`); }
   assert(hrefs.length > 60, `seulement ${hrefs.length} liens`);
   assert(bad.length === 0, "liens cassés : " + bad.slice(0, 5).join(", "));
 });
@@ -63,7 +67,7 @@ await test("Recherche : suggestions tolérantes aux fautes (« croquete chat »)
 
 await test("Gamme vétérinaire : confirmation obligatoire avant l'ajout au panier", async () => {
   await go("/nutrition-veterinaire/");
-  const href = await page.locator("article a").first().getAttribute("href");
+  const href = bare(await page.locator("article a").first().getAttribute("href"));
   await go(href);
   const radios = page.locator("[role=radio]");
   if (await radios.count()) await radios.first().click();
@@ -131,7 +135,7 @@ await test("Catégorie : filtre marque + tri prix croissant", async () => {
 let productUrl = "";
 await test("Fiche produit : variante obligatoire, prix mis à jour, ajout au panier", async () => {
   await go("/chat/alimentation/croquettes/");
-  productUrl = await page.locator("article", { hasText: "choix disponibles" }).first().locator("a").first().getAttribute("href");
+  productUrl = bare(await page.locator("article", { hasText: "choix disponibles" }).first().locator("a").first().getAttribute("href"));
   await go(productUrl);
   assert((await page.locator("h1").count()) === 1, "H1 unique attendu");
   await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();

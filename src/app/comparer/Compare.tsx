@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { asset } from "@/lib/config";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Scale, X } from "lucide-react";
@@ -10,7 +11,7 @@ import { useHydrated } from "@/lib/hooks";
 import { formatPrice } from "@/lib/format";
 
 const LIFE: Record<string, string> = { chaton: "Chaton", chiot: "Chiot", adulte: "Adulte", senior: "Senior" };
-const img = (file: string | null) => (file ? `/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp` : "/brand/photo-a-venir.webp");
+const img = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
 export function Compare() {
   const hydrated = useHydrated();
