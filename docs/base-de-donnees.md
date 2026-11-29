@@ -1,12 +1,12 @@
 # Base de données Supabase
 
-Fichiers : `supabase/migrations/` (9 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/tests/` (validation locale).
+Fichiers : `supabase/migrations/` (13 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
 
 ## État du projet Supabase AURAVET23 (29/11/2026)
 
-Tout est appliqué : 10 migrations, `000_reference.sql`, `001_catalogue.sql`, `002_fournisseurs.private.sql`. Chaque fichier a été vérifié par empreinte MD5 avant exécution. Le contrôle de sécurité Supabase ne signale aucune erreur ; les avertissements restants concernent les fonctions volontairement publiques (devis, commande, suivi, infolettre).
+Tout est appliqué : 13 migrations, `000_reference.sql`, `001_catalogue.sql`, `002_fournisseurs.private.sql`, la fonction Edge `send-emails` et les extensions `pg_net` et `pg_cron` (relance des e-mails toutes les 10 minutes). Chaque fichier a été vérifié par empreinte MD5 avant exécution. Le contrôle de sécurité Supabase ne signale aucune erreur ; les avertissements restants concernent les fonctions volontairement publiques (devis, commande, suivi, infolettre).
 
-La table `supabase_migrations.schema_migrations` n'existe pas sur ce projet : si vous utilisez un jour la CLI `supabase db push`, marquez d'abord ces 10 migrations comme appliquées (`supabase migration repair --status applied <version>`).
+La table `supabase_migrations.schema_migrations` n'existe pas sur ce projet : si vous utilisez un jour la CLI `supabase db push`, marquez d'abord ces 13 migrations comme appliquées (`supabase migration repair --status applied <version>`).
 
 ### Devenir administrateur de la boutique
 Créez votre compte sur le site, confirmez l'e-mail, puis exécutez dans l'éditeur SQL de Supabase :
@@ -19,7 +19,32 @@ select id, 'admin' from auth.users where email = 'votre-adresse@exemple.tn';
 ### Réglages à faire dans le tableau de bord Supabase (non accessibles par script)
 - **Authentication → URL Configuration** : indiquer l'adresse du site (Site URL) et l'ajouter aux « Redirect URLs », sinon les liens de confirmation et de réinitialisation pointent vers `localhost`.
 - **Authentication → Emails → SMTP** : le service d'e-mail intégré est limité à quelques messages par heure et réservé aux essais. Brancher une boîte d'envoi (par exemple une adresse Hostinger) avant l'ouverture.
-- **Authentication → Emails → Templates** : traduire en français les messages de confirmation et de réinitialisation.
+- **Authentication → Emails → Templates** : coller les modèles français de `docs/emails-connexion/`.
+- **Edge Functions → Secrets** : identifiants de la boîte d'envoi pour les e-mails de suivi de commande.
+
+Le pas-à-pas complet est dans `docs/mise-en-route.md`.
+
+### Administration et e-mails (ajouts du 30/11)
+| Élément | Rôle |
+|---|---|
+| `catalog_live()` | Prix, prix barrés et disponibilités relus par le site sans le reconstruire |
+| `product_reviews(ref)` | Avis publiés d'un produit (auteur abrégé « Prénom N. ») |
+| `admin_dashboard()`, `admin_customers()` | Tableau de bord et liste des clients, réservés à l'équipe |
+| `set_setting(clé, valeur)` | Modification d'un réglage par un administrateur (valeur vide = JSON `null`) |
+| `email_outbox` | File d'attente des e-mails de suivi : privée, lisible par l'équipe |
+| `send_test_email()` | E-mail d'essai vers l'adresse de l'équipe |
+| `email_claim()`, `email_mark()` | Réservées à la fonction Edge (clé secrète) |
+| Réglages `notifications.staff_email`, `site.url` | Adresse de l'équipe et adresse du site, saisies dans l'administration |
+| Réglages `emails.endpoint`, `emails.endpoint_key` | Adresse de la fonction d'envoi et clé publique du projet : déjà renseignés sur AURAVET23 |
+
+Un e-mail est déposé quand une commande est reçue, confirmée, en attente de réapprovisionnement, prête à retirer,
+expédiée, livrée ou annulée (si le client a donné une adresse), à chaque nouvelle commande pour l'équipe, et au retour
+en stock pour les personnes qui l'ont demandé. Les commandes marquées « essai » n'en déclenchent pas. Un message non
+envoyé dans les 12 heures est abandonné. Les identifiants de messagerie sont des secrets de la fonction Edge
+(`MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`) : voir `mise-en-route.md`.
+
+Pour redéployer la fonction après une modification : `supabase functions deploy send-emails --no-verify-jwt`
+(la fonction vérifie elle-même la clé du projet ; elle ne prend aucun paramètre).
 
 ## Appliquer sur un autre projet Supabase
 

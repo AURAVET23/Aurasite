@@ -95,10 +95,18 @@ export const admin = {
   },
   async deleteRate(id: string) { ok(await db().from("shipping_rates").delete().eq("id", id).select("id")); },
   async governorates(): Promise<{ id: number; name: string }[]> { return ok(await db().from("governorates").select("id,name").order("name")) as { id: number; name: string }[]; },
+  async emails(): Promise<OutboxEmail[]> {
+    return ok(await db().from("email_outbox").select("id,kind,to_email,subject,status,last_error,created_at,sent_at").order("created_at", { ascending: false }).limit(60)) as OutboxEmail[];
+  },
+  /** Dépose un e-mail d'essai à l'adresse de l'équipe ; renvoie cette adresse. */
+  async sendTestEmail(): Promise<string> { return ok(await db().rpc("send_test_email")) as string; },
   async stockAlerts(): Promise<StockAlert[]> {
     return ok(await db().from("stock_alerts").select("id,email,phone,user_id,created_at,notified_at,product_variants(sku,label,products(name))").is("notified_at", null).order("created_at", { ascending: false }).limit(100)) as unknown as StockAlert[];
   },
 };
+
+export type EmailStatus = "pending" | "sending" | "sent" | "failed" | "skipped" | "expired";
+export interface OutboxEmail { id: string; kind: string; to_email: string; subject: string; status: EmailStatus; last_error: string | null; created_at: string; sent_at: string | null }
 
 export interface Dashboard {
   by_status: Partial<Record<OrderStatus, number>>;

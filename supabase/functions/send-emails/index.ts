@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
 
   for (let batch = 0; batch < 3; batch++) {
     const { data, error } = await sb.rpc("email_claim", { p_limit: 20, p_configured: send !== null });
-    if (error) return json({ error: "Lecture de la file impossible.", detail: error.message }, 500);
+    if (error) { console.error("email_claim :", error.message); return json({ error: "Lecture de la file impossible." }, 500); }
     const rows = (data ?? []) as Row[];
     if (!send || rows.length === 0) break;
     claimed += rows.length;

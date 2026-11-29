@@ -198,7 +198,39 @@ await test("Administration : fiche client avec son activité", async () => {
   assert((await row.innerText()).includes("Test Automatique"), "nom du client absent");
 });
 
+await test("E-mails : préparés à chaque étape, rien n'est envoyé tant que la messagerie n'est pas configurée", async () => {
+  await staff.go("/admin/emails/");
+  await staff.page.getByRole("heading", { name: "E-mails automatiques" }).waitFor({ timeout: 15000 });
+  const table = staff.page.locator("table");
+  await table.waitFor({ timeout: 15000 });
+  const text = await table.innerText();
+  for (const t of ["Commande reçue", "Commande confirmée", "Prête à retirer", "Livrée / retirée", "Retour en stock", CLIENT_EMAIL, orderNumber]) assert(text.includes(t), `e-mail attendu absent de la liste : ${t}`);
+  assert(!/\bEnvoyé\b/.test(text) && text.includes("Non envoyé"), "sans messagerie configurée, les e-mails doivent être « Non envoyé »");
+  await staff.page.getByText("Envoi non configuré").first().waitFor();
+  const testButton = staff.page.getByRole("button", { name: "Envoyer un e-mail d'essai" });
+  await testButton.click();
+  await staff.page.getByText("Renseignez d'abord l'adresse e-mail de l'équipe.").waitFor({ timeout: 15000 });
+  const save = (id) => staff.page.locator("form", { has: staff.page.locator(id) }).getByRole("button", { name: "Enregistrer" }).click();
+  await staff.page.locator("#e-staff").fill("pas-une-adresse"); await save("#e-staff");
+  await staff.page.getByText("saisissez une adresse e-mail complète").waitFor({ timeout: 5000 });
+  await staff.page.locator("#e-staff").fill("Equipe-Test@aurapetshop.test"); await save("#e-staff");
+  await staff.page.getByText("Chaque nouvelle commande sera signalée à equipe-test@aurapetshop.test.").waitFor({ timeout: 15000 });
+  await staff.page.locator("#e-site").fill("exemple.tn"); await save("#e-site");
+  await staff.page.getByText("elle commence par https://").waitFor({ timeout: 5000 });
+  await staff.page.locator("#e-site").fill("https://www.exemple.tn/"); await save("#e-site");
+  await staff.page.getByText("Les e-mails contiendront des liens vers le site.").waitFor({ timeout: 15000 });
+  await testButton.click();
+  await staff.page.getByText("l'envoi n'est pas encore configuré").waitFor({ timeout: 30000 });
+  await staff.page.locator("tr", { hasText: "AURA PET SHOP : e-mail d'essai" }).getByText("Non envoyé").waitFor({ timeout: 15000 });
+});
+
 await test("Remise en état : prix d'origine, « sur commande », code promo supprimé — visible sur la boutique", async () => {
+  await staff.go("/admin/emails/");
+  for (const [id, msg] of [["#e-staff", "L'équipe ne recevra plus d'e-mail à chaque commande."], ["#e-site", "Les e-mails ne contiendront plus de lien vers le site."]]) {
+    await staff.page.locator(id).fill("");
+    await staff.page.locator("form", { has: staff.page.locator(id) }).getByRole("button", { name: "Enregistrer" }).click();
+    await staff.page.getByText(msg).waitFor({ timeout: 15000 });
+  }
   await staff.go("/admin/produits/");
   await staff.page.getByPlaceholder("Nom, marque, référence ou SKU").fill(SKU);
   await staff.page.getByRole("button", { name: new RegExp(productName.slice(0, 24).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }).click();

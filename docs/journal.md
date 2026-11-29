@@ -69,3 +69,28 @@ Téléphone, WhatsApp, e-mail, adresse de la clinique ; raison sociale, RNE, mat
 
 ### À faire par AURA dans Supabase
 Voir `base-de-donnees.md` : adresse du site, envoi d'e-mails (SMTP), modèles d'e-mails en français, création du premier administrateur.
+
+## 29/11/2026 — Session 4 : administration, e-mails, site de test
+
+### Réalisé et vérifié
+- **Administration** (`/admin/`, réservée à l'équipe) : tableau de bord, commandes (statuts, frais de livraison, suivi, commande d'essai), produits et prix (prix barré, disponibilité, stock), codes promo, clients, modération des avis, e-mails, réglages (seuil de livraison offerte, tarifs, alertes de stock).
+- **Boutique** : prix et disponibilités relus dans la base sans reconstruire le site, page Promotions, total du panier calculé par la base, codes promo, avis de clients ayant reçu le produit, comparateur, « prévenez-moi » en cas de rupture.
+- **E-mails automatiques** : file d'attente en base, déclencheurs sur les commandes et le retour en stock, fonction Edge `send-emails` déployée, 10 modèles en français. Chaîne vérifiée sur le vrai projet jusqu'à la fonction ; sans identifiants de messagerie, les messages sont marqués « Non envoyé ».
+- **Site de test** : le site fonctionne dans un sous-dossier ; GitHub le construit à chaque modification (construction vérifiée sur GitHub). Workflow de mise en ligne Hostinger, manuel avec confirmation.
+- Tests : 35 en démonstration (aussi rejoués dans un sous-dossier), 14 essais boutique et 15 étapes d'administration sur la vraie base, 153 assertions SQL, 14 modèles d'e-mail.
+- Base réelle remise à neuf après les essais : 386 fiches, 1 175 variantes, aucun compte, aucune commande, numérotation à 0001. Les comptes d'essai ont été créés puis supprimés sans que leurs mots de passe soient écrits dans le projet ou la conversation.
+
+### Erreurs trouvées et corrigées en chemin
+- Vider le seuil de livraison offerte échouait (valeur SQL vide refusée) : nouvelle fonction `set_setting`.
+- Les notifications « retour en stock » et « commande » pointaient vers des pages inexistantes : liens corrigés.
+- Mon scénario d'essai laissait le produit de test en promotion : il remet désormais tout en état lui-même.
+- Les alertes de stock des visiteurs (sans compte) n'étaient jamais servies : elles reçoivent maintenant un e-mail.
+
+### Non vérifié
+- L'envoi réel d'un e-mail (il faut les identifiants de la boîte de la boutique) : à valider avec le bouton « Envoyer un e-mail d'essai » de l'administration.
+- La publication du site de test : GitHub Pages doit être activé une fois par le propriétaire du dépôt.
+- L'inscription réelle avec e-mail de confirmation (dépend des deux points précédents).
+
+### Reste à faire
+- Par AURA : les sept étapes de `mise-en-route.md`.
+- Programme de fidélité, packs, 27 fiches hétérogènes à séparer à la main, 4 produits sans photo.
