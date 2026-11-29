@@ -957,7 +957,7 @@ begin
       'order_status',
       format('Commande %s : %s', v_order.number, v_label),
       v_note,
-      '/compte/commandes/' || v_order.number,
+      '/compte/commandes/',
       jsonb_build_object('order_id', v_order.id, 'order_number', v_order.number, 'status', p_status)
     );
   end if;
@@ -1107,7 +1107,7 @@ begin
     'back_in_stock',
     'De retour en stock',
     p.name || ' – ' || new.label || ' est de nouveau disponible.',
-    '/produits/' || p.slug,
+    '/p/' || p.slug || '/',
     jsonb_build_object('product_id', p.id, 'product_slug', p.slug, 'variant_id', new.id, 'sku', new.sku)
   from (select distinct user_id from due) d
   join public.products p on p.id = new.product_id;
