@@ -22,7 +22,7 @@ export const MAX_QTY = 20;
 
 export const useCart = create<CartState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       lines: [],
       open: false,
       lastAdded: null,
@@ -50,11 +50,11 @@ export const useCart = create<CartState>()(
           return { lines };
         }),
       setOpen: (open) => set({ open }),
-      dropUnknown: (known) =>
-        set((s) => {
-          const lines = s.lines.filter((l) => known(l.sku));
-          return lines.length === s.lines.length ? s : { lines, dropped: s.dropped + (s.lines.length - lines.length) };
-        }),
+      dropUnknown: (known) => {
+        // Rien à retirer : on n'écrit rien (une écriture inutile réenregistrerait le panier et réveillerait les autres onglets).
+        const before = get().lines, lines = before.filter((l) => known(l.sku));
+        if (lines.length !== before.length) set((s) => ({ lines: s.lines.filter((l) => known(l.sku)), dropped: s.dropped + (before.length - lines.length) }));
+      },
       dropped: 0,
     }),
     { name: "aura-cart", partialize: (s) => ({ lines: s.lines }) },
