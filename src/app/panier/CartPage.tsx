@@ -19,7 +19,7 @@ import { ProductRow } from "@/components/product/ProductRow";
 
 export function CartPage() {
   const hydrated = useHydrated();
-  const { lines, setQty, remove, restore } = useCart();
+  const { lines, setQty, remove, restore, dropped } = useCart();
   const index = useVariants(hydrated);
   const [restored, setRestored] = useState<number | null>(null);
   const [threshold, setThreshold] = useState<number | null>(null);
@@ -61,6 +61,7 @@ export function CartPage() {
   if (totals.lines.length === 0)
     return (
       <div className="container-page py-14">
+        {dropped > 0 && <p className="mx-auto mb-5 max-w-lg rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{dropped > 1 ? `${dropped} articles de votre ancien panier ne sont plus au catalogue : ils ont été retirés.` : "Un article de votre ancien panier n'est plus au catalogue : il a été retiré."}</p>}
         {restored === 0 && <p className="mx-auto mb-5 max-w-lg rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">Les articles de ce lien ne sont plus disponibles. Retrouvez des produits équivalents dans les rayons.</p>}
         <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-[var(--radius-tile)] bg-white p-10 text-center shadow-[var(--shadow-card)]">
           <span className="grid h-20 w-20 place-items-center rounded-full bg-peach text-coral-700"><ShoppingBag size={34} aria-hidden /></span>
@@ -74,6 +75,7 @@ export function CartPage() {
   return (
     <div className="container-page pb-8 pt-8">
       <h1 className="text-3xl font-extrabold">Mon panier <span className="text-lg font-semibold text-navy-500">({totals.count} article{totals.count > 1 ? "s" : ""})</span></h1>
+      {dropped > 0 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{dropped > 1 ? `${dropped} articles de votre ancien panier ne sont plus au catalogue : ils ont été retirés.` : "Un article de votre ancien panier n'est plus au catalogue : il a été retiré."}</p>}
       {restored != null && restored > 0 && <p className="mt-4 flex items-center gap-2 rounded-xl bg-leaf-50 p-3 text-sm font-semibold text-leaf-600" role="status"><Check size={18} aria-hidden /> Vos articles sont dans le panier. Vérifiez les quantités avant de commander.</p>}
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_23rem]">
         <ul className="space-y-3">

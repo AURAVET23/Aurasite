@@ -39,7 +39,12 @@ export function Header({ nav }: { nav: NavNode[] }) {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("aura:open-menu", onOpen); };
   }, []);
 
-  const hoverOpen = (path: string) => { if (closeTimer.current) clearTimeout(closeTimer.current); setMega(path); };
+  // Ouvert par le survol, le menu ne doit pas se refermer au premier clic : ce clic le « fixe », le suivant le referme.
+  const byHover = useRef(false);
+  const hoverOpen = (path: string) => { if (closeTimer.current) clearTimeout(closeTimer.current); if (mega !== path) byHover.current = true; setMega(path); };
+  const clickMenu = (path: string) => { if (mega === path && !byHover.current) setMega(null); else setMega(path); byHover.current = false; };
+  // Sur le panier et la commande, le tiroir n'existe pas : l'icône mène au panier.
+  const onCart = pathname.startsWith("/panier"), onCheckout = pathname.startsWith("/commande");
   const hoverClose = () => { closeTimer.current = setTimeout(() => setMega(null), 140); };
   const current = nav.find((n) => n.path === mega);
 
@@ -75,11 +80,19 @@ export function Header({ nav }: { nav: NavNode[] }) {
             <Heart size={21} aria-hidden /> <span className="hidden md:inline">Favoris</span>
             {hydrated && favCount > 0 && <span className="absolute left-6 top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-navy-900 px-1 text-[0.6875rem] font-bold text-white">{favCount}</span>}
           </Link>
+          {onCart || onCheckout ? (
+            <Link href="/panier/" aria-current={onCart ? "page" : undefined} className="relative flex h-11 items-center gap-2 rounded-full bg-navy-900 pl-4 pr-5 text-sm font-bold text-white transition hover:bg-navy-700" aria-label={`Voir le panier${hydrated && count ? `, ${count} article${count > 1 ? "s" : ""}` : ""}`}>
+            <ShoppingBag size={20} aria-hidden />
+            <span className="hidden sm:inline">Panier</span>
+            {hydrated && count > 0 && <span key={count} className="animate-pop grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1 text-xs font-extrabold text-navy-950">{count}</span>}
+            </Link>
+          ) : (
           <button type="button" onClick={() => openCart(true)} className="relative flex h-11 items-center gap-2 rounded-full bg-navy-900 pl-4 pr-5 text-sm font-bold text-white transition hover:bg-navy-700" aria-label={`Ouvrir le panier${hydrated && count ? `, ${count} article${count > 1 ? "s" : ""}` : ""}`}>
             <ShoppingBag size={20} aria-hidden />
             <span className="hidden sm:inline">Panier</span>
             {hydrated && count > 0 && <span key={count} className="animate-pop grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1 text-xs font-extrabold text-navy-950">{count}</span>}
           </button>
+          )}
         </nav>
       </div>
 
@@ -96,7 +109,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
                 type="button"
                 aria-expanded={mega === n.path}
                 aria-controls="mega-panel"
-                onClick={() => setMega(mega === n.path ? null : n.path)}
+                onClick={() => clickMenu(n.path)}
                 className={`flex h-12 items-center gap-1.5 border-b-[3px] px-3.5 font-display text-[0.9375rem] font-bold transition ${mega === n.path || pathname.startsWith(n.href) ? "border-coral-500 text-navy-900" : "border-transparent text-navy-800 hover:text-navy-900"}`}
               >
                 {n.name} <ChevronDown size={15} aria-hidden className={`transition-transform ${mega === n.path ? "rotate-180" : ""}`} />

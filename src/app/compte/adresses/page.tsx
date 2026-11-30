@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { backend, type Address } from "@/lib/backend";
 import { GOVERNORATES } from "@/lib/config";
@@ -17,13 +17,16 @@ export default function AddressesPage() {
   const load = () => backend.addresses().then(setList).catch(() => setList([]));
   useEffect(() => { load(); }, []);
 
+  const saving = useRef(false);
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!edit) return;
+    if (!edit || saving.current) return;   // un double appui ne crée pas deux lignes
     if (!edit.governorate || edit.city.trim().length < 2 || edit.street.trim().length < 6) return setError("Complétez le gouvernorat, la ville et l'adresse.");
     if (!normalizeTnPhone(edit.phone)) return setError("Indiquez un numéro tunisien à 8 chiffres.");
+    saving.current = true;
     try { await backend.saveAddress({ ...edit, phone: normalizeTnPhone(edit.phone)! }); setEdit(null); setError(null); load(); }
     catch { setError("L'enregistrement n'a pas abouti. Réessayez."); }
+    finally { saving.current = false; }
   }
   const set = (k: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setEdit((s) => (s ? { ...s, [k]: e.target.value } : s));
 

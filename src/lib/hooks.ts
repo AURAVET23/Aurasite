@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLive } from "./live";
 import { asset } from "./config";
+import { fetchJson } from "./net";
 import { AVAILABILITY } from "./availability";
 import type { VariantIndexEntry } from "./types";
 
@@ -13,7 +14,8 @@ export function useHydrated(): boolean {
 
 let variantsPromise: Promise<Record<string, VariantIndexEntry>> | null = null;
 export function loadVariants(): Promise<Record<string, VariantIndexEntry>> {
-  if (!variantsPromise) variantsPromise = fetch(asset("/data/variants.json")).then((r) => r.json());
+  // Un échec n'est pas gardé en mémoire : la prochaine demande réessaie.
+  if (!variantsPromise) variantsPromise = fetchJson<Record<string, VariantIndexEntry>>(asset("/data/variants.json")).catch((e) => { variantsPromise = null; throw e; });
   return variantsPromise;
 }
 /** Index des variantes (libellés, poids, photos) chargé à la demande pour le panier,
@@ -24,7 +26,7 @@ export function useVariants(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
-    loadVariants().then((v) => alive && setIndex(v));
+    loadVariants().then((v) => alive && setIndex(v)).catch(() => {});   // l'échec est annoncé par le bandeau « connexion instable »
     return () => { alive = false; };
   }, [enabled]);
   return useMemo(() => {
@@ -36,6 +38,16 @@ export function useVariants(enabled = true) {
     }
     return out;
   }, [index, live]);
+}
+
+/** Ferme un volet ou une fenêtre avec la touche Échap. */
+export function useEscape(active: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, onClose]);
 }
 
 export function useLockBody(locked: boolean) {

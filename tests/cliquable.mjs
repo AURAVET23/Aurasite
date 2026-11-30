@@ -10,7 +10,8 @@ const multi = cards.find((c) => !c.singleSku && !c.isVet && c.image), single = c
 const PAGES = ["/", "/chat/", "/chat/alimentation/croquettes/", "/chien/", "/nutrition-veterinaire/", "/promotions/", "/marques/", "/guides/", "/recherche/?q=royal", `/p/${multi.slug}/`, `/p/${single.slug}/`, `/p/${vet.slug}/`,
   "/panier/?reprendre=" + single.singleSku + ":1", "/commande/", "/connexion/", "/connexion/?mode=inscription", "/favoris/", "/comparer/", "/suivi-commande/", "/trouver-son-alimentation/", "/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=oui&type=croquettes",
   "/infolettre/", "/contact/", "/livraison/", "/faq/", "/a-propos/"];
-const DEVICES = [["ordinateur", { viewport: { width: 1366, height: 850 } }], ["iPhone 13", devices["iPhone 13"]], ["iPad", devices["iPad (gen 7)"]], ["Android", devices["Pixel 7"]]];
+const DEVICES = [["ordinateur", { viewport: { width: 1366, height: 850 } }], ["iPhone 13", devices["iPhone 13"]], ["iPad", devices["iPad (gen 7)"]], ["Android", devices["Pixel 7"]],
+  ["petit téléphone 360 px", { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ["ordinateur 1024 px", { viewport: { width: 1024, height: 768 } }]];
 const browser = await chromium.launch();
 const problems = [];
 let checked = 0;
@@ -43,6 +44,19 @@ for (const [name, opts] of DEVICES) {
         const cover = hit ? (hit.closest("a,button") ? "le lien ou bouton « " + label(hit.closest("a,button")) + " »" : hit.tagName.toLowerCase() + "." + String(hit.className).split(" ").slice(0, 3).join(".")) : "rien";
         out.push(`« ${label(el)} » (${el.tagName.toLowerCase()}) est recouvert par ${cover}`);
       }
+      // champs écrits en moins de 16 px sur écran tactile : iOS agrandit toute la page au toucher
+      if (matchMedia("(pointer: coarse)").matches)
+        for (const el of document.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea")) {
+          const size = parseFloat(getComputedStyle(el).fontSize);
+          if (vis(el) && size < 16) out.push(`le champ « ${label(el)} » est écrit en ${size} px : iOS agrandit la page au toucher`);
+        }
+      // cartes produit : le prix ne passe jamais sous le bouton « Choisir » ou « + »
+      for (const card of document.querySelectorAll("article")) {
+        const price = card.querySelector(".font-display.tabular-nums"), btn = card.querySelector(".btn-pick, button[aria-label^='Ajouter'][aria-label$='au panier']");
+        if (!price || !btn || !vis(price) || !vis(btn)) continue;
+        const a = price.getBoundingClientRect(), b = btn.getBoundingClientRect();
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) { out.push(`le prix « ${price.innerText.replace(/\s+/g, " ")} » est recouvert par le bouton de la carte « ${(card.querySelector("h3")?.innerText || "").slice(0, 40)} »`); break; }
+      }
       // faux boutons : pastille arrondie avec un verbe d'action, hors de tout lien ou bouton
       const fake = [];
       for (const el of document.querySelectorAll("span, div, p")) {
@@ -61,7 +75,65 @@ for (const [name, opts] of DEVICES) {
   }
   await ctx.close();
 }
+// 3. Boutons sans effet : un appui doit changer quelque chose (la page, l'adresse, le panier, la position de défilement).
+//    Un bouton de chaque sorte par page (les cartes produit répètent les mêmes), page rechargée entre deux appuis.
+const KEY = ["/", "/chat/alimentation/croquettes/", `/p/${multi.slug}/`, `/p/${single.slug}/`, `/p/${vet.slug}/`, "/panier/?reprendre=" + single.singleSku + ":2", "/commande/", "/connexion/", "/trouver-son-alimentation/", "/comparer/", "/favoris/", "/suivi-commande/", "/infolettre/", "/faq/"];
+let pressed = 0;
+for (const [name, opts] of [DEVICES[0], DEVICES[1]]) {
+  const ctx = await browser.newContext(opts);
+  const page = await ctx.newPage();
+  page.on("dialog", (d) => d.dismiss().catch(() => {}));
+  for (const path of KEY) {
+    await page.goto(BASE + path, { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    const kinds = await page.evaluate(() => {
+      const seen = new Set(), out = [];
+      [...document.querySelectorAll("button")].forEach((el, i) => {
+        const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+        if (r.width < 4 || r.height < 4 || s.visibility === "hidden" || s.display === "none" || el.disabled || el.closest("[aria-hidden=true]")) return;
+        for (let p = el.parentElement; p; p = p.parentElement) { const ps = getComputedStyle(p); if (ps.display === "none" || ps.visibility === "hidden") return; }
+        const key = el.className + "|" + (el.getAttribute("aria-label") || el.innerText || "").trim().split(/\s+/).slice(0, 1).join(" ");
+        if (seen.has(key)) return;
+        seen.add(key); out.push(i);
+      });
+      return out;
+    });
+    for (const i of kinds) {
+      await page.goto(BASE + path, { waitUntil: "load" });
+      await page.waitForTimeout(350);   // le temps que la page s'anime (hydratation), sans attendre le silence complet du réseau
+      const res = await page.evaluate(async (i) => {
+        const el = document.querySelectorAll("button")[i];
+        if (!el || el.disabled) return null;
+        const label = (el.getAttribute("aria-label") || el.innerText || el.id || "bouton").replace(/\s+/g, " ").trim().slice(0, 60);
+        if (/déconnecter|supprimer mon compte/i.test(label)) return null;
+        // déjà actif (onglet sélectionné, photo affichée) : un nouvel appui n'a rien à changer
+        if (["aria-pressed", "aria-selected", "aria-checked"].some((a) => el.getAttribute(a) === "true") || (el.getAttribute("aria-current") || "false") !== "false") return null;
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        await new Promise((r) => setTimeout(r, 60));
+        let mutations = 0;
+        const mo = new MutationObserver((l) => { mutations += l.length; });
+        mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+        const before = { url: location.href, y: scrollY, ls: JSON.stringify(localStorage), focus: document.activeElement };
+        let scrolled = false;
+        const onScroll = () => { scrolled = true; };
+        document.addEventListener("scroll", onScroll, true);   // défilement d'une rangée de produits, d'un volet…
+        // envoi d'un formulaire incomplet contrôlé par le navigateur : la bulle d'aide native ne modifie pas la page
+        const nativeValidation = (el.type === "submit" || !el.hasAttribute("type")) && el.form && !el.form.noValidate && !el.form.checkValidity();
+        el.click();
+        await new Promise((r) => setTimeout(r, 500));
+        mo.disconnect();
+        document.removeEventListener("scroll", onScroll, true);
+        const changed = mutations > 0 || scrolled || location.href !== before.url || Math.abs(scrollY - before.y) > 2 || JSON.stringify(localStorage) !== before.ls || document.activeElement !== before.focus;
+        return { label, changed: changed || nativeValidation };
+      }, i).catch(() => ({ label: "navigation", changed: true }));   // la page a changé pendant l'attente : effet visible
+      if (!res) continue;
+      pressed++;
+      if (!res.changed) problems.push(`${name} ${path} : le bouton « ${res.label} » ne produit aucun effet`);
+    }
+  }
+  await ctx.close();
+}
 await browser.close();
-console.log(`${checked} liens, boutons et champs contrôlés sur ${PAGES.length} pages et ${DEVICES.length} appareils`);
+console.log(`${checked} liens, boutons et champs contrôlés sur ${PAGES.length} pages et ${DEVICES.length} appareils ; ${pressed} sortes de boutons pressées sur ${KEY.length} pages`);
 if (problems.length) { console.log(problems.join("\n")); console.log(`${problems.length} défaut(s)`); process.exit(1); }
 console.log("Aucun élément recouvert, aucun faux bouton.");

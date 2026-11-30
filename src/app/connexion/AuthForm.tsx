@@ -46,6 +46,7 @@ export function AuthForm() {
       finally { setBusy(false); }
       return;
     }
+    if (mode !== "newpass" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) return setError("Indiquez une adresse e-mail complète, par exemple prenom@exemple.tn.");
     if (mode !== "reset" && f.password.length < 8) return setError("Le mot de passe doit contenir au moins 8 caractères.");
     if (mode === "signup") {
       if (f.firstName.trim().length < 2 || f.lastName.trim().length < 2) return setError("Indiquez votre prénom et votre nom.");

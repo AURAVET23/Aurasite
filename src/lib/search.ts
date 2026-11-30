@@ -1,6 +1,7 @@
 "use client";
 import MiniSearch from "minisearch";
 import { asset } from "./config";
+import { fetchJson } from "./net";
 import type { ProductCardData } from "./types";
 
 export type SearchDoc = ProductCardData & { e: string; k: string; l: string; c: string };
@@ -12,9 +13,8 @@ let ready: Promise<{ docs: SearchDoc[]; byId: Map<string, SearchDoc>; index: Min
 
 export function loadSearch() {
   if (!ready) {
-    ready = fetch(asset("/data/cards.json"))
-      .then((r) => r.json())
-      .then((docs: SearchDoc[]) => {
+    ready = fetchJson<SearchDoc[]>(asset("/data/cards.json"))
+      .then((docs) => {
         const index = new MiniSearch<SearchDoc>({
           idField: "id",
           fields: ["name", "brand", "c", "l", "e", "k"],
@@ -24,7 +24,8 @@ export function loadSearch() {
         });
         index.addAll(docs);
         return { docs, byId: new Map(docs.map((d) => [d.id, d])), index };
-      });
+      })
+      .catch((e) => { ready = null; throw e; });   // pas d'échec gardé en mémoire : la prochaine demande réessaie
   }
   return ready;
 }

@@ -14,6 +14,9 @@ interface CartState {
   /** Reprend des articles (lien d'un e-mail, « commander à nouveau », panier d'un autre appareil) sans jamais doubler les quantités. */
   restore: (lines: CartLine[]) => void;
   setOpen: (open: boolean) => void;
+  /** Retire les articles qui n'existent plus au catalogue (panier ancien) ; `dropped` en garde le nombre pour l'annoncer. */
+  dropUnknown: (known: (sku: string) => boolean) => void;
+  dropped: number;
 }
 export const MAX_QTY = 20;
 
@@ -47,6 +50,12 @@ export const useCart = create<CartState>()(
           return { lines };
         }),
       setOpen: (open) => set({ open }),
+      dropUnknown: (known) =>
+        set((s) => {
+          const lines = s.lines.filter((l) => known(l.sku));
+          return lines.length === s.lines.length ? s : { lines, dropped: s.dropped + (s.lines.length - lines.length) };
+        }),
+      dropped: 0,
     }),
     { name: "aura-cart", partialize: (s) => ({ lines: s.lines }) },
   ),

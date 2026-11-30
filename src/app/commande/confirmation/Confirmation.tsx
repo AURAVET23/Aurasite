@@ -43,7 +43,9 @@ export function Confirmation() {
         </div>
       </section>
 
-      <div className="mt-6"><OrderCard order={order} /></div>
+      {order.partial
+        ? <p className="mt-6 rounded-[var(--radius-card)] bg-white p-5 text-[0.9375rem] text-navy-700 shadow-[var(--shadow-card)]" role="status">Votre commande est bien enregistrée. Son détail n'a pas pu s'afficher ici (connexion interrompue) : vous le retrouverez avec « Suivre ma commande ».</p>
+        : <div className="mt-6"><OrderCard order={order} /></div>}
       <p className="mt-8 text-center"><Link href="/" className="font-semibold text-coral-700 underline underline-offset-2">Continuer mes achats</Link></p>
     </div>
   );

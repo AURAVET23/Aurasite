@@ -10,7 +10,7 @@ import { getSupabase } from "@/lib/supabase";
 import { backend, BackendError, useAccount } from "@/lib/backend";
 import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
-import { useHydrated, useLockBody } from "@/lib/hooks";
+import { useEscape, useHydrated, useLockBody } from "@/lib/hooks";
 import { track } from "@/lib/analytics";
 import { Price } from "@/components/ui/Price";
 import { QuickPick } from "./QuickPick";
@@ -37,6 +37,10 @@ export function BuyBox({ product, variants, gallery }: Props) {
   const [added, setAdded] = useState(false);
   const [needChoice, setNeedChoice] = useState(false);
   const [picking, setPicking] = useState(false);
+  // Couleur × taille : les deux choix sont mémorisés séparément ; aucun format n'est retenu tant que les deux ne sont pas faits.
+  const [axis, setAxis] = useState<{ color: string | null; size: string | null }>({ color: null, size: null });
+  const [axisNote, setAxisNote] = useState<string | null>(null);
+  const zoomButton = useRef<HTMLButtonElement>(null);
   const [vetOk, setVetOk] = useState(false);
   const [needVet, setNeedVet] = useState(false);
   const [live, setLive] = useState<Live>({});
@@ -45,6 +49,8 @@ export function BuyBox({ product, variants, gallery }: Props) {
   const [alertContact, setAlertContact] = useState("");
   const [alertState, setAlertState] = useState<{ done: boolean; error: string | null }>({ done: false, error: null });
   useLockBody(zoom);
+  const closeZoom = () => { setZoom(false); zoomButton.current?.focus(); };
+  useEscape(zoom, closeZoom);
 
   // Prix et disponibilités à jour depuis Supabase (les pages sont statiques, la base fait foi).
   useEffect(() => {
@@ -69,15 +75,18 @@ export function BuyBox({ product, variants, gallery }: Props) {
   const price = selected ? priceOf(selected) : minPrice;
   const compareAt = selected ? live[selected.sku]?.compareAt ?? null : null;
   const unit = selected?.qty && selected.unitPrice != null ? { value: Math.round((price * 1000) / selected.qty.value), label: selected.qty.unit === "ml" ? "L" : "kg" } : null;
+  // Prix au kilo ou au litre recalculé sur le prix du moment : une baisse faite dans l'administration le change aussi.
+  const unitOf = (v: Variant) => (v.unitPrice == null ? null : v.qty ? Math.round((priceOf(v) * 1000) / v.qty.value) : v.unitPrice);
   const bestUnit = useMemo(() => {
-    const u = variants.filter((v) => v.unitPrice != null);
+    const u = variants.filter((v) => v.unitPrice != null).map((v) => ({ sku: v.sku, unit: unitOf(v)! }));
     if (u.length < 2) return null;
-    const best = u.reduce((a, b) => (a.unitPrice! <= b.unitPrice! ? a : b));
-    return u.some((v) => v.unitPrice! > best.unitPrice!) ? best.sku : null;
-  }, [variants]);
+    const best = u.reduce((a, b) => (a.unit <= b.unit ? a : b));
+    return u.some((v) => v.unit > best.unit) ? best.sku : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variants, live]);
   const fav = hydrated && isFav;
 
-  const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); setAlertState({ done: false, error: null }); if (v.image) setPhoto(v.image); };
+  const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); setAlertState({ done: false, error: null }); if (v.image) setPhoto(v.image); if (v.axes) { setAxis({ color: v.axes.color, size: v.axes.size }); setAxisNote(null); } };
   const askAlert = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selected) return;
@@ -108,12 +117,17 @@ export function BuyBox({ product, variants, gallery }: Props) {
   const twoAxes = variants.length > 1 && variants.every((v) => v.axes);
   const colors = twoAxes ? [...new Map(variants.map((v) => [v.axes!.color, { name: v.axes!.color, hex: v.color! }])).values()] : [];
   const sizes = twoAxes ? [...new Set(variants.map((v) => v.axes!.size))] : [];
-  /** Choix sur deux axes : on prend la variante exacte, sinon la première disponible pour l'axe qui vient d'être touché. */
+  /** Choix sur deux axes : le format n'est retenu que lorsque la couleur ET la taille ont été choisies par le client. */
   const pickAxis = (color: string | null, size: string | null) => {
-    const exact = variants.find((v) => (color == null || v.axes!.color === color) && (size == null || v.axes!.size === size));
-    const fallback = variants.find((v) => (size != null && selected?.axes?.size !== size ? v.axes!.size === size : v.axes!.color === color));
-    const v = exact ?? fallback;
-    if (v) choose(v);
+    const exact = color && size ? variants.find((v) => v.axes!.color === color && v.axes!.size === size) : null;
+    if (exact) return choose(exact);
+    // Taille choisie plus tôt mais absente dans cette couleur : on le dit, et la taille est à rechoisir.
+    const lost = !!(color && size);
+    setAxis({ color, size: lost ? null : size });
+    setAxisNote(lost ? `« ${size} » n'existe pas en ${color} : choisissez une autre taille.` : null);
+    setSku(""); setAdded(false); setNeedChoice(false);
+    const shown = color ? variants.find((v) => v.axes!.color === color && v.image) : null;
+    if (shown?.image) setPhoto(shown.image);
   };
 
   return (
@@ -121,7 +135,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
       {/* Galerie */}
       <div className="lg:sticky lg:top-44 lg:self-start">
         <div className="relative overflow-hidden rounded-[var(--radius-tile)] bg-white shadow-[var(--shadow-card)]">
-          <button type="button" onClick={() => photo && setZoom(true)} className="block aspect-square w-full cursor-zoom-in" aria-label="Agrandir la photo" disabled={!photo}>
+          <button ref={zoomButton} type="button" onClick={() => photo && setZoom(true)} className="block aspect-square w-full cursor-zoom-in" aria-label="Agrandir la photo" disabled={!photo}>
             <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" className="h-full w-full object-contain p-6 sm:p-10" />
           </button>
           {product.isVet && <span className="badge badge-vet absolute left-4 top-4"><Stethoscope size={13} aria-hidden /> Gamme vétérinaire</span>}
@@ -155,12 +169,12 @@ export function BuyBox({ product, variants, gallery }: Props) {
         {twoAxes ? (
           <div id="choix-variante" className="mt-6 scroll-mt-48 space-y-5">
             <fieldset>
-              <legend className="mb-2.5 text-sm font-bold">Couleur : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected?.axes?.color ?? "à choisir"}</span></legend>
+              <legend className="mb-2.5 text-sm font-bold">Couleur : <span className={`font-medium ${axis.color ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.color ?? "à choisir"}</span></legend>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Couleur">
                 {colors.map((c) => {
-                  const on = selected?.axes?.color === c.name;
+                  const on = axis.color === c.name;
                   return (
-                    <button key={c.name} type="button" role="radio" aria-checked={on} aria-label={c.name} title={c.name} onClick={() => pickAxis(c.name, selected?.axes?.size ?? null)}
+                    <button key={c.name} type="button" role="radio" aria-checked={on} aria-label={c.name} title={c.name} onClick={() => pickAxis(c.name, axis.size)}
                       className={`flex h-11 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-semibold transition ${on ? "bg-navy-900 text-white" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"}`}>
                       <span className="h-8 w-8 rounded-full ring-1 ring-black/15" style={{ background: c.hex }} aria-hidden /> {c.name}
                     </button>
@@ -169,22 +183,23 @@ export function BuyBox({ product, variants, gallery }: Props) {
               </div>
             </fieldset>
             <fieldset>
-              <legend className="mb-2.5 text-sm font-bold">Taille ou modèle : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected?.axes?.size ?? "à choisir"}</span></legend>
+              <legend className="mb-2.5 text-sm font-bold">Taille ou modèle : <span className={`font-medium ${axis.size ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.size ?? "à choisir"}</span></legend>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Taille ou modèle">
                 {sizes.map((sz) => {
-                  const on = selected?.axes?.size === sz;
-                  const match = variants.find((v) => v.axes!.size === sz && (!selected || v.axes!.color === selected.axes!.color));
+                  const on = axis.size === sz;
+                  const match = variants.find((v) => v.axes!.size === sz && (!axis.color || v.axes!.color === axis.color));
                   return (
-                    <button key={sz} type="button" role="radio" aria-checked={on} onClick={() => pickAxis(selected?.axes?.color ?? null, sz)}
-                      title={match ? undefined : `Non proposé en ${selected?.axes?.color ?? ""} : un autre coloris sera sélectionné`}
-                      className={`min-h-11 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"} ${match ? "" : "opacity-50"}`}>
+                    <button key={sz} type="button" role="radio" aria-checked={on} disabled={!match} onClick={() => pickAxis(axis.color, sz)}
+                      aria-label={match ? undefined : `${sz} : non proposé en ${axis.color}`}
+                      className={`min-h-11 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"} ${match ? "" : "cursor-not-allowed opacity-45"}`}>
                       <span className="block font-semibold leading-tight">{sz}</span>
-                      {match && <span className={`block text-xs tabular-nums ${on ? "text-navy-200" : "text-navy-500"}`}>{formatPrice(priceOf(match))}</span>}
+                      <span className={`block text-xs tabular-nums ${on ? "text-navy-200" : "text-navy-500"}`}>{match ? formatPrice(priceOf(match)) : `pas en ${axis.color}`}</span>
                     </button>
                   );
                 })}
               </div>
             </fieldset>
+            {axisNote && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{axisNote}</p>}
             {needChoice && <p className="field-error" role="alert">Choisissez une couleur et une taille avant d'ajouter au panier.</p>}
           </div>
         ) : variants.length > 1 && (
@@ -209,7 +224,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
                     <span>
                       <span className="block font-semibold leading-tight">{v.label}</span>
                       <span className={`block text-xs tabular-nums ${on ? "text-navy-200" : "text-navy-500"}`}>
-                        {formatPrice(priceOf(v))}{v.unitPrice != null ? ` · ${formatPrice(v.unitPrice)}/${v.qty?.unit === "ml" ? "L" : "kg"}` : ""}
+                        {formatPrice(priceOf(v))}{unitOf(v) != null ? ` · ${formatPrice(unitOf(v)!)}/${v.qty?.unit === "ml" ? "L" : "kg"}` : ""}
                       </span>
                     </span>
                     {bestUnit === v.sku && <span className="badge badge-ok absolute -top-2.5 right-2 whitespace-nowrap">Le moins cher au kilo</span>}
@@ -311,9 +326,9 @@ export function BuyBox({ product, variants, gallery }: Props) {
       )}
 
       {zoom && photo && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-navy-950/85 p-4" role="dialog" aria-modal="true" aria-label="Photo agrandie" onClick={() => setZoom(false)}>
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-navy-950/85 p-4" role="dialog" aria-modal="true" aria-label="Photo agrandie" onClick={closeZoom}>
           <img src={url(photo)} alt={selected?.alt ?? product.alt} className="max-h-full max-w-full rounded-2xl bg-white object-contain p-4" />
-          <button className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white text-navy-900" aria-label="Fermer la photo" onClick={() => setZoom(false)}><X size={22} aria-hidden /></button>
+          <button className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white text-navy-900" aria-label="Fermer la photo" autoFocus onClick={closeZoom}><X size={22} aria-hidden /></button>
         </div>
       )}
     </div>

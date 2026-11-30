@@ -52,7 +52,7 @@ export function Newsletter() {
           <p className="mt-1 mb-4 text-sm text-navy-200">Nous vous envoyons d'abord un e-mail pour confirmer votre adresse.</p>
           <NewsletterForm source="page-infolettre" idPrefix="nlp" />
         </section>
-        <p className="mt-5 text-sm text-navy-600">Vous avez un compte ? Réglez vos préférences depuis <Link href="/compte/notifications/" className="font-semibold text-coral-700 underline underline-offset-2">Mon compte</Link>. Vos données ne sont jamais partagées : voir notre <Link href="/confidentialite/" className="font-semibold text-coral-700 underline underline-offset-2">politique de confidentialité</Link>.</p>
+        <p className="mt-5 text-sm text-navy-600">Vous avez un compte ? Réglez vos préférences depuis <Link href="/compte/profil/" className="font-semibold text-coral-700 underline underline-offset-2">Mon compte</Link>. Vos données ne sont jamais partagées : voir notre <Link href="/confidentialite/" className="font-semibold text-coral-700 underline underline-offset-2">politique de confidentialité</Link>.</p>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { loadSearch, searchProducts, type SearchDoc } from "@/lib/search";
+import { useLive } from "@/lib/live";
 import { formatPrice } from "@/lib/format";
 import { track } from "@/lib/analytics";
 
@@ -18,6 +19,8 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
   const [results, setResults] = useState<SearchDoc[]>([]);
   const [active, setActive] = useState(-1);
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const live = useLive();   // prix du moment dans les suggestions
   const listId = useId();
 
   useEffect(() => {
@@ -35,7 +38,8 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
 
   const go = (query: string) => {
     const v = query.trim();
-    if (!v) return;
+    // Champ vide : « Chercher » amène le curseur dans le champ au lieu de ne rien faire.
+    if (!v) { input.current?.focus(); return; }
     track("search", { search_term: v });
     setOpen(false);
     router.push(`/recherche/?q=${encodeURIComponent(v)}`);
@@ -47,6 +51,7 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
         <label className="sr-only" htmlFor={`${listId}-input`}>Rechercher un produit ou une marque</label>
         <Search size={20} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy-500" />
         <input
+          ref={input}
           id={`${listId}-input`}
           type="search"
           value={q}
@@ -103,7 +108,7 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
                         <span className="block truncate text-sm font-medium text-navy-900">{r.name}</span>
                         <span className="block text-xs text-navy-500">{r.categoryName}</span>
                       </span>
-                      <span className="shrink-0 text-sm font-bold tabular-nums text-navy-900">{r.priceMax > r.priceMin ? "dès " : ""}{formatPrice(r.priceMin)}</span>
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-navy-900">{(live?.byRef[r.id]?.max ?? r.priceMax) > (live?.byRef[r.id]?.min ?? r.priceMin) ? "dès " : ""}{formatPrice(live?.byRef[r.id]?.min ?? r.priceMin)}</span>
                     </Link>
                   </li>
                 ))}

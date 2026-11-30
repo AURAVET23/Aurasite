@@ -82,8 +82,9 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
         </h3>
         {p.variantCount > 1 && <p className="mt-1 text-xs text-navy-500">{p.variantCount} choix disponibles</p>}
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-          <div className="min-w-0">
+        {/* Sur une carte étroite, le bouton passe sous le prix plutôt que de le recouvrir. */}
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-2 pt-3">
+          <div className="shrink-0">
             <PriceRange min={priceMin} max={priceMax} />
             {promo && lp!.compareAt && <p className="text-xs text-navy-500 line-through">{formatPrice(lp!.compareAt)}</p>}
             {p.unitPriceMin != null && priceMin === p.priceMin && (
@@ -98,15 +99,15 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
               type="button"
               onClick={() => { add(p.singleSku!); track("add_to_cart", { item_id: p.singleSku, value: priceMin / 1000 }); }}
               aria-label={`Ajouter ${p.name} au panier`}
-              className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-coral-500 text-navy-950 transition hover:bg-coral-400 active:scale-95"
+              className="relative z-10 ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-coral-500 text-navy-950 transition hover:bg-coral-400 active:scale-95"
             >
               <Plus size={22} strokeWidth={2.5} aria-hidden />
             </button>
           ) : p.isVet ? (
             // Gamme vétérinaire : le choix se fait sur la fiche, où la recommandation du vétérinaire est confirmée.
-            <Link href={href} aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10">Choisir</Link>
+            <Link href={href} aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10 ml-auto">Choisir</Link>
           ) : (
-            <button type="button" onClick={() => setPicking(true)} aria-haspopup="dialog" aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10">
+            <button type="button" onClick={() => setPicking(true)} aria-haspopup="dialog" aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10 ml-auto">
               Choisir
             </button>
           )}

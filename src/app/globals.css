@@ -191,3 +191,10 @@
 .animate-rise { animation: rise 0.7s var(--ease-out-soft) both; }
 .animate-pop { animation: pop 0.35s var(--ease-out-soft); }
 @keyframes drawer-left { from { transform: translateX(-100%); } to { transform: none; } }
+
+/* iPhone et iPad agrandissent toute la page quand on touche un champ écrit en moins de 16 px, et ne reviennent pas
+   en arrière. Sur les écrans tactiles, aucun champ ne descend sous 16 px. Hors couche : passe avant les classes utilitaires. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: max(16px, 1em); }
+}
+

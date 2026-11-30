@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { PawPrint, Pencil, Plus, Trash2 } from "lucide-react";
 import { backend, type Pet } from "@/lib/backend";
@@ -22,13 +22,16 @@ export default function PetsPage() {
   const load = () => backend.pets().then(setPets).catch(() => setPets([]));
   useEffect(() => { load(); }, []);
 
+  const saving = useRef(false);
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!edit) return;
+    if (!edit || saving.current) return;   // un double appui ne crée pas deux lignes
     if (edit.name.trim().length < 1) return setError("Indiquez le nom de votre animal.");
     if (edit.weightKg != null && (edit.weightKg <= 0 || edit.weightKg > 120)) return setError("Le poids doit être compris entre 0,1 et 120 kg.");
+    saving.current = true;
     try { await backend.savePet({ ...edit, name: edit.name.trim() }); setEdit(null); setError(null); load(); }
     catch { setError("L'enregistrement n'a pas abouti. Réessayez."); }
+    finally { saving.current = false; }
   }
 
   return (

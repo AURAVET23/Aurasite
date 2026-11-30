@@ -137,3 +137,27 @@ améliorations commerciales, écrans Figma des nouvelles pages.
 - Non vérifié : l'ouverture de l'adresse publique elle-même (hôte non accessible depuis l'environnement de travail). GitHub indique un déploiement réussi.
 - Constat sur le vrai projet : l'adresse de retour des e-mails est encore `localhost:3000` et aucune messagerie n'est branchée ; la création de compte n'y est donc pas utilisable avant les étapes 3 et 4 de `mise-en-route.md` (ou la création du compte depuis le tableau de bord Supabase, étape 5).
 
+## 30/11/2026 — Session 6 : premiers essais du propriétaire sur le site en ligne
+
+Demande : vérifier que tous les produits et photos du Drive sont sur le site, corriger « Choisir » qui ne marchait pas,
+chercher et corriger les défauts.
+
+### Produits et photos
+- Fichier Excel du Drive (version du 29/11, inchangée) : 369 fiches et 1 175 formats, tous sur le site et dans la base (386 pages après séparation croquettes / pâtées). Aucune ligne absente.
+- 7 photos Virbac présentes dans le Drive manquaient sur le site (9 formats concernés) : téléchargées depuis le Drive et intégrées. Plus aucune photo référencée ne manque.
+- 57 formats n'ont de photo ni dans le Drive ni chez le fournisseur (l'Excel les liste lui-même en « Photo manquante »). 32 produits concernés affichent la photo d'un autre format ; 7 produits n'ont aucune photo. Les pages officielles des 7 ont été identifiées, mais les photos n'ont pas pu être téléchargées : l'environnement de travail ne peut pas joindre les sites des fabricants.
+
+### Défauts corrigés
+- **« Choisir » ne faisait rien** : sur les cartes, c'était une étiquette décorative posée au-dessus du lien. C'est un vrai bouton qui ouvre la liste des formats ; un appui ajoute au panier. Même liste depuis la barre du bas de la fiche sur téléphone.
+- Revue indépendante du code, 15 défauts trouvés et corrigés : défilement bloqué après un appui sur l'icône panier depuis le panier ou la commande ; code promo refusé impossible à retirer ; panier écrasé entre deux onglets ; prix masqué par le bouton sur les petits écrans (introduit par le premier correctif) ; commande enregistrée présentée comme un échec si le réseau coupe juste après ; écran gris sans fin quand un fichier de données ne charge pas ; article disparu du catalogue compté dans le panier sans pouvoir être retiré ; « panier vide » affiché un instant après la confirmation ; couleur × taille où choisir la couleur choisissait aussi la taille ; menu des rayons refermé par le clic qui suit le survol ; zoom automatique d'iOS sur la recherche et le tri ; prix au kilo, filtre et tri par prix restés sur les anciens prix après un changement ; « afficher plus » perdu au retour d'une fiche ; photo agrandie et filtres sans fermeture au clavier ; adresse e-mail jamais contrôlée à l'inscription.
+- Trouvés par le nouveau détecteur : bouton « Chercher » sans effet quand le champ est vide ; flèches de carrousel affichées alors qu'il n'y a rien à faire défiler.
+
+### Ce qui a changé dans les essais
+- `test:cliquable` : chaque lien, bouton et champ reçoit le clic en son centre ; aucun élément décoratif déguisé en bouton ; aucun champ sous 16 px sur écran tactile ; le prix d'une carte n'est jamais recouvert ; chaque sorte de bouton pressée doit produire un effet. Six appareils, dont un téléphone de 360 px.
+- 51 scénarios de parcours (8 nouveaux pour les défauts ci-dessus).
+- Mes essais précédents cliquaient sur le titre des cartes, jamais sur « Choisir » : c'est pour cela qu'ils étaient verts.
+
+### Non corrigé
+- Vignettes de l'accueil et prix au kilo du comparateur : encore calculés à la construction du site ; ils se mettent à jour à la reconstruction suivante.
+- Les numéros de format (SKU) dépendent de la position dans le fichier Excel : retirer un format du milieu d'une fiche décalerait les suivants. À traiter avant la première mise à jour du catalogue.
+

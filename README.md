@@ -13,7 +13,7 @@ Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, co
 | Administration (`/admin/`) | Tableau de bord, commandes, produits et prix, codes promo, clients, avis, e-mails (scénarios, résultats), campagnes, réglages. Les changements de prix et de disponibilité sont visibles sur la boutique sans reconstruire le site |
 | Base Supabase | **Appliquée au projet AURAVET23** : 15 migrations enregistrées, référentiels, 386 fiches, 1 175 variantes, fournisseurs, fonction d'envoi d'e-mails. Sécurité (RLS) active sur toutes les tables |
 | E-mails automatiques | Vérification de l'adresse, suivi de commande, retour en stock, 7 scénarios d'offres (tous éteints) et campagnes : construits et testés ; l'envoi attend le domaine et les identifiants (`docs/mise-en-route.md`, `docs/strategie-emails.md`) |
-| Tests | 43 parcours client, contrôle de tous les liens et boutons sur 10 appareils (22 contrôles), 224 assertions SQL, 40 vérifications d'e-mails : tous au vert, en local et sur GitHub à chaque modification. 14 essais boutique et 15 étapes d'administration sur la vraie base (avant les ajouts de la session 5) |
+| Tests | 51 parcours client, contrôle de tous les liens et boutons sur 10 appareils (22 contrôles), 12 600 éléments cliquables vérifiés sur 6 appareils, 224 assertions SQL, 40 vérifications d'e-mails : tous au vert, en local et sur GitHub à chaque modification. 14 essais boutique et 15 étapes d'administration sur la vraie base (avant les ajouts de la session 5) |
 | Design | Fichier Figma : design system (couleurs, textes, 15 composants, photothèque), écrans accueil ordinateur et mobile, rayon, fiche produit, commande, vérification de l'adresse, assistant de choix (mobile et ordinateur), panier, infolettre, désabonnement, comparatif concurrents |
 | Mise à jour | Tout passe par GitHub : contrôle qualité, base Supabase, site de test, puis Hostinger à la demande (`docs/mise-en-route.md`). Secrets à saisir une fois par le propriétaire |
 | Site de test | En ligne, non référencé : https://auravet23.github.io/Aurasite/ (branché sur la base) et https://auravet23.github.io/Aurasite/demo/ (démonstration, tout est simulé dans le navigateur) |
@@ -37,7 +37,8 @@ Copiez `.env.example` en `.env.local` : le site se branche sur le projet Supabas
 ```bash
 NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build   # build en mode démonstration
 python3 tests/serve.py 4173 &         # sert out/ (ajouter « /aurasite » pour simuler le sous-dossier du site de test)
-npm run test:e2e                      # 43 parcours client complets (démonstration)
+npm run test:e2e                      # 51 parcours client complets (démonstration)
+npm run test:cliquable                # tout ce qui a l'air cliquable l'est : rien de recouvert, aucun faux bouton, aucun bouton sans effet
 npm run test:parcours                 # tous les liens, tous les boutons, 10 appareils, retour arrière (5 minutes)
 npm run test:sql                      # 224 assertions : schéma, sécurité, commandes, e-mails, scénarios (PostgreSQL 16 local)
 npm run test:emails                   # 40 vérifications des modèles d'e-mail (ajouter un dossier pour obtenir les aperçus HTML)

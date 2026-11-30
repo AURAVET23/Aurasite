@@ -155,10 +155,17 @@ export const supabaseBackend: Backend = {
       },
     });
     if (error) fail(error);
-    sessionStorage.removeItem("aura-order-key");
-    const tracked = await this.trackOrder(data.number, data.public_token);
-    if (tracked) return { ...tracked, customer: { firstName: input.firstName.trim(), lastName: input.lastName.trim(), phone: normalizeTnPhone(input.phone) ?? input.phone, governorate: input.governorate, city: input.city, address: input.address } };
-    throw new BackendError("Commande enregistrée, mais son récapitulatif n'a pas pu être chargé. Notez votre numéro : " + data.number, "partial");
+    // À partir d'ici la commande existe : quoi qu'il arrive ensuite (réseau qui décroche pendant le chargement du
+    // récapitulatif), le client est conduit à la confirmation. Un nouvel essai créerait une seconde commande.
+    try { sessionStorage.removeItem("aura-order-key"); } catch { /* stockage indisponible */ }
+    const customer = { firstName: input.firstName.trim(), lastName: input.lastName.trim(), phone: normalizeTnPhone(input.phone) ?? input.phone, governorate: input.governorate, city: input.city, address: input.address };
+    const tracked = await this.trackOrder(data.number, data.public_token).catch(() => null);
+    if (tracked) return { ...tracked, customer };
+    const now = new Date().toISOString();
+    return {
+      number: data.number, token: data.public_token ?? null, createdAt: now, status: "new", deliveryMethod: input.deliveryMethod,
+      lines: [], subtotal: 0, discount: 0, shipping: null, total: 0, history: [{ status: "new", at: now, note: null }], partial: true, customer,
+    };
   },
   async trackOrder(number, tokenOrPhone) {
     const isToken = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tokenOrPhone.trim());

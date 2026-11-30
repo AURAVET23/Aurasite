@@ -30,6 +30,7 @@ export function Checkout() {
   const [offers, setOffers] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoApplied, setPromoApplied] = useState("");
   const { quote, loading: quoting } = useQuote(hydrated ? lines : [], method, f.governorate, promoApplied);
@@ -78,10 +79,11 @@ export function Checkout() {
     setBusy(true);
     try {
       const order = await backend.placeOrder({ ...f, promoCode: promoApplied, deliveryMethod: method, items: lines.map((l) => ({ sku: l.sku, qty: l.qty })) });
-      sessionStorage.setItem("aura-last-order", JSON.stringify(order));
-      track("purchase", { transaction_id: order.number, value: order.total / 1000, currency: "TND", shipping: (order.shipping ?? 0) / 1000, payment_type: "cod", items: order.lines.map((l) => ({ item_id: l.sku, item_name: l.name, quantity: l.qty, price: l.unitPrice / 1000 })) });
+      try { sessionStorage.setItem("aura-last-order", JSON.stringify(order)); } catch { /* stockage plein ou indisponible : la commande est enregistrée quand même */ }
+      if (!order.partial) track("purchase", { transaction_id: order.number, value: order.total / 1000, currency: "TND", shipping: (order.shipping ?? 0) / 1000, payment_type: "cod", items: order.lines.map((l) => ({ item_id: l.sku, item_name: l.name, quantity: l.qty, price: l.unitPrice / 1000 })) });
       // Accord donné à la commande : l'inscription est confirmée par un clic dans un e-mail avant tout envoi.
       if (offers && f.email.trim()) backend.subscribeNewsletter(f.email, "commande").catch(() => {});
+      setDone(true);   // l'écran d'attente reste affiché jusqu'à la page de confirmation, panier vidé ou non
       clear();
       router.push(`/commande/confirmation/?n=${encodeURIComponent(order.number)}`);
     } catch (err) {
@@ -93,6 +95,7 @@ export function Checkout() {
     }
   }
 
+  if (done) return <div className="container-page py-14 text-center" role="status"><h1 className="text-2xl font-extrabold">Commande enregistrée</h1><p className="mt-2 text-navy-600">Un instant, nous affichons votre confirmation…</p></div>;
   if (!hydrated || !totals) return <div className="container-page py-10"><div className="h-96 animate-pulse rounded-[var(--radius-tile)] bg-white" aria-busy="true" /></div>;
   if (totals.lines.length === 0)
     return (
@@ -209,13 +212,14 @@ export function Checkout() {
                 <div>
                   <label className="field-label" htmlFor="f-promoCode">Code promo</label>
                   <div className="flex gap-2">
-                    <input className="field uppercase" value={f.promoCode} onChange={set("promoCode")} autoCapitalize="characters" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyPromo(); } }} {...aria("promoCode")} />
+                    <input className="field uppercase" value={f.promoCode} onChange={(e) => { set("promoCode")(e); if (!e.target.value.trim()) setPromoApplied(""); }} autoCapitalize="characters" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyPromo(); } }} {...aria("promoCode")} />
                     <button type="button" className="btn btn-outline shrink-0" onClick={applyPromo} disabled={!f.promoCode.trim()}>Appliquer</button>
                   </div>
                   {errors.promoCode ? err("promoCode")
                     : quote?.promo && !quote.promo.valid ? <p className="field-error" role="alert">{quote.promo.message}</p>
                     : quote?.promo?.valid ? <p className="mt-1.5 text-[0.8125rem] font-semibold text-leaf-600" role="status">Code {quote.promo.code} appliqué.</p>
                     : null}
+                  {promoApplied && <button type="button" className="mt-1.5 inline-flex min-h-6 items-center text-sm font-semibold text-navy-700 underline underline-offset-2" onClick={() => { setPromoApplied(""); setF((s) => ({ ...s, promoCode: "" })); setErrors((er) => ({ ...er, promoCode: undefined })); }}>Retirer le code</button>}
                 </div>
               ) : (
                 <button type="button" className="inline-flex min-h-6 items-center text-sm font-semibold text-coral-700 underline underline-offset-2" onClick={() => setPromoOpen(true)}>J'ai un code promo</button>

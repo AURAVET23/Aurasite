@@ -49,7 +49,7 @@ export function Unsubscribe() {
             <h1 className="text-2xl font-extrabold">Désabonnement impossible</h1>
             <p className="text-navy-700" role="alert">{state.message}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
-              <Link href="/compte/notifications/" className="btn btn-primary">Régler mes préférences</Link>
+              <Link href="/compte/profil/" className="btn btn-primary">Régler mes préférences</Link>
               <Link href="/contact/" className="btn btn-outline">Nous contacter</Link>
             </div>
           </>

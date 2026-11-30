@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { ProductCardData } from "@/lib/types";
 import { plural } from "@/lib/format";
-import { useLockBody } from "@/lib/hooks";
+import { useLockBody, useEscape } from "@/lib/hooks";
+import { useLive } from "@/lib/live";
 import { ProductCard } from "./ProductCard";
 
 type Filters = { brand: string[]; price: string[]; species: string[]; life: string[]; size: string[]; flags: string[] };
@@ -29,12 +30,21 @@ function matches(p: ProductCardData, f: Filters, skip?: keyof Filters): boolean 
   return true;
 }
 
-export function ProductListing({ items, showSpecies = false, emptyHint }: { items: ProductCardData[]; showSpecies?: boolean; emptyHint?: string }) {
+export function ProductListing({ items: staticItems, showSpecies = false, emptyHint }: { items: ProductCardData[]; showSpecies?: boolean; emptyHint?: string }) {
+  // Filtre et tri par prix sur les prix du moment (relus dans la base), pas sur ceux du jour de la construction du site.
+  const live = useLive();
+  const items = useMemo(() => (live ? staticItems.map((p) => { const lp = live.byRef[p.id]; return lp ? { ...p, priceMin: lp.min, priceMax: lp.max } : p; }) : staticItems), [staticItems, live]);
   const [f, setF] = useState<Filters>(EMPTY);
   const [sort, setSort] = useState<string>("pertinence");
   const [shown, setShown] = useState(PAGE);
   const [sheet, setSheet] = useState(false);
   useLockBody(sheet);
+  useEscape(sheet, () => setSheet(false));
+  // « Afficher plus de produits » : le nombre affiché est gardé pour cette page, afin de retrouver sa place au retour d'une fiche.
+  useEffect(() => {
+    try { const n = Number(sessionStorage.getItem(`aura-shown:${window.location.pathname}`)); if (n > PAGE) setShown(n); } catch { /* stockage indisponible */ }
+  }, []);
+  const showMore = () => setShown((n) => { const next = n + PAGE; try { sessionStorage.setItem(`aura-shown:${window.location.pathname}`, String(next)); } catch { /* idem */ } return next; });
 
   // État des filtres dans l'URL (partageable) ; l'URL canonique reste celle de la catégorie.
   useEffect(() => {
@@ -163,7 +173,7 @@ export function ProductListing({ items, showSpecies = false, emptyHint }: { item
             {result.length > shown && (
               <div className="mt-8 text-center">
                 <p className="mb-3 text-sm text-navy-600">{shown} produits affichés sur {result.length}</p>
-                <button type="button" className="btn btn-outline" onClick={() => setShown((n) => n + PAGE)}>Afficher plus de produits</button>
+                <button type="button" className="btn btn-outline" onClick={showMore}>Afficher plus de produits</button>
               </div>
             )}
           </>

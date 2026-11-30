@@ -48,6 +48,8 @@ export interface Order {
   customer: { firstName: string; lastName: string; phone: string; governorate: string; city: string; address: string };
   history: { status: OrderStatus; at: string; note: string | null }[];
   isDemo?: boolean;
+  /** Commande enregistrée dont le détail n'a pas pu être relu (réseau coupé juste après l'envoi) : numéro et client seulement. */
+  partial?: boolean;
 }
 
 /** Devis d'un panier. Avec la base reliée, il est calculé par la base (prix, frais, code promo) : c'est lui qui fait foi. */

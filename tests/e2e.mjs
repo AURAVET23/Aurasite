@@ -699,6 +699,125 @@ await test("Mobile, fiche à plusieurs formats : « Choisir » ouvre la liste de
   }
 });
 
+await test("Panier et commande : l'icône panier mène au panier, un ajout ne bloque jamais le défilement", async () => {
+  const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
+  const single = cards.find((c) => c.singleSku && c.image && !c.isVet);
+  const cart = (lines) => page.evaluate((l) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: l }, version: 0 })), lines);
+  await go("/"); await cart([{ sku: single.singleSku, qty: 1 }]);
+  await go("/commande/");
+  await page.getByRole("heading", { name: "Finaliser ma commande" }).waitFor();
+  const toCart = page.getByRole("link", { name: /^Voir le panier/ });
+  assert((await toCart.count()) === 1 && (await page.getByRole("button", { name: /^Ouvrir le panier/ }).count()) === 0, "sur la commande, l'icône panier doit être un lien vers le panier");
+  await toCart.click();
+  await page.waitForURL(/\/panier\/$/);
+  await page.locator("main li").first().waitFor();
+  const extra = page.locator("main").getByRole("button", { name: /^Ajouter .+ au panier$/ }).first();
+  if (await extra.count()) {
+    await extra.scrollIntoViewIfNeeded();
+    await extra.click();
+    await page.waitForTimeout(400);
+    assert((await page.getByRole("dialog", { name: "Votre panier" }).count()) === 0, "pas de tiroir sur la page panier");
+    assert(await page.evaluate(() => document.body.style.overflow !== "hidden"), "le défilement de la page est bloqué après un ajout depuis le panier");
+  }
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+});
+
+await test("Panier ancien : un article disparu du catalogue est retiré et annoncé, le compteur reste juste", async () => {
+  const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
+  const single = cards.find((c) => c.singleSku && c.image && !c.isVet);
+  await go("/");
+  await page.evaluate((sku) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [{ sku: "AURA-9999-99", qty: 2 }, { sku, qty: 1 }] }, version: 0 })), single.singleSku);
+  await go("/panier/");
+  await page.getByText(/n'est plus au catalogue/).first().waitFor();
+  await until(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines.length)) === 1, "la ligne inconnue doit être retirée du panier");
+  assert(/1 article\b/.test(await page.getByRole("link", { name: /^Voir le panier/ }).getAttribute("aria-label")), "compteur du panier faux");
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+});
+
+await test("Commande : un code promo refusé se retire et ne bloque plus la commande", async () => {
+  const cards = await (await fetch(BASE + "/data/cards.json")).json();
+  const single = cards.find((c) => c.singleSku && c.image && !c.isVet);
+  // Visiteur sans compte : navigateur vierge (le compte créé plus haut préremplirait le formulaire).
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  const go = (path) => page.goto(BASE + path, { waitUntil: "networkidle" });
+  await go("/");
+  await page.evaluate((sku) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [{ sku, qty: 1 }] }, version: 0 })), single.singleSku);
+  await go("/commande/");
+  await page.getByRole("button", { name: "J'ai un code promo" }).click();
+  await page.locator("#f-promoCode").fill("INCONNU");
+  await page.getByRole("button", { name: "Appliquer" }).click();
+  await page.getByText("Ce code promo n'est pas reconnu.").first().waitFor();
+  await page.getByRole("button", { name: "Retirer le code" }).click();
+  await until(async () => (await page.getByText("Ce code promo n'est pas reconnu.").count()) === 0, "le message du code refusé doit disparaître");
+  assert((await page.locator("#f-promoCode").inputValue()) === "", "le champ du code doit être vidé");
+  await page.locator("#f-promoCode").fill("ENCORE");
+  await page.getByRole("button", { name: "Appliquer" }).click();
+  await page.getByText("Ce code promo n'est pas reconnu.").first().waitFor();
+  await page.locator("#f-promoCode").fill("");   // vider le champ suffit aussi
+  await until(async () => (await page.getByText("Ce code promo n'est pas reconnu.").count()) === 0, "vider le champ doit retirer le code");
+  await page.getByRole("button", { name: "Confirmer ma commande" }).click();
+  await page.getByText("Indiquez votre prénom.").first().waitFor();
+  assert((await page.locator("#e-promoCode").count()) === 0, "le code retiré bloque encore la commande");
+  await ctx.close();
+});
+
+await test("Couleur × taille : choisir seulement la couleur ne choisit pas la taille à la place du client", async () => {
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+  await go("/p/felican-premium-uni-harnais-pour-chien/");
+  await page.getByRole("radio", { name: "Rouge" }).click();
+  const sizes = page.getByRole("radiogroup", { name: "Taille ou modèle" }).getByRole("radio");
+  assert((await sizes.evaluateAll((els) => els.filter((e) => e.getAttribute("aria-checked") === "true").length)) === 0, "une taille a été choisie d'office");
+  await page.getByRole("button", { name: "Ajouter au panier", exact: true }).click();
+  await page.getByText("Choisissez une couleur et une taille avant d'ajouter au panier.").waitFor();
+  assert(!(await page.evaluate(() => JSON.parse(localStorage.getItem("aura-cart") || '{"state":{"lines":[]}}').state.lines.length)), "rien ne doit être ajouté sans taille");
+  await sizes.filter({ hasText: "2 cm" }).first().click();
+  await page.getByRole("button", { name: "Ajouter au panier", exact: true }).click();
+  await page.getByRole("dialog", { name: "Votre panier" }).waitFor();
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+  // Photo agrandie : Échap la referme.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Agrandir la photo" }).click();
+  await page.getByRole("dialog", { name: "Photo agrandie" }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Photo agrandie" }).waitFor({ state: "detached" });
+});
+
+await test("Compte : une adresse e-mail incomplète est refusée avec un message clair", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });   // visiteur non connecté
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/connexion/?mode=inscription", { waitUntil: "networkidle" });
+  for (const [id, v] of [["#a-first", "Olfa"], ["#a-last", "Test"], ["#a-email", "abc"], ["#a-pass", "Motdepasse-2026"]]) await page.locator(id).fill(v);
+  await page.locator("main form button[type=submit]").first().click();
+  await page.getByText("Indiquez une adresse e-mail complète").waitFor();
+  assert((await page.locator("#a-code").count()) === 0, "le compte ne doit pas être créé avec une adresse incomplète");
+  await ctx.close();
+});
+
+await test("Menu des rayons : un clic après le survol garde le menu ouvert ; deux onglets partagent le même panier", async () => {
+  await go("/");
+  const chat = page.getByRole("navigation", { name: "Rayons" }).getByRole("button", { name: "Chat" });
+  await chat.hover();
+  await page.locator("#mega-panel").waitFor();
+  await chat.click();
+  await page.waitForTimeout(300);
+  assert(await page.locator("#mega-panel").isVisible(), "le clic a refermé le menu que le survol venait d'ouvrir");
+  await chat.click();
+  await page.locator("#mega-panel").waitFor({ state: "detached" });
+  // Second onglet : un ajout y est fait, le premier onglet le voit.
+  const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
+  const single = cards.find((c) => c.singleSku && c.image && !c.isVet);
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+  await go("/");
+  const other = await desktop.newPage();
+  await other.goto(BASE + `/p/${single.slug}/`, { waitUntil: "networkidle" });
+  await other.getByRole("button", { name: "Ajouter au panier", exact: true }).click();
+  await other.getByRole("dialog", { name: "Votre panier" }).waitFor();
+  await until(async () => /1 article/.test((await page.getByRole("button", { name: /^Ouvrir le panier/ }).getAttribute("aria-label")) || ""), "le premier onglet ne voit pas l'article ajouté dans le second");
+  await other.close();
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+});
+
 await test("Administration : inaccessible sans base ni compte équipe, et jamais indexée", async () => {
   await go("/admin/");
   const text = await page.locator("body").innerText();

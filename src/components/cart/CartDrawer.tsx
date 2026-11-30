@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { MAX_QTY, useCart } from "@/store/cart";
+import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody, useVariants } from "@/lib/hooks";
 import { computeCart } from "@/lib/cart-math";
 import { formatPrice } from "@/lib/format";
@@ -13,8 +14,10 @@ import { Price } from "@/components/ui/Price";
 
 export const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
+const PREFS_KEY = "aura-prefs";
+
 export function QtyStepper({ value, onChange, label, small = false }: { value: number; onChange: (n: number) => void; label: string; small?: boolean }) {
-  const b = `grid place-items-center rounded-full text-navy-900 transition hover:bg-navy-50 disabled:opacity-35 ${small ? "h-8 w-8" : "h-10 w-10"}`;
+  const b = `grid place-items-center rounded-full text-navy-900 transition hover:bg-navy-50 disabled:opacity-35 ${small ? "h-10 w-10" : "h-11 w-11"}`;
   return (
     <div className="inline-flex items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" role="group" aria-label={`Quantité : ${label}`}>
       <button type="button" className={b} onClick={() => onChange(value - 1)} aria-label="Diminuer la quantité" disabled={value <= 1}><Minus size={16} aria-hidden /></button>
@@ -27,17 +30,28 @@ export function QtyStepper({ value, onChange, label, small = false }: { value: n
 export function CartDrawer() {
   const pathname = usePathname();
   const hydrated = useHydrated();
-  const { lines, open, setOpen, setQty, remove } = useCart();
+  const { lines, open, setOpen, setQty, remove, dropUnknown } = useCart();
   const index = useVariants(hydrated && lines.length > 0);
-  useLockBody(open);
+  // Sur le panier et la commande, le tiroir n'existe pas : il ne doit ni s'ouvrir ni bloquer le défilement de la page.
+  const hidden = pathname.startsWith("/panier") || pathname.startsWith("/commande");
+  useLockBody(open && !hidden);
   useEffect(() => { setOpen(false); }, [pathname, setOpen]);
+  useEffect(() => { if (open && hidden) setOpen(false); }, [open, hidden, setOpen]);
+  // Un article d'un ancien panier qui n'existe plus au catalogue serait compté sans pouvoir être retiré.
+  useEffect(() => { if (index) dropUnknown((sku) => sku in index); }, [index, lines, dropUnknown]);
+  // Deux onglets ouverts : le panier et les favoris restent les mêmes dans les deux.
+  useEffect(() => {
+    const sync = (e: StorageEvent) => { if (e.key === "aura-cart") useCart.persist.rehydrate(); if (e.key === PREFS_KEY) usePrefs.persist.rehydrate(); };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
-  if (!open || pathname.startsWith("/panier") || pathname.startsWith("/commande")) return null;
+  if (!open || hidden) return null;
   const totals = index ? computeCart(lines, index) : null;
 
   return (
