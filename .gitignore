@@ -19,3 +19,10 @@ supabase/seed/*.private.sql
 
 # Fichiers de travail de l'outil Supabase
 supabase/.temp/
+
+# Outil d'amélioration des photos (tools/photos) : environnements locaux
+tools/photos/.venv/
+tools/photos/node_modules/
+
+# Photos agrandies en cours de mise au point (non versionnées tant qu'elles ne sont pas validées)
+data/photos-ameliorees/

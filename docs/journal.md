@@ -161,3 +161,26 @@ chercher et corriger les défauts.
 - Vignettes de l'accueil et prix au kilo du comparateur : encore calculés à la construction du site ; ils se mettent à jour à la reconstruction suivante.
 - Les numéros de format (SKU) dépendent de la position dans le fichier Excel : retirer un format du milieu d'une fiche décalerait les suivants. À traiter avant la première mise à jour du catalogue.
 
+## 03/12/2026 — Session 7 : fusion de la seconde base produits
+
+Demande : intégrer la base 2 (243 fiches, 1 127 variantes, ses photos) sans rien changer à ce qui est en ligne.
+
+### Réalisé et vérifié
+- **Catalogue** : 525 fiches et 2 301 variantes (386 et 1 175 avant) ; 55 rubriques (43), 33 marques, 59 fiches vétérinaires (55). 138 fiches nouvelles (`AURA-N…`), 356 variantes ajoutées à 105 fiches existantes, numérotées à la suite.
+- **Rien d'existant n'a bougé** : `scripts/check_stability.py` compare au dernier commit — fiche, libellé, code-barres et prix identiques pour 1 175 SKU sur 1 175, adresse identique pour 386 fiches sur 386, aucun doublon de SKU, d'adresse ni de code-barres.
+- **Garde-fou** : `npm run catalog` refuse désormais d'écrire si un SKU ou une adresse déjà publiés change ou disparaît (point laissé ouvert en session 6).
+- **Photos** : 1 082 photos récupérées chez le fournisseur, toutes contrôlées (vraie image, pas le pictogramme vide), converties en WebP. `scripts/fetch_photos.py` travaille par lots, reprend sans retélécharger et refuse les images vides.
+- **Base** : migration `20261203090000` (espèces « oiseau » et « rongeur »), seeds régénérés. 261 assertions SQL (37 nouvelles), migrations et seeds rejoués deux fois. Mise à niveau simulée en local sur une copie de l'état actuel de la vraie base : identifiants, prix, disponibilités, stocks et statuts existants conservés.
+- **Seed et prix** : le seed réécrivait le prix des variantes existantes à chaque rejeu (d'où l'avertissement du workflow GitHub). Il n'écrit plus le prix qu'à la création d'une variante ; `--realign-prices` pour un changement de tarif voulu.
+- **Site** : rayon « Oiseaux & rongeurs » dans le menu (rayons de premier niveau lus dans le catalogue), 51 parcours sur 51 réussis sur le site de démonstration reconstruit (525 fiches).
+
+### Anomalies de la base 2
+Voir `audit-donnees.md`, « Base 2 » : 1 doublon écarté, 4 codes-barres invalides, 47 manquants, 44 variantes sans photo, 2 photos renommées, 1 libellé en double, 6 « Format unique » à renommer, 19 libellés contenant une référence d'article.
+
+### Non fait, non vérifié
+- **Rien n'est appliqué à la vraie base** : migration et seeds à passer avant de publier le site (`base-de-donnees.md`).
+- La fiche produit et le comparateur écrivent encore « Chien » pour un produit oiseau ou rongeur (9 fiches) : `src/app/p/[slug]/page.tsx` et `src/app/comparer/Compare.tsx` étaient hors du périmètre de cette session ; `speciesLabel()` est prêt dans `src/lib/types.ts`.
+- Le filtre « Animal » des listes ne propose que Chat et Chien.
+- Seuls le contrôle de types, les tests SQL et `test:e2e` ont été lancés ; `test:parcours` et `test:cliquable` ne l'ont pas été.
+- Photo partagée à tort entre `AURA-0327-01` et `AURA-0340-01` (défaut de la base 1, non corrigé).
+

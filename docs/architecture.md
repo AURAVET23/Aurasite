@@ -16,7 +16,7 @@ Le site de la clinique n'est jamais touché : AURA PET SHOP est un dossier de fi
 
 ## Fonctionnement
 
-- **Build** : `next build` génère `out/` (HTML, CSS, JS, images). 369 fiches produit, 43 rubriques, 32 pages marque, guides, pages d'information.
+- **Build** : `next build` génère `out/` (HTML, CSS, JS, images). 525 fiches produit, 55 rubriques, 32 pages marque, guides, pages d'information.
 - **Catalogue** : lu dans `data/catalog.json` au build. Sur chaque fiche, le navigateur relit prix et disponibilités dans Supabase : un changement fait dans l'administration est visible sans reconstruire le site.
 - **Recherche** : index chargé à la demande (`/data/cards.json`), tolérant aux fautes, EAN et SKU reconnus. Aucun serveur de recherche à payer.
 - **Panier, favoris, produits consultés** : stockés sur l'appareil ; les favoris sont synchronisés avec le compte.

@@ -11,7 +11,7 @@ do $$ declare j jsonb; begin
   update public.product_variants set availability = 'in_stock' where sku = 'AURA-0006-02';
   perform test.login();
   j := public.catalog_live();
-  perform test.ok((select count(*) from jsonb_object_keys(j)) = 1175, 'catalog_live renvoie les 1175 variantes');
+  perform test.ok((select count(*) from jsonb_object_keys(j)) = 2301, 'catalog_live renvoie les 2301 variantes');
   perform test.ok((j->'AURA-0006-01'->>0)::int = 15000 and (j->'AURA-0006-01'->>1)::int = 25000, 'prix et prix barré en direct');
   perform test.ok(j->'AURA-0006-02'->>2 = 'in_stock' and j->'AURA-0006-01'->>3 = 'AURA-0006', 'disponibilité et référence produit');
   perform test.ok(((public.quote_cart('[{"sku":"AURA-0006-01","quantity":1}]'::jsonb, 'pickup', null, null))->>'subtotal_millimes')::int = 15000, 'le devis applique le prix promotionnel');

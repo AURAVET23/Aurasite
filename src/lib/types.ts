@@ -1,4 +1,16 @@
-export type Species = "chien" | "chat";
+/** Espèces du catalogue. Mêmes valeurs que la colonne « Animal » des fichiers produits et que la
+ *  contrainte products_species_check de la base (migration 20261203090000). */
+export type Species = "chien" | "chat" | "oiseau" | "rongeur";
+
+/** Libellés d'affichage des espèces (singulier), dans l'ordre d'affichage. */
+export const SPECIES_LABELS: Record<Species, string> = { chien: "Chien", chat: "Chat", oiseau: "Oiseau", rongeur: "Rongeur" };
+
+/** « Chien et chat », « Oiseau », « Rongeur »… pour une fiche produit. */
+export function speciesLabel(species: Species[]): string {
+  const names = species.map((s) => SPECIES_LABELS[s]);
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} et ${names[names.length - 1].toLowerCase()}`;
+}
 
 export type Block =
   | { type: "p" | "h"; text: string }

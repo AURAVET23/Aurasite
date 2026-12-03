@@ -18,7 +18,13 @@ export const getProductById = (id: string) => byId.get(id);
 export const getCategory = (path: string) => catByPath.get(path);
 export const childCategories = (path: string | null) =>
   categories.filter((c) => c.parent === path).sort((a, b) => b.count - a.count);
-export const rootCategories = () => ["chat", "chien", "hygiene-et-soins", "sante", "transport"].map((p) => catByPath.get(p)!).filter(Boolean);
+/** Rayons de premier niveau, lus dans le catalogue : les rayons historiques gardent leur ordre, tout nouveau
+ *  rayon racine (« Oiseaux & rongeurs »…) apparaît à la suite sans qu'il faille le déclarer ici. */
+const ROOT_ORDER = ["chat", "chien", "oiseaux-et-rongeurs", "hygiene-et-soins", "sante", "transport"];
+export const rootCategories = () => {
+  const rank = (path: string) => { const i = ROOT_ORDER.indexOf(path); return i === -1 ? ROOT_ORDER.length : i; };
+  return categories.filter((c) => c.depth === 0).sort((a, b) => rank(a.path) - rank(b.path));
+};
 
 export function categoryTrail(path: string): Category[] {
   const parts = path.split("/");

@@ -25,4 +25,8 @@ export const CATEGORY_COPY: Record<string, { h1?: string; intro: string; title?:
   "hygiene-et-soins": { h1: "Hygiène et soins", intro: "Shampooings, brosses, soins des yeux, des oreilles et des dents pour l'entretien régulier de votre chat ou de votre chien." },
   sante: { h1: "Santé et compléments", intro: "Compléments alimentaires, laits maternisés et accessoires de soins. En cas de doute sur la santé de votre animal, consultez votre vétérinaire." },
   transport: { h1: "Transport", intro: "Cages et sacs de transport pour les trajets en voiture et les visites chez le vétérinaire." },
+  // Rayons sans chien ni chat : titre et introduction explicites (le texte par défaut dirait « pour chat et chien »).
+  "oiseaux-et-rongeurs": { h1: "Oiseaux et rongeurs", title: "Oiseaux et rongeurs : cages et accessoires en Tunisie", intro: "Cages et accessoires pour oiseaux et rongeurs, livrés partout en Tunisie ou à retirer à Hammamet." },
+  "oiseaux-et-rongeurs/cages": { title: "Cages pour oiseaux et rongeurs en Tunisie", intro: "Cages pour oiseaux et pour rongeurs. Les dimensions sont indiquées sur chaque fiche." },
+  "oiseaux-et-rongeurs/accessoires": { title: "Accessoires pour oiseaux et rongeurs en Tunisie", intro: "Abreuvoirs, mangeoires, biberons et accessoires de cage pour oiseaux et rongeurs." },
 };

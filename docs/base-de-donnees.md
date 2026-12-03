@@ -1,6 +1,6 @@
 # Base de données Supabase
 
-Fichiers : `supabase/migrations/` (13 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
+Fichiers : `supabase/migrations/` (16 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
 
 ## État du projet Supabase AURAVET23 (29/11/2026)
 
@@ -23,6 +23,18 @@ select id, 'admin' from auth.users where email = 'votre-adresse@exemple.tn';
 - **Edge Functions → Secrets** : identifiants de la boîte d'envoi pour les e-mails de suivi de commande.
 
 Le pas-à-pas complet est dans `docs/mise-en-route.md`.
+
+### À appliquer : fusion de la base 2 (préparée le 03/12, PAS encore appliquée au vrai projet)
+Le projet réel contient toujours 386 fiches et 1 175 variantes. Pour y faire entrer la base 2, dans cet ordre :
+1. migration `20261203090000_species_oiseaux_rongeurs.sql` (espèces « oiseau » et « rongeur » acceptées sur les fiches) — poussée toute seule par GitHub si les secrets sont saisis, sinon à exécuter dans l'éditeur SQL ;
+2. `seed/001_catalogue.sql` (525 fiches, 2 301 variantes, 55 rubriques, images) ;
+3. `seed/002_fournisseurs.private.sql` (fichier privé, à transmettre hors du dépôt, comme la première fois) ;
+4. seulement ensuite, la mise en ligne du site : un site publié avant le seed proposerait des articles que la base ne connaît pas encore (commande refusée).
+
+Ce que le seed fait et ne fait pas sur une base déjà en service (vérifié en local sur une copie de l'état actuel, deux passages) :
+les 1 175 variantes et les 386 fiches existantes gardent leur identifiant, leur adresse, leur libellé, leur code-barres, leur **prix**,
+leur prix barré, leur disponibilité, leur stock et leur statut ; 139 fiches et 1 126 variantes sont créées (« sur commande ») ;
+le texte « choix disponibles » de 106 fiches est complété. Un second passage ne modifie plus rien.
 
 ### Administration et e-mails (ajouts du 30/11)
 | Élément | Rôle |
@@ -74,12 +86,14 @@ pas dans le dépôt public : les tests créent leur propre ligne d'essai.
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
 1. toutes les migrations, dans l'ordre des noms ;
 2. `seed/000_reference.sql` (24 gouvernorats, tarif de livraison, réglages) ;
-3. `seed/001_catalogue.sql` (386 fiches, 1 175 variantes, images) ;
+3. `seed/001_catalogue.sql` (525 fiches, 2 301 variantes, images) ;
 4. `seed/002_fournisseurs.private.sql` (fournisseurs et références : fichier privé, non versionné, généré par `scripts/build_seed.py`).
 
 Les scripts sont idempotents : les relancer ne duplique rien. Ne jamais appliquer `tests/00_supabase_stub.sql` sur Supabase (il simule Supabase pour les tests locaux).
 
-Pour régénérer le seed après une mise à jour de l'Excel : `npm run catalog && python3 scripts/build_seed.py`.
+Pour régénérer le seed après une mise à jour de l'Excel : `npm run catalog && python3 scripts/build_seed.py`, puis `python3 scripts/check_stability.py` (compare au dernier commit : aucun SKU, libellé, code-barres, prix ni adresse déjà publiés ne doit avoir changé). `npm run catalog` s'arrête de lui-même, sans rien écrire, si un SKU ou une adresse déjà publiés change ou disparaît (`--force` pour passer outre, en connaissance de cause).
+
+Le seed n'écrit le prix d'une variante qu'à sa création : rejoué, il ne touche ni aux prix ni aux disponibilités modifiés dans l'administration. Pour réaligner volontairement tous les prix sur l'Excel (nouveau tarif) : `python3 scripts/build_seed.py --realign-prices` — cette variante efface les prix saisis dans l'administration.
 
 ## Domaines
 
@@ -123,6 +137,6 @@ Téléphone, WhatsApp et adresse (`contact.*`), seuil de livraison offerte, tari
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 224 assertions (4 fichiers) : comptages, accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 261 assertions (5 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

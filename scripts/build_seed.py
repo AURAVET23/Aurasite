@@ -17,13 +17,18 @@ Règles :
   * produits créés « published », variantes créées « on_order » (les fiches disent :
     « produit proposé sur commande, sous réserve de disponibilité chez notre fournisseur ») ;
   * upserts idempotents sur les clés naturelles (slug, path, ref, sku, name) ;
-  * rejouer le seed réaligne le CONTENU (noms, descriptions, prix, EAN, images) sur la
-    source mais ne touche jamais aux champs pilotés par l'admin : status, merch_rank,
-    availability, stock_qty, is_active, compare_at_price_millimes, cost_millimes.
-    Option --keep-prices : ne pas non plus réécrire les prix des variantes existantes.
+  * rejouer le seed réaligne le CONTENU (noms, descriptions, EAN, images) sur la source
+    mais ne touche jamais aux champs pilotés par l'admin : price_millimes, status,
+    merch_rank, availability, stock_qty, is_active, compare_at_price_millimes, cost_millimes.
+    Le prix de la source n'est écrit qu'à la CRÉATION d'une variante : un prix modifié
+    dans l'administration n'est donc jamais écrasé (et aucun e-mail « baisse de prix »
+    ne part à cause d'un rejeu).
+    Option --realign-prices : réécrire aussi les prix des variantes existantes, à réserver
+    à un changement de tarif voulu (elle efface les prix saisis dans l'administration).
+    L'ancienne option --keep-prices reste acceptée : c'est désormais le comportement normal.
 
 Usage :
-  python3 scripts/build_seed.py [--keep-prices] [--output CHEMIN]
+  python3 scripts/build_seed.py [--realign-prices] [--output CHEMIN]
 """
 import argparse
 import json
@@ -41,7 +46,7 @@ OUTPUT = ROOT / "supabase" / "seed" / "001_catalogue.sql"
 SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 EAN_RE = re.compile(r"^[0-9]{8,14}$")
 COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
-SPECIES = {"chien", "chat"}
+SPECIES = {"chien", "chat", "oiseau", "rongeur"}   # mêmes valeurs que la contrainte products_species_check
 
 
 # --------------------------------------------------------------------------- #
@@ -168,7 +173,8 @@ def validate(catalog, supplier):
             if v["ean"] is not None:
                 if not EAN_RE.match(v["ean"]):
                     fail(f"{v['sku']} : EAN invalide {v['ean']!r}")
-                eans[v["ean"]] += 1
+                # un UPC à 12 chiffres et le même code en EAN-13 (zéro devant) sont le même article
+                eans[v["ean"].lstrip("0")] += 1
             qty = v.get("qty")
             if qty is not None:
                 if qty["unit"] not in ("g", "ml"):
@@ -210,7 +216,7 @@ def to_millimes(tnd):
 # --------------------------------------------------------------------------- #
 # Génération
 # --------------------------------------------------------------------------- #
-def build(catalog, supplier, keep_prices=False):
+def build(catalog, supplier, keep_prices=True):
     out = []
     w = out.append
     products = catalog["products"]
@@ -226,7 +232,13 @@ def build(catalog, supplier, keep_prices=False):
     w("--")
     w("-- Ré-exécutable (upserts). Rejouer ce fichier réaligne le contenu sur la source")
     w("-- mais ne modifie jamais : status, merch_rank, availability, stock_qty, is_active,")
-    w("-- compare_at_price_millimes, cost_millimes." + (" Prix existants conservés (--keep-prices)." if keep_prices else ""))
+    w("-- compare_at_price_millimes, cost_millimes.")
+    if keep_prices:
+        w("-- Prix : écrit à la création d'une variante seulement ; le prix d'une variante")
+        w("-- existante (modifiable dans l'administration) n'est jamais réécrit.")
+    else:
+        w("-- ATTENTION — généré avec --realign-prices : les prix des variantes existantes sont")
+        w("-- réécrits d'après la source, y compris ceux modifiés dans l'administration.")
     w("-- À appliquer après les migrations et après 000_reference.sql, de préférence en")
     w("-- une transaction : psql --single-transaction -v ON_ERROR_STOP=1 -f …")
     w("-- ============================================================================")
@@ -312,7 +324,7 @@ def build(catalog, supplier, keep_prices=False):
     # -- variantes -------------------------------------------------------------
     w("-- ---------------------------------------------------------------------------")
     w("-- Variantes (créées « on_order » ; availability, stock_qty, is_active et")
-    w("-- compare_at_price_millimes ne sont jamais réécrits)")
+    w("-- compare_at_price_millimes ne sont jamais réécrits" + (", price_millimes non plus)" if keep_prices else ")"))
     w("-- weight_g = qty.value seulement si qty.unit = 'g', sinon NULL (poids inconnu)")
     w("-- ---------------------------------------------------------------------------")
     cols = ["product_id", "label", "ean", "price_millimes", "qty_value", "qty_unit", "qty_count",
@@ -458,13 +470,17 @@ def build(catalog, supplier, keep_prices=False):
 def main():
     parser = argparse.ArgumentParser(description="Génère le seed SQL du catalogue AURA PET SHOP.")
     parser.add_argument("--output", type=Path, default=OUTPUT, help=f"fichier de sortie (défaut : {OUTPUT})")
+    parser.add_argument("--realign-prices", action="store_true",
+                        help="réécrire aussi price_millimes des variantes déjà en base (efface les prix saisis dans l'administration)")
     parser.add_argument("--keep-prices", action="store_true",
-                        help="ne pas réécrire price_millimes des variantes déjà présentes en base")
+                        help="comportement par défaut, option conservée pour compatibilité")
     args = parser.parse_args()
+    if args.realign_prices and args.keep_prices:
+        parser.error("--realign-prices et --keep-prices sont contradictoires")
 
     catalog, supplier = load()
     without_supplier = validate(catalog, supplier)
-    sql, stats = build(catalog, supplier, keep_prices=args.keep_prices)
+    sql, stats = build(catalog, supplier, keep_prices=not args.realign_prices)
 
     # Les données fournisseurs partent dans un fichier séparé, exclu du dépôt git (dépôt public).
     marker = "-- ---------------------------------------------------------------------------\n-- PRIVÉ — fournisseurs"

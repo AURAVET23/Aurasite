@@ -406,10 +406,10 @@ await test("Pages d'information, guides, marques, 404", async () => {
   assert((await (await page.request.get(BASE + "/robots.txt")).text()).includes("Disallow: /"), "le site de test doit bloquer l'indexation");
 });
 
-await test("Catalogue : 386 fiches produit accessibles, sans donnée fournisseur exposée", async () => {
+await test("Catalogue : 525 fiches produit accessibles, sans donnée fournisseur exposée", async () => {
   const sitemap = await (await page.request.get(BASE + "/sitemap.xml")).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]*\/p\/[^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert(urls.length === 386, `${urls.length} fiches dans le sitemap`);
+  assert(urls.length === 525, `${urls.length} fiches dans le sitemap`);
   let bad = 0;
   for (const u of urls.filter((_, i) => i % 9 === 0)) { const r = await page.request.get(BASE + new URL(u, BASE).pathname); if (r.status() !== 200) bad++; }
   assert(bad === 0, `${bad} fiches en erreur`);

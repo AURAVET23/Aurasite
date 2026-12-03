@@ -2,6 +2,8 @@
 
 Source : `AURA_Base_Produits_COMPLETE.xlsx` (Drive « Aura pet shop / Base de données », version du 29/11/2026). Audit rejouable : `npm run catalog` régénère `data/audit.json`.
 
+Les sections ci-dessous décrivent la **base 1 seule** (état du 29/11). La **base 2**, fusionnée le 03/12/2026, est décrite à la fin : « Base 2 — fusion du 03/12/2026 ».
+
 ## Résultat global
 
 | Contrôle | Résultat |
@@ -68,3 +70,58 @@ Comportement & anti-stress (`sante/comportement-et-anti-stress`), Santé & compl
 ## État des photos dans le projet
 
 1 104 photos sur 1 111 sont récupérées, vérifiées à l'octet près et converties en WebP. Les 7 restantes sont des visuels Virbac présents dans le Drive mais pas chez le fournisseur principal. 57 variantes n'ont de photo nulle part : le fournisseur ne renvoie qu'une image vide pour 45 d'entre elles et aucune adresse pour 12. Seuls 4 produits restent sans aucune photo (8in1 Delights Sticks, Royal Canin Savour Exigent, Virbac Ostopet, Virbac Nutrich) ; les autres variantes affichent la photo d'une variante voisine.
+
+## Base 2 — fusion du 03/12/2026
+
+Source : second fichier Excel du Drive (version du 30/11/2026), 243 fiches `AURA-N…`, 1 127 variantes, toutes chez le fournisseur principal. Audit rejouable : `npm run catalog` (clés `base2_…` de `data/audit.json`), contrôle avant / après : `python3 scripts/check_stability.py`.
+
+### Résultat
+
+| | Avant | Après |
+|---|---|---|
+| Fiches sur le site | 386 | **525** (+138 fiches nouvelles, +1 fiche scindée croquettes / pâtée) |
+| Variantes | 1 175 | **2 301** (+770 dans les fiches nouvelles, +356 ajoutées à 105 fiches existantes, 1 doublon écarté) |
+| Marques | 33 | 33 (aucune marque nouvelle) |
+| Rubriques | 43 | 55 |
+| Fiches de la gamme vétérinaire | 55 | 59 |
+| Espèces | chien, chat | chien, chat, oiseau (4 fiches), rongeur (5 fiches) |
+| Photos référencées / présentes | 1 106 / 1 106 | 2 188 / 2 188 |
+| Variantes sans photo (« photo à venir ») | 57 | 101 |
+| Fiches sans aucune photo | 4 | 8 |
+| Photos de moins de 400 px (mesurées) | 189 fichiers | 345 fichiers |
+| Codes-barres manquants / invalides | 77 / 5 | 124 / 9 |
+
+### Ce qui n'a pas bougé
+Les 1 175 SKU existants gardent leur fiche, leur libellé, leur code-barres et leur prix ; les 386 fiches gardent leur adresse. Les variantes ajoutées à une fiche existante sont numérotées à la suite du plus grand numéro de la fiche d'origine (les deux moitiés d'une fiche scindée partagent la numérotation). Les fiches nouvelles gardent leur identifiant `AURA-N…`.
+
+### Anomalies de la base 2 (aucune donnée inventée de notre côté)
+
+1. **Un doublon avec la base 1, non repris** : `AURA-N0031` « Medium » (coupe-griffes, 24,375 DT) porte le code-barres 799494162218, celui de `AURA-0141-02` « Coupe-ongles chien Medium » (24,999 DT) écrit avec un zéro devant (0799494162218). C'est le même article, saisi deux fois chez le fournisseur sous deux références. La variante existante est conservée avec son prix ; l'autre est consignée dans `data/private/base2_non_integre.json`. Aucun autre code-barres ni aucune référence fournisseur de la base 2 n'existe déjà dans la base 1.
+2. **Codes-barres invalides (4), non publiés** — à relire sur l'emballage :
+
+| SKU | EAN saisi | Produit | Variante |
+|---|---|---|---|
+| AURA-0270-14 | 4000458032312 | Flexi New Classic – Laisse rétractable pour chien | L tape 5m bleu |
+| AURA-0287-07 | 800752099264 | Morando Professional Sterilised Bœuf – Croquettes chat stérilisé 1,5 kg | Poulet/Veau 12,5 kg |
+| AURA-N0181-02 | 892345611755 | Felican Gamelle inox à accrocher pour cage | 0,6 L |
+| AURA-N0193-01 | 8019828200064 | Friandises barres au lait pour chien | (60 g) |
+
+3. **Codes-barres manquants (47)** : Felican 35, sans marque 9, Josera 1, Royal Canin 1, Beaphar 1 (liste : clé `ean_manquant`).
+4. **Fusions impossibles : aucune.** Les 105 fiches « complément » désignent toutes une fiche existante de la base 1, de même nom, même marque, même rubrique.
+5. **Photos** : les 1 082 photos de la base 2 ont été récupérées chez le fournisseur et contrôlées (vraie image, pas le pictogramme vide) : aucune introuvable. 44 variantes n'ont pas de photo, comme l'indique le fichier (24 ont une adresse qui ne renvoie que le pictogramme vide, 20 n'ont pas d'adresse). 4 fiches nouvelles n'ont aucune photo : AURA-N0110 (Beaphar FIPROtec), AURA-N0173 (Felican Chaussures de protection), AURA-N0185 (Felican Luna – Panier avec coussin), AURA-N0192 (Fontaine Trevi 2 L). 156 photos font moins de 400 px (le fichier en annonce 162 : 6 sont en réalité plus grandes).
+6. **Deux photos renommées** : leur nom ne différait d'une photo déjà utilisée que par l'extension, or le site sert `nom.webp` — elles auraient affiché la photo d'un autre article. `royal-canin-veterinary-cardiac.jpg` (sac de 2 kg, la boîte de 410 g de la base 1 s'appelle `….png`) devient `…-cardiac-jpg.jpg` ; le sac à dos Camon « Denim Gre » `.png` devient `…-denim-png.png`. Même défaut, plus ancien, dans la base 1 et **non corrigé** (il faudrait renommer une photo déjà en ligne) : `royal-canin-veterinary-satiety.jpg` (AURA-0327-01) et `….png` (AURA-0340-01) partagent la même image sur le site ; AURA-0340-01 affiche donc la photo de l'autre produit.
+7. **Libellé en double dans une fiche** : `AURA-0199` (Felican Pin Up Luxo) contient désormais deux variantes « Maxi Vert », à 150,001 DT (existante, un « Luxo Maxi Vert » d'après le fournisseur) et à 75 DT (base 2). Codes-barres différents : ce sont deux articles, impossibles à distinguer pour le client. L'un des deux libellés est à préciser par AURA.
+8. **« Format unique » devenu trompeur (6 fiches)** : AURA-0058, 0112, 0133, 0135, 0176, 0232 n'avaient qu'une variante, nommée « Format unique » ; elles en ont maintenant plusieurs. Le libellé existant n'a pas été modifié (il est déjà en ligne) : à renommer par AURA (par exemple « M » pour le harnais Camon « Taille M », « 90 » pour la cage Bracco Eco 90, « Léopard », « beige »). De même, plusieurs noms de fiche décrivent encore la seule variante d'origine (« – Taille M », « – 20 kg », « boîte 410 g », « – Léopard »).
+9. **Références d'article dans des libellés publics (19 variantes)** : faute d'autre signe distinctif, le fichier nomme ces variantes « Modèle réf. F214011 » (12 colliers Felican de `AURA-0143`), « Mousqueton ciseaux (réf. HS…) » (5 variantes de `AURA-N0203`), « Modèle réf. HS… » (2 sifflets de `AURA-N0204`) ; les noms des photos reprennent la même référence. Ces références sont celles du fournisseur. Elles sont publiées telles quelles, comme les 10 libellés du même type déjà en ligne depuis la base 1 (`AURA-0139`, `0155`, `0158`). Liste : clé `reference_fournisseur_dans_libelle`. **À trancher avant la mise en production** : une fois en ligne, un libellé ne change plus.
+10. **Une boîte rangée à la main** : `AURA-0317-07` « 195 g » (Royal Canin Mini Adult) est une boîte de pâtée — la photo du fournisseur montre une boîte « Loaf » — alors que son libellé ressemble à un petit sac. Elle est rangée dans la fiche « Pâtée » (`AURA-0317H`) par une exception écrite dans `scripts/build_catalog.py` (`WET_CHECKED`).
+11. **Rubriques à une seule fiche (3 nouvelles)** : `chat/chatieres`, `hygiene-et-soins/tonte-et-toilettage-pro`, `transport/accessoires-voiture`.
+
+### Rubriques nouvelles (12)
+`oiseaux-et-rongeurs` (rayon racine, 9 fiches), `oiseaux-et-rongeurs/accessoires` (6), `oiseaux-et-rongeurs/cages` (3), `chien/education-et-sport` (6), `chien/vetements` (3), `chat/couchage` (5), `chat/chatieres` (1), `hygiene-et-soins/lingettes` (2), `hygiene-et-soins/maison-et-odeurs` (2), `hygiene-et-soins/tonte-et-toilettage-pro` (1), `transport/cages-et-parcs` (2), `transport/accessoires-voiture` (1). Les rubriques existantes gardent leur rang.
+
+### Traitements appliqués, identiques à la base 1
+- **Croquettes / humide** : une fiche nouvelle est scindée (`AURA-N0241`, Royal Canin Veterinary Diabetic – Chat) ; 2 pâtées et 1 sac ajoutés rejoignent la bonne moitié de deux fiches déjà scindées (`AURA-0228`, `AURA-0317`). Une fiche déjà rangée en « Pâtées » n'est jamais scindée (sans cela, des boîtes de 405 g de `AURA-N0213` auraient été prises pour des croquettes). Une fiche de la base 1 n'est jamais scindée après coup : ses SKU changeraient de fiche.
+- **Couleur × taille** : 17 fiches à deux axes (9 avant). `AURA-0072` y passe ; `AURA-0189`, `AURA-0204` et `AURA-0272` reviennent à une liste simple, car certaines variantes ajoutées n'ont pas de couleur reconnue (« Taupe », « 1,5cm », « cord blue »).
+- **Poids** : lu dans le libellé de la variante uniquement. Trois précisions du lecteur de poids : « 3mm/56cm/ 40 kg » est le poids du chien, pas celui du collier (cela corrige aussi `AURA-0092-05`, existant, noté 70 kg à tort) ; « au lapin -80 g » est bien un poids ; « 4 x 405 g + 1 gratuite » n'est pas deviné (poids inconnu, frais de livraison « à confirmer »).
+- **Gamme vétérinaire** : 3 fiches nouvelles (4 après scission), 1 variante ajoutée à `AURA-0331`.
+

@@ -21,15 +21,15 @@ on conflict (variant_id, supplier_id) do nothing;
 
 -- 1. Seed -------------------------------------------------------------------------------------
 do $$ begin
-  perform test.ok((select count(*) from public.products) = 386, '386 produits attendus (369 fiches de la base + 17 fiches scindées croquettes / humide)');
-  perform test.ok((select count(*) from public.product_variants) = 1175, '1175 variantes attendues');
+  perform test.ok((select count(*) from public.products) = 525, '525 produits attendus (base 1 : 369 fiches + 17 scindées croquettes / humide ; base 2 : 138 fiches nouvelles + 1 scindée)');
+  perform test.ok((select count(*) from public.product_variants) = 2301, '2301 variantes attendues (1175 de la base 1 + 1126 de la base 2, 1 doublon écarté)');
   perform test.ok((select count(*) from public.brands) = 33, '33 marques attendues');
-  perform test.ok((select count(*) from public.categories) = 43, '43 catégories attendues');
+  perform test.ok((select count(*) from public.categories) = 55, '55 catégories attendues (43 + 12 apportées par la base 2)');
   perform test.ok((select count(*) from public.governorates) = 24, '24 gouvernorats attendus');
   perform test.ok(not exists (select 1 from public.product_variants group by sku having count(*) > 1), 'SKU en double');
   perform test.ok(not exists (select 1 from public.product_variants where ean is not null group by ean having count(*) > 1), 'EAN en double');
   perform test.ok(not exists (select 1 from public.products p where not exists (select 1 from public.product_variants v where v.product_id = p.id)), 'produit sans variante');
-  perform test.ok((select count(*) from public.products where is_vet) = 55, '55 fiches de la gamme vétérinaire (48 + 7 scindées)');
+  perform test.ok((select count(*) from public.products where is_vet) = 59, '59 fiches de la gamme vétérinaire (base 1 : 48 + 7 scindées ; base 2 : 3 + 1 scindée)');
   perform test.ok(not exists (select 1 from public.product_variants where price_millimes <= 0), 'prix nul ou négatif');
   perform test.ok((select count(*) from public.profiles) = 3, 'le trigger handle_new_user doit créer les profils');
   perform test.ok((select first_name from public.profiles where id = '00000000-0000-4000-8000-00000000000a') = 'Alia', 'prénom repris des métadonnées');
@@ -38,8 +38,8 @@ end $$;
 -- 2. Visiteur anonyme : catalogue lisible, données privées invisibles ------------------------------
 do $$ begin
   perform test.login();
-  perform test.ok((select count(*) from public.products) = 386, 'anon lit le catalogue publié');
-  perform test.ok((select count(*) from public.product_variants) = 1175, 'anon lit les variantes');
+  perform test.ok((select count(*) from public.products) = 525, 'anon lit le catalogue publié');
+  perform test.ok((select count(*) from public.product_variants) = 2301, 'anon lit les variantes');
   perform test.ok((select count(*) from public.governorates) = 24, 'anon lit les gouvernorats');
   perform test.ok((select count(*) from public.settings) > 0 and not exists (select 1 from public.settings where not is_public), 'anon ne lit que les réglages publics');
   perform test.expect_error('select 1 from public.variant_suppliers limit 1', '42501');
