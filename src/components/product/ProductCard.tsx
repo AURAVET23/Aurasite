@@ -37,7 +37,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
 
   return (
     <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)] sm:p-4">
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-white">
+      <div className="relative aspect-square overflow-hidden rounded-2xl bg-frame">
         <img
           src={img(p.image)}
           alt={p.alt || p.name}
@@ -45,9 +45,9 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
           height={420}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
-          className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04]"
+          className="h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.06]"
         />
-        <div className="absolute left-0 top-0 flex flex-col items-start gap-1">
+        <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
           {p.isVet && <span className="badge badge-vet"><Stethoscope size={12} aria-hidden /> Gamme vétérinaire</span>}
           {promo && <span className="badge bg-coral-500 font-bold text-navy-950">− {lp!.discount} %</span>}
           {unavailable && <span className="badge badge-mute">Indisponible</span>}
@@ -58,7 +58,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
         onClick={() => { toggleFav(p.id); if (!fav) track("add_to_wishlist", { item_id: p.id }); }}
         aria-pressed={fav}
         aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`}
-        className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-navy-700 shadow-sm ring-1 ring-navy-100 transition hover:text-coral-600 sm:right-4 sm:top-4"
+        className="absolute right-5 top-5 z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-navy-700 shadow-sm ring-1 ring-navy-100 transition hover:text-coral-600 sm:right-6 sm:top-6"
       >
         <Heart size={18} className={fav ? "animate-pop fill-coral-500 text-coral-500" : ""} aria-hidden />
       </button>
@@ -68,7 +68,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
         aria-pressed={comparing}
         aria-label={comparing ? `Retirer ${p.name} du comparateur` : `Comparer ${p.name}`}
         title={comparing ? "Retirer du comparateur" : "Comparer"}
-        className={`absolute right-3 top-14 z-10 hidden h-9 w-9 place-items-center rounded-full shadow-sm ring-1 transition sm:right-4 sm:top-[3.75rem] sm:grid ${comparing ? "bg-navy-900 text-white ring-navy-900" : "bg-white/90 text-navy-700 ring-navy-100 hover:text-navy-900"}`}
+        className={`absolute right-5 top-16 z-10 hidden h-9 w-9 place-items-center rounded-full shadow-sm ring-1 transition sm:right-6 sm:top-[4.25rem] sm:grid ${comparing ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-700 ring-navy-100 hover:text-navy-900"}`}
       >
         <Scale size={17} aria-hidden />
       </button>

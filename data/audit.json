@@ -1,511 +1,4 @@
 {
- "photo_manquante": [
-  {
-   "sku": "AURA-0001-01",
-   "produit": "8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien",
-   "variante": "Bœuf S"
-  },
-  {
-   "sku": "AURA-0001-02",
-   "produit": "8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien",
-   "variante": "Bœuf L"
-  },
-  {
-   "sku": "AURA-0003-01",
-   "produit": "8in1 Delights Sticks – Bâtonnets à mâcher pour chien (3 pièces)",
-   "variante": "Bœuf"
-  },
-  {
-   "sku": "AURA-0003-02",
-   "produit": "8in1 Delights Sticks – Bâtonnets à mâcher pour chien (3 pièces)",
-   "variante": "Poulet"
-  },
-  {
-   "sku": "AURA-0005-02",
-   "produit": "8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g",
-   "variante": "Dental"
-  },
-  {
-   "sku": "AURA-0051-01",
-   "produit": "Royal Canin Yorkshire Terrier Adult – Croquettes & pâtée",
-   "variante": "Adult 1,5 kg"
-  },
-  {
-   "sku": "AURA-0075-02",
-   "produit": "Chat & Chat Expert – Croquettes pour chat adulte",
-   "variante": "Sterilised Poulet 2 kg"
-  },
-  {
-   "sku": "AURA-0075-04",
-   "produit": "Chat & Chat Expert – Croquettes pour chat adulte",
-   "variante": "Sterilised Poulet 14 kg"
-  },
-  {
-   "sku": "AURA-0076-02",
-   "produit": "Chat & Chat Expert Kitten – Croquettes pour chaton",
-   "variante": "14 kg"
-  },
-  {
-   "sku": "AURA-0088-03",
-   "produit": "Ciuffi Croquettes pour chien adulte",
-   "variante": "Raffinato Maintenance 4 kg"
-  },
-  {
-   "sku": "AURA-0095-01",
-   "produit": "Dog & Dog – Croquettes pour chien adulte 20 kg",
-   "variante": "Costante"
-  },
-  {
-   "sku": "AURA-0116-02",
-   "produit": "Felican Birba – Bac à litière pour chat et kit chaton",
-   "variante": "Litiére Medium"
-  },
-  {
-   "sku": "AURA-0132-01",
-   "produit": "Felican Brosse double face pour chien et chat",
-   "variante": "Double M"
-  },
-  {
-   "sku": "AURA-0137-11",
-   "produit": "Felican Gipsy – Cage de transport pour chat et petit chien",
-   "variante": "ECOLine 2 large Metal Bleu"
-  },
-  {
-   "sku": "AURA-0139-03",
-   "produit": "Felican Canne à pêche pour chat – Jouet plumeau interactif",
-   "variante": "Willow (réf. FJ1025)"
-  },
-  {
-   "sku": "AURA-0142-02",
-   "produit": "Felican City Bag – Sac de transport pour chien et chat",
-   "variante": "Marron T 1 40x 25x 22cm"
-  },
-  {
-   "sku": "AURA-0142-03",
-   "produit": "Felican City Bag – Sac de transport pour chien et chat",
-   "variante": "MarronT 2 48x 32x 26cm"
-  },
-  {
-   "sku": "AURA-0142-04",
-   "produit": "Felican City Bag – Sac de transport pour chien et chat",
-   "variante": "Rouge MarronT 2 48x 32x 26cm"
-  },
-  {
-   "sku": "AURA-0142-06",
-   "produit": "Felican City Bag – Sac de transport pour chien et chat",
-   "variante": "Violet T 2 48x 32x 26cm"
-  },
-  {
-   "sku": "AURA-0153-01",
-   "produit": "Felican Gamelle inox antidérapante classique",
-   "variante": "Regular base antidérapante"
-  },
-  {
-   "sku": "AURA-0153-02",
-   "produit": "Felican Gamelle inox antidérapante classique",
-   "variante": "0,9 L"
-  },
-  {
-   "sku": "AURA-0155-01",
-   "produit": "Felican Gamelle inox antidérapante Design Patte",
-   "variante": "0,25 L"
-  },
-  {
-   "sku": "AURA-0155-02",
-   "produit": "Felican Gamelle inox antidérapante Design Patte",
-   "variante": "Regular Design 1,8 L"
-  },
-  {
-   "sku": "AURA-0158-01",
-   "produit": "Felican Gamelle double inox antidérapante détachable",
-   "variante": "0,45 L (réf. ID 21)"
-  },
-  {
-   "sku": "AURA-0158-03",
-   "produit": "Felican Gamelle double inox antidérapante détachable",
-   "variante": "0,9 L (réf. ID 414)"
-  },
-  {
-   "sku": "AURA-0158-05",
-   "produit": "Felican Gamelle double inox antidérapante détachable",
-   "variante": "1,8 L (réf. ID 415)"
-  },
-  {
-   "sku": "AURA-0159-02",
-   "produit": "Felican Gamelle anti-glouton Slow Feeder",
-   "variante": "Slow Feeder inox 1,2 L"
-  },
-  {
-   "sku": "AURA-0178-01",
-   "produit": "Felican Go Fetch – Jouets corde & balle pour chien",
-   "variante": "Corde + balle"
-  },
-  {
-   "sku": "AURA-0178-04",
-   "produit": "Felican Go Fetch – Jouets corde & balle pour chien",
-   "variante": "Balle avec corde"
-  },
-  {
-   "sku": "AURA-0179-04",
-   "produit": "Felican Jouets en corde pour chien",
-   "variante": "OS en Corde 19cm"
-  },
-  {
-   "sku": "AURA-0203-01",
-   "produit": "Felican Premium Uni – Harnais pour chien",
-   "variante": "Beige 1CM"
-  },
-  {
-   "sku": "AURA-0203-07",
-   "produit": "Felican Premium Uni – Harnais pour chien",
-   "variante": "Beige 1,5cm"
-  },
-  {
-   "sku": "AURA-0203-13",
-   "produit": "Felican Premium Uni – Harnais pour chien",
-   "variante": "Beige 2CM"
-  },
-  {
-   "sku": "AURA-0212-02",
-   "produit": "Felican Curvy & Pretty – Maison de toilette design pour chat",
-   "variante": "Curvy vert"
-  },
-  {
-   "sku": "AURA-0220-02",
-   "produit": "Royal Canin Mother & Babycat – Croquettes & mousse pour chaton et mère",
-   "variante": "Croquettes 2 kg"
-  },
-  {
-   "sku": "AURA-0223-01",
-   "produit": "Royal Canin Savour Exigent – Croquettes pour chat difficile 2 kg",
-   "variante": "2 kg"
-  },
-  {
-   "sku": "AURA-0226-02",
-   "produit": "Royal Canin Kitten – Croquettes pour chaton",
-   "variante": "2 kg"
-  },
-  {
-   "sku": "AURA-0234-02",
-   "produit": "Josera Active Nature – Croquettes sans céréales pour chien actif",
-   "variante": "3 kg"
-  },
-  {
-   "sku": "AURA-0238-02",
-   "produit": "Josera Kids – Croquettes pour chiot de taille moyenne à grande",
-   "variante": "3 kg"
-  },
-  {
-   "sku": "AURA-0240-02",
-   "produit": "Josera Agneau & Riz – Croquettes pour chien sensible",
-   "variante": "3 kg"
-  },
-  {
-   "sku": "AURA-0240-03",
-   "produit": "Josera Agneau & Riz – Croquettes pour chien sensible",
-   "variante": "12,5 kg"
-  },
-  {
-   "sku": "AURA-0240-04",
-   "produit": "Josera Agneau & Riz – Croquettes pour chien sensible",
-   "variante": "12,5 kg + 2,5 kgGRATUIT"
-  },
-  {
-   "sku": "AURA-0241-03",
-   "produit": "Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte",
-   "variante": "Fiesta Plus 3 kg"
-  },
-  {
-   "sku": "AURA-0241-04",
-   "produit": "Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte",
-   "variante": "Sensi Plus 3 kg"
-  },
-  {
-   "sku": "AURA-0242-04",
-   "produit": "Josera Croquettes chiot & senior (Mini, Young Star)",
-   "variante": "Junior Grain Free 3 kg"
-  },
-  {
-   "sku": "AURA-0268-04",
-   "produit": "Flexi Black Design – Laisse rétractable pour chien",
-   "variante": "S Tape 5m Silver"
-  },
-  {
-   "sku": "AURA-0268-05",
-   "produit": "Flexi Black Design – Laisse rétractable pour chien",
-   "variante": "M Tape 5m silver"
-  },
-  {
-   "sku": "AURA-0270-05",
-   "produit": "Flexi New Classic – Laisse rétractable pour chien",
-   "variante": "L tape 5m rouge"
-  },
-  {
-   "sku": "AURA-0271-01",
-   "produit": "Flexi New Neon – Laisse rétractable réfléchissante",
-   "variante": "S orange"
-  },
-  {
-   "sku": "AURA-0283-02",
-   "produit": "Miglior Gatto Professional – Pâté en boîte pour chat 400 g",
-   "variante": "Bœuf Légumes"
-  },
-  {
-   "sku": "AURA-0323-01",
-   "produit": "Royal Canin Veterinary Gastrointestinal – Chat adulte",
-   "variante": "Moderate Calorie – sachets 12 x 85 g"
-  },
-  {
-   "sku": "AURA-0323-03",
-   "produit": "Royal Canin Veterinary Gastrointestinal – Chat adulte",
-   "variante": "Croquettes 2 kg"
-  },
-  {
-   "sku": "AURA-0329-03",
-   "produit": "Royal Canin Veterinary Urinary S/O – Chat",
-   "variante": "MC 12x 85 g"
-  },
-  {
-   "sku": "AURA-0339-01",
-   "produit": "Royal Canin Veterinary Renal – Chien",
-   "variante": "410 g"
-  },
-  {
-   "sku": "AURA-0365-01",
-   "produit": "Virbac Ostopet – Aliment complémentaire chien et chat 150 ml",
-   "variante": "150 ml"
-  },
-  {
-   "sku": "AURA-0367-01",
-   "produit": "Virbac Nutrich – Complément nutritionnel en comprimés",
-   "variante": "Pot de 30 comprimés"
-  },
-  {
-   "sku": "AURA-0367-02",
-   "produit": "Virbac Nutrich – Complément nutritionnel en comprimés",
-   "variante": "Pot de 60 comprimés"
-  },
-  {
-   "sku": "AURA-0134-07",
-   "produit": "Felican Bracco Travel – Cage de transport pour chien",
-   "variante": "8"
-  },
-  {
-   "sku": "AURA-0139-17",
-   "produit": "Felican Canne à pêche pour chat – Jouet plumeau interactif",
-   "variante": "Wild tails"
-  },
-  {
-   "sku": "AURA-0139-19",
-   "produit": "Felican Canne à pêche pour chat – Jouet plumeau interactif",
-   "variante": "Wild Cat poisson Wubba"
-  },
-  {
-   "sku": "AURA-0139-20",
-   "produit": "Felican Canne à pêche pour chat – Jouet plumeau interactif",
-   "variante": "Wild Cat selection"
-  },
-  {
-   "sku": "AURA-0139-22",
-   "produit": "Felican Canne à pêche pour chat – Jouet plumeau interactif",
-   "variante": "Wild Cat souris rainbow"
-  },
-  {
-   "sku": "AURA-0142-09",
-   "produit": "Felican City Bag – Sac de transport pour chien et chat",
-   "variante": "Violet 1 40x 25x 22cm"
-  },
-  {
-   "sku": "AURA-0159-03",
-   "produit": "Felican Gamelle anti-glouton Slow Feeder",
-   "variante": "Gamelle Inox antidérapante Slow Feeder 0,5 L"
-  },
-  {
-   "sku": "AURA-0162-05",
-   "produit": "Felican Gamelle inox Regular – 8 L",
-   "variante": "6 L"
-  },
-  {
-   "sku": "AURA-0168-05",
-   "produit": "Felican Support + 2 gamelles inox",
-   "variante": "Support Réglable + 2 Gamelle Inox 4 L"
-  },
-  {
-   "sku": "AURA-0176-02",
-   "produit": "Felican Harnais + laisse pour chat – Léopard",
-   "variante": "Noir"
-  },
-  {
-   "sku": "AURA-0178-08",
-   "produit": "Felican Go Fetch – Jouets corde & balle pour chien",
-   "variante": "Jouet Corde Go Fetch DuoPlay"
-  },
-  {
-   "sku": "AURA-0212-06",
-   "produit": "Felican Curvy & Pretty – Maison de toilette design pour chat",
-   "variante": "Luxo Vert"
-  },
-  {
-   "sku": "AURA-0228-08",
-   "produit": "Royal Canin Sterilised – Croquettes pour chat stérilisé",
-   "variante": "Royal canin Chat Sterilised Loaf Paté 12 x 85 g"
-  },
-  {
-   "sku": "AURA-0235-06",
-   "produit": "Josera Adult Poulet & Riz – Croquettes pour chien adulte",
-   "variante": "Josera Mini Adult Poulet & Riz 900 g"
-  },
-  {
-   "sku": "AURA-0243-12",
-   "produit": "JosiCat – Croquettes pour chat adulte",
-   "variante": "Chiken 15 kg+3 kg Gratuit"
-  },
-  {
-   "sku": "AURA-0250-17",
-   "produit": "Julius-K9 Harnais IDC pour chien",
-   "variante": "Size 0 Gris 58-76cm, 14-25 kg"
-  },
-  {
-   "sku": "AURA-0250-20",
-   "produit": "Julius-K9 Harnais IDC pour chien",
-   "variante": "Size 1 Fuchsia 63-85cm, 23-30 kg"
-  },
-  {
-   "sku": "AURA-0250-26",
-   "produit": "Julius-K9 Harnais IDC pour chien",
-   "variante": "Size 3 bleu 82-115cm, 40-70 kg"
-  },
-  {
-   "sku": "AURA-0258-05",
-   "produit": "Miglior Cane – Pâtée en boîte pour chien 405 g",
-   "variante": "Migliorcane 4 x 405 g + 1 Gratuite"
-  },
-  {
-   "sku": "AURA-0270-07",
-   "produit": "Flexi New Classic – Laisse rétractable pour chien",
-   "variante": "XS cord fuschia"
-  },
-  {
-   "sku": "AURA-0270-10",
-   "produit": "Flexi New Classic – Laisse rétractable pour chien",
-   "variante": "S cord 5m fuschia"
-  },
-  {
-   "sku": "AURA-0270-15",
-   "produit": "Flexi New Classic – Laisse rétractable pour chien",
-   "variante": "L tape 5m noir"
-  },
-  {
-   "sku": "AURA-0271-06",
-   "produit": "Flexi New Neon – Laisse rétractable réfléchissante",
-   "variante": "Flexi New Neon S Tape 5m bleu"
-  },
-  {
-   "sku": "AURA-0277-09",
-   "produit": "Miglior Gatto – Bouchées en boîte pour chat 405 g",
-   "variante": "Miglior gatto 4 x 405 g + 1 Gratuite"
-  },
-  {
-   "sku": "AURA-N0110-01",
-   "produit": "Beaphar FIPROtec – Pipettes anti-puces et tiques pour chien (4 pipettes)",
-   "variante": "10-20 kg"
-  },
-  {
-   "sku": "AURA-N0110-02",
-   "produit": "Beaphar FIPROtec – Pipettes anti-puces et tiques pour chien (4 pipettes)",
-   "variante": "20-40 kg"
-  },
-  {
-   "sku": "AURA-N0120-01",
-   "produit": "Best Friends – Pâtée en boîte pour chat 400 g",
-   "variante": "Bœuf"
-  },
-  {
-   "sku": "AURA-N0123-02",
-   "produit": "Biberon pour lapin et rongeurs",
-   "variante": "Classique pour Lapin 1100 ml"
-  },
-  {
-   "sku": "AURA-N0166-05",
-   "produit": "Felican Abreuvoir & mangeoire pour oiseaux et rongeurs",
-   "variante": "200 ml Bleu"
-  },
-  {
-   "sku": "AURA-N0169-05",
-   "produit": "Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up",
-   "variante": "Corner Green/white"
-  },
-  {
-   "sku": "AURA-N0173-01",
-   "produit": "Felican Chaussures de protection pour chien",
-   "variante": "Bleu Ciel N°4"
-  },
-  {
-   "sku": "AURA-N0173-02",
-   "produit": "Felican Chaussures de protection pour chien",
-   "variante": "Militaire N°3"
-  },
-  {
-   "sku": "AURA-N0175-07",
-   "produit": "Felican Collier chien Uni & Patterns",
-   "variante": "1,5cm"
-  },
-  {
-   "sku": "AURA-N0179-01",
-   "produit": "Felican Maisons de toilette – Oliver, Micia, Pratic",
-   "variante": "Filtre Romeo - Oliver"
-  },
-  {
-   "sku": "AURA-N0181-04",
-   "produit": "Felican Gamelle inox à accrocher pour cage",
-   "variante": "1,8 L"
-  },
-  {
-   "sku": "AURA-N0181-05",
-   "produit": "Felican Gamelle inox à accrocher pour cage",
-   "variante": "2,8 L"
-  },
-  {
-   "sku": "AURA-N0183-06",
-   "produit": "Felican Laisse chien Uni & Patterns",
-   "variante": "Patterns 1,5cm"
-  },
-  {
-   "sku": "AURA-N0185-01",
-   "produit": "Felican Luna – Panier avec coussin",
-   "variante": "Format unique"
-  },
-  {
-   "sku": "AURA-N0192-01",
-   "produit": "Fontaine à eau automatique Trevi 2 L",
-   "variante": "2 L"
-  },
-  {
-   "sku": "AURA-N0195-02",
-   "produit": "Griffoirs pour chat – Globes Elio & Jixy",
-   "variante": "En bois Globes Elio"
-  },
-  {
-   "sku": "AURA-N0199-03",
-   "produit": "Happy Cat Minkas – Croquettes pour chat",
-   "variante": "Junior Care 500 g"
-  },
-  {
-   "sku": "AURA-N0238-01",
-   "produit": "Unica Classe – Croquettes pour chien",
-   "variante": "Adult Mini Regular 2 kg"
-  },
-  {
-   "sku": "AURA-N0238-02",
-   "produit": "Unica Classe – Croquettes pour chien",
-   "variante": "Adult Mini Agneau 2 kg"
-  },
-  {
-   "sku": "AURA-N0238-04",
-   "produit": "Unica Classe – Croquettes pour chien",
-   "variante": "Puppy Mini Development 2 kg"
-  }
- ],
  "photo_basse_resolution": [
   {
    "sku": "AURA-0006-01",
@@ -2658,6 +2151,168 @@
    "ean": "8019828200064",
    "produit": "Friandises barres au lait pour chien",
    "variante": "(60 g)"
+  }
+ ],
+ "photo_manquante": [
+  {
+   "sku": "AURA-0155-02",
+   "produit": "Felican Gamelle inox antidérapante Design Patte",
+   "variante": "Regular Design 1,8 L"
+  },
+  {
+   "sku": "AURA-0158-01",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "0,45 L (réf. ID 21)"
+  },
+  {
+   "sku": "AURA-0158-03",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "0,9 L (réf. ID 414)"
+  },
+  {
+   "sku": "AURA-0158-05",
+   "produit": "Felican Gamelle double inox antidérapante détachable",
+   "variante": "1,8 L (réf. ID 415)"
+  },
+  {
+   "sku": "AURA-0159-02",
+   "produit": "Felican Gamelle anti-glouton Slow Feeder",
+   "variante": "Slow Feeder inox 1,2 L"
+  },
+  {
+   "sku": "AURA-0179-04",
+   "produit": "Felican Jouets en corde pour chien",
+   "variante": "OS en Corde 19cm"
+  },
+  {
+   "sku": "AURA-0203-01",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Beige 1CM"
+  },
+  {
+   "sku": "AURA-0203-07",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Beige 1,5cm"
+  },
+  {
+   "sku": "AURA-0203-13",
+   "produit": "Felican Premium Uni – Harnais pour chien",
+   "variante": "Beige 2CM"
+  },
+  {
+   "sku": "AURA-0365-01",
+   "produit": "Virbac Ostopet – Aliment complémentaire chien et chat 150 ml",
+   "variante": "150 ml"
+  },
+  {
+   "sku": "AURA-0367-01",
+   "produit": "Virbac Nutrich – Complément nutritionnel en comprimés",
+   "variante": "Pot de 30 comprimés"
+  },
+  {
+   "sku": "AURA-0367-02",
+   "produit": "Virbac Nutrich – Complément nutritionnel en comprimés",
+   "variante": "Pot de 60 comprimés"
+  },
+  {
+   "sku": "AURA-0159-03",
+   "produit": "Felican Gamelle anti-glouton Slow Feeder",
+   "variante": "Gamelle Inox antidérapante Slow Feeder 0,5 L"
+  },
+  {
+   "sku": "AURA-0176-02",
+   "produit": "Felican Harnais + laisse pour chat – Léopard",
+   "variante": "Noir"
+  },
+  {
+   "sku": "AURA-0228-08",
+   "produit": "Royal Canin Sterilised – Croquettes pour chat stérilisé",
+   "variante": "Royal canin Chat Sterilised Loaf Paté 12 x 85 g"
+  },
+  {
+   "sku": "AURA-0250-17",
+   "produit": "Julius-K9 Harnais IDC pour chien",
+   "variante": "Size 0 Gris 58-76cm, 14-25 kg"
+  },
+  {
+   "sku": "AURA-0250-20",
+   "produit": "Julius-K9 Harnais IDC pour chien",
+   "variante": "Size 1 Fuchsia 63-85cm, 23-30 kg"
+  },
+  {
+   "sku": "AURA-0250-26",
+   "produit": "Julius-K9 Harnais IDC pour chien",
+   "variante": "Size 3 bleu 82-115cm, 40-70 kg"
+  },
+  {
+   "sku": "AURA-0258-05",
+   "produit": "Miglior Cane – Pâtée en boîte pour chien 405 g",
+   "variante": "Migliorcane 4 x 405 g + 1 Gratuite"
+  },
+  {
+   "sku": "AURA-0277-09",
+   "produit": "Miglior Gatto – Bouchées en boîte pour chat 405 g",
+   "variante": "Miglior gatto 4 x 405 g + 1 Gratuite"
+  },
+  {
+   "sku": "AURA-N0110-01",
+   "produit": "Beaphar FIPROtec – Pipettes anti-puces et tiques pour chien (4 pipettes)",
+   "variante": "10-20 kg"
+  },
+  {
+   "sku": "AURA-N0110-02",
+   "produit": "Beaphar FIPROtec – Pipettes anti-puces et tiques pour chien (4 pipettes)",
+   "variante": "20-40 kg"
+  },
+  {
+   "sku": "AURA-N0123-02",
+   "produit": "Biberon pour lapin et rongeurs",
+   "variante": "Classique pour Lapin 1100 ml"
+  },
+  {
+   "sku": "AURA-N0169-05",
+   "produit": "Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up",
+   "variante": "Corner Green/white"
+  },
+  {
+   "sku": "AURA-N0173-01",
+   "produit": "Felican Chaussures de protection pour chien",
+   "variante": "Bleu Ciel N°4"
+  },
+  {
+   "sku": "AURA-N0173-02",
+   "produit": "Felican Chaussures de protection pour chien",
+   "variante": "Militaire N°3"
+  },
+  {
+   "sku": "AURA-N0175-07",
+   "produit": "Felican Collier chien Uni & Patterns",
+   "variante": "1,5cm"
+  },
+  {
+   "sku": "AURA-N0181-04",
+   "produit": "Felican Gamelle inox à accrocher pour cage",
+   "variante": "1,8 L"
+  },
+  {
+   "sku": "AURA-N0181-05",
+   "produit": "Felican Gamelle inox à accrocher pour cage",
+   "variante": "2,8 L"
+  },
+  {
+   "sku": "AURA-N0183-06",
+   "produit": "Felican Laisse chien Uni & Patterns",
+   "variante": "Patterns 1,5cm"
+  },
+  {
+   "sku": "AURA-N0192-01",
+   "produit": "Fontaine à eau automatique Trevi 2 L",
+   "variante": "2 L"
+  },
+  {
+   "sku": "AURA-N0195-02",
+   "produit": "Griffoirs pour chat – Globes Elio & Jixy",
+   "variante": "En bois Globes Elio"
   }
  ],
  "fiche_scindee_sec_humide": [

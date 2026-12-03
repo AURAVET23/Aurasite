@@ -33,6 +33,7 @@
   --color-sand: #f7eee4;
   --color-peach: #f9e4da;
   --color-mist: #e8edf5;
+  --color-frame: #f3f5f9; /* cadre des photos produit : les fonds blancs s'y fondent (mix-blend-multiply) */
   --color-sage-100: #e5efe8;
   --color-sage-500: #759a85;
   --color-leaf-600: #287a50;

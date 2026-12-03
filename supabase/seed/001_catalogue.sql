@@ -3614,6 +3614,7 @@ update public.product_images pi
   join (values
   ('AURA-0001', '8in1-delights-os-a-macher-boeuf-ou-poulet-poulet-l.jpg'),
   ('AURA-0002', '8in1-delights-bones-xs-boeuf.jpg'),
+  ('AURA-0003', '8in1-delights-sticks-boeuf.jpg'),
   ('AURA-0004', '8in1-delights-twist-sticks-boeuf.jpg'),
   ('AURA-0005', '8in1-fillets-pro-active.jpg'),
   ('AURA-0006', '8in1-flavourites-crunchy-rolls-85-g.jpg'),
@@ -3662,7 +3663,7 @@ update public.product_images pi
   ('AURA-0048', 'royal-canin-carlin-pug-adult.jpg'),
   ('AURA-0049', 'royal-canin-rottweiler-adult.jpg'),
   ('AURA-0050', 'royal-canin-west-highland-white-terrier-adult.jpg'),
-  ('AURA-0051', 'royal-canin-yorkshire-terrier-adult-12x-85-g.jpg'),
+  ('AURA-0051', 'royal-canin-yorkshire-terrier-adult-adult-1-5-kg.jpg'),
   ('AURA-0051H', 'royal-canin-yorkshire-terrier-adult-12x-85-g.jpg'),
   ('AURA-0052', 'royal-canin-yorkshire-terrier-puppy.jpg'),
   ('AURA-0053', 'ciuffi-biscuits-pour-chien-bisko.jpg'),
@@ -3834,10 +3835,11 @@ update public.product_images pi
   ('AURA-0217', 'felicat-2.jpg'),
   ('AURA-0218', 'felicat-super-white-5-l.jpg'),
   ('AURA-0219', 'royal-canin-appetite-control-sterilised.jpg'),
-  ('AURA-0220', 'royal-canin-mother-et-babycat-mousse-195-g.jpg'),
+  ('AURA-0220', 'royal-canin-mother-et-babycat-croquettes-2-kg.jpg'),
   ('AURA-0220H', 'royal-canin-mother-et-babycat-mousse-195-g.jpg'),
   ('AURA-0221', 'royal-canin-digestive-care.jpg'),
   ('AURA-0222', 'royal-canin-fit-32-2-kg.jpg'),
+  ('AURA-0223', 'royal-canin-savour-exigent-2-kg.jpg'),
   ('AURA-0224', 'royal-canin-indoor-27.jpg'),
   ('AURA-0225', 'royal-canin-kitten-sterilised.jpg'),
   ('AURA-0226', 'royal-canin-kitten-400-g.jpg'),
@@ -3943,8 +3945,8 @@ update public.product_images pi
   ('AURA-0321', 'vancat-compact-classic-5-kg.jpg'),
   ('AURA-0322', 'royal-canin-veterinary-gastrointestinal-kitten-croquettes-400-g.jpg'),
   ('AURA-0322H', 'royal-canin-veterinary-gastrointestinal-kitten-mousse-195-g.png'),
-  ('AURA-0323', 'royal-canin-veterinary-gastrointestinal-sachets-12-x-85-g.jpg'),
-  ('AURA-0323H', 'royal-canin-veterinary-gastrointestinal-sachets-12-x-85-g.jpg'),
+  ('AURA-0323', 'royal-canin-veterinary-gastrointestinal-croquettes-2-kg.jpg'),
+  ('AURA-0323H', 'royal-canin-veterinary-gastrointestinal-moderate-calorie-sachets-12-x-85-g.jpg'),
   ('AURA-0324', 'royal-canin-veterinary-hypoallergenic.jpg'),
   ('AURA-0325', 'royal-canin-veterinary-renal-early-1-5-kg.jpg'),
   ('AURA-0325H', 'royal-canin-veterinary-renal-boeuf-12x-85-g.jpg'),
@@ -4071,6 +4073,7 @@ update public.product_images pi
   ('AURA-N0182', 'felican-gant-de-toilettage.jpg'),
   ('AURA-N0183', 'felican-laisse-chien-uni-et-patterns-1cm.jpg'),
   ('AURA-N0184', 'felican-manteau-pour-chien-violet-4xl.jpg'),
+  ('AURA-N0185', 'felican-luna-format-unique.jpg'),
   ('AURA-N0186', 'felican-shampooing-chat-et-chaton.jpg'),
   ('AURA-N0187', 'felican-set-de-roues-pour-cage-bracco-7.jpg'),
   ('AURA-N0188', 'royal-canin-aroma-exigent.jpg'),
@@ -4136,14 +4139,19 @@ insert into public.product_images as t (product_id, variant_id, file_name, alt, 
 select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
 from (values
   ('AURA-0001', '8in1-delights-os-a-macher-boeuf-ou-poulet-poulet-l.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien – Poulet L', 0, true),
-  ('AURA-0001', '8in1-delights-os-a-macher-boeuf-ou-poulet.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien', 1, false),
+  ('AURA-0001', '8in1-delights-os-a-macher-boeuf-ou-poulet-boeuf-s.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien – Bœuf S', 1, false),
+  ('AURA-0001', '8in1-delights-os-a-macher-boeuf-ou-poulet-boeuf-l.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien – Bœuf L', 2, false),
+  ('AURA-0001', '8in1-delights-os-a-macher-boeuf-ou-poulet.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien', 3, false),
   ('AURA-0002', '8in1-delights-bones-xs-boeuf.jpg', '8in1 Delights Bones XS – Mini os à mâcher pour petit chien (7 pièces) – Bœuf', 0, true),
   ('AURA-0002', '8in1-delights-bones-xs-poulet.jpg', '8in1 Delights Bones XS – Mini os à mâcher pour petit chien (7 pièces) – Poulet', 1, false),
   ('AURA-0002', '8in1-delights-bones-xs-xs-14ct.jpg', '8in1 Delights Bones XS – Mini os à mâcher pour petit chien (7 pièces) – XS 14ct', 2, false),
   ('AURA-0002', '8in1-delights-bones-xs-s-6ct.jpg', '8in1 Delights Bones XS – Mini os à mâcher pour petit chien (7 pièces) – S 6ct', 3, false),
+  ('AURA-0003', '8in1-delights-sticks-boeuf.jpg', '8in1 Delights Sticks – Bâtonnets à mâcher pour chien (3 pièces) – Poulet', 0, true),
+  ('AURA-0003', '8in1-delights-sticks-poulet.jpg', '8in1 Delights Sticks – Bâtonnets à mâcher pour chien (3 pièces) – Poulet', 1, false),
   ('AURA-0004', '8in1-delights-twist-sticks-boeuf.jpg', '8in1 Delights Twist Sticks Bœuf – Bâtonnets torsadés à mâcher pour chien', 0, true),
   ('AURA-0005', '8in1-fillets-pro-active.jpg', '8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g – Active', 0, true),
-  ('AURA-0005', '8in1-fillets-pro-skin-et-coat.jpg', '8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g – Skin&Coat', 1, false),
+  ('AURA-0005', '8in1-fillets-pro-dental.jpg', '8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g – Dental', 1, false),
+  ('AURA-0005', '8in1-fillets-pro-skin-et-coat.jpg', '8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g – Skin&Coat', 2, false),
   ('AURA-0006', '8in1-flavourites-crunchy-rolls-85-g.jpg', '8in1 Flavourites – Friandises croquantes pour chien – Crunchy Rolls 85 g', 0, true),
   ('AURA-0006', '8in1-flavourites-meaty-biscuits-100-g.jpg', '8in1 Flavourites – Friandises croquantes pour chien – Meaty Biscuits 100 g', 1, false),
   ('AURA-0006', '8in1-flavourites-skewer-bites-100-g.png', '8in1 Flavourites – Friandises croquantes pour chien – Skewer Bites 100 g', 2, false),
@@ -4246,7 +4254,7 @@ from (values
   ('AURA-0049', 'royal-canin-rottweiler-adult.jpg', 'Royal Canin Rottweiler – Croquettes chiot & adulte 12 kg – Adult', 0, true),
   ('AURA-0049', 'royal-canin-rottweiler-puppy.jpg', 'Royal Canin Rottweiler – Croquettes chiot & adulte 12 kg – Puppy', 1, false),
   ('AURA-0050', 'royal-canin-west-highland-white-terrier-adult.jpg', 'Royal Canin West Highland White Terrier Adult – Croquettes 3 kg', 0, true),
-  ('AURA-0051', 'royal-canin-yorkshire-terrier-adult-12x-85-g.jpg', 'Royal Canin Yorkshire Terrier Adult – Croquettes', 0, true),
+  ('AURA-0051', 'royal-canin-yorkshire-terrier-adult-adult-1-5-kg.jpg', 'Royal Canin Yorkshire Terrier Adult – Croquettes', 0, true),
   ('AURA-0051H', 'royal-canin-yorkshire-terrier-adult-12x-85-g.jpg', 'Royal Canin Yorkshire Terrier Adult – Pâtée', 0, true),
   ('AURA-0052', 'royal-canin-yorkshire-terrier-puppy.jpg', 'Royal Canin Yorkshire Terrier Puppy – Croquettes pour chiot 1,5 kg', 0, true),
   ('AURA-0053', 'ciuffi-biscuits-pour-chien-bisko.jpg', 'Ciuffi Biscuits pour chien – 500 g – Bisko', 0, true),
@@ -4354,9 +4362,12 @@ from (values
   ('AURA-0074', 'charlotte-celya-vert-2.jpg', 'Charlotte Celya – Matelas déhoussable pour chien 80 cm – Vert', 1, false),
   ('AURA-0074', 'charlotte-celya-moutarde.jpg', 'Charlotte Celya – Matelas déhoussable pour chien 80 cm – Moutarde', 2, false),
   ('AURA-0075', 'chat-et-chat-expert-adult-indoor-poulet-2-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Adult Indoor Poulet 2 kg', 0, true),
-  ('AURA-0075', 'chat-et-chat-expert-sterilised-saumon-2-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Saumon 2 kg', 1, false),
-  ('AURA-0075', 'chat-et-chat-expert-sterilised-saumon-14-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Saumon 14 kg', 2, false),
+  ('AURA-0075', 'chat-et-chat-expert-sterilised-poulet-2-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Poulet 2 kg', 1, false),
+  ('AURA-0075', 'chat-et-chat-expert-sterilised-saumon-2-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Saumon 2 kg', 2, false),
+  ('AURA-0075', 'chat-et-chat-expert-sterilised-poulet-14-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Poulet 14 kg', 3, false),
+  ('AURA-0075', 'chat-et-chat-expert-sterilised-saumon-14-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Saumon 14 kg', 4, false),
   ('AURA-0076', 'chat-et-chat-expert-kitten-2-kg.jpg', 'Chat & Chat Expert Kitten – Croquettes pour chaton – 2 kg', 0, true),
+  ('AURA-0076', 'chat-et-chat-expert-kitten-14-kg.jpg', 'Chat & Chat Expert Kitten – Croquettes pour chaton – 14 kg', 1, false),
   ('AURA-0077', 'inaba-churu-bisque-broth-et-stew-bisque-thon-et-saumon.jpg', 'INABA Churu Bisque, Broth & Stew – Soupe gourmande pour chat 40 g – Bisque Thon & Saumon', 0, true),
   ('AURA-0077', 'inaba-churu-bisque-broth-et-stew-broth-poulet-et-thon.jpg', 'INABA Churu Bisque, Broth & Stew – Soupe gourmande pour chat 40 g – Broth Poulet & Thon', 1, false),
   ('AURA-0077', 'inaba-churu-bisque-broth-et-stew-stew-poulet.jpg', 'INABA Churu Bisque, Broth & Stew – Soupe gourmande pour chat 40 g – Stew Poulet', 2, false),
@@ -4390,10 +4401,11 @@ from (values
   ('AURA-0087', 'ciuffi-croquettes-pour-chat-adulte-sterilise-a-l-agneau-15-kg.jpg', 'Ciuffi Croquettes pour chat adulte – Sterilisé à l''agneau 15 kg', 5, false),
   ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-mini-1-5-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Mini 1,5 kg', 0, true),
   ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-con-poulet-4-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Con Poulet 4 kg', 1, false),
-  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-con-poulet-10-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Con Poulet 10 kg', 2, false),
-  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-rubusto-20-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Rubusto 20 kg', 3, false),
-  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-4-kg.jpg', 'Ciuffi Croquettes pour chien adulte – 4 kg', 4, false),
-  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-10-kg.jpg', 'Ciuffi Croquettes pour chien adulte – 10 kg', 5, false),
+  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-raffinato-maintenance-4-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Raffinato Maintenance 4 kg', 2, false),
+  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-con-poulet-10-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Con Poulet 10 kg', 3, false),
+  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-rubusto-20-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Rubusto 20 kg', 4, false),
+  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-4-kg.jpg', 'Ciuffi Croquettes pour chien adulte – 4 kg', 5, false),
+  ('AURA-0088', 'ciuffi-croquettes-pour-chien-adulte-10-kg.jpg', 'Ciuffi Croquettes pour chien adulte – 10 kg', 6, false),
   ('AURA-0089', 'ciuffi-friandises-au-poulet-pour-chien-dental-sticks-180-g.jpg', 'Ciuffi Friandises au poulet pour chien – Dental sticks & strips – Dental Sticks 180 g', 0, true),
   ('AURA-0089', 'ciuffi-friandises-au-poulet-pour-chien-strip-200-g.jpg', 'Ciuffi Friandises au poulet pour chien – Dental sticks & strips – Strip 200 g', 1, false),
   ('AURA-0090', 'clou-de-fixation-pour-chien.jpg', 'Clou de fixation pour chien – 41 cm x 8 mm', 0, true),
@@ -4425,16 +4437,7 @@ from (values
   ('AURA-0092', 'hs-sprenger-collier-semi-etrangleur-pour-chien-browned-swivel-4-0mm-63cm.jpg', 'HS Sprenger Collier semi-étrangleur pour chien – Browned Swivel 4,0mm/63cm', 14, false),
   ('AURA-0092', 'hs-sprenger-collier-semi-etrangleur-pour-chien-swivel-4-0mm-63cm.jpg', 'HS Sprenger Collier semi-étrangleur pour chien – Swivel 4,0mm/63cm', 15, false),
   ('AURA-0092', 'hs-sprenger-collier-semi-etrangleur-pour-chien-ultra-plus-inox-cliclock-4mm-60cm-60-kg.jpg', 'HS Sprenger Collier semi-étrangleur pour chien – Ultra Plus Inox Cliclock 4mm/60cm/60 kg', 16, false),
-  ('AURA-0093', 'inaba-cup-dashi-fromage.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Fromage', 0, true),
-  ('AURA-0093', 'inaba-cup-dashi-saumon.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Saumon', 1, false),
-  ('AURA-0093', 'inaba-cup-dashi-thon-saumon.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Thon Saumon', 2, false),
-  ('AURA-0094', 'cat-mate-distributeur-automatique-de-croquettes-c200-2-repas.jpg', 'Cat Mate Distributeur automatique de croquettes – 2 ou 5 repas – C200 – 2 repas', 0, true),
-  ('AURA-0094', 'cat-mate-distributeur-automatique-de-croquettes-c500-5-repas.jpg', 'Cat Mate Distributeur automatique de croquettes – 2 ou 5 repas – C500 – 5 repas', 1, false),
-  ('AURA-0095', 'dog-et-dog-vitale.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Vitale', 0, true),
-  ('AURA-0095', 'dog-et-dog-gustavo.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Gustavo', 1, false),
-  ('AURA-0095', 'dog-et-dog.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg', 2, false),
-  ('AURA-0096', 'royal-canin-persan-adult-2-kg.jpg', 'Royal Canin Persan Adult – Croquettes pour chat persan', 0, true),
-  ('AURA-0096', 'royal-canin-persan-adult-10-kg.jpg', 'Royal Canin Persan Adult – Croquettes & pâtée pour chat persan – 10 kg', 1, false)
+  ('AURA-0093', 'inaba-cup-dashi-fromage.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Fromage', 0, true)
 ) as v(product_ref, file_name, alt, position, is_main)
 left join public.products p on p.ref = v.product_ref
 on conflict (product_id, file_name) where variant_id is null do update set
@@ -4446,6 +4449,16 @@ on conflict (product_id, file_name) where variant_id is null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
 from (values
+  ('AURA-0093', 'inaba-cup-dashi-saumon.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Saumon', 1, false),
+  ('AURA-0093', 'inaba-cup-dashi-thon-saumon.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Thon Saumon', 2, false),
+  ('AURA-0094', 'cat-mate-distributeur-automatique-de-croquettes-c200-2-repas.jpg', 'Cat Mate Distributeur automatique de croquettes – 2 ou 5 repas – C200 – 2 repas', 0, true),
+  ('AURA-0094', 'cat-mate-distributeur-automatique-de-croquettes-c500-5-repas.jpg', 'Cat Mate Distributeur automatique de croquettes – 2 ou 5 repas – C500 – 5 repas', 1, false),
+  ('AURA-0095', 'dog-et-dog-vitale.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Vitale', 0, true),
+  ('AURA-0095', 'dog-et-dog-costante.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Costante', 1, false),
+  ('AURA-0095', 'dog-et-dog-gustavo.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Gustavo', 2, false),
+  ('AURA-0095', 'dog-et-dog.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg', 3, false),
+  ('AURA-0096', 'royal-canin-persan-adult-2-kg.jpg', 'Royal Canin Persan Adult – Croquettes pour chat persan', 0, true),
+  ('AURA-0096', 'royal-canin-persan-adult-10-kg.jpg', 'Royal Canin Persan Adult – Croquettes & pâtée pour chat persan – 10 kg', 1, false),
   ('AURA-0096H', 'royal-canin-persan-adult-12x-85-g.jpg', 'Royal Canin Persan Adult – Pâtée pour chat persan', 0, true),
   ('AURA-0097', 'royal-canin-persan-kitten.jpg', 'Royal Canin Persan Kitten – Croquettes pour chaton persan 2 kg', 0, true),
   ('AURA-0098', 'royal-canin-hair-et-skin-care.jpg', 'Royal Canin Hair & Skin Care – Croquettes pour chat adulte 2 kg', 0, true),
@@ -4543,6 +4556,7 @@ from (values
   ('AURA-0131', 'felican-brosse-carde-auto-nettoyante-pour-chien-et-chat-m.jpg', 'Felican Brosse carde auto-nettoyante pour chien et chat – M', 0, true),
   ('AURA-0131', 'felican-brosse-carde-auto-nettoyante-pour-chien-et-chat-l.jpg', 'Felican Brosse carde auto-nettoyante pour chien et chat – L', 1, false),
   ('AURA-0132', 'felican-brosse-double-face-pour-chien-et-chat-ovale-double.png', 'Felican Brosse double face pour chien et chat – Ovale double', 0, true),
+  ('AURA-0132', 'felican-brosse-double-face-pour-chien-et-chat-double-m.png', 'Felican Brosse double face pour chien et chat – Double M', 1, false),
   ('AURA-0133', 'felican-bracco-eco-90.jpg', 'Felican Bracco Eco 90 – Cage de transport pour grand chien', 0, true),
   ('AURA-0133', 'felican-bracco-eco-90-80.jpg', 'Felican Bracco Eco 90 – Cage de transport pour grand chien – 80', 1, false),
   ('AURA-0133', 'felican-bracco-eco-90-100.jpg', 'Felican Bracco Eco 90 – Cage de transport pour grand chien – 100', 2, false),
@@ -4552,6 +4566,7 @@ from (values
   ('AURA-0134', 'felican-bracco-travel-5.jpg', 'Felican Bracco Travel – Cage de transport pour chien – 5', 3, false),
   ('AURA-0134', 'felican-bracco-travel-6.jpg', 'Felican Bracco Travel – Cage de transport pour chien – 6', 4, false),
   ('AURA-0134', 'felican-bracco-travel-7-plastique.jpg', 'Felican Bracco Travel – Cage de transport pour chien – 7 plastique', 5, false),
+  ('AURA-0134', 'felican-bracco-travel-8.jpg', 'Felican Bracco Travel – Cage de transport pour chien – 8', 6, false),
   ('AURA-0135', 'felican-camper-7.jpg', 'Felican Camper 7 – Cage de transport pour très grand chien', 0, true),
   ('AURA-0135', 'felican-camper-7-5.jpg', 'Felican Camper 7 – Cage de transport pour très grand chien – 5', 1, false),
   ('AURA-0135', 'felican-camper-7-8.jpg', 'Felican Camper 7 – Cage de transport pour très grand chien – 8', 2, false),
@@ -4572,29 +4587,35 @@ from (values
   ('AURA-0137', 'felican-gipsy-1-gipsy-metal-bleu.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 Gipsy Métal Bleu', 7, false),
   ('AURA-0137', 'felican-gipsy-1-gipsy-metal-vert-pastel.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 Gipsy Métal Vert Pastel', 8, false),
   ('AURA-0137', 'felican-gipsy-2-eco-gipsy-metal-vert.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 2 ECO Gipsy Métal Vert', 9, false),
-  ('AURA-0137', 'felican-gipsy-1-plastique-vert-pastel.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Vert Pastel', 10, false),
-  ('AURA-0137', 'felican-gipsy-1-plastique-violet.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Violet', 11, false),
-  ('AURA-0137', 'felican-gipsy-1-plastique-jaune.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Jaune', 12, false),
-  ('AURA-0137', 'felican-gipsy-1-plastique-bleu.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Bleu', 13, false),
-  ('AURA-0137', 'felican-gipsy-2-eco-l-plastic-gris.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 2 ECO L plastic Gris', 14, false),
+  ('AURA-0137', 'felican-gipsy-ecoline-2-large-metal-bleu.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – ECOLine 2 large Metal Bleu', 10, false),
+  ('AURA-0137', 'felican-gipsy-1-plastique-vert-pastel.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Vert Pastel', 11, false),
+  ('AURA-0137', 'felican-gipsy-1-plastique-violet.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Violet', 12, false),
+  ('AURA-0137', 'felican-gipsy-1-plastique-jaune.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Jaune', 13, false),
+  ('AURA-0137', 'felican-gipsy-1-plastique-bleu.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Bleu', 14, false),
+  ('AURA-0137', 'felican-gipsy-2-eco-l-plastic-gris.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 2 ECO L plastic Gris', 15, false),
   ('AURA-0138', 'felican-nomade-3-lux.jpg', 'Felican Nomade 3 Lux – Cage de transport porte métal', 0, true),
   ('AURA-0139', 'felican-canne-a-peche-pour-chat-anka.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Anka', 0, true),
   ('AURA-0139', 'felican-canne-a-peche-pour-chat-mystic-feathers-magnolia.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mystic Feathers Magnolia', 1, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-mr-mouse.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mr mouse', 2, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-mystic-feathers-dahlia.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mystic Feathers Dahlia', 3, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-mystic-feathers-livia.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mystic Feathers Livia', 4, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-stellar.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Stellar', 5, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-willow-ref-fj1027.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Willow (réf. FJ1027)', 6, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-windy.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Windy', 7, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-canne-avec-plume.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Canne avec plume', 8, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-canne-avec-souris.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Canne avec souris', 9, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-green.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat Green', 10, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-mouse.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mouse', 11, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-bengy.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Bengy', 12, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-curlz.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Curlz', 13, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-teaser.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Teaser', 14, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-marron.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat marron', 15, false),
-  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-souris-red.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat souris Red', 16, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-willow-ref-fj1025.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Willow (réf. FJ1025)', 2, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-mr-mouse.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mr mouse', 3, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-mystic-feathers-dahlia.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mystic Feathers Dahlia', 4, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-mystic-feathers-livia.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mystic Feathers Livia', 5, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-stellar.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Stellar', 6, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-willow-ref-fj1027.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Willow (réf. FJ1027)', 7, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-windy.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Windy', 8, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-canne-avec-plume.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Canne avec plume', 9, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-canne-avec-souris.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Canne avec souris', 10, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-green.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat Green', 11, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-mouse.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mouse', 12, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-bengy.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Bengy', 13, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-curlz.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Curlz', 14, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-teaser.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Teaser', 15, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-tails.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild tails', 16, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-marron.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat marron', 17, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-poisson-wubba.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat poisson Wubba', 18, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-selection.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat selection', 19, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-souris-red.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat souris Red', 20, false),
+  ('AURA-0139', 'felican-canne-a-peche-pour-chat-wild-cat-souris-rainbow.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat souris rainbow', 21, false),
   ('AURA-0140', 'felican-catmio-2-balles-en-osier-avec-plumes.jpg', 'Felican CatMio – Lot de balles & souris pour chat – 2 Balles en osier avec plumes', 0, true),
   ('AURA-0140', 'felican-catmio-4-souris-pinky.jpg', 'Felican CatMio – Lot de balles & souris pour chat – 4 souris Pinky', 1, false),
   ('AURA-0140', 'felican-catmio-4-balles-rugby.png', 'Felican CatMio – Lot de balles & souris pour chat – 4 Balles Rugby', 2, false),
@@ -4619,11 +4640,16 @@ from (values
   ('AURA-0141', 'felican-coupe-griffes-pour-chien-et-chat-coupe-ongles-chien-medium.png', 'Felican Coupe-griffes pour chien et chat – Coupe-ongles chien Medium', 1, false),
   ('AURA-0141', 'felican-coupe-griffes-pour-chien-et-chat-large.png', 'Felican Coupe-griffes pour chien et chat – Large', 2, false),
   ('AURA-0142', 'felican-city-bag-bleu-t-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Bleu T 1 40x 25x 22cm', 0, true),
-  ('AURA-0142', 'felican-city-bag-noir-t-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Noir T 2 48x 32x 26cm', 1, false),
-  ('AURA-0142', 'felican-city-bag-rouge-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Rouge 1 40x 25x 22cm', 2, false),
-  ('AURA-0142', 'felican-city-bag-noir-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Noir 1 40x 25x 22cm', 3, false),
-  ('AURA-0142', 'felican-city-bag-bleu-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Bleu 2 48x 32x 26cm', 4, false),
-  ('AURA-0142', 'felican-city-bag-rouge-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Rouge 2 48x 32x 26cm', 5, false),
+  ('AURA-0142', 'felican-city-bag-marron-t-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Marron T 1 40x 25x 22cm', 1, false),
+  ('AURA-0142', 'felican-city-bag-marront-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – MarronT 2 48x 32x 26cm', 2, false),
+  ('AURA-0142', 'felican-city-bag-rouge-marront-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Rouge MarronT 2 48x 32x 26cm', 3, false),
+  ('AURA-0142', 'felican-city-bag-noir-t-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Noir T 2 48x 32x 26cm', 4, false),
+  ('AURA-0142', 'felican-city-bag-violet-t-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Violet T 2 48x 32x 26cm', 5, false),
+  ('AURA-0142', 'felican-city-bag-rouge-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Rouge 1 40x 25x 22cm', 6, false),
+  ('AURA-0142', 'felican-city-bag-noir-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Noir 1 40x 25x 22cm', 7, false),
+  ('AURA-0142', 'felican-city-bag-violet-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Violet 1 40x 25x 22cm', 8, false),
+  ('AURA-0142', 'felican-city-bag-bleu-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Bleu 2 48x 32x 26cm', 9, false),
+  ('AURA-0142', 'felican-city-bag-rouge-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Rouge 2 48x 32x 26cm', 10, false),
   ('AURA-0143', 'felican-collier-pour-chien.jpg', 'Felican Collier pour chien – 2,5 cm', 0, true),
   ('AURA-0143', 'felican-collier-pour-chien-standard-ref-f214011.jpg', 'Felican Collier pour chien – 2,5 cm – Modèle réf. F214011', 1, false),
   ('AURA-0143', 'felican-collier-pour-chien-standard-ref-f214012.jpg', 'Felican Collier pour chien – 2,5 cm – Modèle réf. F214012', 2, false),
@@ -4678,17 +4704,20 @@ from (values
   ('AURA-0152', 'felican-dora-dora-6-double-2-x-0-3-l.jpg', 'Felican Dora – Gamelle plastique simple ou double – Dora 6 double – 2 x 0,3 L', 2, false),
   ('AURA-0152', 'felican-dora-dora-4-1-l.jpg', 'Felican Dora – Gamelle plastique simple ou double – Dora 4 – 1 L', 3, false),
   ('AURA-0153', 'felican-gamelle-inox-antiderapante-classique-1-8-l.jpg', 'Felican Gamelle inox antidérapante classique – 1,8 L', 0, true),
-  ('AURA-0153', 'felican-gamelle-inox-antiderapante-classique-2-8-l.jpg', 'Felican Gamelle inox antidérapante classique – 2,8 L', 1, false),
-  ('AURA-0153', 'felican-gamelle-inox-antiderapante-classique-4-5-l.jpg', 'Felican Gamelle inox antidérapante classique – 4,5 L', 2, false),
+  ('AURA-0153', 'felican-gamelle-inox-antiderapante-classique-regular-base-antiderapante.jpg', 'Felican Gamelle inox antidérapante classique – Regular base antidérapante', 1, false),
+  ('AURA-0153', 'felican-gamelle-inox-antiderapante-classique-0-9-l.jpg', 'Felican Gamelle inox antidérapante classique – 0,9 L', 2, false),
+  ('AURA-0153', 'felican-gamelle-inox-antiderapante-classique-2-8-l.jpg', 'Felican Gamelle inox antidérapante classique – 2,8 L', 3, false),
+  ('AURA-0153', 'felican-gamelle-inox-antiderapante-classique-4-5-l.jpg', 'Felican Gamelle inox antidérapante classique – 4,5 L', 4, false),
   ('AURA-0154', 'felican-gamelle-inox-antiderapante-a-nervures-0-9-l.jpg', 'Felican Gamelle inox antidérapante à nervures – 0,9 L', 0, true),
   ('AURA-0154', 'felican-gamelle-inox-antiderapante-a-nervures-1-8-l.jpg', 'Felican Gamelle inox antidérapante à nervures – 1,8 L', 1, false),
   ('AURA-0154', 'felican-gamelle-inox-antiderapante-a-nervures-2-8-l.jpg', 'Felican Gamelle inox antidérapante à nervures – 2,8 L', 2, false),
   ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-0-45-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 0,45 L', 0, true),
-  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-0-9-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 0,9 L', 1, false),
-  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-couleur-0-9-l-ref-an604-0-9.jpg', 'Felican Gamelle inox antidérapante Design Patte – Couleur 0,9 L (réf. AN604_0.9)', 2, false),
-  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-1-8-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 1,8 L', 3, false),
-  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-couleur-0-9-l-ref-an605-1-8.jpg', 'Felican Gamelle inox antidérapante Design Patte – Couleur 0,9 L (réf. AN605_1.8)', 4, false),
-  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-2-8-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 2,8 L', 5, false),
+  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-0-25-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 0,25 L', 1, false),
+  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-0-9-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 0,9 L', 2, false),
+  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-couleur-0-9-l-ref-an604-0-9.jpg', 'Felican Gamelle inox antidérapante Design Patte – Couleur 0,9 L (réf. AN604_0.9)', 3, false),
+  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-1-8-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 1,8 L', 4, false),
+  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-couleur-0-9-l-ref-an605-1-8.jpg', 'Felican Gamelle inox antidérapante Design Patte – Couleur 0,9 L (réf. AN605_1.8)', 5, false),
+  ('AURA-0155', 'felican-gamelle-inox-antiderapante-design-patte-2-8-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 2,8 L', 6, false),
   ('AURA-0156', 'felican-gamelle-inox-antiderapante-etoile-ou-fleur-fleur-0-9-l.jpg', 'Felican Gamelle inox antidérapante Étoile ou Fleur – Fleur 0,9 L', 0, true),
   ('AURA-0156', 'felican-gamelle-inox-antiderapante-etoile-ou-fleur-0-9-l.jpg', 'Felican Gamelle inox antidérapante Étoile ou Fleur – 0,9 L', 1, false),
   ('AURA-0156', 'felican-gamelle-inox-antiderapante-etoile-ou-fleur-1-8-l.jpg', 'Felican Gamelle inox antidérapante Étoile ou Fleur – 1,8 L', 2, false),
@@ -4717,8 +4746,20 @@ from (values
   ('AURA-0162', 'felican-gamelle-inox-regular-1-8-l.jpg', 'Felican Gamelle inox Regular – 8 L – 1,8 L', 1, false),
   ('AURA-0162', 'felican-gamelle-inox-regular-2-8-l.jpg', 'Felican Gamelle inox Regular – 8 L – 2,8 L', 2, false),
   ('AURA-0162', 'felican-gamelle-inox-regular-4-l.jpg', 'Felican Gamelle inox Regular – 8 L – 4 L', 3, false),
+  ('AURA-0162', 'felican-gamelle-inox-regular-6-l.jpg', 'Felican Gamelle inox Regular – 8 L – 6 L', 4, false),
   ('AURA-0163', 'felican-nuvola-nuvola-3-0-5-l.jpg', 'Felican Nuvola – Gamelle simple ou double – Nuvola 3 – 0,5 L', 0, true),
-  ('AURA-0163', 'felican-nuvola-nuvola-6-double-2-x-0-2-l.jpg', 'Felican Nuvola – Gamelle simple ou double – Nuvola 6 double – 2 x 0,2 L', 1, false),
+  ('AURA-0163', 'felican-nuvola-nuvola-6-double-2-x-0-2-l.jpg', 'Felican Nuvola – Gamelle simple ou double – Nuvola 6 double – 2 x 0,2 L', 1, false)
+) as v(product_ref, file_name, alt, position, is_main)
+left join public.products p on p.ref = v.product_ref
+on conflict (product_id, file_name) where variant_id is null do update set
+    alt = excluded.alt,
+    position = excluded.position,
+    is_main = excluded.is_main
+  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
+from (values
   ('AURA-0163', 'felican-nuvola-nuvola-7-double-2-x-0-6-l.jpg', 'Felican Nuvola – Gamelle simple ou double – Nuvola 7 double – 2 x 0,6 L', 2, false),
   ('AURA-0163', 'felican-nuvola-1-0-2-l.jpg', 'Felican Nuvola – Gamelle simple ou double – 1 0,2 L', 3, false),
   ('AURA-0163', 'felican-nuvola-4-1-l.jpg', 'Felican Nuvola – Gamelle simple ou double – 4 1 L', 4, false),
@@ -4742,21 +4783,11 @@ from (values
   ('AURA-0168', 'felican-support-2-gamelles-inox-1-8-l.jpg', 'Felican Support + 2 gamelles inox – 1,8 L', 1, false),
   ('AURA-0168', 'felican-support-2-gamelles-inox-2-8-l.jpg', 'Felican Support + 2 gamelles inox – 2,8 L', 2, false),
   ('AURA-0168', 'felican-support-2-gamelles-inox-reglable-2-8-l.jpg', 'Felican Support + 2 gamelles inox – Réglable 2,8 L', 3, false),
+  ('AURA-0168', 'felican-support-2-gamelles-inox-support-reglable-2-gamelle-inox-4-l.jpg', 'Felican Support + 2 gamelles inox', 4, false),
   ('AURA-0169', 'felican-lifter-moka.png', 'Felican Lifter – Support double gamelle 2 x 2 L – Moka', 0, true),
   ('AURA-0169', 'felican-lifter-violet.png', 'Felican Lifter – Support double gamelle 2 x 2 L – Violet', 1, false),
   ('AURA-0170', 'felican-nembo.jpg', 'Felican Nembo – Plateau + 2 gamelles', 0, true),
-  ('AURA-0171', 'felican-griffoir-et-arche-de-massage-pour-chat.jpg', 'Felican Griffoir et arche de massage pour chat', 0, true)
-) as v(product_ref, file_name, alt, position, is_main)
-left join public.products p on p.ref = v.product_ref
-on conflict (product_id, file_name) where variant_id is null do update set
-    alt = excluded.alt,
-    position = excluded.position,
-    is_main = excluded.is_main
-  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
-from (values
+  ('AURA-0171', 'felican-griffoir-et-arche-de-massage-pour-chat.jpg', 'Felican Griffoir et arche de massage pour chat', 0, true),
   ('AURA-0172', 'felican-laydie.jpg', 'Felican Laydie – Griffoir et tapis pour chat', 0, true),
   ('AURA-0173', 'felican-griffoir-pour-chat-magnolia.jpg', 'Felican Griffoir pour chat – Juana, Livia ou Magnolia – Magnolia', 0, true),
   ('AURA-0173', 'felican-griffoir-pour-chat-livia.jpg', 'Felican Griffoir pour chat – Juana, Livia ou Magnolia – Livia', 1, false),
@@ -4776,10 +4807,13 @@ from (values
   ('AURA-0177', 'felican-huile-de-saumon-pour-chien-et-chat-100-ml.jpg', 'Felican Huile de saumon pour chien et chat – 100 ml', 2, false),
   ('AURA-0177', 'felican-huile-de-saumon-pour-chien-et-chat-250-ml.jpg', 'Felican Huile de saumon pour chien et chat – 250 ml', 3, false),
   ('AURA-0178', 'felican-go-fetch-corde-balle-avec-poignee.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Corde + balle avec poignée', 0, true),
-  ('AURA-0178', 'felican-go-fetch-tugger.png', 'Felican Go Fetch – Jouets corde & balle pour chien – Tugger', 1, false),
-  ('AURA-0178', 'felican-go-fetch-double-balle-m.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Double balle M', 2, false),
-  ('AURA-0178', 'felican-go-fetch-double-balle-l.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Double balle L', 3, false),
-  ('AURA-0178', 'felican-go-fetch-duoball.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Duoball', 4, false),
+  ('AURA-0178', 'felican-go-fetch-corde-balle.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Corde + balle', 1, false),
+  ('AURA-0178', 'felican-go-fetch-tugger.png', 'Felican Go Fetch – Jouets corde & balle pour chien – Tugger', 2, false),
+  ('AURA-0178', 'felican-go-fetch-balle-avec-corde.png', 'Felican Go Fetch – Jouets corde & balle pour chien – Balle avec corde', 3, false),
+  ('AURA-0178', 'felican-go-fetch-double-balle-m.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Double balle M', 4, false),
+  ('AURA-0178', 'felican-go-fetch-double-balle-l.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Double balle L', 5, false),
+  ('AURA-0178', 'felican-go-fetch-duoball.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Duoball', 6, false),
+  ('AURA-0178', 'felican-go-fetch-jouet-corde-go-fetch-duoplay.png', 'Felican Go Fetch – Jouets corde & balle pour chien', 7, false),
   ('AURA-0179', 'felican-jouets-en-corde-pour-chien-os-en-coton-2-nouds-20cm.png', 'Felican Jouets en corde pour chien – Os en coton 2 nÔuds 20cm', 0, true),
   ('AURA-0179', 'felican-jouets-en-corde-pour-chien-avec-balle-anka-28cm.png', 'Felican Jouets en corde pour chien – Avec balle Anka 28cm', 1, false),
   ('AURA-0179', 'felican-jouets-en-corde-pour-chien-tennis-lasso-53cm.jpg', 'Felican Jouets en corde pour chien – Tennis Lasso 53cm', 2, false),
@@ -5004,11 +5038,12 @@ from (values
   ('AURA-0211', 'felican-tapis-absorbants-pour-chiot.jpg', 'Felican Tapis absorbants pour chiot – 60 x 90 cm (10 pièces)', 0, true),
   ('AURA-0211', 'felican-tapis-absorbants-pour-chiot-2.jpg', 'Felican Tapis absorbants pour chiot – 60 x 90 cm (10 pièces)', 1, false),
   ('AURA-0212', 'felican-curvy-et-pretty-pretty-luxo-beige.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Pretty Luxo beige', 0, true),
-  ('AURA-0212', 'felican-curvy-et-pretty-curvy-beige.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy beige', 1, false),
-  ('AURA-0212', 'felican-curvy-et-pretty-curvy-luxo-beige.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy Luxo beige', 2, false),
-  ('AURA-0212', 'felican-curvy-et-pretty-curvy-luxo-vert.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy Luxo vert', 3, false),
-  ('AURA-0212', 'felican-curvy-et-pretty-luxo-moutarde.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Luxo Moutarde', 4, false),
-  ('AURA-0212', 'felican-curvy-et-pretty-curvy-moutarde.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy Moutarde', 5, false),
+  ('AURA-0212', 'felican-curvy-et-pretty-curvy-luxo-vert.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy vert', 1, false),
+  ('AURA-0212', 'felican-curvy-et-pretty-curvy-beige.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy beige', 2, false),
+  ('AURA-0212', 'felican-curvy-et-pretty-curvy-luxo-beige.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy Luxo beige', 3, false),
+  ('AURA-0212', 'felican-curvy-et-pretty-luxo-vert.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Luxo Vert', 4, false),
+  ('AURA-0212', 'felican-curvy-et-pretty-luxo-moutarde.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Luxo Moutarde', 5, false),
+  ('AURA-0212', 'felican-curvy-et-pretty-curvy-moutarde.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy Moutarde', 6, false),
   ('AURA-0213', 'felican-walky.png', 'Felican Walky – Gourde portable pour chien', 0, true),
   ('AURA-0214', 'felican-walky-distributeur-sac-a-dejection-chien.png', 'Felican Walky – Distributeur & sacs à déjections – Distributeur sac à déjection chien', 0, true),
   ('AURA-0214', 'felican-walky-sac-a-dejection-chien-3-pieces.png', 'Felican Walky – Distributeur & sacs à déjections – Sac à déjection chien 3 pieces', 1, false),
@@ -5022,16 +5057,29 @@ from (values
   ('AURA-0218', 'felicat-super-white-10-l.jpg', 'FELICAT Super White – Litière agglomérante pour chat – 10 L', 1, false),
   ('AURA-0218', 'felicat-super-white-20-l.jpg', 'FELICAT Super White – Litière agglomérante pour chat – 20 L', 2, false),
   ('AURA-0219', 'royal-canin-appetite-control-sterilised.jpg', 'Royal Canin Appetite Control Sterilised – Croquettes chat stérilisé 2 kg', 0, true),
-  ('AURA-0220', 'royal-canin-mother-et-babycat-mousse-195-g.jpg', 'Royal Canin Mother & Babycat – Croquettes pour chaton et mère', 0, true),
+  ('AURA-0220', 'royal-canin-mother-et-babycat-croquettes-2-kg.jpg', 'Royal Canin Mother & Babycat – Croquettes pour chaton et mère', 0, true),
   ('AURA-0220H', 'royal-canin-mother-et-babycat-mousse-195-g.jpg', 'Royal Canin Mother & Babycat – Mousse pour chaton et mère', 0, true),
-  ('AURA-0221', 'royal-canin-digestive-care.jpg', 'Royal Canin Digestive Care – Croquettes chat sensible 2 kg', 0, true),
+  ('AURA-0221', 'royal-canin-digestive-care.jpg', 'Royal Canin Digestive Care – Croquettes chat sensible 2 kg', 0, true)
+) as v(product_ref, file_name, alt, position, is_main)
+left join public.products p on p.ref = v.product_ref
+on conflict (product_id, file_name) where variant_id is null do update set
+    alt = excluded.alt,
+    position = excluded.position,
+    is_main = excluded.is_main
+  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
+from (values
   ('AURA-0222', 'royal-canin-fit-32-2-kg.jpg', 'Royal Canin Fit 32 – Croquettes pour chat adulte actif – 2 kg', 0, true),
   ('AURA-0222', 'royal-canin-fit-32-10-2-kg.jpg', 'Royal Canin Fit 32 – Croquettes pour chat adulte actif – 10+2 kg', 1, false),
   ('AURA-0222', 'royal-canin-fit-32-10-kg.jpg', 'Royal Canin Fit 32 – Croquettes pour chat adulte actif – 10 kg', 2, false),
+  ('AURA-0223', 'royal-canin-savour-exigent-2-kg.jpg', 'Royal Canin Savour Exigent – Croquettes pour chat difficile 2 kg', 0, true),
   ('AURA-0224', 'royal-canin-indoor-27.jpg', 'Royal Canin Indoor 27 – Croquettes pour chat d''intérieur 2 kg', 0, true),
   ('AURA-0225', 'royal-canin-kitten-sterilised.jpg', 'Royal Canin Kitten Sterilised – Croquettes pour chaton stérilisé 2 kg', 0, true),
   ('AURA-0226', 'royal-canin-kitten-400-g.jpg', 'Royal Canin Kitten – Croquettes pour chaton – 400 g', 0, true),
-  ('AURA-0226', 'royal-canin-kitten-10-kg.jpg', 'Royal Canin Kitten – Croquettes pour chaton – 10 kg', 1, false),
+  ('AURA-0226', 'royal-canin-kitten-2-kg.jpg', 'Royal Canin Kitten – Croquettes pour chaton – 2 kg', 1, false),
+  ('AURA-0226', 'royal-canin-kitten-10-kg.jpg', 'Royal Canin Kitten – Croquettes pour chaton – 10 kg', 2, false),
   ('AURA-0227', 'royal-canin-light-weight-care.jpg', 'Royal Canin Light Weight Care – Croquettes chat en surpoids 1,5 kg', 0, true),
   ('AURA-0228', 'royal-canin-sterilised-sterilised-400-g.jpg', 'Royal Canin Sterilised – Croquettes pour chat stérilisé', 0, true),
   ('AURA-0228', 'royal-canin-sterilised-sterilized-7-1-5-kg.jpg', 'Royal Canin Sterilised – Croquettes & pâtée pour chat stérilisé – Sterilized 7+ 1,5 kg', 1, false),
@@ -5056,24 +5104,15 @@ from (values
   ('AURA-0233', 'furminator-outil-anti-sous-poil-pour-chien-s.jpg', 'FURminator Outil anti-sous-poil pour chien – S', 3, false),
   ('AURA-0233', 'furminator-outil-anti-sous-poil-pour-chien-m.jpg', 'FURminator Outil anti-sous-poil pour chien – M', 4, false),
   ('AURA-0233', 'furminator-outil-anti-sous-poil-pour-chien-l.jpg', 'FURminator Outil anti-sous-poil pour chien – L', 5, false),
-  ('AURA-0234', 'josera-active-nature-900-g.jpg', 'Josera Active Nature – Croquettes sans céréales pour chien actif – 900 g', 0, true)
-) as v(product_ref, file_name, alt, position, is_main)
-left join public.products p on p.ref = v.product_ref
-on conflict (product_id, file_name) where variant_id is null do update set
-    alt = excluded.alt,
-    position = excluded.position,
-    is_main = excluded.is_main
-  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
-from (values
-  ('AURA-0234', 'josera-active-nature-12-5-kg.jpg', 'Josera Active Nature – Croquettes sans céréales pour chien actif – 12,5 kg', 1, false),
+  ('AURA-0234', 'josera-active-nature-900-g.jpg', 'Josera Active Nature – Croquettes sans céréales pour chien actif – 900 g', 0, true),
+  ('AURA-0234', 'josera-active-nature-3-kg.jpg', 'Josera Active Nature – Croquettes sans céréales pour chien actif – 3 kg', 1, false),
+  ('AURA-0234', 'josera-active-nature-12-5-kg.jpg', 'Josera Active Nature – Croquettes sans céréales pour chien actif – 12,5 kg', 2, false),
   ('AURA-0235', 'josera-adult-poulet-et-riz-all-sizes-900-g.png', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – ALL Sizes 900 g', 0, true),
   ('AURA-0235', 'josera-adult-poulet-et-riz-all-sizes-3-kg.jpg', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – ALL Sizes 3 kg', 1, false),
   ('AURA-0235', 'josera-adult-poulet-et-riz-large-3-kg.jpg', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – Large 3 kg', 2, false),
   ('AURA-0235', 'josera-adult-poulet-et-riz-all-sizes-12-5-kg.png', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – ALL Sizes 12,5 kg', 3, false),
   ('AURA-0235', 'josera-adult-poulet-et-riz-medium-maxi-12-5-kg.jpg', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – Medium Maxi 12,5 kg', 4, false),
+  ('AURA-0235', 'josera-adult-poulet-et-riz-josera-mini-adult-poulet-et-riz-900-g.png', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte', 5, false),
   ('AURA-0236', 'josera-croquettes-pour-chat-adulte-culinesse-400-g.jpg', 'Josera Croquettes pour chat adulte – Culinesse 400 g', 0, true),
   ('AURA-0236', 'josera-croquettes-pour-chat-adulte-catelux-400-g.jpg', 'Josera Croquettes pour chat adulte – Catelux 400 g', 1, false),
   ('AURA-0236', 'josera-croquettes-pour-chat-adulte-dailycat-400-g.jpg', 'Josera Croquettes pour chat adulte – DailyCat 400 g', 2, false),
@@ -5094,21 +5133,28 @@ from (values
   ('AURA-0237', 'josera-help-renal.jpg', 'Josera Help – Alimentation diététique pour chat 2 kg – Renal', 0, true),
   ('AURA-0237', 'josera-help-urinary.jpg', 'Josera Help – Alimentation diététique pour chat 2 kg – Urinary', 1, false),
   ('AURA-0238', 'josera-kids-900-g.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 900 g', 0, true),
-  ('AURA-0238', 'josera-kids-12-5-kg.png', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 12,5 kg', 1, false),
-  ('AURA-0238', 'josera-kids-12-5-kg-2-5-kggratuit.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 12,5 kg + 2,5 kgGRATUIT', 2, false),
-  ('AURA-0238', 'josera-kids-15-kg.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 15 kg', 3, false),
+  ('AURA-0238', 'josera-kids-3-kg.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 3 kg', 1, false),
+  ('AURA-0238', 'josera-kids-12-5-kg.png', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 12,5 kg', 2, false),
+  ('AURA-0238', 'josera-kids-12-5-kg-2-5-kggratuit.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 12,5 kg + 2,5 kgGRATUIT', 3, false),
+  ('AURA-0238', 'josera-kids-15-kg.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 15 kg', 4, false),
   ('AURA-0239', 'josera-kitten-400-g.jpg', 'Josera Kitten – Croquettes pour chaton – 400 g', 0, true),
   ('AURA-0239', 'josera-kitten-2-kg.jpg', 'Josera Kitten – Croquettes pour chaton – 2 kg', 1, false),
   ('AURA-0239', 'josera-kitten-10-kg.jpg', 'Josera Kitten – Croquettes pour chaton – 10 kg', 2, false),
   ('AURA-0240', 'josera-agneau-et-riz-900-g.png', 'Josera Agneau & Riz – Croquettes pour chien sensible – 900 g', 0, true),
+  ('AURA-0240', 'josera-agneau-et-riz-3-kg.png', 'Josera Agneau & Riz – Croquettes pour chien sensible – 3 kg', 1, false),
+  ('AURA-0240', 'josera-agneau-et-riz-12-5-kg.png', 'Josera Agneau & Riz – Croquettes pour chien sensible – 12,5 kg', 2, false),
+  ('AURA-0240', 'josera-agneau-et-riz-12-5-kg-2-5-kggratuit.png', 'Josera Agneau & Riz – Croquettes pour chien sensible – 12,5 kg + 2,5 kgGRATUIT', 3, false),
   ('AURA-0241', 'josera-fiesta-plus-et-sensi-plus-sensi-plus-900-g.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Sensi Plus 900 g', 0, true),
   ('AURA-0241', 'josera-fiesta-plus-et-sensi-plus-fiesta-plus-900-g.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Fiesta Plus 900 g', 1, false),
-  ('AURA-0241', 'josera-fiesta-plus-et-sensi-plus-sensi-plus-12-5-kg.png', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Sensi Plus 12,5 kg', 2, false),
-  ('AURA-0241', 'josera-fiesta-plus-et-sensi-plus-fiesta-plus-12-5-kg.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Fiesta Plus 12,5 kg', 3, false),
+  ('AURA-0241', 'josera-fiesta-plus-et-sensi-plus-fiesta-plus-3-kg.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Fiesta Plus 3 kg', 2, false),
+  ('AURA-0241', 'josera-fiesta-plus-et-sensi-plus-sensi-plus-3-kg.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Sensi Plus 3 kg', 3, false),
+  ('AURA-0241', 'josera-fiesta-plus-et-sensi-plus-sensi-plus-12-5-kg.png', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Sensi Plus 12,5 kg', 4, false),
+  ('AURA-0241', 'josera-fiesta-plus-et-sensi-plus-fiesta-plus-12-5-kg.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Fiesta Plus 12,5 kg', 5, false),
   ('AURA-0242', 'josera-croquettes-chiot-et-senior-mini-young-star-mini-senior-poulet-et-rice-900-g.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Mini Senior Poulet&Rice 900 g', 0, true),
   ('AURA-0242', 'josera-croquettes-chiot-et-senior-mini-young-star-junior-grain-free-900-g.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Junior Grain Free 900 g', 1, false),
   ('AURA-0242', 'josera-croquettes-chiot-et-senior-mini-young-star-mini-junior-canard-et-saumon-900-g.png', 'Josera Croquettes chiot & senior (Mini, Young Star) – Mini Junior Canard & Saumon 900 g', 2, false),
-  ('AURA-0242', 'josera-croquettes-chiot-et-senior-mini-young-star-junior-grain-free-12-5-kg.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Junior Grain Free 12,5 kg', 3, false),
+  ('AURA-0242', 'josera-croquettes-chiot-et-senior-mini-young-star-junior-grain-free-3-kg.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Junior Grain Free 3 kg', 3, false),
+  ('AURA-0242', 'josera-croquettes-chiot-et-senior-mini-young-star-junior-grain-free-12-5-kg.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Junior Grain Free 12,5 kg', 4, false),
   ('AURA-0243', 'josicat-sterilised-classic-650-g.jpg', 'JosiCat – Croquettes pour chat adulte – Sterilised Classic 650 g', 0, true),
   ('AURA-0243', 'josicat-tasty-boeuf-650-g.jpg', 'JosiCat – Croquettes pour chat adulte – Tasty Bœuf 650 g', 1, false),
   ('AURA-0243', 'josicat-crispy-canard-650-g.jpg', 'JosiCat – Croquettes pour chat adulte – Crispy Canard 650 g', 2, false),
@@ -5120,6 +5166,7 @@ from (values
   ('AURA-0243', 'josicat-sterilised-classic-18-kg.jpg', 'JosiCat – Croquettes pour chat adulte – Sterilised Classic 18 kg', 8, false),
   ('AURA-0243', 'josicat-poulet-650-g.jpg', 'JosiCat – Croquettes pour chat adulte – Poulet 650 g', 9, false),
   ('AURA-0243', 'josicat-poulet-1-9-kg.jpg', 'JosiCat – Croquettes pour chat adulte – Poulet 1,9 kg', 10, false),
+  ('AURA-0243', 'josicat-chiken-15-kg-3-kg-gratuit.jpg', 'JosiCat – Croquettes pour chat adulte – Chiken 15 kg+3 kg Gratuit', 11, false),
   ('AURA-0244', 'josicat-kitten-650-g.jpg', 'JosiCat Kitten – Croquettes pour chaton – 650 g', 0, true),
   ('AURA-0244', 'josicat-kitten-1-9-kg.jpg', 'JosiCat Kitten – Croquettes pour chaton – 1,9 kg', 1, false),
   ('AURA-0244', 'josicat-kitten-10-kg.jpg', 'JosiCat Kitten – Croquettes pour chaton – 10 kg', 2, false),
@@ -5235,33 +5282,41 @@ from (values
   ('AURA-0268', 'flexi-black-design-xs-cord-3m-vert.jpg', 'Flexi Black Design – Laisse rétractable pour chien – XS cord 3m Vert', 0, true),
   ('AURA-0268', 'flexi-black-design-s-cord-5m-vert.jpg', 'Flexi Black Design – Laisse rétractable pour chien – S cord 5m Vert', 1, false),
   ('AURA-0268', 'flexi-black-design-m-cord-5m-vert.jpg', 'Flexi Black Design – Laisse rétractable pour chien – M Cord 5m vert', 2, false),
-  ('AURA-0268', 'flexi-black-design-l-tape-5m-silver.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m silver', 3, false),
-  ('AURA-0268', 'flexi-black-design-xs-cord-3m-fuchia.jpg', 'Flexi Black Design – Laisse rétractable pour chien – XS cord 3m Fuchia', 4, false),
-  ('AURA-0268', 'flexi-black-design-xs-cord-3m-light-blue.jpg', 'Flexi Black Design – Laisse rétractable pour chien – XS Cord 3m light blue', 5, false),
-  ('AURA-0268', 'flexi-black-design-s-cord-5m-bleu.jpg', 'Flexi Black Design – Laisse rétractable pour chien – S cord 5m bleu', 6, false),
-  ('AURA-0268', 'flexi-black-design-s-cord-5m-fuchia.jpg', 'Flexi Black Design – Laisse rétractable pour chien – S cord 5m Fuchia', 7, false),
-  ('AURA-0268', 'flexi-black-design-m-cord-5m-bleu.jpg', 'Flexi Black Design – Laisse rétractable pour chien – M Cord 5m bleu', 8, false),
-  ('AURA-0268', 'flexi-black-design-m-cord-5m-rose.jpg', 'Flexi Black Design – Laisse rétractable pour chien – M Cord 5m rose', 9, false),
-  ('AURA-0268', 'flexi-black-design-l-tape-5m-bleu.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m bleu', 10, false),
-  ('AURA-0268', 'flexi-black-design-l-tape-5m-vert.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m vert', 11, false),
-  ('AURA-0268', 'flexi-black-design-l-tape-5m-rose.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m rose', 12, false),
+  ('AURA-0268', 'flexi-black-design-s-tape-5m-silver.jpg', 'Flexi Black Design – Laisse rétractable pour chien – S Tape 5m Silver', 3, false),
+  ('AURA-0268', 'flexi-black-design-m-tape-5m-silver.jpg', 'Flexi Black Design – Laisse rétractable pour chien – M Tape 5m silver', 4, false),
+  ('AURA-0268', 'flexi-black-design-l-tape-5m-silver.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m silver', 5, false),
+  ('AURA-0268', 'flexi-black-design-xs-cord-3m-fuchia.jpg', 'Flexi Black Design – Laisse rétractable pour chien – XS cord 3m Fuchia', 6, false),
+  ('AURA-0268', 'flexi-black-design-xs-cord-3m-light-blue.jpg', 'Flexi Black Design – Laisse rétractable pour chien – XS Cord 3m light blue', 7, false),
+  ('AURA-0268', 'flexi-black-design-s-cord-5m-bleu.jpg', 'Flexi Black Design – Laisse rétractable pour chien – S cord 5m bleu', 8, false),
+  ('AURA-0268', 'flexi-black-design-s-cord-5m-fuchia.jpg', 'Flexi Black Design – Laisse rétractable pour chien – S cord 5m Fuchia', 9, false),
+  ('AURA-0268', 'flexi-black-design-m-cord-5m-bleu.jpg', 'Flexi Black Design – Laisse rétractable pour chien – M Cord 5m bleu', 10, false),
+  ('AURA-0268', 'flexi-black-design-m-cord-5m-rose.jpg', 'Flexi Black Design – Laisse rétractable pour chien – M Cord 5m rose', 11, false),
+  ('AURA-0268', 'flexi-black-design-l-tape-5m-bleu.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m bleu', 12, false),
+  ('AURA-0268', 'flexi-black-design-l-tape-5m-vert.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m vert', 13, false),
+  ('AURA-0268', 'flexi-black-design-l-tape-5m-rose.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m rose', 14, false),
   ('AURA-0269', 'flexi-giant.jpg', 'Flexi Giant – Laisse rétractable sangle 8 m pour grand chien', 0, true),
   ('AURA-0269', 'flexi-giant-2.jpg', 'Flexi Giant – Laisse rétractable sangle 8 m pour grand chien', 1, false),
   ('AURA-0270', 'flexi-new-classic-xs-cord-3m-bleu.jpg', 'Flexi New Classic – Laisse rétractable pour chien – XS cord 3m bleu', 0, true),
   ('AURA-0270', 'flexi-new-classic-xs-cord-3m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – XS cord 3m noir', 1, false),
   ('AURA-0270', 'flexi-new-classic-s-cord-5m-blue.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m blue', 2, false),
   ('AURA-0270', 'flexi-new-classic-m-cord-5m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m rouge', 3, false),
-  ('AURA-0270', 'flexi-new-classic-xs-cord-3m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – XS cord 3m rouge', 4, false),
-  ('AURA-0270', 'flexi-new-classic-s-cord-5m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m noir', 5, false),
-  ('AURA-0270', 'flexi-new-classic-s-cord-5m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m rouge', 6, false),
-  ('AURA-0270', 'flexi-new-classic-m-cord-5m-blue.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m blue', 7, false),
-  ('AURA-0270', 'flexi-new-classic-m-cord-5m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m noir', 8, false),
-  ('AURA-0270', 'flexi-new-classic-m-cord-5m-fuschia.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m fuschia', 9, false),
-  ('AURA-0270', 'flexi-new-classic-l-tape-5m-bleu.jpg', 'Flexi New Classic – Laisse rétractable pour chien – L tape 5m bleu', 10, false),
+  ('AURA-0270', 'flexi-new-classic-l-tape-5m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – L tape 5m rouge', 4, false),
+  ('AURA-0270', 'flexi-new-classic-xs-cord-3m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – XS cord 3m rouge', 5, false),
+  ('AURA-0270', 'flexi-new-classic-xs-cord-fuschia.jpg', 'Flexi New Classic – Laisse rétractable pour chien – XS cord fuschia', 6, false),
+  ('AURA-0270', 'flexi-new-classic-s-cord-5m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m noir', 7, false),
+  ('AURA-0270', 'flexi-new-classic-s-cord-5m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m rouge', 8, false),
+  ('AURA-0270', 'flexi-new-classic-s-cord-5m-fuschia.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m fuschia', 9, false),
+  ('AURA-0270', 'flexi-new-classic-m-cord-5m-blue.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m blue', 10, false),
+  ('AURA-0270', 'flexi-new-classic-m-cord-5m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m noir', 11, false),
+  ('AURA-0270', 'flexi-new-classic-m-cord-5m-fuschia.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m fuschia', 12, false),
+  ('AURA-0270', 'flexi-new-classic-l-tape-5m-bleu.jpg', 'Flexi New Classic – Laisse rétractable pour chien – L tape 5m bleu', 13, false),
+  ('AURA-0270', 'flexi-new-classic-l-tape-5m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – L tape 5m noir', 14, false),
   ('AURA-0271', 'flexi-new-neon-s-vert.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – S Vert', 0, true),
-  ('AURA-0271', 'flexi-new-neon-m-blue.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M blue', 1, false),
-  ('AURA-0271', 'flexi-new-neon-m-orange.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M orange', 2, false),
-  ('AURA-0271', 'flexi-new-neon-m-vert.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M vert', 3, false),
+  ('AURA-0271', 'flexi-new-neon-s-orange.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – S orange', 1, false),
+  ('AURA-0271', 'flexi-new-neon-m-blue.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M blue', 2, false),
+  ('AURA-0271', 'flexi-new-neon-m-orange.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M orange', 3, false),
+  ('AURA-0271', 'flexi-new-neon-m-vert.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M vert', 4, false),
+  ('AURA-0271', 'flexi-new-neon-flexi-new-neon-s-tape-5m-bleu.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante', 5, false),
   ('AURA-0272', 'flexi-standard-color-s-bleu.jpg', 'Flexi Standard – Laisse rétractable cordon 5 m – Color S Bleu', 0, true),
   ('AURA-0272', 'flexi-standard-s-fuchsia.jpg', 'Flexi Standard – Laisse rétractable cordon 5 m – S fuchsia', 1, false),
   ('AURA-0272', 'flexi-standard-s-rouge.jpg', 'Flexi Standard – Laisse rétractable cordon 5 m – S rouge', 2, false),
@@ -5315,7 +5370,18 @@ from (values
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-soupe-boeuf-et-carottes-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Bœuf & Carottes 85 g', 0, true),
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-soupe-poulet-et-petits-pois-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Poulet & petits pois 85 g', 1, false),
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-tasty-pate-boeuf-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Patè Bœuf 100 g', 2, false),
-  ('AURA-0281', 'miglior-gatto-le-specialita-italiane-tasty-pate-poulet-turkey-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Patè Poulet Turkey 100 g', 3, false),
+  ('AURA-0281', 'miglior-gatto-le-specialita-italiane-tasty-pate-poulet-turkey-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Patè Poulet Turkey 100 g', 3, false)
+) as v(product_ref, file_name, alt, position, is_main)
+left join public.products p on p.ref = v.product_ref
+on conflict (product_id, file_name) where variant_id is null do update set
+    alt = excluded.alt,
+    position = excluded.position,
+    is_main = excluded.is_main
+  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
+from (values
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-boeuf-tomates-et-haricots-verts-405-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Bœuf Tomates & Haricots verts 405 g', 4, false),
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-poulet-petits-pois-et-carottes-405.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Poulet Petits pois & Carottes 405', 5, false),
   ('AURA-0282', 'miglior-gatto-professional-junior-veau-foie.jpg', 'Miglior Gatto Professional – Barquette pour chat 100 g – Junior Veau/Foie', 0, true),
@@ -5323,9 +5389,10 @@ from (values
   ('AURA-0282', 'miglior-gatto-professional-saumon.jpg', 'Miglior Gatto Professional – Barquette pour chat 100 g – Saumon', 2, false),
   ('AURA-0282', 'miglior-gatto-professional-thon-truite.jpg', 'Miglior Gatto Professional – Barquette pour chat 100 g – Thon/Truite', 3, false),
   ('AURA-0283', 'miglior-gatto-professional-lapin.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Lapin', 0, true),
-  ('AURA-0283', 'miglior-gatto-professional-poisson-et-crevettes.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Poisson & Crevettes', 1, false),
-  ('AURA-0283', 'miglior-gatto-professional-poulet-dinde-2.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Poulet/Dinde', 2, false),
-  ('AURA-0283', 'miglior-gatto-professional-thon-saumon.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Thon/Saumon', 3, false),
+  ('AURA-0283', 'miglior-gatto-professional-boeuf-legumes.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Bœuf Légumes', 1, false),
+  ('AURA-0283', 'miglior-gatto-professional-poisson-et-crevettes.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Poisson & Crevettes', 2, false),
+  ('AURA-0283', 'miglior-gatto-professional-poulet-dinde-2.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Poulet/Dinde', 3, false),
+  ('AURA-0283', 'miglior-gatto-professional-thon-saumon.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Thon/Saumon', 4, false),
   ('AURA-0284', 'miglior-gatto-sterilised-poisson-bleu-crevettes-gel-85-g.jpg', 'Miglior Gatto Sterilised – Pâtée pour chat stérilisé – Poisson bleu/Crevettes gel 85 g', 0, true),
   ('AURA-0284', 'miglior-gatto-sterilised-saumon-gel-85-g.jpg', 'Miglior Gatto Sterilised – Pâtée pour chat stérilisé – Saumon gel 85 g', 1, false),
   ('AURA-0284', 'miglior-gatto-sterilised-poisson-bleu-crevettes-100-g.jpg', 'Miglior Gatto Sterilised – Pâtée pour chat stérilisé – Poisson bleu /Crevettes 100 g', 2, false),
@@ -5367,18 +5434,7 @@ from (values
   ('AURA-0293', 'pawgether-avec-piles-play-1-se.png', 'Pawgether – Jouet interactif électronique pour chat – Avec piles Play 1 Se', 3, false),
   ('AURA-0293', 'pawgether-rechargable-play-1-series.png', 'Pawgether – Jouet interactif électronique pour chat – Rechargable Play 1 Series', 4, false),
   ('AURA-0293', 'pawgether-avec-piles-play-2.png', 'Pawgether – Jouet interactif électronique pour chat – Avec piles Play 2', 5, false),
-  ('AURA-0294', 'pawgether-smart-5-5-l-100.png', 'Pawgether Smart – Distributeur automatique de croquettes – 5,5 L 100', 0, true)
-) as v(product_ref, file_name, alt, position, is_main)
-left join public.products p on p.ref = v.product_ref
-on conflict (product_id, file_name) where variant_id is null do update set
-    alt = excluded.alt,
-    position = excluded.position,
-    is_main = excluded.is_main
-  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
-from (values
+  ('AURA-0294', 'pawgether-smart-5-5-l-100.png', 'Pawgether Smart – Distributeur automatique de croquettes – 5,5 L 100', 0, true),
   ('AURA-0294', 'pawgether-smart-wifi-5-5-l-100.png', 'Pawgether Smart – Distributeur automatique de croquettes – Wifi 5,5 L 100', 1, false),
   ('AURA-0294', 'pawgether-smart-wifi-4-l-2.png', 'Pawgether Smart – Distributeur automatique de croquettes – Wifi 4 L 2', 2, false),
   ('AURA-0295', 'planche-a-gratter-2-en-1-pour-chat.jpg', 'Planche à gratter 2 en 1 pour chat – 50 x 30 x 15 cm', 0, true),
@@ -5544,8 +5600,9 @@ from (values
   ('AURA-0322', 'royal-canin-veterinary-gastrointestinal-kitten-croquettes-400-g.jpg', 'Royal Canin Veterinary Gastrointestinal Kitten – Chaton – Croquettes', 0, true),
   ('AURA-0322', 'royal-canin-veterinary-gastrointestinal-kitten-croquettes-2-kg.jpg', 'Royal Canin Veterinary Gastrointestinal Kitten – Chaton – Croquettes 2 kg', 1, false),
   ('AURA-0322H', 'royal-canin-veterinary-gastrointestinal-kitten-mousse-195-g.png', 'Royal Canin Veterinary Gastrointestinal Kitten – Chaton – Mousse', 0, true),
-  ('AURA-0323', 'royal-canin-veterinary-gastrointestinal-sachets-12-x-85-g.jpg', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Croquettes', 0, true),
-  ('AURA-0323H', 'royal-canin-veterinary-gastrointestinal-sachets-12-x-85-g.jpg', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Pâtée', 0, true),
+  ('AURA-0323', 'royal-canin-veterinary-gastrointestinal-croquettes-2-kg.jpg', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Croquettes', 0, true),
+  ('AURA-0323H', 'royal-canin-veterinary-gastrointestinal-moderate-calorie-sachets-12-x-85-g.jpg', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Pâtée', 0, true),
+  ('AURA-0323H', 'royal-canin-veterinary-gastrointestinal-sachets-12-x-85-g.jpg', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Sachets 12 x 85 g', 1, false),
   ('AURA-0324', 'royal-canin-veterinary-hypoallergenic.jpg', 'Royal Canin Veterinary Hypoallergenic – Chat 2,5 kg', 0, true),
   ('AURA-0325', 'royal-canin-veterinary-renal-early-1-5-kg.jpg', 'Royal Canin Veterinary Renal – Chat – Croquettes', 0, true),
   ('AURA-0325', 'royal-canin-veterinary-renal-2-kg.jpg', 'Royal Canin Veterinary Renal – Chat – 2 kg', 1, false),
@@ -5562,6 +5619,7 @@ from (values
   ('AURA-0329', 'royal-canin-veterinary-urinary-s-o-7-kg.jpg', 'Royal Canin Veterinary Urinary S/O – Chat – 7 kg', 2, false),
   ('AURA-0329H', 'royal-canin-veterinary-urinary-s-o-gravy-12x-85-g.jpg', 'Royal Canin Veterinary Urinary S/O – Chat – Pâtée', 0, true),
   ('AURA-0329H', 'royal-canin-veterinary-urinary-s-o-loaf-12x-85-g.jpg', 'Royal Canin Veterinary Urinary S/O – Chat – Loaf 12x 85 g', 1, false),
+  ('AURA-0329H', 'royal-canin-veterinary-urinary-s-o-mc-12x-85-g.jpg', 'Royal Canin Veterinary Urinary S/O – Chat – MC 12x 85 g', 2, false),
   ('AURA-0330', 'royal-canin-veterinary-anallergenic-3-kg.jpg', 'Royal Canin Veterinary Anallergenic – Chien – 3 kg', 0, true),
   ('AURA-0330', 'royal-canin-veterinary-anallergenic-8-kg.jpg', 'Royal Canin Veterinary Anallergenic – Chien – 8 kg', 1, false),
   ('AURA-0331', 'royal-canin-veterinary-cardiac.png', 'Royal Canin Veterinary Cardiac – Chien boîte 410 g', 0, true),
@@ -5580,7 +5638,8 @@ from (values
   ('AURA-0337', 'royal-canin-veterinary-hypoallergenic-14-kg.jpg', 'Royal Canin Veterinary Hypoallergenic – Chien – 14 kg', 3, false),
   ('AURA-0338', 'royal-canin-veterinary-mobility-c2p.jpg', 'Royal Canin Veterinary Mobility C2P+ – Chien 2 kg', 0, true),
   ('AURA-0339', 'royal-canin-veterinary-renal-2-kg-2.jpg', 'Royal Canin Veterinary Renal – Chien – 2 kg', 0, true),
-  ('AURA-0339', 'royal-canin-veterinary-renal-7-kg.jpg', 'Royal Canin Veterinary Renal – Chien – 7 kg', 1, false),
+  ('AURA-0339', 'royal-canin-veterinary-renal-410-g.jpg', 'Royal Canin Veterinary Renal – Chien – 410 g', 1, false),
+  ('AURA-0339', 'royal-canin-veterinary-renal-7-kg.jpg', 'Royal Canin Veterinary Renal – Chien – 7 kg', 2, false),
   ('AURA-0340', 'royal-canin-veterinary-satiety.png', 'Royal Canin Veterinary Satiety – Chien 1,5 kg', 0, true),
   ('AURA-0341', 'royal-canin-veterinary-skin-care.jpg', 'Royal Canin Veterinary Skin Care – Chien 2 kg', 0, true),
   ('AURA-0342', 'royal-canin-veterinary-urinary-s-o-410-g.jpg', 'Royal Canin Veterinary Urinary S/O – Chien – 410 g', 0, true),
@@ -5622,7 +5681,18 @@ from (values
   ('AURA-0369', 'virbac-pronefra.png', 'Virbac Pronefra – Soutien de la fonction rénale chien et chat 60 ml', 0, true),
   ('AURA-N0106', '8in1-tasty-calcium-bones.jpg', '8in1 Tasty Calcium Bones – Os au poulet et calcium pour chien 85 g', 0, true),
   ('AURA-N0107', 'agility-anneau-d-agilite-en-plastique-pliable.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Anneau d''agilité en plastique pliable', 0, true),
-  ('AURA-N0107', 'agility-agilty-tunnel-avec-sac-500x-60x-60cm.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Agilty Tunnel avec sac 500x 60x 60cm', 1, false),
+  ('AURA-N0107', 'agility-agilty-tunnel-avec-sac-500x-60x-60cm.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Agilty Tunnel avec sac 500x 60x 60cm', 1, false)
+) as v(product_ref, file_name, alt, position, is_main)
+left join public.products p on p.ref = v.product_ref
+on conflict (product_id, file_name) where variant_id is null do update set
+    alt = excluded.alt,
+    position = excluded.position,
+    is_main = excluded.is_main
+  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
+from (values
   ('AURA-N0107', 'agility-agility-large-525x-60x-60.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Agility Large 525x 60x 60', 2, false),
   ('AURA-N0108', 'friandises-au-poisson-pour-chien-anchois-seches-pot-a-30-g.jpg', 'Friandises au poisson pour chien – Anchois, saumon & peau de poisson – Anchois séchés (pot à 30 g)', 0, true),
   ('AURA-N0108', 'friandises-au-poisson-pour-chien-barre-de-saumon-en-portions-100-g.jpg', 'Friandises au poisson pour chien – Anchois, saumon & peau de poisson – Barre de saumon en portions 100 g', 1, false),
@@ -5655,10 +5725,11 @@ from (values
   ('AURA-N0119', 'best-friends-barquettepatee-thon.png', 'Best Friends – Pâtée en barquette pour chat 90 g – BarquettePâtée Thon', 2, false),
   ('AURA-N0119', 'best-friends-kitten-barquette-patee-poulet-oeuf-et-lait.png', 'Best Friends – Pâtée en barquette pour chat 90 g – Kitten Barquette Pâtée Poulet Oeuf & Lait', 3, false),
   ('AURA-N0120', 'best-friends-poissons-et-legumes.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Poissons&Légumes', 0, true),
-  ('AURA-N0120', 'best-friends-poulet.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Poulet', 1, false),
-  ('AURA-N0120', 'best-friends-saumon.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Saumon', 2, false),
-  ('AURA-N0120', 'best-friends-sterilisee-saumon.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Stérilisée Saumon', 3, false),
-  ('AURA-N0120', 'best-friends-kitten-poulet-oeuf-et-lait.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Kitten Poulet Oeuf & Lait', 4, false),
+  ('AURA-N0120', 'best-friends-boeuf.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Bœuf', 1, false),
+  ('AURA-N0120', 'best-friends-poulet.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Poulet', 2, false),
+  ('AURA-N0120', 'best-friends-saumon.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Saumon', 3, false),
+  ('AURA-N0120', 'best-friends-sterilisee-saumon.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Stérilisée Saumon', 4, false),
+  ('AURA-N0120', 'best-friends-kitten-poulet-oeuf-et-lait.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Kitten Poulet Oeuf & Lait', 5, false),
   ('AURA-N0121', 'best-friends-agneau-saumon-carotte.png', 'Best Friends – Pâtée en boîte pour chien et chiot 400 g – Agneau Saumon Carotte', 0, true),
   ('AURA-N0121', 'best-friends-poulet-2.png', 'Best Friends – Pâtée en boîte pour chien et chiot 400 g – Poulet', 1, false),
   ('AURA-N0121', 'best-friends-chiot-poulet-et-oeufs.png', 'Best Friends – Pâtée en boîte pour chien et chiot 400 g – Chiot Poulet & Œufs', 2, false),
@@ -5678,18 +5749,7 @@ from (values
   ('AURA-N0127', 'camon-balles-de-jeu-pour-chien-balle-smooth.jpg', 'Camon Balles de jeu pour chien – Balle Smooth', 2, false),
   ('AURA-N0127', 'camon-balles-de-jeu-pour-chien-balle-avec-pointe-sonore.jpg', 'Camon Balles de jeu pour chien – Balle avec pointe sonore', 3, false),
   ('AURA-N0127', 'camon-balles-de-jeu-pour-chien-balle-rugby.jpg', 'Camon Balles de jeu pour chien – Balle Rugby', 4, false),
-  ('AURA-N0127', 'camon-balles-de-jeu-pour-chien-balle-rugby-avec-pointe-sonore.jpg', 'Camon Balles de jeu pour chien – Balle Rugby avec pointe sonore', 5, false)
-) as v(product_ref, file_name, alt, position, is_main)
-left join public.products p on p.ref = v.product_ref
-on conflict (product_id, file_name) where variant_id is null do update set
-    alt = excluded.alt,
-    position = excluded.position,
-    is_main = excluded.is_main
-  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
-from (values
+  ('AURA-N0127', 'camon-balles-de-jeu-pour-chien-balle-rugby-avec-pointe-sonore.jpg', 'Camon Balles de jeu pour chien – Balle Rugby avec pointe sonore', 5, false),
   ('AURA-N0127', 'camon-balles-de-jeu-pour-chien-2-coleurs-rugby-balle.jpg', 'Camon Balles de jeu pour chien – 2 coleurs Rugby Balle', 6, false),
   ('AURA-N0127', 'camon-balles-de-jeu-pour-chien-rubber-toy-dental-fun-rugby-ball-110mm.jpg', 'Camon Balles de jeu pour chien – Rubber toy - Dental Fun Rugby ball - 110mm', 7, false),
   ('AURA-N0128', 'camon-boudin-a-mordre-en-jute-avec-manche-9x-30cm.jpg', 'Camon Boudin à mordre en jute – Éducation & jeu – Avec manche 9x 30cm', 0, true),
@@ -5932,7 +5992,18 @@ from (values
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-4-positions-192x-200mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 4 positions 192x 200mm', 1, false),
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-4-positions-245mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 4 positions 245mm', 2, false),
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-xl-4-positions-235x-252mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – XL 4 positions 235x 252mm', 3, false),
-  ('AURA-N0158', 'chatiere-et-trappe-pour-chien-760sgifd-staywell-chatiere-2-positions-large-blanc.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 760sgifd Staywell chatière 2 positions Large blanc', 4, false),
+  ('AURA-N0158', 'chatiere-et-trappe-pour-chien-760sgifd-staywell-chatiere-2-positions-large-blanc.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 760sgifd Staywell chatière 2 positions Large blanc', 4, false)
+) as v(product_ref, file_name, alt, position, is_main)
+left join public.products p on p.ref = v.product_ref
+on conflict (product_id, file_name) where variant_id is null do update set
+    alt = excluded.alt,
+    position = excluded.position,
+    is_main = excluded.is_main
+  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
+from (values
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-electromagnetique-195x-242mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – Electromagnetique 195x 242mm', 5, false),
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-trappe-dog-mate-2-positions-290x-350mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – Trappe DOG Mate 2 positions 290x 350mm', 6, false),
   ('AURA-N0159', 'ciuffi-croquettes-pour-chaton-chat-junior-poulet-2-kg.jpg', 'Ciuffi Croquettes pour chaton – Chat Junior Poulet 2 kg', 0, true),
@@ -5967,9 +6038,10 @@ from (values
   ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-110-ml-transparente.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 110 ml transparente', 1, false),
   ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-mangeoire-sprint.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – Mangeoire Sprint', 2, false),
   ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-mangeoire-sprint-bleu.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – Mangeoire Sprint Bleu', 3, false),
-  ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-200-ml-transparente.png', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 200 ml transparente', 4, false),
-  ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-400-ml-bleu.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 400 ml Bleu', 5, false),
-  ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-400-ml.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 400 ml', 6, false),
+  ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-200-ml-bleu.webp', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 200 ml Bleu', 4, false),
+  ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-200-ml-transparente.png', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 200 ml transparente', 5, false),
+  ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-400-ml-bleu.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 400 ml Bleu', 6, false),
+  ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-400-ml.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 400 ml', 7, false),
   ('AURA-N0167', 'felican-big-heart.jpg', 'Felican Big Heart – Arbre à chat', 0, true),
   ('AURA-N0168', 'felican-arbres-a-chat-cubix.jpg', 'Felican Arbres à chat – Kingston, Cubix, Dahlia, Neverland, Paradise – Cubix', 0, true),
   ('AURA-N0168', 'felican-arbres-a-chat-dahlia.jpg', 'Felican Arbres à chat – Kingston, Cubix, Dahlia, Neverland, Paradise – Dahlia', 1, false),
@@ -5989,18 +6061,7 @@ from (values
   ('AURA-N0170', 'felican-cages-pour-oiseaux-cage-titty.jpg', 'Felican Cages pour oiseaux – Cage Titty', 3, false),
   ('AURA-N0170', 'felican-cages-pour-oiseaux-cage-lago.jpg', 'Felican Cages pour oiseaux – Cage Lago', 4, false),
   ('AURA-N0170', 'felican-cages-pour-oiseaux-cage-titty-avec-socle.jpg', 'Felican Cages pour oiseaux – Cage Titty avec socle', 5, false),
-  ('AURA-N0170', 'felican-cages-pour-oiseaux-cage-lago-avec-socle.jpg', 'Felican Cages pour oiseaux – Cage Lago avec socle', 6, false)
-) as v(product_ref, file_name, alt, position, is_main)
-left join public.products p on p.ref = v.product_ref
-on conflict (product_id, file_name) where variant_id is null do update set
-    alt = excluded.alt,
-    position = excluded.position,
-    is_main = excluded.is_main
-  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
-from (values
+  ('AURA-N0170', 'felican-cages-pour-oiseaux-cage-lago-avec-socle.jpg', 'Felican Cages pour oiseaux – Cage Lago avec socle', 6, false),
   ('AURA-N0171', 'felican-crossland-1-plastique-46-5x-32x-32h.jpg', 'Felican Crossland – Cage de transport pour chat et petit chien – 1 plastique 46,5x 32x 32h', 0, true),
   ('AURA-N0171', 'felican-crossland-1-lux-metal-46-5x-32x-32h.jpg', 'Felican Crossland – Cage de transport pour chat et petit chien – 1 LUX Métal 46,5x 32x 32h', 1, false),
   ('AURA-N0171', 'felican-crossland-2-plastique-55x-36x-35h.jpg', 'Felican Crossland – Cage de transport pour chat et petit chien – 2 plastique 55x 36x 35h', 2, false),
@@ -6051,8 +6112,9 @@ from (values
   ('AURA-N0178', 'felican-stella-distributeur-mix-1-5-l.jpg', 'Felican Stella – Gamelles & distributeur – Distributeur MIX 1,5 L', 12, false),
   ('AURA-N0178', 'felican-stella-distributeur-mix-3-5-l.jpg', 'Felican Stella – Gamelles & distributeur – Distributeur MIX 3,5 L', 13, false),
   ('AURA-N0179', 'felican-maisons-de-toilette-maison-de-pratic-48x-38x-32h.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Maison de Pratic 48x 38x 32h', 0, true),
-  ('AURA-N0179', 'felican-maisons-de-toilette-maison-de-oliver.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Maison de Oliver', 1, false),
-  ('AURA-N0179', 'felican-maisons-de-toilette-maison-de-micia.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Maison de Micia', 2, false),
+  ('AURA-N0179', 'felican-filtre-de-rechange-pour-maison-de-toilette-ariel.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Filtre Romeo - Oliver', 1, false),
+  ('AURA-N0179', 'felican-maisons-de-toilette-maison-de-oliver.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Maison de Oliver', 2, false),
+  ('AURA-N0179', 'felican-maisons-de-toilette-maison-de-micia.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Maison de Micia', 3, false),
   ('AURA-N0180', 'felican-gamelle-inox-color-inside-et-rainbow-color-inside-0-45-l.jpg', 'Felican Gamelle inox Color Inside & Rainbow – Color inside 0,45 L', 0, true),
   ('AURA-N0180', 'felican-gamelle-inox-color-inside-et-rainbow-rainbow-0-45-l.jpg', 'Felican Gamelle inox Color Inside & Rainbow – Rainbow 0,45 L', 1, false),
   ('AURA-N0180', 'felican-gamelle-inox-color-inside-et-rainbow-color-inside-0-9-l.jpg', 'Felican Gamelle inox Color Inside & Rainbow – Color inside 0,9 L', 2, false),
@@ -6070,6 +6132,7 @@ from (values
   ('AURA-N0184', 'felican-manteau-pour-chien-vert-4xl.jpg', 'Felican Manteau pour chien – Vert 4XL', 1, false),
   ('AURA-N0184', 'felican-manteau-pour-chien-violet-5xl.jpg', 'Felican Manteau pour chien – Violet 5XL', 2, false),
   ('AURA-N0184', 'felican-manteau-pour-chien-violet-7xl.jpg', 'Felican Manteau pour chien – Violet 7XL', 3, false),
+  ('AURA-N0185', 'felican-luna-format-unique.jpg', 'Felican Luna – Panier avec coussin', 0, true),
   ('AURA-N0186', 'felican-shampooing-chat-et-chaton.jpg', 'Felican Shampooing chat et chaton – 250 ml', 0, true),
   ('AURA-N0187', 'felican-set-de-roues-pour-cage-bracco-7.jpg', 'Felican Set de roues pour cage Bracco – 7', 0, true),
   ('AURA-N0187', 'felican-set-de-roues-pour-cage-bracco-4-5-6-7.jpg', 'Felican Set de roues pour cage Bracco – 4-5-6-7', 1, false),
@@ -6125,18 +6188,19 @@ from (values
   ('AURA-N0198', 'happy-cat-sterilised-atlantic-salmon-4-kg.jpg', 'Happy Cat – Croquettes premium pour chat – Sterilised atlantic salmon 4 kg', 6, false),
   ('AURA-N0199', 'happy-cat-minkas-perfect-mix-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 500 g', 0, true),
   ('AURA-N0199', 'happy-cat-minkas-sterilised-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised 500 g', 1, false),
-  ('AURA-N0199', 'happy-cat-minkas-kitten-care-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Kitten Care 500 g', 2, false),
-  ('AURA-N0199', 'happy-cat-minkas-hairballcontrol-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – HairballControl 1,5 kg', 3, false),
-  ('AURA-N0199', 'happy-cat-minkas-perfect-mix-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 1,5 kg', 4, false),
-  ('AURA-N0199', 'happy-cat-minkas-sterilised-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised 1,5 kg', 5, false),
-  ('AURA-N0199', 'happy-cat-minkas-urinarycare-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 1,5 kg', 6, false),
-  ('AURA-N0199', 'happy-cat-minkas-kitten-care-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Kitten Care 1,5 kg', 7, false),
-  ('AURA-N0199', 'happy-cat-minkas-hairballcontrol-4-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – HairballControl 4 kg', 8, false),
-  ('AURA-N0199', 'happy-cat-minkas-perfect-mix-4-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 4 kg', 9, false),
-  ('AURA-N0199', 'happy-cat-minkas-perfect-mix-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 10 kg', 10, false),
-  ('AURA-N0199', 'happy-cat-minkas-sterilised-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised 10 kg', 11, false),
-  ('AURA-N0199', 'happy-cat-minkas-urinarycare-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 10 kg', 12, false),
-  ('AURA-N0199', 'happy-cat-minkas-urinarycare-20-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 20 kg', 13, false),
+  ('AURA-N0199', 'happy-cat-minkas-junior-care-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Junior Care 500 g', 2, false),
+  ('AURA-N0199', 'happy-cat-minkas-kitten-care-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Kitten Care 500 g', 3, false),
+  ('AURA-N0199', 'happy-cat-minkas-hairballcontrol-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – HairballControl 1,5 kg', 4, false),
+  ('AURA-N0199', 'happy-cat-minkas-perfect-mix-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 1,5 kg', 5, false),
+  ('AURA-N0199', 'happy-cat-minkas-sterilised-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised 1,5 kg', 6, false),
+  ('AURA-N0199', 'happy-cat-minkas-urinarycare-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 1,5 kg', 7, false),
+  ('AURA-N0199', 'happy-cat-minkas-kitten-care-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Kitten Care 1,5 kg', 8, false),
+  ('AURA-N0199', 'happy-cat-minkas-hairballcontrol-4-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – HairballControl 4 kg', 9, false),
+  ('AURA-N0199', 'happy-cat-minkas-perfect-mix-4-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 4 kg', 10, false),
+  ('AURA-N0199', 'happy-cat-minkas-perfect-mix-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 10 kg', 11, false),
+  ('AURA-N0199', 'happy-cat-minkas-sterilised-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised 10 kg', 12, false),
+  ('AURA-N0199', 'happy-cat-minkas-urinarycare-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 10 kg', 13, false),
+  ('AURA-N0199', 'happy-cat-minkas-urinarycare-20-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 20 kg', 14, false),
   ('AURA-N0200', 'happy-dog-fit-et-vital-mini-adult-800-g.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Mini Adult 800 g', 0, true),
   ('AURA-N0200', 'happy-dog-fit-et-vital-junior-4-kg.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Junior 4 kg', 1, false),
   ('AURA-N0200', 'happy-dog-fit-et-vital-mini-adult-4-kg.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Mini Adult 4 kg', 2, false),
@@ -6239,7 +6303,18 @@ from (values
   ('AURA-N0216', 'pawgether-1-5-l-serie-100.jpg', 'Pawgether – Fontaine à eau pour chat et chien – 1,5 L serie 100', 1, false),
   ('AURA-N0216', 'pawgether-anti-sechage-2-3-l-serie-200.png', 'Pawgether – Fontaine à eau pour chat et chien – Anti séchage 2,3 L serie 200', 2, false),
   ('AURA-N0216', 'pawgether-3-l-serie-100.jpg', 'Pawgether – Fontaine à eau pour chat et chien – 3 L serie 100', 3, false),
-  ('AURA-N0216', 'pawgether-2-l-piles-serie-3.png', 'Pawgether – Fontaine à eau pour chat et chien – 2 L + piles serie 3', 4, false),
+  ('AURA-N0216', 'pawgether-2-l-piles-serie-3.png', 'Pawgether – Fontaine à eau pour chat et chien – 2 L + piles serie 3', 4, false)
+) as v(product_ref, file_name, alt, position, is_main)
+left join public.products p on p.ref = v.product_ref
+on conflict (product_id, file_name) where variant_id is null do update set
+    alt = excluded.alt,
+    position = excluded.position,
+    is_main = excluded.is_main
+  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
+from (values
   ('AURA-N0216', 'pawgether-2-5-l-radar-drip-1.png', 'Pawgether – Fontaine à eau pour chat et chien – 2,5 L Radar Drip 1', 5, false),
   ('AURA-N0216', 'pawgether-2-l-radar-piles-serie-3.png', 'Pawgether – Fontaine à eau pour chat et chien – 2 L Radar + piles serie 3', 6, false),
   ('AURA-N0217', 'pawgether.png', 'Pawgether – Maison de toilette intelligente 50 L', 0, true),
@@ -6300,18 +6375,7 @@ from (values
   ('AURA-N0227', 'record-jouets-pour-chien-et-chiot-chien-flottant-mauve-17-5cm.jpg', 'Record Jouets pour chien et chiot – Chien Flottant Mauve 17,5cm', 5, false),
   ('AURA-N0227', 'record-jouets-pour-chien-et-chiot-chio-bleu-8cm.jpg', 'Record Jouets pour chien et chiot – Chio Bleu 8cm', 6, false),
   ('AURA-N0227', 'record-jouets-pour-chien-et-chiot-chio-rose-8cm.jpg', 'Record Jouets pour chien et chiot – Chio Rose 8cm', 7, false),
-  ('AURA-N0228', 'record-laisse-nylon-bleu-1-2x-120.jpg', 'Record Laisse nylon – Bleu 1,2x 120', 0, true)
-) as v(product_ref, file_name, alt, position, is_main)
-left join public.products p on p.ref = v.product_ref
-on conflict (product_id, file_name) where variant_id is null do update set
-    alt = excluded.alt,
-    position = excluded.position,
-    is_main = excluded.is_main
-  where (t.alt, t.position, t.is_main) is distinct from (excluded.alt, excluded.position, excluded.is_main);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
-from (values
+  ('AURA-N0228', 'record-laisse-nylon-bleu-1-2x-120.jpg', 'Record Laisse nylon – Bleu 1,2x 120', 0, true),
   ('AURA-N0228', 'record-laisse-nylon-rose-1-2x-120.jpg', 'Record Laisse nylon – Rose 1,2x 120', 1, false),
   ('AURA-N0228', 'record-laisse-nylon-noir-1-2x-120.jpg', 'Record Laisse nylon – Noir 1,2x 120', 2, false),
   ('AURA-N0228', 'record-laisse-nylon-rouge-1-2x-120.jpg', 'Record Laisse nylon – Rouge 1,2x 120', 3, false),
@@ -6387,11 +6451,14 @@ from (values
   ('AURA-N0236', 'snack-box-trai-hearts-500-g.jpg', 'Snack Box – Biscuits pour chien 500 g – Trai.Hearts(500 g)', 4, false),
   ('AURA-N0237', 'petsafe-spray-control.jpg', 'PetSafe Spray Control – Recharge citronnelle', 0, true),
   ('AURA-N0238', 'unica-classe-adult-mini-sensitive-2-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Mini Sensitive 2 kg', 0, true),
-  ('AURA-N0238', 'unica-classe-adult-medium-regular-poulet-3-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Medium Regular Poulet 3 kg', 1, false),
-  ('AURA-N0238', 'unica-classe-puppy-all-breeds-development-3-kg.jpg', 'Unica Classe – Croquettes pour chien – Puppy All Breeds Development 3 kg', 2, false),
-  ('AURA-N0238', 'unica-classe-puppy-all-breeds-development-12-kg.jpg', 'Unica Classe – Croquettes pour chien – Puppy All Breeds Development 12 kg', 3, false),
-  ('AURA-N0238', 'unica-classe-adult-large-sensitive-12-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Large Sensitive 12 kg', 4, false),
-  ('AURA-N0238', 'unica-classe-maxi-adult-poulet-12-3-kg.png', 'Unica Classe – Croquettes pour chien – Maxi adult Poulet 12+3 kg', 5, false),
+  ('AURA-N0238', 'unica-classe-adult-mini-regular-2-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Mini Regular 2 kg', 1, false),
+  ('AURA-N0238', 'unica-classe-adult-mini-agneau-2-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Mini Agneau 2 kg', 2, false),
+  ('AURA-N0238', 'unica-classe-puppy-mini-development-2-kg.jpg', 'Unica Classe – Croquettes pour chien – Puppy Mini Development 2 kg', 3, false),
+  ('AURA-N0238', 'unica-classe-adult-medium-regular-poulet-3-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Medium Regular Poulet 3 kg', 4, false),
+  ('AURA-N0238', 'unica-classe-puppy-all-breeds-development-3-kg.jpg', 'Unica Classe – Croquettes pour chien – Puppy All Breeds Development 3 kg', 5, false),
+  ('AURA-N0238', 'unica-classe-puppy-all-breeds-development-12-kg.jpg', 'Unica Classe – Croquettes pour chien – Puppy All Breeds Development 12 kg', 6, false),
+  ('AURA-N0238', 'unica-classe-adult-large-sensitive-12-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Large Sensitive 12 kg', 7, false),
+  ('AURA-N0238', 'unica-classe-maxi-adult-poulet-12-3-kg.png', 'Unica Classe – Croquettes pour chien – Maxi adult Poulet 12+3 kg', 8, false),
   ('AURA-N0239', 'unica-classe-kitten-development-300-g.jpg', 'Unica Classe – Croquettes pour chat – Kitten Development 300 g', 0, true),
   ('AURA-N0239', 'unica-classe-kitten-development-1-5-kg.png', 'Unica Classe – Croquettes pour chat – Kitten Development 1,5 kg', 1, false),
   ('AURA-N0239', 'unica-classe-adult-sterilzed-lightness-1-5-kg.png', 'Unica Classe – Croquettes pour chat – Adult Sterilzed Lightness 1,5 kg', 2, false),
@@ -6414,14 +6481,19 @@ on conflict (product_id, file_name) where variant_id is null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
 from (values
+  ('AURA-0001-01', '8in1-delights-os-a-macher-boeuf-ou-poulet-boeuf-s.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien – Bœuf S', 1),
+  ('AURA-0001-02', '8in1-delights-os-a-macher-boeuf-ou-poulet-boeuf-l.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien – Bœuf L', 2),
   ('AURA-0001-03', '8in1-delights-os-a-macher-boeuf-ou-poulet-poulet-l.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien – Poulet L', 3),
   ('AURA-0001-04', '8in1-delights-os-a-macher-boeuf-ou-poulet.jpg', '8in1 Delights Os à mâcher Bœuf ou Poulet – Friandise pour chien', 4),
   ('AURA-0002-01', '8in1-delights-bones-xs-boeuf.jpg', '8in1 Delights Bones XS – Mini os à mâcher pour petit chien (7 pièces) – Bœuf', 1),
   ('AURA-0002-02', '8in1-delights-bones-xs-poulet.jpg', '8in1 Delights Bones XS – Mini os à mâcher pour petit chien (7 pièces) – Poulet', 2),
   ('AURA-0002-03', '8in1-delights-bones-xs-xs-14ct.jpg', '8in1 Delights Bones XS – Mini os à mâcher pour petit chien (7 pièces) – XS 14ct', 3),
   ('AURA-0002-04', '8in1-delights-bones-xs-s-6ct.jpg', '8in1 Delights Bones XS – Mini os à mâcher pour petit chien (7 pièces) – S 6ct', 4),
+  ('AURA-0003-01', '8in1-delights-sticks-boeuf.jpg', '8in1 Delights Sticks – Bâtonnets à mâcher pour chien (3 pièces) – Bœuf', 1),
+  ('AURA-0003-02', '8in1-delights-sticks-poulet.jpg', '8in1 Delights Sticks – Bâtonnets à mâcher pour chien (3 pièces) – Poulet', 2),
   ('AURA-0004-01', '8in1-delights-twist-sticks-boeuf.jpg', '8in1 Delights Twist Sticks Bœuf – Bâtonnets torsadés à mâcher pour chien', 1),
   ('AURA-0005-01', '8in1-fillets-pro-active.jpg', '8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g – Active', 1),
+  ('AURA-0005-02', '8in1-fillets-pro-dental.jpg', '8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g – Dental', 2),
   ('AURA-0005-03', '8in1-fillets-pro-skin-et-coat.jpg', '8in1 Fillets Pro – Filets de poulet fonctionnels pour chien 80 g – Skin&Coat', 3),
   ('AURA-0006-01', '8in1-flavourites-crunchy-rolls-85-g.jpg', '8in1 Flavourites – Friandises croquantes pour chien – Crunchy Rolls 85 g', 1),
   ('AURA-0006-02', '8in1-flavourites-meaty-biscuits-100-g.jpg', '8in1 Flavourites – Friandises croquantes pour chien – Meaty Biscuits 100 g', 2),
@@ -6525,6 +6597,7 @@ from (values
   ('AURA-0049-01', 'royal-canin-rottweiler-adult.jpg', 'Royal Canin Rottweiler – Croquettes chiot & adulte 12 kg – Adult', 1),
   ('AURA-0049-02', 'royal-canin-rottweiler-puppy.jpg', 'Royal Canin Rottweiler – Croquettes chiot & adulte 12 kg – Puppy', 2),
   ('AURA-0050-01', 'royal-canin-west-highland-white-terrier-adult.jpg', 'Royal Canin West Highland White Terrier Adult – Croquettes 3 kg', 1),
+  ('AURA-0051-01', 'royal-canin-yorkshire-terrier-adult-adult-1-5-kg.jpg', 'Royal Canin Yorkshire Terrier Adult – Croquettes & pâtée – Adult 1,5 kg', 1),
   ('AURA-0051-02', 'royal-canin-yorkshire-terrier-adult-12x-85-g.jpg', 'Royal Canin Yorkshire Terrier Adult – Croquettes & pâtée – 12x 85 g', 1),
   ('AURA-0052-01', 'royal-canin-yorkshire-terrier-puppy.jpg', 'Royal Canin Yorkshire Terrier Puppy – Croquettes pour chiot 1,5 kg', 1),
   ('AURA-0053-01', 'ciuffi-biscuits-pour-chien-bisko.jpg', 'Ciuffi Biscuits pour chien – 500 g – Bisko', 1),
@@ -6632,9 +6705,12 @@ from (values
   ('AURA-0074-02', 'charlotte-celya-vert-2.jpg', 'Charlotte Celya – Matelas déhoussable pour chien 80 cm – Vert', 2),
   ('AURA-0074-03', 'charlotte-celya-moutarde.jpg', 'Charlotte Celya – Matelas déhoussable pour chien 80 cm – Moutarde', 3),
   ('AURA-0075-01', 'chat-et-chat-expert-adult-indoor-poulet-2-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Adult Indoor Poulet 2 kg', 1),
+  ('AURA-0075-02', 'chat-et-chat-expert-sterilised-poulet-2-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Poulet 2 kg', 2),
   ('AURA-0075-03', 'chat-et-chat-expert-sterilised-saumon-2-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Saumon 2 kg', 3),
+  ('AURA-0075-04', 'chat-et-chat-expert-sterilised-poulet-14-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Poulet 14 kg', 4),
   ('AURA-0075-05', 'chat-et-chat-expert-sterilised-saumon-14-kg.jpg', 'Chat & Chat Expert – Croquettes pour chat adulte – Sterilised Saumon 14 kg', 5),
   ('AURA-0076-01', 'chat-et-chat-expert-kitten-2-kg.jpg', 'Chat & Chat Expert Kitten – Croquettes pour chaton – 2 kg', 1),
+  ('AURA-0076-02', 'chat-et-chat-expert-kitten-14-kg.jpg', 'Chat & Chat Expert Kitten – Croquettes pour chaton – 14 kg', 2),
   ('AURA-0077-01', 'inaba-churu-bisque-broth-et-stew-bisque-thon-et-saumon.jpg', 'INABA Churu Bisque, Broth & Stew – Soupe gourmande pour chat 40 g – Bisque Thon & Saumon', 1),
   ('AURA-0077-02', 'inaba-churu-bisque-broth-et-stew-broth-poulet-et-thon.jpg', 'INABA Churu Bisque, Broth & Stew – Soupe gourmande pour chat 40 g – Broth Poulet & Thon', 2),
   ('AURA-0077-03', 'inaba-churu-bisque-broth-et-stew-stew-poulet.jpg', 'INABA Churu Bisque, Broth & Stew – Soupe gourmande pour chat 40 g – Stew Poulet', 3),
@@ -6668,6 +6744,7 @@ from (values
   ('AURA-0087-06', 'ciuffi-croquettes-pour-chat-adulte-sterilise-a-l-agneau-15-kg.jpg', 'Ciuffi Croquettes pour chat adulte – Sterilisé à l''agneau 15 kg', 6),
   ('AURA-0088-01', 'ciuffi-croquettes-pour-chien-adulte-mini-1-5-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Mini 1,5 kg', 1),
   ('AURA-0088-02', 'ciuffi-croquettes-pour-chien-adulte-con-poulet-4-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Con Poulet 4 kg', 2),
+  ('AURA-0088-03', 'ciuffi-croquettes-pour-chien-adulte-raffinato-maintenance-4-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Raffinato Maintenance 4 kg', 3),
   ('AURA-0088-04', 'ciuffi-croquettes-pour-chien-adulte-con-poulet-10-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Con Poulet 10 kg', 4),
   ('AURA-0088-05', 'ciuffi-croquettes-pour-chien-adulte-rubusto-20-kg.jpg', 'Ciuffi Croquettes pour chien adulte – Rubusto 20 kg', 5),
   ('AURA-0088-06', 'ciuffi-croquettes-pour-chien-adulte-4-kg.jpg', 'Ciuffi Croquettes pour chien adulte – 4 kg', 6),
@@ -6703,17 +6780,7 @@ from (values
   ('AURA-0092-15', 'hs-sprenger-collier-semi-etrangleur-pour-chien-browned-swivel-4-0mm-63cm.jpg', 'HS Sprenger Collier semi-étrangleur pour chien – Browned Swivel 4,0mm/63cm', 15),
   ('AURA-0092-16', 'hs-sprenger-collier-semi-etrangleur-pour-chien-swivel-4-0mm-63cm.jpg', 'HS Sprenger Collier semi-étrangleur pour chien – Swivel 4,0mm/63cm', 16),
   ('AURA-0092-17', 'hs-sprenger-collier-semi-etrangleur-pour-chien-ultra-plus-inox-cliclock-4mm-60cm-60-kg.jpg', 'HS Sprenger Collier semi-étrangleur pour chien – Ultra Plus Inox Cliclock 4mm/60cm/60 kg', 17),
-  ('AURA-0093-01', 'inaba-cup-dashi-fromage.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Fromage', 1),
-  ('AURA-0093-02', 'inaba-cup-dashi-saumon.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Saumon', 2),
-  ('AURA-0093-03', 'inaba-cup-dashi-thon-saumon.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Thon Saumon', 3),
-  ('AURA-0094-01', 'cat-mate-distributeur-automatique-de-croquettes-c200-2-repas.jpg', 'Cat Mate Distributeur automatique de croquettes – 2 ou 5 repas – C200 – 2 repas', 1),
-  ('AURA-0094-02', 'cat-mate-distributeur-automatique-de-croquettes-c500-5-repas.jpg', 'Cat Mate Distributeur automatique de croquettes – 2 ou 5 repas – C500 – 5 repas', 2),
-  ('AURA-0095-02', 'dog-et-dog-vitale.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Vitale', 2),
-  ('AURA-0095-03', 'dog-et-dog-gustavo.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Gustavo', 3),
-  ('AURA-0095-04', 'dog-et-dog.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg', 4),
-  ('AURA-0096-02', 'royal-canin-persan-adult-2-kg.jpg', 'Royal Canin Persan Adult – Croquettes & pâtée pour chat persan – 2 kg', 1),
-  ('AURA-0096-03', 'royal-canin-persan-adult-10-kg.jpg', 'Royal Canin Persan Adult – Croquettes & pâtée pour chat persan – 10 kg', 2),
-  ('AURA-0096-01', 'royal-canin-persan-adult-12x-85-g.jpg', 'Royal Canin Persan Adult – Croquettes & pâtée pour chat persan – 12x 85 g', 1)
+  ('AURA-0093-01', 'inaba-cup-dashi-fromage.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Fromage', 1)
 ) as v(sku, file_name, alt, position)
 left join public.product_variants pv on pv.sku = v.sku
 on conflict (variant_id, file_name) where variant_id is not null do update set
@@ -6724,6 +6791,17 @@ on conflict (variant_id, file_name) where variant_id is not null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
 from (values
+  ('AURA-0093-02', 'inaba-cup-dashi-saumon.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Saumon', 2),
+  ('AURA-0093-03', 'inaba-cup-dashi-thon-saumon.jpg', 'INABA Cup Dashi – Bouillon pour chat – 70 g – Thon Saumon', 3),
+  ('AURA-0094-01', 'cat-mate-distributeur-automatique-de-croquettes-c200-2-repas.jpg', 'Cat Mate Distributeur automatique de croquettes – 2 ou 5 repas – C200 – 2 repas', 1),
+  ('AURA-0094-02', 'cat-mate-distributeur-automatique-de-croquettes-c500-5-repas.jpg', 'Cat Mate Distributeur automatique de croquettes – 2 ou 5 repas – C500 – 5 repas', 2),
+  ('AURA-0095-01', 'dog-et-dog-costante.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Costante', 1),
+  ('AURA-0095-02', 'dog-et-dog-vitale.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Vitale', 2),
+  ('AURA-0095-03', 'dog-et-dog-gustavo.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg – Gustavo', 3),
+  ('AURA-0095-04', 'dog-et-dog.jpg', 'Dog & Dog – Croquettes pour chien adulte 20 kg', 4),
+  ('AURA-0096-02', 'royal-canin-persan-adult-2-kg.jpg', 'Royal Canin Persan Adult – Croquettes & pâtée pour chat persan – 2 kg', 1),
+  ('AURA-0096-03', 'royal-canin-persan-adult-10-kg.jpg', 'Royal Canin Persan Adult – Croquettes & pâtée pour chat persan – 10 kg', 2),
+  ('AURA-0096-01', 'royal-canin-persan-adult-12x-85-g.jpg', 'Royal Canin Persan Adult – Croquettes & pâtée pour chat persan – 12x 85 g', 1),
   ('AURA-0097-01', 'royal-canin-persan-kitten.jpg', 'Royal Canin Persan Kitten – Croquettes pour chaton persan 2 kg', 1),
   ('AURA-0098-01', 'royal-canin-hair-et-skin-care.jpg', 'Royal Canin Hair & Skin Care – Croquettes pour chat adulte 2 kg', 1),
   ('AURA-0099-01', 'royal-canin-urinary-care-400-g.jpg', 'Royal Canin Urinary Care – Croquettes & pâtée pour chat adulte – 400 g', 1),
@@ -6764,6 +6842,7 @@ from (values
   ('AURA-0114-01', 'felican-natura.jpg', 'Felican Natura – Arbre à chat', 1),
   ('AURA-0115-01', 'felican-orchid.jpg', 'Felican Orchid – Arbre à chat', 1),
   ('AURA-0116-01', 'felican-birba-litiere-mini.jpg', 'Felican Birba – Bac à litière pour chat et kit chaton – Litiére Mini', 1),
+  ('AURA-0116-02', 'felican-birba-litiere-mini.jpg', 'Felican Birba – Bac à litière pour chat et kit chaton – Litiére Medium', 2),
   ('AURA-0116-03', 'felican-birba-kit-palette-gamelle-moka.jpg', 'Felican Birba – Bac à litière pour chat et kit chaton – KIT : +palette + gamelle Moka', 3),
   ('AURA-0116-04', 'felican-birba-kit-palette-gamelle-violet.jpg', 'Felican Birba – Bac à litière pour chat et kit chaton – KIT : +palette + gamelle Violet', 4),
   ('AURA-0116-05', 'felican-birba.jpg', 'Felican Birba – Bac à litière pour chat et kit chaton', 5),
@@ -6819,6 +6898,7 @@ from (values
   ('AURA-0130-04', 'felican-brosse-carde-pour-chien-et-chat-manche-bois-l.jpg', 'Felican Brosse carde pour chien et chat – Manche Bois L', 4),
   ('AURA-0131-01', 'felican-brosse-carde-auto-nettoyante-pour-chien-et-chat-m.jpg', 'Felican Brosse carde auto-nettoyante pour chien et chat – M', 1),
   ('AURA-0131-02', 'felican-brosse-carde-auto-nettoyante-pour-chien-et-chat-l.jpg', 'Felican Brosse carde auto-nettoyante pour chien et chat – L', 2),
+  ('AURA-0132-01', 'felican-brosse-double-face-pour-chien-et-chat-double-m.png', 'Felican Brosse double face pour chien et chat – Double M', 1),
   ('AURA-0132-02', 'felican-brosse-double-face-pour-chien-et-chat-ovale-double.png', 'Felican Brosse double face pour chien et chat – Ovale double', 2),
   ('AURA-0133-01', 'felican-bracco-eco-90.jpg', 'Felican Bracco Eco 90 – Cage de transport pour grand chien', 1),
   ('AURA-0133-02', 'felican-bracco-eco-90-80.jpg', 'Felican Bracco Eco 90 – Cage de transport pour grand chien – 80', 2),
@@ -6829,6 +6909,7 @@ from (values
   ('AURA-0134-04', 'felican-bracco-travel-5.jpg', 'Felican Bracco Travel – Cage de transport pour chien – 5', 4),
   ('AURA-0134-05', 'felican-bracco-travel-6.jpg', 'Felican Bracco Travel – Cage de transport pour chien – 6', 5),
   ('AURA-0134-06', 'felican-bracco-travel-7-plastique.jpg', 'Felican Bracco Travel – Cage de transport pour chien – 7 plastique', 6),
+  ('AURA-0134-07', 'felican-bracco-travel-8.jpg', 'Felican Bracco Travel – Cage de transport pour chien – 8', 7),
   ('AURA-0135-01', 'felican-camper-7.jpg', 'Felican Camper 7 – Cage de transport pour très grand chien', 1),
   ('AURA-0135-02', 'felican-camper-7-5.jpg', 'Felican Camper 7 – Cage de transport pour très grand chien – 5', 2),
   ('AURA-0135-03', 'felican-camper-7-8.jpg', 'Felican Camper 7 – Cage de transport pour très grand chien – 8', 3),
@@ -6849,6 +6930,7 @@ from (values
   ('AURA-0137-08', 'felican-gipsy-1-gipsy-metal-bleu.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 Gipsy Métal Bleu', 8),
   ('AURA-0137-09', 'felican-gipsy-1-gipsy-metal-vert-pastel.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 Gipsy Métal Vert Pastel', 9),
   ('AURA-0137-10', 'felican-gipsy-2-eco-gipsy-metal-vert.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 2 ECO Gipsy Métal Vert', 10),
+  ('AURA-0137-11', 'felican-gipsy-ecoline-2-large-metal-bleu.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – ECOLine 2 large Metal Bleu', 11),
   ('AURA-0137-12', 'felican-gipsy-1-plastique-vert-pastel.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Vert Pastel', 12),
   ('AURA-0137-13', 'felican-gipsy-1-plastique-violet.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Violet', 13),
   ('AURA-0137-14', 'felican-gipsy-1-plastique-jaune.jpg', 'Felican Gipsy – Cage de transport pour chat et petit chien – 1 plastique Jaune', 14),
@@ -6857,6 +6939,7 @@ from (values
   ('AURA-0138-01', 'felican-nomade-3-lux.jpg', 'Felican Nomade 3 Lux – Cage de transport porte métal', 1),
   ('AURA-0139-01', 'felican-canne-a-peche-pour-chat-anka.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Anka', 1),
   ('AURA-0139-02', 'felican-canne-a-peche-pour-chat-mystic-feathers-magnolia.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mystic Feathers Magnolia', 2),
+  ('AURA-0139-03', 'felican-canne-a-peche-pour-chat-willow-ref-fj1025.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Willow (réf. FJ1025)', 3),
   ('AURA-0139-04', 'felican-canne-a-peche-pour-chat-mr-mouse.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mr mouse', 4),
   ('AURA-0139-05', 'felican-canne-a-peche-pour-chat-mystic-feathers-dahlia.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mystic Feathers Dahlia', 5),
   ('AURA-0139-06', 'felican-canne-a-peche-pour-chat-mystic-feathers-livia.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Mystic Feathers Livia', 6),
@@ -6870,8 +6953,12 @@ from (values
   ('AURA-0139-14', 'felican-canne-a-peche-pour-chat-bengy.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Bengy', 14),
   ('AURA-0139-15', 'felican-canne-a-peche-pour-chat-curlz.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Curlz', 15),
   ('AURA-0139-16', 'felican-canne-a-peche-pour-chat-teaser.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Teaser', 16),
+  ('AURA-0139-17', 'felican-canne-a-peche-pour-chat-wild-tails.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild tails', 17),
   ('AURA-0139-18', 'felican-canne-a-peche-pour-chat-wild-cat-marron.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat marron', 18),
+  ('AURA-0139-19', 'felican-canne-a-peche-pour-chat-wild-cat-poisson-wubba.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat poisson Wubba', 19),
+  ('AURA-0139-20', 'felican-canne-a-peche-pour-chat-wild-cat-selection.png', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat selection', 20),
   ('AURA-0139-21', 'felican-canne-a-peche-pour-chat-wild-cat-souris-red.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat souris Red', 21),
+  ('AURA-0139-22', 'felican-canne-a-peche-pour-chat-wild-cat-souris-rainbow.jpg', 'Felican Canne à pêche pour chat – Jouet plumeau interactif – Wild Cat souris rainbow', 22),
   ('AURA-0140-01', 'felican-catmio-2-balles-en-osier-avec-plumes.jpg', 'Felican CatMio – Lot de balles & souris pour chat – 2 Balles en osier avec plumes', 1),
   ('AURA-0140-02', 'felican-catmio-4-souris-pinky.jpg', 'Felican CatMio – Lot de balles & souris pour chat – 4 souris Pinky', 2),
   ('AURA-0140-03', 'felican-catmio-4-balles-rugby.png', 'Felican CatMio – Lot de balles & souris pour chat – 4 Balles Rugby', 3),
@@ -6896,9 +6983,14 @@ from (values
   ('AURA-0141-02', 'felican-coupe-griffes-pour-chien-et-chat-coupe-ongles-chien-medium.png', 'Felican Coupe-griffes pour chien et chat – Coupe-ongles chien Medium', 2),
   ('AURA-0141-03', 'felican-coupe-griffes-pour-chien-et-chat-large.png', 'Felican Coupe-griffes pour chien et chat – Large', 3),
   ('AURA-0142-01', 'felican-city-bag-bleu-t-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Bleu T 1 40x 25x 22cm', 1),
+  ('AURA-0142-02', 'felican-city-bag-marron-t-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Marron T 1 40x 25x 22cm', 2),
+  ('AURA-0142-03', 'felican-city-bag-marront-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – MarronT 2 48x 32x 26cm', 3),
+  ('AURA-0142-04', 'felican-city-bag-rouge-marront-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Rouge MarronT 2 48x 32x 26cm', 4),
   ('AURA-0142-05', 'felican-city-bag-noir-t-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Noir T 2 48x 32x 26cm', 5),
+  ('AURA-0142-06', 'felican-city-bag-violet-t-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Violet T 2 48x 32x 26cm', 6),
   ('AURA-0142-07', 'felican-city-bag-rouge-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Rouge 1 40x 25x 22cm', 7),
   ('AURA-0142-08', 'felican-city-bag-noir-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Noir 1 40x 25x 22cm', 8),
+  ('AURA-0142-09', 'felican-city-bag-violet-1-40x-25x-22cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Violet 1 40x 25x 22cm', 9),
   ('AURA-0142-10', 'felican-city-bag-bleu-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Bleu 2 48x 32x 26cm', 10),
   ('AURA-0142-11', 'felican-city-bag-rouge-2-48x-32x-26cm.jpg', 'Felican City Bag – Sac de transport pour chien et chat – Rouge 2 48x 32x 26cm', 11),
   ('AURA-0143-01', 'felican-collier-pour-chien.jpg', 'Felican Collier pour chien – 2,5 cm', 1),
@@ -6954,12 +7046,15 @@ from (values
   ('AURA-0152-02', 'felican-dora-dora-3-0-5-l.jpg', 'Felican Dora – Gamelle plastique simple ou double – Dora 3 – 0,5 L', 2),
   ('AURA-0152-03', 'felican-dora-dora-6-double-2-x-0-3-l.jpg', 'Felican Dora – Gamelle plastique simple ou double – Dora 6 double – 2 x 0,3 L', 3),
   ('AURA-0152-04', 'felican-dora-dora-4-1-l.jpg', 'Felican Dora – Gamelle plastique simple ou double – Dora 4 – 1 L', 4),
+  ('AURA-0153-01', 'felican-gamelle-inox-antiderapante-classique-regular-base-antiderapante.jpg', 'Felican Gamelle inox antidérapante classique – Regular base antidérapante', 1),
+  ('AURA-0153-02', 'felican-gamelle-inox-antiderapante-classique-0-9-l.jpg', 'Felican Gamelle inox antidérapante classique – 0,9 L', 2),
   ('AURA-0153-03', 'felican-gamelle-inox-antiderapante-classique-1-8-l.jpg', 'Felican Gamelle inox antidérapante classique – 1,8 L', 3),
   ('AURA-0153-04', 'felican-gamelle-inox-antiderapante-classique-2-8-l.jpg', 'Felican Gamelle inox antidérapante classique – 2,8 L', 4),
   ('AURA-0153-05', 'felican-gamelle-inox-antiderapante-classique-4-5-l.jpg', 'Felican Gamelle inox antidérapante classique – 4,5 L', 5),
   ('AURA-0154-01', 'felican-gamelle-inox-antiderapante-a-nervures-0-9-l.jpg', 'Felican Gamelle inox antidérapante à nervures – 0,9 L', 1),
   ('AURA-0154-02', 'felican-gamelle-inox-antiderapante-a-nervures-1-8-l.jpg', 'Felican Gamelle inox antidérapante à nervures – 1,8 L', 2),
   ('AURA-0154-03', 'felican-gamelle-inox-antiderapante-a-nervures-2-8-l.jpg', 'Felican Gamelle inox antidérapante à nervures – 2,8 L', 3),
+  ('AURA-0155-01', 'felican-gamelle-inox-antiderapante-design-patte-0-25-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 0,25 L', 1),
   ('AURA-0155-03', 'felican-gamelle-inox-antiderapante-design-patte-0-45-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 0,45 L', 3),
   ('AURA-0155-04', 'felican-gamelle-inox-antiderapante-design-patte-0-9-l.jpg', 'Felican Gamelle inox antidérapante Design Patte – 0,9 L', 4),
   ('AURA-0155-05', 'felican-gamelle-inox-antiderapante-design-patte-couleur-0-9-l-ref-an604-0-9.jpg', 'Felican Gamelle inox antidérapante Design Patte – Couleur 0,9 L (réf. AN604_0.9)', 5),
@@ -6994,7 +7089,18 @@ from (values
   ('AURA-0162-02', 'felican-gamelle-inox-regular-1-8-l.jpg', 'Felican Gamelle inox Regular – 8 L – 1,8 L', 2),
   ('AURA-0162-03', 'felican-gamelle-inox-regular-2-8-l.jpg', 'Felican Gamelle inox Regular – 8 L – 2,8 L', 3),
   ('AURA-0162-04', 'felican-gamelle-inox-regular-4-l.jpg', 'Felican Gamelle inox Regular – 8 L – 4 L', 4),
-  ('AURA-0163-01', 'felican-nuvola-nuvola-3-0-5-l.jpg', 'Felican Nuvola – Gamelle simple ou double – Nuvola 3 – 0,5 L', 1),
+  ('AURA-0162-05', 'felican-gamelle-inox-regular-6-l.jpg', 'Felican Gamelle inox Regular – 8 L – 6 L', 5),
+  ('AURA-0163-01', 'felican-nuvola-nuvola-3-0-5-l.jpg', 'Felican Nuvola – Gamelle simple ou double – Nuvola 3 – 0,5 L', 1)
+) as v(sku, file_name, alt, position)
+left join public.product_variants pv on pv.sku = v.sku
+on conflict (variant_id, file_name) where variant_id is not null do update set
+    alt = excluded.alt,
+    position = excluded.position
+  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
+from (values
   ('AURA-0163-02', 'felican-nuvola-nuvola-6-double-2-x-0-2-l.jpg', 'Felican Nuvola – Gamelle simple ou double – Nuvola 6 double – 2 x 0,2 L', 2),
   ('AURA-0163-03', 'felican-nuvola-nuvola-7-double-2-x-0-6-l.jpg', 'Felican Nuvola – Gamelle simple ou double – Nuvola 7 double – 2 x 0,6 L', 3),
   ('AURA-0163-04', 'felican-nuvola-1-0-2-l.jpg', 'Felican Nuvola – Gamelle simple ou double – 1 0,2 L', 4),
@@ -7019,21 +7125,12 @@ from (values
   ('AURA-0168-02', 'felican-support-2-gamelles-inox-1-8-l.jpg', 'Felican Support + 2 gamelles inox – 1,8 L', 2),
   ('AURA-0168-03', 'felican-support-2-gamelles-inox-2-8-l.jpg', 'Felican Support + 2 gamelles inox – 2,8 L', 3),
   ('AURA-0168-04', 'felican-support-2-gamelles-inox-reglable-2-8-l.jpg', 'Felican Support + 2 gamelles inox – Réglable 2,8 L', 4),
+  ('AURA-0168-05', 'felican-support-2-gamelles-inox-support-reglable-2-gamelle-inox-4-l.jpg', 'Felican Support + 2 gamelles inox', 5),
   ('AURA-0169-01', 'felican-lifter-moka.png', 'Felican Lifter – Support double gamelle 2 x 2 L – Moka', 1),
   ('AURA-0169-02', 'felican-lifter-violet.png', 'Felican Lifter – Support double gamelle 2 x 2 L – Violet', 2),
   ('AURA-0170-01', 'felican-nembo.jpg', 'Felican Nembo – Plateau + 2 gamelles', 1),
   ('AURA-0171-01', 'felican-griffoir-et-arche-de-massage-pour-chat.jpg', 'Felican Griffoir et arche de massage pour chat', 1),
-  ('AURA-0172-01', 'felican-laydie.jpg', 'Felican Laydie – Griffoir et tapis pour chat', 1)
-) as v(sku, file_name, alt, position)
-left join public.product_variants pv on pv.sku = v.sku
-on conflict (variant_id, file_name) where variant_id is not null do update set
-    alt = excluded.alt,
-    position = excluded.position
-  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
-from (values
+  ('AURA-0172-01', 'felican-laydie.jpg', 'Felican Laydie – Griffoir et tapis pour chat', 1),
   ('AURA-0173-01', 'felican-griffoir-pour-chat-magnolia.jpg', 'Felican Griffoir pour chat – Juana, Livia ou Magnolia – Magnolia', 1),
   ('AURA-0173-02', 'felican-griffoir-pour-chat-livia.jpg', 'Felican Griffoir pour chat – Juana, Livia ou Magnolia – Livia', 2),
   ('AURA-0173-03', 'felican-griffoir-pour-chat-juana.jpg', 'Felican Griffoir pour chat – Juana, Livia ou Magnolia – Juana', 3),
@@ -7051,11 +7148,14 @@ from (values
   ('AURA-0177-02', 'felican-huile-de-saumon-pour-chien-et-chat-10-ml.jpg', 'Felican Huile de saumon pour chien et chat – 10 ml', 2),
   ('AURA-0177-03', 'felican-huile-de-saumon-pour-chien-et-chat-100-ml.jpg', 'Felican Huile de saumon pour chien et chat – 100 ml', 3),
   ('AURA-0177-04', 'felican-huile-de-saumon-pour-chien-et-chat-250-ml.jpg', 'Felican Huile de saumon pour chien et chat – 250 ml', 4),
+  ('AURA-0178-01', 'felican-go-fetch-corde-balle.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Corde + balle', 1),
   ('AURA-0178-02', 'felican-go-fetch-corde-balle-avec-poignee.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Corde + balle avec poignée', 2),
   ('AURA-0178-03', 'felican-go-fetch-tugger.png', 'Felican Go Fetch – Jouets corde & balle pour chien – Tugger', 3),
+  ('AURA-0178-04', 'felican-go-fetch-balle-avec-corde.png', 'Felican Go Fetch – Jouets corde & balle pour chien – Balle avec corde', 4),
   ('AURA-0178-05', 'felican-go-fetch-double-balle-m.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Double balle M', 5),
   ('AURA-0178-06', 'felican-go-fetch-double-balle-l.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Double balle L', 6),
   ('AURA-0178-07', 'felican-go-fetch-duoball.jpg', 'Felican Go Fetch – Jouets corde & balle pour chien – Duoball', 7),
+  ('AURA-0178-08', 'felican-go-fetch-jouet-corde-go-fetch-duoplay.png', 'Felican Go Fetch – Jouets corde & balle pour chien', 8),
   ('AURA-0179-01', 'felican-jouets-en-corde-pour-chien-os-en-coton-2-nouds-20cm.png', 'Felican Jouets en corde pour chien – Os en coton 2 nÔuds 20cm', 1),
   ('AURA-0179-02', 'felican-jouets-en-corde-pour-chien-avec-balle-anka-28cm.png', 'Felican Jouets en corde pour chien – Avec balle Anka 28cm', 2),
   ('AURA-0179-03', 'felican-jouets-en-corde-pour-chien-tennis-lasso-53cm.jpg', 'Felican Jouets en corde pour chien – Tennis Lasso 53cm', 3),
@@ -7280,9 +7380,11 @@ from (values
   ('AURA-0211-01', 'felican-tapis-absorbants-pour-chiot.jpg', 'Felican Tapis absorbants pour chiot – 60 x 90 cm (10 pièces)', 1),
   ('AURA-0211-02', 'felican-tapis-absorbants-pour-chiot-2.jpg', 'Felican Tapis absorbants pour chiot – 60 x 90 cm (10 pièces)', 2),
   ('AURA-0212-01', 'felican-curvy-et-pretty-pretty-luxo-beige.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Pretty Luxo beige', 1),
+  ('AURA-0212-02', 'felican-curvy-et-pretty-curvy-luxo-vert.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy vert', 2),
   ('AURA-0212-03', 'felican-curvy-et-pretty-curvy-beige.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy beige', 3),
   ('AURA-0212-04', 'felican-curvy-et-pretty-curvy-luxo-beige.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy Luxo beige', 4),
   ('AURA-0212-05', 'felican-curvy-et-pretty-curvy-luxo-vert.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy Luxo vert', 5),
+  ('AURA-0212-06', 'felican-curvy-et-pretty-luxo-vert.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Luxo Vert', 6),
   ('AURA-0212-07', 'felican-curvy-et-pretty-luxo-moutarde.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Luxo Moutarde', 7),
   ('AURA-0212-08', 'felican-curvy-et-pretty-curvy-moutarde.jpg', 'Felican Curvy & Pretty – Maison de toilette design pour chat – Curvy Moutarde', 8),
   ('AURA-0213-01', 'felican-walky.png', 'Felican Walky – Gourde portable pour chien', 1),
@@ -7298,14 +7400,27 @@ from (values
   ('AURA-0218-02', 'felicat-super-white-10-l.jpg', 'FELICAT Super White – Litière agglomérante pour chat – 10 L', 2),
   ('AURA-0218-03', 'felicat-super-white-20-l.jpg', 'FELICAT Super White – Litière agglomérante pour chat – 20 L', 3),
   ('AURA-0219-01', 'royal-canin-appetite-control-sterilised.jpg', 'Royal Canin Appetite Control Sterilised – Croquettes chat stérilisé 2 kg', 1),
+  ('AURA-0220-02', 'royal-canin-mother-et-babycat-croquettes-2-kg.jpg', 'Royal Canin Mother & Babycat – Croquettes & mousse pour chaton et mère – Croquettes 2 kg', 1)
+) as v(sku, file_name, alt, position)
+left join public.product_variants pv on pv.sku = v.sku
+on conflict (variant_id, file_name) where variant_id is not null do update set
+    alt = excluded.alt,
+    position = excluded.position
+  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
+from (values
   ('AURA-0220-01', 'royal-canin-mother-et-babycat-mousse-195-g.jpg', 'Royal Canin Mother & Babycat – Croquettes & mousse pour chaton et mère – Mousse 195 g', 1),
   ('AURA-0221-01', 'royal-canin-digestive-care.jpg', 'Royal Canin Digestive Care – Croquettes chat sensible 2 kg', 1),
   ('AURA-0222-01', 'royal-canin-fit-32-2-kg.jpg', 'Royal Canin Fit 32 – Croquettes pour chat adulte actif – 2 kg', 1),
   ('AURA-0222-02', 'royal-canin-fit-32-10-2-kg.jpg', 'Royal Canin Fit 32 – Croquettes pour chat adulte actif – 10+2 kg', 2),
   ('AURA-0222-03', 'royal-canin-fit-32-10-kg.jpg', 'Royal Canin Fit 32 – Croquettes pour chat adulte actif – 10 kg', 3),
+  ('AURA-0223-01', 'royal-canin-savour-exigent-2-kg.jpg', 'Royal Canin Savour Exigent – Croquettes pour chat difficile 2 kg', 1),
   ('AURA-0224-01', 'royal-canin-indoor-27.jpg', 'Royal Canin Indoor 27 – Croquettes pour chat d''intérieur 2 kg', 1),
   ('AURA-0225-01', 'royal-canin-kitten-sterilised.jpg', 'Royal Canin Kitten Sterilised – Croquettes pour chaton stérilisé 2 kg', 1),
   ('AURA-0226-01', 'royal-canin-kitten-400-g.jpg', 'Royal Canin Kitten – Croquettes pour chaton – 400 g', 1),
+  ('AURA-0226-02', 'royal-canin-kitten-2-kg.jpg', 'Royal Canin Kitten – Croquettes pour chaton – 2 kg', 2),
   ('AURA-0226-03', 'royal-canin-kitten-10-kg.jpg', 'Royal Canin Kitten – Croquettes pour chaton – 10 kg', 3),
   ('AURA-0227-01', 'royal-canin-light-weight-care.jpg', 'Royal Canin Light Weight Care – Croquettes chat en surpoids 1,5 kg', 1),
   ('AURA-0228-01', 'royal-canin-sterilised-sterilised-400-g.jpg', 'Royal Canin Sterilised – Croquettes & pâtée pour chat stérilisé – Sterilised 400 g', 1),
@@ -7332,22 +7447,14 @@ from (values
   ('AURA-0233-05', 'furminator-outil-anti-sous-poil-pour-chien-m.jpg', 'FURminator Outil anti-sous-poil pour chien – M', 5),
   ('AURA-0233-06', 'furminator-outil-anti-sous-poil-pour-chien-l.jpg', 'FURminator Outil anti-sous-poil pour chien – L', 6),
   ('AURA-0234-01', 'josera-active-nature-900-g.jpg', 'Josera Active Nature – Croquettes sans céréales pour chien actif – 900 g', 1),
+  ('AURA-0234-02', 'josera-active-nature-3-kg.jpg', 'Josera Active Nature – Croquettes sans céréales pour chien actif – 3 kg', 2),
   ('AURA-0234-03', 'josera-active-nature-12-5-kg.jpg', 'Josera Active Nature – Croquettes sans céréales pour chien actif – 12,5 kg', 3),
-  ('AURA-0235-01', 'josera-adult-poulet-et-riz-all-sizes-900-g.png', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – ALL Sizes 900 g', 1)
-) as v(sku, file_name, alt, position)
-left join public.product_variants pv on pv.sku = v.sku
-on conflict (variant_id, file_name) where variant_id is not null do update set
-    alt = excluded.alt,
-    position = excluded.position
-  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
-from (values
+  ('AURA-0235-01', 'josera-adult-poulet-et-riz-all-sizes-900-g.png', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – ALL Sizes 900 g', 1),
   ('AURA-0235-02', 'josera-adult-poulet-et-riz-all-sizes-3-kg.jpg', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – ALL Sizes 3 kg', 2),
   ('AURA-0235-03', 'josera-adult-poulet-et-riz-large-3-kg.jpg', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – Large 3 kg', 3),
   ('AURA-0235-04', 'josera-adult-poulet-et-riz-all-sizes-12-5-kg.png', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – ALL Sizes 12,5 kg', 4),
   ('AURA-0235-05', 'josera-adult-poulet-et-riz-medium-maxi-12-5-kg.jpg', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte – Medium Maxi 12,5 kg', 5),
+  ('AURA-0235-06', 'josera-adult-poulet-et-riz-josera-mini-adult-poulet-et-riz-900-g.png', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte', 6),
   ('AURA-0236-01', 'josera-croquettes-pour-chat-adulte-culinesse-400-g.jpg', 'Josera Croquettes pour chat adulte – Culinesse 400 g', 1),
   ('AURA-0236-02', 'josera-croquettes-pour-chat-adulte-catelux-400-g.jpg', 'Josera Croquettes pour chat adulte – Catelux 400 g', 2),
   ('AURA-0236-03', 'josera-croquettes-pour-chat-adulte-dailycat-400-g.jpg', 'Josera Croquettes pour chat adulte – DailyCat 400 g', 3),
@@ -7368,6 +7475,7 @@ from (values
   ('AURA-0237-01', 'josera-help-renal.jpg', 'Josera Help – Alimentation diététique pour chat 2 kg – Renal', 1),
   ('AURA-0237-02', 'josera-help-urinary.jpg', 'Josera Help – Alimentation diététique pour chat 2 kg – Urinary', 2),
   ('AURA-0238-01', 'josera-kids-900-g.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 900 g', 1),
+  ('AURA-0238-02', 'josera-kids-3-kg.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 3 kg', 2),
   ('AURA-0238-03', 'josera-kids-12-5-kg.png', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 12,5 kg', 3),
   ('AURA-0238-04', 'josera-kids-12-5-kg-2-5-kggratuit.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 12,5 kg + 2,5 kgGRATUIT', 4),
   ('AURA-0238-05', 'josera-kids-15-kg.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 15 kg', 5),
@@ -7375,13 +7483,19 @@ from (values
   ('AURA-0239-02', 'josera-kitten-2-kg.jpg', 'Josera Kitten – Croquettes pour chaton – 2 kg', 2),
   ('AURA-0239-03', 'josera-kitten-10-kg.jpg', 'Josera Kitten – Croquettes pour chaton – 10 kg', 3),
   ('AURA-0240-01', 'josera-agneau-et-riz-900-g.png', 'Josera Agneau & Riz – Croquettes pour chien sensible – 900 g', 1),
+  ('AURA-0240-02', 'josera-agneau-et-riz-3-kg.png', 'Josera Agneau & Riz – Croquettes pour chien sensible – 3 kg', 2),
+  ('AURA-0240-03', 'josera-agneau-et-riz-12-5-kg.png', 'Josera Agneau & Riz – Croquettes pour chien sensible – 12,5 kg', 3),
+  ('AURA-0240-04', 'josera-agneau-et-riz-12-5-kg-2-5-kggratuit.png', 'Josera Agneau & Riz – Croquettes pour chien sensible – 12,5 kg + 2,5 kgGRATUIT', 4),
   ('AURA-0241-01', 'josera-fiesta-plus-et-sensi-plus-sensi-plus-900-g.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Sensi Plus 900 g', 1),
   ('AURA-0241-02', 'josera-fiesta-plus-et-sensi-plus-fiesta-plus-900-g.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Fiesta Plus 900 g', 2),
+  ('AURA-0241-03', 'josera-fiesta-plus-et-sensi-plus-fiesta-plus-3-kg.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Fiesta Plus 3 kg', 3),
+  ('AURA-0241-04', 'josera-fiesta-plus-et-sensi-plus-sensi-plus-3-kg.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Sensi Plus 3 kg', 4),
   ('AURA-0241-05', 'josera-fiesta-plus-et-sensi-plus-sensi-plus-12-5-kg.png', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Sensi Plus 12,5 kg', 5),
   ('AURA-0241-06', 'josera-fiesta-plus-et-sensi-plus-fiesta-plus-12-5-kg.jpg', 'Josera Fiesta Plus & Sensi Plus – Croquettes pour chien adulte – Fiesta Plus 12,5 kg', 6),
   ('AURA-0242-01', 'josera-croquettes-chiot-et-senior-mini-young-star-mini-senior-poulet-et-rice-900-g.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Mini Senior Poulet&Rice 900 g', 1),
   ('AURA-0242-02', 'josera-croquettes-chiot-et-senior-mini-young-star-junior-grain-free-900-g.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Junior Grain Free 900 g', 2),
   ('AURA-0242-03', 'josera-croquettes-chiot-et-senior-mini-young-star-mini-junior-canard-et-saumon-900-g.png', 'Josera Croquettes chiot & senior (Mini, Young Star) – Mini Junior Canard & Saumon 900 g', 3),
+  ('AURA-0242-04', 'josera-croquettes-chiot-et-senior-mini-young-star-junior-grain-free-3-kg.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Junior Grain Free 3 kg', 4),
   ('AURA-0242-05', 'josera-croquettes-chiot-et-senior-mini-young-star-junior-grain-free-12-5-kg.jpg', 'Josera Croquettes chiot & senior (Mini, Young Star) – Junior Grain Free 12,5 kg', 5),
   ('AURA-0243-01', 'josicat-sterilised-classic-650-g.jpg', 'JosiCat – Croquettes pour chat adulte – Sterilised Classic 650 g', 1),
   ('AURA-0243-02', 'josicat-tasty-boeuf-650-g.jpg', 'JosiCat – Croquettes pour chat adulte – Tasty Bœuf 650 g', 2),
@@ -7394,6 +7508,7 @@ from (values
   ('AURA-0243-09', 'josicat-sterilised-classic-18-kg.jpg', 'JosiCat – Croquettes pour chat adulte – Sterilised Classic 18 kg', 9),
   ('AURA-0243-10', 'josicat-poulet-650-g.jpg', 'JosiCat – Croquettes pour chat adulte – Poulet 650 g', 10),
   ('AURA-0243-11', 'josicat-poulet-1-9-kg.jpg', 'JosiCat – Croquettes pour chat adulte – Poulet 1,9 kg', 11),
+  ('AURA-0243-12', 'josicat-chiken-15-kg-3-kg-gratuit.jpg', 'JosiCat – Croquettes pour chat adulte – Chiken 15 kg+3 kg Gratuit', 12),
   ('AURA-0244-01', 'josicat-kitten-650-g.jpg', 'JosiCat Kitten – Croquettes pour chaton – 650 g', 1),
   ('AURA-0244-02', 'josicat-kitten-1-9-kg.jpg', 'JosiCat Kitten – Croquettes pour chaton – 1,9 kg', 2),
   ('AURA-0244-03', 'josicat-kitten-10-kg.jpg', 'JosiCat Kitten – Croquettes pour chaton – 10 kg', 3),
@@ -7509,6 +7624,8 @@ from (values
   ('AURA-0268-01', 'flexi-black-design-xs-cord-3m-vert.jpg', 'Flexi Black Design – Laisse rétractable pour chien – XS cord 3m Vert', 1),
   ('AURA-0268-02', 'flexi-black-design-s-cord-5m-vert.jpg', 'Flexi Black Design – Laisse rétractable pour chien – S cord 5m Vert', 2),
   ('AURA-0268-03', 'flexi-black-design-m-cord-5m-vert.jpg', 'Flexi Black Design – Laisse rétractable pour chien – M Cord 5m vert', 3),
+  ('AURA-0268-04', 'flexi-black-design-s-tape-5m-silver.jpg', 'Flexi Black Design – Laisse rétractable pour chien – S Tape 5m Silver', 4),
+  ('AURA-0268-05', 'flexi-black-design-m-tape-5m-silver.jpg', 'Flexi Black Design – Laisse rétractable pour chien – M Tape 5m silver', 5),
   ('AURA-0268-06', 'flexi-black-design-l-tape-5m-silver.jpg', 'Flexi Black Design – Laisse rétractable pour chien – L Tape 5m silver', 6),
   ('AURA-0268-07', 'flexi-black-design-xs-cord-3m-fuchia.jpg', 'Flexi Black Design – Laisse rétractable pour chien – XS cord 3m Fuchia', 7),
   ('AURA-0268-08', 'flexi-black-design-xs-cord-3m-light-blue.jpg', 'Flexi Black Design – Laisse rétractable pour chien – XS Cord 3m light blue', 8),
@@ -7525,17 +7642,23 @@ from (values
   ('AURA-0270-02', 'flexi-new-classic-xs-cord-3m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – XS cord 3m noir', 2),
   ('AURA-0270-03', 'flexi-new-classic-s-cord-5m-blue.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m blue', 3),
   ('AURA-0270-04', 'flexi-new-classic-m-cord-5m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m rouge', 4),
+  ('AURA-0270-05', 'flexi-new-classic-l-tape-5m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – L tape 5m rouge', 5),
   ('AURA-0270-06', 'flexi-new-classic-xs-cord-3m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – XS cord 3m rouge', 6),
+  ('AURA-0270-07', 'flexi-new-classic-xs-cord-fuschia.jpg', 'Flexi New Classic – Laisse rétractable pour chien – XS cord fuschia', 7),
   ('AURA-0270-08', 'flexi-new-classic-s-cord-5m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m noir', 8),
   ('AURA-0270-09', 'flexi-new-classic-s-cord-5m-rouge.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m rouge', 9),
+  ('AURA-0270-10', 'flexi-new-classic-s-cord-5m-fuschia.jpg', 'Flexi New Classic – Laisse rétractable pour chien – S cord 5m fuschia', 10),
   ('AURA-0270-11', 'flexi-new-classic-m-cord-5m-blue.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m blue', 11),
   ('AURA-0270-12', 'flexi-new-classic-m-cord-5m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m noir', 12),
   ('AURA-0270-13', 'flexi-new-classic-m-cord-5m-fuschia.jpg', 'Flexi New Classic – Laisse rétractable pour chien – M cord 5m fuschia', 13),
   ('AURA-0270-14', 'flexi-new-classic-l-tape-5m-bleu.jpg', 'Flexi New Classic – Laisse rétractable pour chien – L tape 5m bleu', 14),
+  ('AURA-0270-15', 'flexi-new-classic-l-tape-5m-noir.jpg', 'Flexi New Classic – Laisse rétractable pour chien – L tape 5m noir', 15),
+  ('AURA-0271-01', 'flexi-new-neon-s-orange.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – S orange', 1),
   ('AURA-0271-02', 'flexi-new-neon-s-vert.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – S Vert', 2),
   ('AURA-0271-03', 'flexi-new-neon-m-blue.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M blue', 3),
   ('AURA-0271-04', 'flexi-new-neon-m-orange.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M orange', 4),
   ('AURA-0271-05', 'flexi-new-neon-m-vert.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante – M vert', 5),
+  ('AURA-0271-06', 'flexi-new-neon-flexi-new-neon-s-tape-5m-bleu.jpg', 'Flexi New Neon – Laisse rétractable réfléchissante', 6),
   ('AURA-0272-01', 'flexi-standard-color-s-bleu.jpg', 'Flexi Standard – Laisse rétractable cordon 5 m – Color S Bleu', 1),
   ('AURA-0272-02', 'flexi-standard-s-fuchsia.jpg', 'Flexi Standard – Laisse rétractable cordon 5 m – S fuchsia', 2),
   ('AURA-0272-03', 'flexi-standard-s-rouge.jpg', 'Flexi Standard – Laisse rétractable cordon 5 m – S rouge', 3),
@@ -7587,7 +7710,17 @@ from (values
   ('AURA-0280-01', 'miglior-gatto-le-specialita-italiane-boeuf-avoine-et-betterave.jpg', 'Miglior Gatto Le Specialità Italiane – Croquettes pour chat 1,5 kg – Bœuf Avoine & betterave', 1),
   ('AURA-0280-02', 'miglior-gatto-le-specialita-italiane-porc-et-legumes.jpg', 'Miglior Gatto Le Specialità Italiane – Croquettes pour chat 1,5 kg – Porc & Légumes', 2),
   ('AURA-0281-01', 'miglior-gatto-le-specialita-italiane-soupe-boeuf-et-carottes-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Bœuf & Carottes 85 g', 1),
-  ('AURA-0281-02', 'miglior-gatto-le-specialita-italiane-soupe-poulet-et-petits-pois-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Poulet & petits pois 85 g', 2),
+  ('AURA-0281-02', 'miglior-gatto-le-specialita-italiane-soupe-poulet-et-petits-pois-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Poulet & petits pois 85 g', 2)
+) as v(sku, file_name, alt, position)
+left join public.product_variants pv on pv.sku = v.sku
+on conflict (variant_id, file_name) where variant_id is not null do update set
+    alt = excluded.alt,
+    position = excluded.position
+  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
+from (values
   ('AURA-0281-03', 'miglior-gatto-le-specialita-italiane-tasty-pate-boeuf-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Patè Bœuf 100 g', 3),
   ('AURA-0281-04', 'miglior-gatto-le-specialita-italiane-tasty-pate-poulet-turkey-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Patè Poulet Turkey 100 g', 4),
   ('AURA-0281-05', 'miglior-gatto-le-specialita-italiane-boeuf-tomates-et-haricots-verts-405-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Bœuf Tomates & Haricots verts 405 g', 5),
@@ -7597,6 +7730,7 @@ from (values
   ('AURA-0282-03', 'miglior-gatto-professional-saumon.jpg', 'Miglior Gatto Professional – Barquette pour chat 100 g – Saumon', 3),
   ('AURA-0282-04', 'miglior-gatto-professional-thon-truite.jpg', 'Miglior Gatto Professional – Barquette pour chat 100 g – Thon/Truite', 4),
   ('AURA-0283-01', 'miglior-gatto-professional-lapin.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Lapin', 1),
+  ('AURA-0283-02', 'miglior-gatto-professional-boeuf-legumes.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Bœuf Légumes', 2),
   ('AURA-0283-03', 'miglior-gatto-professional-poisson-et-crevettes.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Poisson & Crevettes', 3),
   ('AURA-0283-04', 'miglior-gatto-professional-poulet-dinde-2.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Poulet/Dinde', 4),
   ('AURA-0283-05', 'miglior-gatto-professional-thon-saumon.jpg', 'Miglior Gatto Professional – Pâté en boîte pour chat 400 g – Thon/Saumon', 5),
@@ -7643,17 +7777,7 @@ from (values
   ('AURA-0293-06', 'pawgether-avec-piles-play-2.png', 'Pawgether – Jouet interactif électronique pour chat – Avec piles Play 2', 6),
   ('AURA-0294-01', 'pawgether-smart-5-5-l-100.png', 'Pawgether Smart – Distributeur automatique de croquettes – 5,5 L 100', 1),
   ('AURA-0294-02', 'pawgether-smart-wifi-5-5-l-100.png', 'Pawgether Smart – Distributeur automatique de croquettes – Wifi 5,5 L 100', 2),
-  ('AURA-0294-03', 'pawgether-smart-wifi-4-l-2.png', 'Pawgether Smart – Distributeur automatique de croquettes – Wifi 4 L 2', 3)
-) as v(sku, file_name, alt, position)
-left join public.product_variants pv on pv.sku = v.sku
-on conflict (variant_id, file_name) where variant_id is not null do update set
-    alt = excluded.alt,
-    position = excluded.position
-  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
-from (values
+  ('AURA-0294-03', 'pawgether-smart-wifi-4-l-2.png', 'Pawgether Smart – Distributeur automatique de croquettes – Wifi 4 L 2', 3),
   ('AURA-0295-01', 'planche-a-gratter-2-en-1-pour-chat.jpg', 'Planche à gratter 2 en 1 pour chat – 50 x 30 x 15 cm', 1),
   ('AURA-0296-01', 'record-bois-de-cerf-a-macher-pour-chien-bois-de-cerf-xs.jpg', 'Record Bois de cerf à mâcher pour chien – Bois de cerf XS', 1),
   ('AURA-0296-02', 'record-bois-de-cerf-a-macher-pour-chien-bois-de-cerf-anima-selvaggia-s-51-80-g.jpg', 'Record Bois de cerf à mâcher pour chien – Bois de cerf Anima Selvaggia S (51-80 g)', 2),
@@ -7817,6 +7941,8 @@ from (values
   ('AURA-0322-02', 'royal-canin-veterinary-gastrointestinal-kitten-croquettes-400-g.jpg', 'Royal Canin Veterinary Gastrointestinal Kitten – Chaton – Croquettes 400 g', 1),
   ('AURA-0322-03', 'royal-canin-veterinary-gastrointestinal-kitten-croquettes-2-kg.jpg', 'Royal Canin Veterinary Gastrointestinal Kitten – Chaton – Croquettes 2 kg', 2),
   ('AURA-0322-01', 'royal-canin-veterinary-gastrointestinal-kitten-mousse-195-g.png', 'Royal Canin Veterinary Gastrointestinal Kitten – Chaton – Mousse 195 g', 1),
+  ('AURA-0323-03', 'royal-canin-veterinary-gastrointestinal-croquettes-2-kg.jpg', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Croquettes 2 kg', 1),
+  ('AURA-0323-01', 'royal-canin-veterinary-gastrointestinal-moderate-calorie-sachets-12-x-85-g.jpg', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Moderate Calorie – sachets 12 x 85 g', 1),
   ('AURA-0323-02', 'royal-canin-veterinary-gastrointestinal-sachets-12-x-85-g.jpg', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Sachets 12 x 85 g', 2),
   ('AURA-0324-01', 'royal-canin-veterinary-hypoallergenic.jpg', 'Royal Canin Veterinary Hypoallergenic – Chat 2,5 kg', 1),
   ('AURA-0325-04', 'royal-canin-veterinary-renal-early-1-5-kg.jpg', 'Royal Canin Veterinary Renal – Chat – Early 1,5 kg', 1),
@@ -7834,6 +7960,7 @@ from (values
   ('AURA-0329-06', 'royal-canin-veterinary-urinary-s-o-7-kg.jpg', 'Royal Canin Veterinary Urinary S/O – Chat – 7 kg', 3),
   ('AURA-0329-01', 'royal-canin-veterinary-urinary-s-o-gravy-12x-85-g.jpg', 'Royal Canin Veterinary Urinary S/O – Chat – Gravy 12x 85 g', 1),
   ('AURA-0329-02', 'royal-canin-veterinary-urinary-s-o-loaf-12x-85-g.jpg', 'Royal Canin Veterinary Urinary S/O – Chat – Loaf 12x 85 g', 2),
+  ('AURA-0329-03', 'royal-canin-veterinary-urinary-s-o-mc-12x-85-g.jpg', 'Royal Canin Veterinary Urinary S/O – Chat – MC 12x 85 g', 3),
   ('AURA-0330-01', 'royal-canin-veterinary-anallergenic-3-kg.jpg', 'Royal Canin Veterinary Anallergenic – Chien – 3 kg', 1),
   ('AURA-0330-02', 'royal-canin-veterinary-anallergenic-8-kg.jpg', 'Royal Canin Veterinary Anallergenic – Chien – 8 kg', 2),
   ('AURA-0331-01', 'royal-canin-veterinary-cardiac.png', 'Royal Canin Veterinary Cardiac – Chien boîte 410 g', 1),
@@ -7851,6 +7978,7 @@ from (values
   ('AURA-0337-03', 'royal-canin-veterinary-hypoallergenic-7-kg.jpg', 'Royal Canin Veterinary Hypoallergenic – Chien – 7 kg', 3),
   ('AURA-0337-04', 'royal-canin-veterinary-hypoallergenic-14-kg.jpg', 'Royal Canin Veterinary Hypoallergenic – Chien – 14 kg', 4),
   ('AURA-0338-01', 'royal-canin-veterinary-mobility-c2p.jpg', 'Royal Canin Veterinary Mobility C2P+ – Chien 2 kg', 1),
+  ('AURA-0339-01', 'royal-canin-veterinary-renal-410-g.jpg', 'Royal Canin Veterinary Renal – Chien – 410 g', 1),
   ('AURA-0339-02', 'royal-canin-veterinary-renal-2-kg-2.jpg', 'Royal Canin Veterinary Renal – Chien – 2 kg', 2),
   ('AURA-0339-03', 'royal-canin-veterinary-renal-7-kg.jpg', 'Royal Canin Veterinary Renal – Chien – 7 kg', 3),
   ('AURA-0340-01', 'royal-canin-veterinary-satiety.png', 'Royal Canin Veterinary Satiety – Chien 1,5 kg', 1),
@@ -7892,7 +8020,17 @@ from (values
   ('AURA-0362-02', 'virbac-veterinary-hpm-urology.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Struvite Dissolution – 1,5 kg', 1),
   ('AURA-0362-03', 'virbac-veterinary-hpm-urology.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Struvite Dissolution – 3 kg', 2),
   ('AURA-0362-04', 'virbac-veterinary-hpm-urology-dissolution-et-prevention-u2-3-kg.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Dissolution & Prevention U2 – 3 kg', 3),
-  ('AURA-0362-05', 'virbac-veterinary-hpm-urology-urinary-wib-3-kg.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Urinary WIB – 3 kg', 4),
+  ('AURA-0362-05', 'virbac-veterinary-hpm-urology-urinary-wib-3-kg.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Urinary WIB – 3 kg', 4)
+) as v(sku, file_name, alt, position)
+left join public.product_variants pv on pv.sku = v.sku
+on conflict (variant_id, file_name) where variant_id is not null do update set
+    alt = excluded.alt,
+    position = excluded.position
+  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
+from (values
   ('AURA-0362-01', 'virbac-veterinary-hpm-urology-urology-sachets-12-x-85-g.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Urology – sachets 12 x 85 g', 1),
   ('AURA-0363-01', 'virbac-veterinary-hpm-dermatology-support-2.png', 'Virbac Veterinary HPM Dermatology Support – Chat 3 kg', 1),
   ('AURA-0364-03', 'virbac-veterinary-hpm-kidney-et-joint.png', 'Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat – Early Kidney & Joint (stade précoce) – 1,5 kg', 1),
@@ -7938,6 +8076,7 @@ from (values
   ('AURA-N0119-02', 'best-friends-pateelapin.png', 'Best Friends – Pâtée en barquette pour chat 90 g – PâtéeLapin', 2),
   ('AURA-N0119-03', 'best-friends-barquettepatee-thon.png', 'Best Friends – Pâtée en barquette pour chat 90 g – BarquettePâtée Thon', 3),
   ('AURA-N0119-04', 'best-friends-kitten-barquette-patee-poulet-oeuf-et-lait.png', 'Best Friends – Pâtée en barquette pour chat 90 g – Kitten Barquette Pâtée Poulet Oeuf & Lait', 4),
+  ('AURA-N0120-01', 'best-friends-boeuf.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Bœuf', 1),
   ('AURA-N0120-02', 'best-friends-poissons-et-legumes.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Poissons&Légumes', 2),
   ('AURA-N0120-03', 'best-friends-poulet.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Poulet', 3),
   ('AURA-N0120-04', 'best-friends-saumon.png', 'Best Friends – Pâtée en boîte pour chat 400 g – Saumon', 4),
@@ -7953,17 +8092,7 @@ from (values
   ('AURA-N0124-03', 'cage-metal-pliante-pour-chien-2-portes-77x-54x-61h.jpg', 'Cage métal pliante pour chien – 2 portes 77x 54x 61h', 3),
   ('AURA-N0124-04', 'cage-metal-pliante-pour-chien-2-portes-92x-61x-68h.jpg', 'Cage métal pliante pour chien – 2 portes 92x 61x 68h', 4),
   ('AURA-N0124-05', 'cage-metal-pliante-pour-chien-folding-metal-with-two-doors-108x-71x-77h.jpg', 'Cage métal pliante pour chien – Folding metal with two doors 108x 71x 77h', 5),
-  ('AURA-N0125-01', 'cage-pour-lapin-mocha-120x-59x-46.jpg', 'Cage pour lapin – Baldo & Kippy Bunny – Mocha 120x 59x 46', 1)
-) as v(sku, file_name, alt, position)
-left join public.product_variants pv on pv.sku = v.sku
-on conflict (variant_id, file_name) where variant_id is not null do update set
-    alt = excluded.alt,
-    position = excluded.position
-  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
-from (values
+  ('AURA-N0125-01', 'cage-pour-lapin-mocha-120x-59x-46.jpg', 'Cage pour lapin – Baldo & Kippy Bunny – Mocha 120x 59x 46', 1),
   ('AURA-N0125-02', 'cage-pour-lapin-record-kippy-bunny-100x-52x-48cm.jpg', 'Cage pour lapin – Baldo & Kippy Bunny – Record Kippy Bunny 100x 52x 48Cm', 2),
   ('AURA-N0125-03', 'cage-pour-lapin-mocha-140x-68x-43.jpg', 'Cage pour lapin – Baldo & Kippy Bunny – Mocha 140x 68x 43', 3),
   ('AURA-N0126-01', 'camon-attractif-puppy-et-kitten.jpg', 'Camon Attractif Puppy & Kitten – Aide à la propreté 25 ml', 1),
@@ -8201,7 +8330,17 @@ from (values
   ('AURA-N0154-03', 'charlotte-katze-teepee-38cm.jpg', 'Charlotte Katze – Couchages pour chat – Teepee 38cm', 3),
   ('AURA-N0155-01', 'charlotte-littlenest-tapis-60cm-moka.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Tapis 60cm moka', 1),
   ('AURA-N0155-02', 'charlotte-littlenest-coussin-50cm-rose.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Coussin 50cm rose', 2),
-  ('AURA-N0155-03', 'charlotte-littlenest-coussin-50cm-bleu.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Coussin 50cm bleu', 3),
+  ('AURA-N0155-03', 'charlotte-littlenest-coussin-50cm-bleu.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Coussin 50cm bleu', 3)
+) as v(sku, file_name, alt, position)
+left join public.product_variants pv on pv.sku = v.sku
+on conflict (variant_id, file_name) where variant_id is not null do update set
+    alt = excluded.alt,
+    position = excluded.position
+  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
+from (values
   ('AURA-N0155-04', 'charlotte-littlenest-teepee-38cm-noir-et-gris.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Teepee 38cm noir & gris', 4),
   ('AURA-N0155-05', 'charlotte-littlenest-teepee-38cm-noir-et-rose.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Teepee 38cm noir & rose', 5),
   ('AURA-N0156-01', 'charlotte-outdog-gris.jpg', 'Charlotte Outdog – Coussin d''extérieur pour chien 80 cm – Gris', 1),
@@ -8250,6 +8389,7 @@ from (values
   ('AURA-N0166-02', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-110-ml-transparente.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 110 ml transparente', 2),
   ('AURA-N0166-03', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-mangeoire-sprint.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – Mangeoire Sprint', 3),
   ('AURA-N0166-04', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-mangeoire-sprint-bleu.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – Mangeoire Sprint Bleu', 4),
+  ('AURA-N0166-05', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-200-ml-bleu.webp', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 200 ml Bleu', 5),
   ('AURA-N0166-06', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-200-ml-transparente.png', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 200 ml transparente', 6),
   ('AURA-N0166-07', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-400-ml-bleu.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 400 ml Bleu', 7),
   ('AURA-N0166-08', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs-400-ml.jpg', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs – 400 ml', 8),
@@ -8263,17 +8403,7 @@ from (values
   ('AURA-N0169-02', 'felican-bacs-a-litiere-juliet-vert.jpg', 'Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up – Juliet Vert', 2),
   ('AURA-N0169-03', 'felican-bacs-a-litiere-juliet-taupe.jpg', 'Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up – Juliet Taupe', 3),
   ('AURA-N0169-04', 'felican-bacs-a-litiere-juliet-moutarde.jpg', 'Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up – Juliet Moutarde', 4),
-  ('AURA-N0169-06', 'felican-bacs-a-litiere-square-grey-white.jpg', 'Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up – Square Grey/white', 6)
-) as v(sku, file_name, alt, position)
-left join public.product_variants pv on pv.sku = v.sku
-on conflict (variant_id, file_name) where variant_id is not null do update set
-    alt = excluded.alt,
-    position = excluded.position
-  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
-from (values
+  ('AURA-N0169-06', 'felican-bacs-a-litiere-square-grey-white.jpg', 'Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up – Square Grey/white', 6),
   ('AURA-N0169-07', 'felican-bacs-a-litiere-3en-1-pop-up-comfort-grey-rose.jpg', 'Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up – 3EN 1 POP UP Comfort Grey/ Rose', 7),
   ('AURA-N0169-08', 'felican-bacs-a-litiere-3en-1-pop-up-comfort-grey-green.jpg', 'Felican Bacs à litière – Corner, Quadro, Square, Juliet, Pop Up – 3EN 1 POP UP Comfort Grey/green', 8),
   ('AURA-N0170-01', 'felican-cages-pour-oiseaux-nid-exterieur-en-fer-plastique.jpg', 'Felican Cages pour oiseaux – Nid extérieur en fer + plastique', 1),
@@ -8332,6 +8462,7 @@ from (values
   ('AURA-N0178-12', 'felican-stella-distributeur-plus-dark-grey.jpg', 'Felican Stella – Gamelles & distributeur – Distributeur Plus Dark Grey', 12),
   ('AURA-N0178-13', 'felican-stella-distributeur-mix-1-5-l.jpg', 'Felican Stella – Gamelles & distributeur – Distributeur MIX 1,5 L', 13),
   ('AURA-N0178-14', 'felican-stella-distributeur-mix-3-5-l.jpg', 'Felican Stella – Gamelles & distributeur – Distributeur MIX 3,5 L', 14),
+  ('AURA-N0179-01', 'felican-filtre-de-rechange-pour-maison-de-toilette-ariel.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Filtre Romeo - Oliver', 1),
   ('AURA-N0179-02', 'felican-maisons-de-toilette-maison-de-pratic-48x-38x-32h.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Maison de Pratic 48x 38x 32h', 2),
   ('AURA-N0179-03', 'felican-maisons-de-toilette-maison-de-oliver.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Maison de Oliver', 3),
   ('AURA-N0179-04', 'felican-maisons-de-toilette-maison-de-micia.jpg', 'Felican Maisons de toilette – Oliver, Micia, Pratic – Maison de Micia', 4),
@@ -8352,6 +8483,7 @@ from (values
   ('AURA-N0184-02', 'felican-manteau-pour-chien-vert-4xl.jpg', 'Felican Manteau pour chien – Vert 4XL', 2),
   ('AURA-N0184-03', 'felican-manteau-pour-chien-violet-5xl.jpg', 'Felican Manteau pour chien – Violet 5XL', 3),
   ('AURA-N0184-04', 'felican-manteau-pour-chien-violet-7xl.jpg', 'Felican Manteau pour chien – Violet 7XL', 4),
+  ('AURA-N0185-01', 'felican-luna-format-unique.jpg', 'Felican Luna – Panier avec coussin', 1),
   ('AURA-N0186-01', 'felican-shampooing-chat-et-chaton.jpg', 'Felican Shampooing chat et chaton – 250 ml', 1),
   ('AURA-N0187-01', 'felican-set-de-roues-pour-cage-bracco-7.jpg', 'Felican Set de roues pour cage Bracco – 7', 1),
   ('AURA-N0187-02', 'felican-set-de-roues-pour-cage-bracco-4-5-6-7.jpg', 'Felican Set de roues pour cage Bracco – 4-5-6-7', 2),
@@ -8407,6 +8539,7 @@ from (values
   ('AURA-N0198-07', 'happy-cat-sterilised-atlantic-salmon-4-kg.jpg', 'Happy Cat – Croquettes premium pour chat – Sterilised atlantic salmon 4 kg', 7),
   ('AURA-N0199-01', 'happy-cat-minkas-perfect-mix-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 500 g', 1),
   ('AURA-N0199-02', 'happy-cat-minkas-sterilised-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised 500 g', 2),
+  ('AURA-N0199-03', 'happy-cat-minkas-junior-care-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Junior Care 500 g', 3),
   ('AURA-N0199-04', 'happy-cat-minkas-kitten-care-500-g.jpg', 'Happy Cat Minkas – Croquettes pour chat – Kitten Care 500 g', 4),
   ('AURA-N0199-05', 'happy-cat-minkas-hairballcontrol-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – HairballControl 1,5 kg', 5),
   ('AURA-N0199-06', 'happy-cat-minkas-perfect-mix-1-5-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Perfect Mix 1,5 kg', 6),
@@ -8507,7 +8640,17 @@ from (values
   ('AURA-N0213-01', 'morando-professional-gatto-pate-agneau-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Paté Agneau 400 g', 1),
   ('AURA-N0213-02', 'morando-professional-gatto-pate-merlzzo-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Paté Merlzzo 400 g', 2),
   ('AURA-N0213-03', 'morando-professional-gatto-pate-saumon-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Paté Saumon 400 g', 3),
-  ('AURA-N0213-04', 'morando-professional-gatto-pate-thon-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Paté Thon 400 g', 4),
+  ('AURA-N0213-04', 'morando-professional-gatto-pate-thon-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Paté Thon 400 g', 4)
+) as v(sku, file_name, alt, position)
+left join public.product_variants pv on pv.sku = v.sku
+on conflict (variant_id, file_name) where variant_id is not null do update set
+    alt = excluded.alt,
+    position = excluded.position
+  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
+from (values
   ('AURA-N0213-05', 'morando-professional-gatto-fegatini-di-poulet-405-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Fegatini di Poulet 405 g', 5),
   ('AURA-N0213-06', 'morando-professional-gatto-poulet-dinde-405-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Poulet /Dinde 405 g', 6),
   ('AURA-N0214-01', 'os-noues-rolls-et-museau-de-cochon-pour-chien-museau-de-cochon-38-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Museau de cochon 38 g', 1),
@@ -8573,17 +8716,7 @@ from (values
   ('AURA-N0226-14', 'record-gamelles-melamine-et-slow-feeder-1-06-l-bleu.jpg', 'Record Gamelles mélamine & slow feeder – 1,06 L Bleu', 14),
   ('AURA-N0226-15', 'record-gamelles-melamine-et-slow-feeder-1-06-l-orange.jpg', 'Record Gamelles mélamine & slow feeder – 1,06 L Orange', 15),
   ('AURA-N0226-16', 'record-gamelles-melamine-et-slow-feeder-1-06-l-rose.jpg', 'Record Gamelles mélamine & slow feeder – 1,06 L Rose', 16),
-  ('AURA-N0226-17', 'record-gamelles-melamine-et-slow-feeder-1-06-l-gris.jpg', 'Record Gamelles mélamine & slow feeder – 1,06 L Gris', 17)
-) as v(sku, file_name, alt, position)
-left join public.product_variants pv on pv.sku = v.sku
-on conflict (variant_id, file_name) where variant_id is not null do update set
-    alt = excluded.alt,
-    position = excluded.position
-  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
-from (values
+  ('AURA-N0226-17', 'record-gamelles-melamine-et-slow-feeder-1-06-l-gris.jpg', 'Record Gamelles mélamine & slow feeder – 1,06 L Gris', 17),
   ('AURA-N0227-01', 'record-jouets-pour-chien-et-chiot-os-coton-vert-lila-bleu-s-15cm.jpg', 'Record Jouets pour chien et chiot – Os Coton Vert Lila Bleu S 15cm', 1),
   ('AURA-N0227-02', 'record-jouets-pour-chien-et-chiot-os-coton-vert-lila-bleu-m-20cm.jpg', 'Record Jouets pour chien et chiot – Os Coton Vert Lila Bleu M 20cm', 2),
   ('AURA-N0227-03', 'record-jouets-pour-chien-et-chiot-chiot-anneau-corde-21cm.jpg', 'Record Jouets pour chien et chiot – Chiot Anneau Corde 21cm', 3),
@@ -8667,7 +8800,10 @@ from (values
   ('AURA-N0236-04', 'snack-box-petits-os-500-g.jpg', 'Snack Box – Biscuits pour chien 500 g – Petits os (500 g)', 4),
   ('AURA-N0236-05', 'snack-box-trai-hearts-500-g.jpg', 'Snack Box – Biscuits pour chien 500 g – Trai.Hearts(500 g)', 5),
   ('AURA-N0237-01', 'petsafe-spray-control.jpg', 'PetSafe Spray Control – Recharge citronnelle', 1),
+  ('AURA-N0238-01', 'unica-classe-adult-mini-regular-2-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Mini Regular 2 kg', 1),
+  ('AURA-N0238-02', 'unica-classe-adult-mini-agneau-2-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Mini Agneau 2 kg', 2),
   ('AURA-N0238-03', 'unica-classe-adult-mini-sensitive-2-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Mini Sensitive 2 kg', 3),
+  ('AURA-N0238-04', 'unica-classe-puppy-mini-development-2-kg.jpg', 'Unica Classe – Croquettes pour chien – Puppy Mini Development 2 kg', 4),
   ('AURA-N0238-05', 'unica-classe-adult-medium-regular-poulet-3-kg.jpg', 'Unica Classe – Croquettes pour chien – Adult Medium Regular Poulet 3 kg', 5),
   ('AURA-N0238-06', 'unica-classe-puppy-all-breeds-development-3-kg.jpg', 'Unica Classe – Croquettes pour chien – Puppy All Breeds Development 3 kg', 6),
   ('AURA-N0238-07', 'unica-classe-puppy-all-breeds-development-12-kg.jpg', 'Unica Classe – Croquettes pour chien – Puppy All Breeds Development 12 kg', 7),

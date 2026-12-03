@@ -1,0 +1,88 @@
+{
+  "_": "Photos de la clinique publiées sur le site. Les originaux (Drive du propriétaire) restent hors dépôt, dans data/clinique-originales/. cadre = [gauche, haut, droite, bas] en fraction de l'image ; absent = image entière. Aucune photo avec un visage reconnaissable.",
+  "_film": "Ordre des photos dans le film (tools/clinique/film.py) : le plateau technique d'abord.",
+  "film": [
+    "02-consultation",
+    "03-echographie",
+    "04-laboratoire",
+    "05-chirurgie",
+    "01-accueil",
+    "06-pekinois",
+    "07-oh-my-dog",
+    "08-salle-attente"
+  ],
+  "photos": [
+    {
+      "source": "clinique-24.jpg",
+      "nom": "01-accueil",
+      "alt": "L'accueil et la salle d'attente de la clinique",
+      "titre": "L'accueil"
+    },
+    {
+      "source": "clinique-09.jpg",
+      "nom": "02-consultation",
+      "alt": "La salle de consultation, avec sa table d'examen et l'échographe",
+      "titre": "La salle de consultation"
+    },
+    {
+      "source": "clinique-26.jpg",
+      "nom": "03-echographie",
+      "alt": "Une échographie en cours à la clinique",
+      "titre": "L'échographie"
+    },
+    {
+      "source": "clinique-20.jpg",
+      "nom": "04-laboratoire",
+      "alt": "Le laboratoire d'analyses de la clinique, AURA Lab",
+      "titre": "Le laboratoire AURA Lab",
+      "cadre": [
+        0.215,
+        0,
+        0.778,
+        1
+      ]
+    },
+    {
+      "source": "clinique-17.jpg",
+      "nom": "05-chirurgie",
+      "alt": "Le poste d'anesthésie de la salle de chirurgie",
+      "titre": "La chirurgie",
+      "cadre": [
+        0.25,
+        0,
+        1,
+        0.75
+      ]
+    },
+    {
+      "source": "clinique-19.jpg",
+      "nom": "06-pekinois",
+      "alt": "Deux pékinois en salle de consultation",
+      "titre": "En consultation"
+    },
+    {
+      "source": "clinique-08.jpg",
+      "nom": "07-oh-my-dog",
+      "alt": "Un chien patiente à l'accueil, devant le mur « Oh my dog ! »",
+      "titre": "À l'accueil"
+    },
+    {
+      "source": "clinique-01.jpg",
+      "nom": "08-salle-attente",
+      "alt": "Un coin de la salle d'attente, avec sa bibliothèque",
+      "titre": "La salle d'attente"
+    },
+    {
+      "source": "clinique-06.jpg",
+      "nom": "09-table-examen",
+      "alt": "Un pékinois sur la table d'examen",
+      "titre": "Sur la table d'examen"
+    },
+    {
+      "source": "clinique-10.jpg",
+      "nom": "10-comptoir",
+      "alt": "Le comptoir d'accueil et les cartes de la clinique",
+      "titre": "Le comptoir"
+    }
+  ]
+}

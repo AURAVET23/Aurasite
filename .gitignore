@@ -26,3 +26,6 @@ tools/photos/node_modules/
 
 # Photos agrandies en cours de mise au point (non versionnées tant qu'elles ne sont pas validées)
 data/photos-ameliorees/
+
+# Photos et vidéos originales de la clinique (Drive du propriétaire) : non versionnées
+data/clinique-originales/

@@ -1,0 +1,5 @@
+# Dépendances de tools/photos/ameliorer.py (venv à part, rien dans le package.json du projet).
+ncnn==1.0.20261020               # moteur d'inférence, CPU, sans carte graphique (BSD-3)
+sr-vulkan-model-waifu2x==1.0.1   # poids waifu2x au format ncnn, embarqués dans le paquet (MIT)
+pillow>=11,<14
+numpy>=2,<3

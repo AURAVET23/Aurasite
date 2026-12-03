@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
 /** Diaporama des photos de la clinique, dans une arche. Défile seul toutes les 4,5 s, s'arrête au survol, au focus
  *  ou à la demande ; ne défile pas si l'utilisateur a demandé moins d'animations. */
-export function ClinicGallery({ photos }: { photos: string[] }) {
+export function ClinicGallery({ photos }: { photos: { src: string; alt: string }[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
@@ -20,8 +20,8 @@ export function ClinicGallery({ photos }: { photos: string[] }) {
   return (
     <div className="relative mx-auto w-full max-w-sm" role="group" aria-roledescription="diaporama" aria-label="La clinique en photos" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
       <div className="arch relative aspect-[3/4] bg-lagoon-100">
-        {photos.map((src, n) => (
-          <img key={src} src={src} alt={`La clinique, photo ${n + 1} sur ${photos.length}`} aria-hidden={n !== i} loading={n === 0 ? "eager" : "lazy"} className={`absolute inset-0 transition-opacity duration-700 ${n === i ? "opacity-100" : "opacity-0"}`} />
+        {photos.map((ph, n) => (
+          <img key={ph.src} src={ph.src} alt={ph.alt} aria-hidden={n !== i} loading={n === 0 ? "eager" : "lazy"} className={`absolute inset-0 transition-[opacity,transform] duration-[1200ms] ease-out ${n === i ? "scale-100 opacity-100" : "scale-105 opacity-0"}`} />
         ))}
       </div>
       {photos.length > 1 && (

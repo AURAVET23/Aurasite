@@ -104,7 +104,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
 
       {/* Navigation principale (ordinateur) */}
       <div className="relative hidden border-y border-line bg-white lg:block" onMouseLeave={hoverClose}>
-        <nav aria-label="Rayons" className="container-page flex items-center gap-1">
+        <nav aria-label="Rayons" className="container-page flex items-center gap-0.5 min-[1400px]:gap-1">
           {nav.map((n) => (
             <div key={n.path} onMouseEnter={() => hoverOpen(n.path)}>
               <button
@@ -112,23 +112,23 @@ export function Header({ nav }: { nav: NavNode[] }) {
                 aria-expanded={mega === n.path}
                 aria-controls="mega-panel"
                 onClick={() => clickMenu(n.path)}
-                className={`flex h-12 items-center gap-1.5 border-b-[3px] px-3.5 font-display text-[0.9375rem] font-bold transition ${mega === n.path || pathname.startsWith(n.href) ? "border-coral-500 text-navy-900" : "border-transparent text-navy-800 hover:text-navy-900"}`}
+                className={`flex h-12 items-center gap-1.5 whitespace-nowrap border-b-[3px] px-2 font-display text-sm font-bold xl:px-3 min-[1400px]:px-3.5 min-[1400px]:text-[0.9375rem] transition ${mega === n.path || pathname.startsWith(n.href) ? "border-coral-500 text-navy-900" : "border-transparent text-navy-800 hover:text-navy-900"}`}
               >
                 {n.name} <ChevronDown size={15} aria-hidden className={`transition-transform ${mega === n.path ? "rotate-180" : ""}`} />
               </button>
             </div>
           ))}
-          <Link href="/nutrition-veterinaire/" onMouseEnter={() => setMega(null)} className={`flex h-12 items-center gap-1.5 border-b-[3px] px-3.5 font-display text-[0.9375rem] font-bold ${pathname.startsWith("/nutrition-veterinaire") ? "border-coral-500" : "border-transparent"} text-navy-800 hover:text-navy-900`}>
+          <Link href="/nutrition-veterinaire/" onMouseEnter={() => setMega(null)} className={`flex h-12 items-center gap-1.5 whitespace-nowrap border-b-[3px] px-2 font-display text-sm font-bold xl:px-3 min-[1400px]:px-3.5 min-[1400px]:text-[0.9375rem] ${pathname.startsWith("/nutrition-veterinaire") ? "border-coral-500" : "border-transparent"} text-navy-800 hover:text-navy-900`}>
             <Stethoscope size={16} aria-hidden className="text-coral-600" /> Nutrition vétérinaire
           </Link>
           {hasPromos && (
-            <Link href="/promotions/" onMouseEnter={() => setMega(null)} className={`flex h-12 items-center gap-1.5 border-b-[3px] px-3.5 font-display text-[0.9375rem] font-bold text-coral-700 ${pathname.startsWith("/promotions") ? "border-coral-500" : "border-transparent"}`}>
+            <Link href="/promotions/" onMouseEnter={() => setMega(null)} className={`flex h-12 items-center gap-1.5 whitespace-nowrap border-b-[3px] px-2 font-display text-sm font-bold xl:px-3 min-[1400px]:px-3.5 min-[1400px]:text-[0.9375rem] text-coral-700 ${pathname.startsWith("/promotions") ? "border-coral-500" : "border-transparent"}`}>
               <Percent size={16} aria-hidden /> Promotions
             </Link>
           )}
-          <span className="mx-2 h-5 w-px bg-line" aria-hidden />
+          <span className="mx-1 h-5 w-px shrink-0 bg-line xl:mx-2" aria-hidden />
           {EXTRA.map((e) => (
-            <Link key={e.href} href={e.href} onMouseEnter={() => setMega(null)} className={`flex h-12 items-center border-b-[3px] px-3.5 text-[0.9375rem] font-semibold text-navy-700 hover:text-navy-900 ${pathname.startsWith(e.href) ? "border-coral-500" : "border-transparent"}`}>
+            <Link key={e.href} href={e.href} onMouseEnter={() => setMega(null)} className={`h-12 items-center whitespace-nowrap border-b-[3px] px-2 text-sm font-semibold text-navy-700 hover:text-navy-900 xl:px-3 min-[1400px]:px-3.5 min-[1400px]:text-[0.9375rem] ${e.href === "/clinique/" ? "flex" : "hidden xl:flex"} ${pathname.startsWith(e.href) ? "border-coral-500" : "border-transparent"}`}>
               {e.name}
             </Link>
           ))}

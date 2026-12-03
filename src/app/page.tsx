@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { ArrowRight, Banknote, HeartPulse, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
+import { ArrowRight, Banknote, Check, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { homeData } from "@/lib/home";
 import { guides } from "@/lib/guides";
 import { site, whatsappLink, asset } from "@/lib/config";
@@ -40,7 +40,7 @@ function SectionHead({ id, title, href, link }: { id?: string; title: string; hr
 export default function HomePage() {
   const d = homeData();
   const wa = whatsappLink("Bonjour AURA PET SHOP, j'ai besoin d'un conseil pour mon animal.");
-  const gallery = clinicPhotos().map((f) => asset(f));
+  const gallery = clinicPhotos().map((f) => ({ ...f, src: asset(f.src) }));
   const promises = ["Paiement à la livraison", "Livraison partout en Tunisie", "Retrait gratuit à Hammamet", `La boutique associée à ${site.clinic}`, "Commande sans compte"];
 
   return (
@@ -135,20 +135,19 @@ export default function HomePage() {
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-lagoon-800"><Stethoscope size={15} aria-hidden /> {site.clinic}</p>
             <h2 id="t-clinic" className="title-xl max-w-xl">Derrière la boutique, une clinique vétérinaire</h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-navy-700">
-              AURA PET SHOP est associée à {site.clinic}. Vous commandez en ligne ; la clinique reste là pour le retrait de votre colis et pour la nutrition vétérinaire.
+              {clinic.tagline} Vous commandez en ligne ; la clinique reste là pour le retrait de votre colis et pour la nutrition vétérinaire.
             </p>
-            <ul className="mt-7 grid gap-4 sm:grid-cols-3">
-              {[
-                { icon: Stethoscope, title: "À la clinique", text: `${new Intl.ListFormat("fr", { type: "conjunction" }).format(clinic.services.map((x, n) => (n ? x.toLowerCase() : x)))}.` },
-                { icon: HeartPulse, title: "Nutrition vétérinaire", text: "Des aliments à utiliser sur recommandation de votre vétérinaire." },
-                { icon: MapPin, title: "Retrait sur place", text: "Votre commande vous attend gratuitement à Hammamet." },
-              ].map((x) => (
-                <li key={x.title} className="rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-lagoon-100 text-lagoon-800"><x.icon size={19} aria-hidden /></span>
-                  <h3 className="mt-3 font-display text-base font-bold">{x.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-navy-600">{x.text}</p>
+            <ul className="mt-7 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {clinic.proofs.map((x) => (
+                <li key={x} className="flex items-start gap-3 font-semibold text-navy-900">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lagoon-600 text-white"><Check size={14} strokeWidth={3} aria-hidden /></span>
+                  {x}
                 </li>
               ))}
+              <li className="flex items-start gap-3 font-semibold text-navy-900">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-coral-500 text-white"><MapPin size={13} strokeWidth={2.6} aria-hidden /></span>
+                Retrait gratuit de vos commandes
+              </li>
             </ul>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/clinique/" className="btn btn-navy">Découvrir la clinique <ArrowRight size={17} aria-hidden /></Link>
@@ -170,9 +169,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ───── Rayons les plus consultés : chaque rayon dans son arche ───── */}
+      {/* ───── Grands rayons : chaque rayon dans son arche ───── */}
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-cats">
-        <SectionHead id="t-cats" title="Les rayons les plus consultés" />
+        <SectionHead id="t-cats" title="Les grands rayons de la boutique" />
         <ul className="scroll-row -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:gap-4 lg:overflow-visible lg:px-0">
           {d.popular.map((c, i) => (
             <Reveal as="li" key={c.path} delay={i * 50} className="w-[7.5rem] lg:w-auto">

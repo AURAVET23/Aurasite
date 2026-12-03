@@ -6,6 +6,7 @@ import { alternativesFor, categoryTrail, complementsFor, getProduct, products } 
 import { hasImage, imageUrl } from "@/lib/media";
 import { guideForFile } from "@/lib/guides";
 import { site, asset } from "@/lib/config";
+import { speciesLabel } from "@/lib/types";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
 import { BuyBox } from "@/components/product/BuyBox";
@@ -38,7 +39,7 @@ export default async function ProductPage({ params }: Props) {
   const complements = complementsFor(p);
   const alternatives = alternativesFor(p);
   const linkedGuides = p.guides.map(guideForFile).filter((g) => g != null);
-  const species = p.species.length === 2 ? "Chien et chat" : p.species[0] === "chat" ? "Chat" : "Chien";
+  const species = speciesLabel(p.species);
 
   const jsonLd = {
     "@context": "https://schema.org",

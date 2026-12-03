@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Scale, X } from "lucide-react";
 import { allCards, type SearchDoc } from "@/lib/search";
+import { speciesLabel } from "@/lib/types";
 import { useLive } from "@/lib/live";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated } from "@/lib/hooks";
@@ -42,7 +43,7 @@ export function Compare() {
     ["Prix", (p) => <span className="font-display text-lg font-extrabold tabular-nums">{p.variantCount > 1 ? "dès " : ""}{formatPrice(price(p))}</span>],
     ["Prix au kilo ou au litre", (p) => p.unitPriceMin == null ? "—" : <span className={p.unitPriceMin === cheapestUnit && items.filter((x) => x.unitPriceMin != null).length > 1 ? "font-bold text-leaf-600" : ""}>{formatPrice(p.unitPriceMin)}/{p.unitLabel}{p.unitPriceMin === cheapestUnit && items.filter((x) => x.unitPriceMin != null).length > 1 ? " · le moins cher" : ""}</span>],
     ["Rayon", (p) => p.categoryName],
-    ["Pour", (p) => (p.species.length === 2 ? "Chien et chat" : p.species[0] === "chat" ? "Chat" : "Chien")],
+    ["Pour", (p) => speciesLabel(p.species)],
     ["Âge", (p) => (p.lifeStage.length ? p.lifeStage.map((l) => LIFE[l] ?? l).join(", ") : "—")],
     ["Choix disponibles", (p) => (p.variantCount > 1 ? `${p.variantCount} formats ou modèles` : "Format unique")],
     ["Gamme vétérinaire", (p) => (p.isVet ? "Oui, sur recommandation vétérinaire" : "Non")],

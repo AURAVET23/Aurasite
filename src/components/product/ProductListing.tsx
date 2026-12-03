@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
-import type { ProductCardData } from "@/lib/types";
+import type { ProductCardData, Species } from "@/lib/types";
 import { plural } from "@/lib/format";
 import { useLockBody, useEscape } from "@/lib/hooks";
 import { useLive } from "@/lib/live";
@@ -15,14 +15,14 @@ const PRICE_BUCKETS: [string, string, number, number][] = [
 ];
 const LIFE: Record<string, string> = { chaton: "Chaton", chiot: "Chiot", adulte: "Adulte", senior: "Senior" };
 const SIZE: Record<string, string> = { mini: "Petit chien", medium: "Chien moyen", maxi: "Grand chien" };
-const SPECIES: Record<string, string> = { chat: "Chat", chien: "Chien" };
+const SPECIES: Record<string, string> = { chat: "Chat", chien: "Chien", oiseau: "Oiseau", rongeur: "Rongeur" };
 const SORTS = [["pertinence", "Notre sélection"], ["prix-asc", "Prix croissant"], ["prix-desc", "Prix décroissant"], ["nom", "Nom, A à Z"]] as const;
 const PAGE = 36;
 
 function matches(p: ProductCardData, f: Filters, skip?: keyof Filters): boolean {
   if (skip !== "brand" && f.brand.length && !f.brand.includes(p.brandSlug)) return false;
   if (skip !== "price" && f.price.length && !f.price.some((k) => { const b = PRICE_BUCKETS.find((x) => x[0] === k)!; return p.priceMin >= b[2] && p.priceMin < b[3]; })) return false;
-  if (skip !== "species" && f.species.length && !f.species.some((s) => p.species.includes(s as "chat" | "chien"))) return false;
+  if (skip !== "species" && f.species.length && !f.species.some((s) => p.species.includes(s as Species))) return false;
   if (skip !== "life" && f.life.length && !f.life.some((s) => p.lifeStage.includes(s))) return false;
   if (skip !== "size" && f.size.length && !f.size.some((s) => p.dogSize.includes(s))) return false;
   if (skip !== "flags" && f.flags.includes("sterilise") && !p.sterilised) return false;
@@ -69,7 +69,7 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
     const g: { key: keyof Filters; title: string; options: { value: string; label: string; n: number }[] }[] = [
       { key: "brand", title: "Marque", options: [...brandNames].map(([value, label]) => ({ value, label, n: count("brand", (p) => p.brandSlug === value) })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label)) },
       { key: "price", title: "Prix", options: PRICE_BUCKETS.map(([value, label, lo, hi]) => ({ value, label, n: count("price", (p) => p.priceMin >= lo && p.priceMin < hi) })) },
-      { key: "species", title: "Animal", options: showSpecies ? Object.entries(SPECIES).map(([value, label]) => ({ value, label, n: count("species", (p) => p.species.includes(value as "chat" | "chien")) })) : [] },
+      { key: "species", title: "Animal", options: showSpecies ? Object.entries(SPECIES).map(([value, label]) => ({ value, label, n: count("species", (p) => p.species.includes(value as Species)) })).filter((o) => o.n > 0 || o.value === "chat" || o.value === "chien") : [] },
       { key: "life", title: "Âge", options: Object.entries(LIFE).map(([value, label]) => ({ value, label, n: count("life", (p) => p.lifeStage.includes(value)) })) },
       { key: "size", title: "Taille du chien", options: Object.entries(SIZE).map(([value, label]) => ({ value, label, n: count("size", (p) => p.dogSize.includes(value)) })) },
       { key: "flags", title: "Besoin", options: [

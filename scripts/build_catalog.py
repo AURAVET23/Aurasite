@@ -31,6 +31,9 @@ import openpyxl
 
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parent.parent
+# Photos que la base ne référence pas mais que la fiche du fournisseur affiche : relevées format par format et
+# contrôlées à l'œil (data/photos_complement.json : SKU -> fichier ; les adresses d'origine restent dans data/private).
+PHOTO_COMPLEMENT = json.loads((ROOT / "data/photos_complement.json").read_text()) if (ROOT / "data/photos_complement.json").exists() else {}
 SRC = ROOT / "data/source/AURA_Base_Produits_COMPLETE.xlsx"
 SRC2_GLOB = "AURA_Base2_*.xlsx"   # base 2 : le nom exact du fichier reste hors du dépôt public
 PLACEHOLDER = "aura-photo-a-venir.png"
@@ -294,7 +297,9 @@ def build_variant(sku, pid, v, name, alone, food, audit, private, extra=None):
         audit["ean_manquant"].append({"sku": sku, "produit": name, "variante": v["Variante"]})
     elif not ean_valid(ean):
         audit["ean_invalide"].append({"sku": sku, "ean": ean, "produit": name, "variante": v["Variante"]})
-    photo = v["Photo (fichier)"] or PLACEHOLDER
+    photo = v["Photo (fichier)"]
+    if not photo or photo == PLACEHOLDER:  # photo absente de la base : on prend celle retrouvée chez le fournisseur
+        photo = PHOTO_COMPLEMENT.get(sku) or PLACEHOLDER
     has_photo = photo != PLACEHOLDER
     if not has_photo:
         audit["photo_manquante"].append({"sku": sku, "produit": name, "variante": v["Variante"]})
