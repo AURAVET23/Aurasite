@@ -335,7 +335,8 @@ Demande : les illustrations des guides « sentent l'image fabriquée » ; partir
 ### Résultats
 - Types : sans erreur. Base : 332 assertions dans 7 fichiers, 0 échec. E-mails : 41 contrôles.
 - Envoi « espace client » : 59 parcours sur 59, tous les éléments cliquables sans défaut, 23 contrôles sur 23 sur 11 appareils.
-- Guides : un parcours de plus (60), qui vérifie que chaque image est chargée et vient de la clinique, du catalogue ou des couvertures, que chaque produit montré mène à sa fiche, le calendrier, l'échelle des tailles et la mention imposée. Pages relues en captures sur ordinateur et téléphone, et mesurées à 320, 768 et 1 024 px.
+- Guides : un parcours de plus (60), qui vérifie que chaque image est chargée et vient de la clinique, du catalogue ou des couvertures, que chaque produit montré mène à sa fiche, le calendrier, l'échelle des tailles et la mention imposée. Pages relues en captures sur ordinateur et téléphone, et mesurées à 320, 768 et 1 024 px. Sur la version finale : 60 parcours sur 60, 13 509 éléments cliquables sans défaut sur 27 pages et 6 appareils, 23 contrôles sur 23 sur 11 appareils.
+- Accueil : les quatre cartes « guides » ont maintenant la même hauteur.
 - Pages d'administration (Messages, À préparer, Équipe, Recherches, Journal, bon de livraison) : relues sur ordinateur et téléphone avec une base simulée (réponses fabriquées pour l'essai, jamais enregistrées).
 
 ### Non vérifié

@@ -277,7 +277,7 @@ export default function HomePage() {
         <ul className="scroll-row -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0">
           {guides.slice(0, 4).map((g, i) => (
             <Reveal as="li" key={g.slug} delay={i * 70} className="w-[70vw] max-w-xs lg:w-auto lg:max-w-none">
-              <Link href={`/guides/${g.slug}/`} className="group block overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-pop)]">
+              <Link href={`/guides/${g.slug}/`} className="group block h-full overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-pop)]">
                 <div className="overflow-hidden"><img src={asset(guideCover(g, "s"))} alt="" width={600} height={450} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105" /></div>
                 <div className="p-5">
                   <h3 className="font-display text-lg font-bold leading-snug group-hover:text-coral-700">{g.title}</h3>
