@@ -97,6 +97,18 @@ export function render(kind: string, d: Data): Mail {
         ...(s(d.site_url) ? [button("Ouvrir dans l'administration", `${s(d.site_url)}/admin/commandes/`)] : [])],
         "Message automatique destiné à l'équipe AURA PET SHOP.");
     }
+    case "staff_notice": {
+      // Information pour l'équipe : message de contact reçu, commande annulée par son client.
+      const rows = (Array.isArray(d.rows) ? d.rows : []).filter((r): r is unknown[] => Array.isArray(r) && r.length === 2 && !!s(r[1]) && s(r[1]) !== "—")
+        .map((r) => [s(r[0]), s(r[1])] as [string, string]);
+      const url = s(d.site_url) && s(d.admin_path).startsWith("/") ? `${s(d.site_url)}${s(d.admin_path)}` : "";
+      return layout(s(d.title) || "Information", [
+        ...(s(d.intro) ? [p(s(d.intro))] : []),
+        ...(rows.length ? [box(rows)] : []),
+        ...(s(d.message) ? s(d.message).split(/\n{2,}/).map((x) => p(x)) : []),
+        ...(url ? [button("Ouvrir dans l'administration", url)] : [])],
+        "Message automatique destiné à l'équipe AURA PET SHOP.");
+    }
     case "back_in_stock": {
       const name = [s(d.product_name), s(d.variant_label)].filter(Boolean).join(" – ");
       return layout("De retour en stock", [

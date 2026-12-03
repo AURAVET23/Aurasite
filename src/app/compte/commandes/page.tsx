@@ -5,6 +5,7 @@ import { backend, type Order } from "@/lib/backend";
 import { OrderCard } from "@/components/account/OrderCard";
 import { ReviewPrompt } from "@/components/account/ReviewPrompt";
 import { ReorderButton } from "@/components/account/ReorderButton";
+import { CancelOrder } from "@/components/account/CancelOrder";
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -24,7 +25,7 @@ export default function OrdersPage() {
             <li key={o.number}>
               <OrderCard order={o} />
               <ReviewPrompt order={o} onDone={load} />
-              <div className="mt-3"><ReorderButton order={o} /></div>
+              <div className="mt-3 flex flex-wrap items-start gap-2"><ReorderButton order={o} /><CancelOrder order={o} accessKey={o.token || null} onDone={load} /></div>
             </li>
           ))}
         </ul>

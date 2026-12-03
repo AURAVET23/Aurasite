@@ -10,6 +10,7 @@ import { speciesLabel } from "@/lib/types";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
 import { BuyBox } from "@/components/product/BuyBox";
+import { Reveal } from "@/components/motion/Reveal";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import { ProductReviews } from "@/components/product/ProductReviews";
 
@@ -129,16 +130,16 @@ export default async function ProductPage({ params }: Props) {
       <ProductReviews productRef={p.id} />
 
       {complements.length > 0 && (
-        <section className="mt-14" aria-labelledby="t-comp">
+        <Reveal as="section" className="mt-14" aria-labelledby="t-comp">
           <h2 id="t-comp" className="mb-6 text-2xl font-extrabold">Pour compléter votre commande</h2>
           <ProductRow items={complements} label="Produits complémentaires" />
-        </section>
+        </Reveal>
       )}
       {alternatives.length > 0 && (
-        <section className="mt-14" aria-labelledby="t-alt">
+        <Reveal as="section" className="mt-14" aria-labelledby="t-alt">
           <h2 id="t-alt" className="mb-6 text-2xl font-extrabold">Dans le même rayon</h2>
           <ProductRow items={alternatives} label="Produits du même rayon" />
-        </section>
+        </Reveal>
       )}
       <RecentlyViewed currentId={p.id} />
 

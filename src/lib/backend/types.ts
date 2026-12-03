@@ -72,6 +72,11 @@ export interface Pet { id: string; name: string; species: "chat" | "chien"; bree
 export interface Address { id: string; label: string; fullName: string; phone: string; governorate: string; city: string; postalCode: string; street: string; isDefault: boolean }
 export interface Notice { id: string; title: string; body: string; url: string | null; createdAt: string; readAt: string | null }
 
+export type ContactTopic = "question" | "commande" | "produit" | "autre";
+export interface ContactInput { name: string; contact: string; message: string; topic: ContactTopic; orderNumber: string }
+/** Le client peut annuler lui-même tant que l'équipe n'a pas confirmé la commande. */
+export const canCancel = (o: Pick<Order, "status" | "partial">) => !o.partial && (o.status === "new" || o.status === "pending_confirmation");
+
 export class BackendError extends Error {
   constructor(message: string, public code?: string) { super(message); }
 }
@@ -101,6 +106,11 @@ export interface Backend {
   reviews(productRef: string): Promise<ReviewSummary>;
   submitReview(input: { itemId: string; rating: number; title: string; body: string }): Promise<void>;
   stockAlert(sku: string, contact: string): Promise<void>;
+  /** Message du formulaire « Nous contacter ». `contact` : e-mail ou téléphone pour la réponse. */
+  sendContactMessage(input: ContactInput): Promise<void>;
+  /** Annule une commande que l'équipe n'a pas encore confirmée. `key` : jeton du lien de suivi ou téléphone de la commande
+   *  (inutile pour un client connecté). Renvoie la commande à jour. */
+  cancelOrder(number: string, key: string | null): Promise<Order>;
   // animaux, adresses, notifications, favoris
   pets(): Promise<Pet[]>;
   savePet(pet: Omit<Pet, "id"> & { id?: string }): Promise<void>;

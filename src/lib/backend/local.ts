@@ -97,6 +97,24 @@ export const localBackend: Backend = {
   async reviews() { return { count: 0, average: null, items: [] }; },
   async submitReview() { /* les commandes de démonstration ne sont jamais livrées */ },
   async stockAlert() { /* rien à enregistrer en démonstration */ },
+  async sendContactMessage(i) {
+    if (i.name.trim().length < 2) throw new BackendError("Indiquez votre nom.", "invalid_name");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.contact.trim()) && !normalizeTnPhone(i.contact)) throw new BackendError("Indiquez un numéro tunisien à 8 chiffres ou une adresse e-mail pour la réponse.", "invalid_contact");
+    if (i.message.trim().length < 10) throw new BackendError("Votre message est trop court pour que nous puissions y répondre.", "message_too_short");
+    /* rien n'est envoyé en démonstration */
+  },
+  async cancelOrder(number, key) {
+    const db = read();
+    const o = db.orders.find((x) => x.number.toLowerCase() === number.trim().toLowerCase());
+    const phone = key ? normalizeTnPhone(key) : null;
+    if (!o || !((db.session && o.owner === db.session) || (key && o.token === key) || (phone && phone === o.customer.phone))) throw new BackendError("Aucune commande ne correspond à ces informations.", "order_not_found");
+    if (o.status === "cancelled") return o;
+    if (o.status !== "new" && o.status !== "pending_confirmation") throw new BackendError("Cette commande est déjà confirmée : contactez-nous pour l'annuler.", "order_not_cancellable");
+    o.status = "cancelled";
+    o.history.push({ status: "cancelled", at: new Date().toISOString(), note: "Annulée par le client" });
+    write(db);
+    return o;
+  },
 
   async pets() { const db = read(); return db.pets[need(db).id] ?? []; },
   async savePet(p) { const db = read(); const a = need(db); const list = (db.pets[a.id] ??= []); const i = list.findIndex((x) => x.id === p.id); if (i >= 0) list[i] = { ...p, id: p.id! }; else list.push({ ...p, id: uid() }); write(db); },

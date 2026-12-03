@@ -280,3 +280,61 @@
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: max(16px, 1em); }
 }
 
+
+/* ---------- Mouvements complémentaires ---------- */
+@keyframes page-enter { from { opacity: 0; } }
+@keyframes stagger-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes check-pop { 0% { transform: scale(0.5); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Changement de page : fondu seul (un déplacement décrocherait les barres fixées à l'écran le temps de l'animation). */
+  .page-enter { animation: page-enter 0.28s ease-out; }
+
+  /* Grille de produits : les cartes entrent l'une après l'autre, les huit premières seulement décalées. */
+  .js .stagger > * { animation: stagger-in 0.45s var(--ease-out-soft) backwards; }
+  .js .stagger > :nth-child(2) { animation-delay: 40ms; }
+  .js .stagger > :nth-child(3) { animation-delay: 80ms; }
+  .js .stagger > :nth-child(4) { animation-delay: 120ms; }
+  .js .stagger > :nth-child(5) { animation-delay: 160ms; }
+  .js .stagger > :nth-child(6) { animation-delay: 200ms; }
+  .js .stagger > :nth-child(7) { animation-delay: 240ms; }
+  .js .stagger > :nth-child(n+8) { animation-delay: 280ms; }
+
+  /* Confirmation de commande : la pastille arrive, le cercle puis la coche se tracent. */
+  .check-drawn { animation: check-pop 0.5s var(--ease-out-soft) backwards; }
+  .check-drawn circle, .check-drawn path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.55s 0.25s var(--ease-out-soft) forwards; }
+  .check-drawn path { animation-duration: 0.35s; animation-delay: 0.7s; }
+
+  /* Questions fréquentes, filtres, menus dépliants : la réponse se déroule au lieu d'apparaître d'un coup.
+     Navigateurs qui ne savent pas animer vers « auto » : ouverture immédiate, comme avant. */
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords; }
+    details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 0.3s var(--ease-out-soft), opacity 0.3s ease-out, content-visibility 0.3s allow-discrete; }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+  }
+}
+
+/* ---------- Bon de livraison (administration) : seul élément imprimé ---------- */
+.print-slip { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body:has(> .print-slip) > *:not(.print-slip) { display: none !important; }
+  body:has(> .print-slip) { background: #fff !important; }
+  .print-slip { display: block; color: #000; font: 11pt/1.45 var(--font-sans), system-ui, sans-serif; }
+  .print-slip header { display: flex; justify-content: space-between; gap: 8mm; padding-bottom: 5mm; border-bottom: 1.5pt solid #000; }
+  .print-slip .slip-brand { font: 800 16pt/1.2 var(--font-display), system-ui, sans-serif; }
+  .print-slip .slip-title { font-weight: 800; font-size: 14pt; }
+  .print-slip .slip-right { text-align: right; }
+  .print-slip .slip-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin: 6mm 0; }
+  .print-slip h2 { font: 700 9pt/1.3 var(--font-sans), system-ui, sans-serif; color: #444; margin-bottom: 1mm; }
+  .print-slip .slip-note { margin-bottom: 5mm; padding: 3mm; border: 0.75pt solid #999; }
+  .print-slip table { width: 100%; border-collapse: collapse; }
+  .print-slip th { text-align: left; font-size: 9pt; color: #444; border-bottom: 0.75pt solid #000; padding: 1.5mm 2mm 1.5mm 0; }
+  .print-slip td { vertical-align: top; border-bottom: 0.5pt solid #bbb; padding: 2mm 2mm 2mm 0; }
+  .print-slip .slip-num { text-align: right; white-space: nowrap; padding-right: 0; font-variant-numeric: tabular-nums; }
+  .print-slip tr { break-inside: avoid; }
+  .print-slip dl { margin: 5mm 0 0 auto; width: 70mm; break-inside: avoid; }
+  .print-slip dl > div { display: flex; justify-content: space-between; gap: 4mm; padding: 0.75mm 0; }
+  .print-slip dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .print-slip .slip-total { margin-top: 2mm; padding-top: 2mm; border-top: 1.5pt solid #000; font-weight: 800; font-size: 13pt; }
+  .print-slip .slip-foot { margin-top: 10mm; font-size: 9.5pt; color: #444; }
+}

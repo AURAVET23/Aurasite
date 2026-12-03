@@ -1,9 +1,11 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { MessageCircle, Phone, RefreshCw, Search, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { MessageCircle, Phone, Printer, RefreshCw, Search, X } from "lucide-react";
 import { admin, NEXT_STATUS, STATUS_ACTION, parsePrice, priceInput, type AdminOrder, type AdminOrderRow } from "@/lib/admin";
 import { ORDER_STATUS, type OrderStatus } from "@/lib/backend/types";
 import { formatPrice, formatWeight } from "@/lib/format";
+import { site } from "@/lib/config";
 import { StatusBadge } from "@/components/account/OrderCard";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
@@ -93,7 +95,10 @@ function OrderPanel({ id, onClose, onChanged }: { id: string; onClose: () => voi
       <div className="absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col overflow-y-auto bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-in 0.25s var(--ease-out-soft)" }}>
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-cream px-5 py-4">
           <div><h2 className="font-display text-xl font-extrabold">{o ? `Commande ${o.number}` : "Chargement…"}</h2>{o && <p className="text-sm text-navy-600">{when(o.created_at)} · {o.delivery_method === "pickup" ? "Retrait à Hammamet" : "Livraison à domicile"}</p>}</div>
-          <button type="button" className="grid h-10 w-10 place-items-center rounded-full hover:bg-navy-50" onClick={onClose} aria-label="Fermer"><X size={22} aria-hidden /></button>
+          <div className="flex items-center gap-1">
+            {o && <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()}><Printer size={15} aria-hidden /> <span className="max-sm:sr-only">Bon de livraison</span></button>}
+            <button type="button" className="grid h-10 w-10 place-items-center rounded-full hover:bg-navy-50" onClick={onClose} aria-label="Fermer"><X size={22} aria-hidden /></button>
+          </div>
         </div>
         {!o ? <div className="p-5"><AdminError error={error} /></div> : (
           <div className="space-y-5 p-5">
@@ -179,6 +184,49 @@ function OrderPanel({ id, onClose, onChanged }: { id: string; onClose: () => voi
           </div>
         )}
       </div>
+      {o && createPortal(<DeliverySlip o={o} />, document.body)}
+    </div>
+  );
+}
+
+/** Bon de livraison : invisible à l'écran, seul élément imprimé (voir « print-slip » dans globals.css).
+ *  À glisser dans le colis ou à remettre au livreur : ce qu'il contient, à qui, et le montant à encaisser. */
+function DeliverySlip({ o }: { o: AdminOrder }) {
+  const pickup = o.delivery_method === "pickup";
+  return (
+    <div className="print-slip" aria-hidden>
+      <header>
+        <div><p className="slip-brand">{site.name}</p><p>{site.clinic}{site.address ? `, ${site.address}` : ""}</p>{site.phone && <p>{site.phone}</p>}</div>
+        <div className="slip-right"><p className="slip-title">Bon de livraison</p><p>Commande <strong>{o.number}</strong></p><p>{new Date(o.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</p></div>
+      </header>
+      <section className="slip-cols">
+        <div>
+          <h2>Client</h2>
+          <p><strong>{o.customer_first_name} {o.customer_last_name}</strong></p>
+          <p>{tel(o.phone)}</p>
+        </div>
+        <div>
+          <h2>{pickup ? "Retrait" : "Adresse de livraison"}</h2>
+          {pickup ? <p>Retrait à {site.clinic}</p> : <><p>{o.address}</p><p>{[o.postal_code, o.city].filter(Boolean).join(" ")}</p><p>{o.governorates?.name}</p></>}
+          {o.carrier && <p>Transporteur : {o.carrier}{o.tracking_number ? ` · ${o.tracking_number}` : ""}</p>}
+        </div>
+      </section>
+      {o.notes && <p className="slip-note"><strong>Message du client :</strong> {o.notes}</p>}
+      <table>
+        <thead><tr><th>Qté</th><th>Article</th><th>Réf.</th><th className="slip-num">Prix</th><th className="slip-num">Total</th></tr></thead>
+        <tbody>
+          {[...o.order_items].sort((a, b) => a.position - b.position).map((i) => (
+            <tr key={i.id}><td>{i.quantity}</td><td>{i.name}{i.variant_label && i.variant_label !== "Format unique" ? ` – ${i.variant_label}` : ""}</td><td>{i.sku}</td><td className="slip-num">{formatPrice(i.unit_price_millimes)}</td><td className="slip-num">{formatPrice(i.total_millimes)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <dl>
+        <div><dt>Sous-total</dt><dd>{formatPrice(o.subtotal_millimes)}</dd></div>
+        {o.discount_millimes > 0 && <div><dt>Remise{o.promo_code ? ` (${o.promo_code})` : ""}</dt><dd>− {formatPrice(o.discount_millimes)}</dd></div>}
+        <div><dt>{pickup ? "Retrait" : "Livraison"}</dt><dd>{pickup ? "Gratuit" : o.shipping_millimes == null ? "À confirmer" : formatPrice(o.shipping_millimes)}</dd></div>
+        <div className="slip-total"><dt>À encaisser{!pickup && o.shipping_millimes == null ? " (hors livraison)" : ""}</dt><dd>{formatPrice(o.total_millimes)}</dd></div>
+      </dl>
+      <p className="slip-foot">Paiement en espèces à la {pickup ? "remise" : "livraison"}. Merci de votre confiance.</p>
     </div>
   );
 }

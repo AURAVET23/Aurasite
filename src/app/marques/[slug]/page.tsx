@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = brands.find((x) => x.slug === slug);
   if (!b) return {};
   return {
-    title: `${b.name} en Tunisie : ${b.count} produits pour chien et chat`,
+    title: `${b.name} en Tunisie : ${b.count} produit${b.count > 1 ? "s" : ""} pour chien et chat`,
     description: `Tous les produits ${b.name} disponibles chez AURA PET SHOP. Livraison partout en Tunisie, paiement à la livraison, retrait à Hammamet.`,
     alternates: { canonical: `/marques/${b.slug}/` },
   };

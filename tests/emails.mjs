@@ -33,6 +33,8 @@ const cases = {
   order_delivered_retrait_invite: [{ ...pickup, is_account: false }, ["Commande AP-261129-0042 retirée"]],
   order_cancelled: [{ ...order, note: "À votre demande" }, ["annulée", "Vous n'avez rien à payer.", "À votre demande"]],
   staff_new_order: [order, ["Nouvelle commande AP-261129-0042", "Amira Trabelsi", "20 123 456", "amira@exemple.tn", "Sonner deux fois", "https://www.exemple.tn/admin/commandes/"]],
+  staff_notice: [{ title: "Nouveau message reçu", intro: "Un client a écrit depuis la page « Nous contacter ».", rows: [["Nom", "Rym Gharbi"], ["Réponse", "+21620111222"], ["Sujet", "Un produit"], ["Commande", "—"]], message: "Avez-vous ce produit en 2 kg ?\n\n<b>Merci</b>", site_url: "https://www.exemple.tn", admin_path: "/admin/messages/" },
+    ["Nouveau message reçu", "Rym Gharbi", "+21620111222", "Avez-vous ce produit en 2 kg ?", "&lt;b&gt;Merci&lt;/b&gt;", "https://www.exemple.tn/admin/messages/"]],
   back_in_stock: [{ product_name: "Croquettes Adulte", variant_label: "Sac 2 kg", price: 45500, product_path: "/p/croquettes-adulte/", site_url: "https://www.exemple.tn" }, ["De retour en stock", "Croquettes Adulte – Sac 2 kg", "45,500 DT", "https://www.exemple.tn/p/croquettes-adulte/"]],
   test: [{}, ["L'envoi des e-mails fonctionne"]],
 };

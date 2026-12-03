@@ -25,7 +25,7 @@ export function Confirmation() {
   return (
     <div className="container-page max-w-3xl pb-10 pt-10">
       <div className="text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-leaf-50 text-leaf-600"><CheckCircle2 size={34} aria-hidden /></span>
+        <span className="check-drawn mx-auto grid h-16 w-16 place-items-center rounded-full bg-leaf-50 text-leaf-600"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="10" pathLength={1} /><path d="m8 12.4 2.8 2.8L16.2 9.6" pathLength={1} /></svg></span>
         <h1 className="mt-4 text-3xl font-extrabold">Merci {order.customer.firstName}, votre commande est enregistrée</h1>
         <p className="mt-2 text-lg text-navy-700">Numéro de commande : <strong className="font-display font-extrabold text-navy-900">{order.number}</strong></p>
         {order.isDemo && <p className="mt-2 text-sm font-semibold text-amber-600">Commande de test : elle n'a été envoyée à personne.</p>}

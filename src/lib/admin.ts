@@ -115,11 +115,56 @@ export const admin = {
   async campaignAudience(audience: Campaign["audience"]): Promise<number> { return ok(await db().rpc("campaign_audience_count", { p_audience: audience })) as number; },
   async sendCampaignTest(id: string): Promise<string> { return ok(await db().rpc("send_campaign_test", { p_id: id })) as string; },
   async sendCampaign(id: string): Promise<number> { return ok(await db().rpc("send_campaign", { p_id: id })) as number; },
+  async messages(status: ContactMessage["status"]): Promise<ContactMessage[]> {
+    return ok(await db().from("contact_messages").select("id,created_at,name,phone,email,topic,order_number,message,status,staff_note,handled_at").eq("status", status).order("created_at", { ascending: false }).limit(100)) as ContactMessage[];
+  },
+  async newMessages(): Promise<number> {
+    const { count, error } = await db().from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new");
+    if (error) throw new Error(error.message);
+    return count ?? 0;
+  },
+  async updateMessage(id: string, patch: { status?: ContactMessage["status"]; staff_note?: string | null }) {
+    ok(await db().from("contact_messages").update({ ...patch, ...(patch.status && patch.status !== "new" ? { handled_at: new Date().toISOString() } : {}) }).eq("id", id).select("id"));
+  },
+  /** Articles des commandes confirmées, en préparation ou en attente du fournisseur (commandes de test exclues). */
+  async toPrepare(): Promise<PrepOrder[]> {
+    const orders = ok(await db().from("orders").select("id,number,status,delivery_method,created_at,customer_first_name,customer_last_name,order_items(sku,name,variant_label,quantity,variant_id)")
+      .in("status", ["confirmed", "preparing", "awaiting_supplier"]).eq("is_test", false).order("created_at").limit(300)) as unknown as (Omit<PrepOrder, "order_items"> & { order_items: Omit<PrepItem, "supplier" | "supplier_ref" | "availability" | "stock_qty">[] })[];
+    const ids = [...new Set(orders.flatMap((o) => o.order_items.map((i) => i.variant_id)).filter((x): x is string => !!x))];
+    const links = new Map<string, { supplier: string | null; ref: string | null }>();
+    const stock = new Map<string, { availability: Availability; stock_qty: number }>();
+    for (let i = 0; i < ids.length; i += 80) {
+      const part = ids.slice(i, i + 80);
+      const [ls, vs] = await Promise.all([
+        db().from("variant_suppliers").select("variant_id,supplier_ref,suppliers(name)").in("variant_id", part),
+        db().from("product_variants").select("id,availability,stock_qty").in("id", part),
+      ]);
+      for (const l of (ok(ls) as unknown as { variant_id: string; supplier_ref: string | null; suppliers: { name: string } | null }[])) if (!links.has(l.variant_id)) links.set(l.variant_id, { supplier: l.suppliers?.name ?? null, ref: l.supplier_ref });
+      for (const v of (ok(vs) as { id: string; availability: Availability; stock_qty: number }[])) stock.set(v.id, { availability: v.availability, stock_qty: v.stock_qty });
+    }
+    return orders.map((o) => ({ ...o, order_items: o.order_items.map((i) => ({ ...i, supplier: (i.variant_id && links.get(i.variant_id)?.supplier) || null, supplier_ref: (i.variant_id && links.get(i.variant_id)?.ref) || null, availability: (i.variant_id && stock.get(i.variant_id)?.availability) || null, stock_qty: i.variant_id ? stock.get(i.variant_id)?.stock_qty ?? null : null })) }));
+  },
+
+  async isAdmin(): Promise<boolean> { const { data } = await db().rpc("is_admin"); return data === true; },
+  async staff(): Promise<StaffMember[]> { return ok(await db().rpc("admin_staff_list")) as StaffMember[]; },
+  async saveStaff(email: string, role: StaffRole, isActive = true) { ok(await db().rpc("admin_staff_save", { p_email: email, p_role: role, p_is_active: isActive })); },
+  async removeStaff(userId: string) { ok(await db().rpc("admin_staff_remove", { p_user_id: userId })); },
+
+  async searchInsights(days = 30): Promise<SearchInsights> { return ok(await db().rpc("admin_search_insights", { p_days: days })) as SearchInsights; },
+  async auditLog(entity: string | null): Promise<AuditEntry[]> { return ok(await db().rpc("admin_audit_log", { p_limit: 150, p_entity: entity })) as AuditEntry[]; },
+
   async stockAlerts(): Promise<StockAlert[]> {
     return ok(await db().from("stock_alerts").select("id,email,phone,user_id,created_at,notified_at,product_variants(sku,label,products(name))").is("notified_at", null).order("created_at", { ascending: false }).limit(100)) as unknown as StockAlert[];
   },
 };
 
+export interface ContactMessage { id: string; created_at: string; name: string; phone: string | null; email: string | null; topic: "question" | "commande" | "produit" | "autre"; order_number: string | null; message: string; status: "new" | "answered" | "archived"; staff_note: string | null; handled_at: string | null }
+export interface PrepItem { sku: string; name: string; variant_label: string | null; quantity: number; variant_id: string | null; supplier: string | null; supplier_ref: string | null; availability: Availability | null; stock_qty: number | null }
+export interface PrepOrder { id: string; number: string; status: "confirmed" | "preparing" | "awaiting_supplier"; delivery_method: "delivery" | "pickup"; created_at: string; customer_first_name: string; customer_last_name: string; order_items: PrepItem[] }
+export type StaffRole = "admin" | "manager" | "support";
+export interface StaffMember { user_id: string; email: string; first_name: string | null; last_name: string | null; role: StaffRole; is_active: boolean; created_at: string; is_me: boolean }
+export interface SearchInsights { days: number; total: number; distinct: number; top: { query: string; count: number; results: number | null; last_at: string }[]; empty: { query: string; count: number; last_at: string }[] }
+export interface AuditEntry { id: string; created_at: string; actor_name: string | null; actor_is_staff: boolean; action: "INSERT" | "UPDATE" | "DELETE"; entity: string; entity_id: string | null; label: string | null; diff: Record<string, unknown> | null }
 export type Audience = "all" | "chat" | "chien" | "clients" | "prospects";
 /** Résultats par type d'e-mail. « ordered_7d » : destinataires ayant commandé dans les 7 jours suivant l'envoi. */
 export interface EmailResults {

@@ -180,7 +180,7 @@ export default function HomePage() {
                   <img src={thumb(c.image)} alt="" width={160} height={160} loading="lazy" className="blend absolute inset-x-[14%] bottom-[10%] top-[22%] !h-auto !w-auto !object-contain transition-transform duration-300 group-hover:scale-110" style={{ width: "72%", height: "68%" }} />
                 </span>
                 <span className="mt-2.5 block font-display text-[0.9375rem] font-bold leading-tight">{c.label}</span>
-                <span className="text-xs text-navy-500">{c.count} produits</span>
+                <span className="text-xs text-navy-500">{c.count} produit{c.count > 1 ? "s" : ""}</span>
               </Link>
             </Reveal>
           ))}
@@ -264,7 +264,7 @@ export default function HomePage() {
             <Reveal as="li" key={b.slug} delay={(i % 6) * 40}>
               <Link href={`/marques/${b.slug}/`} className="flex h-20 flex-col items-center justify-center rounded-2xl bg-white px-3 text-center shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-pop)]">
                 <span className="font-display text-base font-extrabold tracking-tight">{b.name}</span>
-                <span className="text-xs text-navy-500">{b.count} produits</span>
+                <span className="text-xs text-navy-500">{b.count} produit{b.count > 1 ? "s" : ""}</span>
               </Link>
             </Reveal>
           ))}

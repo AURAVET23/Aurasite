@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { site, whatsappLink } from "@/lib/config";
+import { ContactForm } from "@/components/contact/ContactForm";
 
 export const metadata: Metadata = { title: "Nous contacter", description: "Une question sur un produit ou une commande ? Contactez l'équipe AURA PET SHOP.", alternates: { canonical: "/contact/" } };
 
@@ -18,6 +19,7 @@ export default function Page() {
       <Breadcrumb items={[{ name: "Contact" }]} />
       <h1 className="text-3xl font-extrabold sm:text-4xl">Nous contacter</h1>
       <p className="mt-3 text-lg text-navy-700">Une question sur un produit ou sur une commande ? Indiquez votre numéro de commande si vous en avez un.</p>
+      <div className="mt-6"><ContactForm /></div>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {ways.map((w) => (
           <li key={w.title} className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">

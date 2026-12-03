@@ -20,9 +20,9 @@ export function BottomNav() {
       <Link href="/favoris/" className={`${item} ${on("/favoris")}`}><Heart size={22} aria-hidden /> Favoris</Link>
       <Link href="/compte/" className={`${item} ${on("/compte")}`}><User size={22} aria-hidden /> Compte</Link>
       <Link href="/panier/" className={`${item} ${on("/panier")}`}>
-        <span className="relative">
+        <span className="relative" data-cart-target>
           <ShoppingBag size={22} aria-hidden />
-          {hydrated && count > 0 && <span className="absolute -right-2.5 -top-1.5 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-coral-500 px-1 text-[0.6875rem] font-extrabold text-navy-950">{count}</span>}
+          {hydrated && count > 0 && <span key={count} className="animate-pop absolute -right-2.5 -top-1.5 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-coral-500 px-1 text-[0.6875rem] font-extrabold text-navy-950">{count}</span>}
         </span>
         Panier
       </Link>

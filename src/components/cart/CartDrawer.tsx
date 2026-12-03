@@ -57,7 +57,7 @@ export function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Votre panier">
       <button className="absolute inset-0 bg-navy-950/50" aria-label="Fermer le panier" onClick={() => setOpen(false)} style={{ animation: "fade-in 0.2s" }} />
-      <div className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-in 0.28s var(--ease-out-soft)" }}>
+      <div data-cart-panel className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-in 0.28s var(--ease-out-soft)" }}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-xl font-extrabold">Votre panier{totals && totals.count > 0 ? ` (${totals.count})` : ""}</h2>
           <button className="grid h-10 w-10 place-items-center rounded-full hover:bg-navy-50" aria-label="Fermer le panier" onClick={() => setOpen(false)}><X size={22} aria-hidden /></button>
@@ -75,7 +75,7 @@ export function CartDrawer() {
           <>
             <ul className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-busy={!totals}>
               {!totals && lines.map((l) => (
-                <li key={l.sku} className="flex gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)]" aria-hidden>
+                <li key={l.sku} data-cart-line={l.sku} className="flex gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)]" aria-hidden>
                   <span className="h-[4.75rem] w-[4.75rem] shrink-0 animate-pulse rounded-xl bg-navy-100" />
                   <span className="flex-1 space-y-2 py-1">
                     <span className="block h-4 w-4/5 animate-pulse rounded bg-navy-100" />
@@ -85,7 +85,7 @@ export function CartDrawer() {
                 </li>
               ))}
               {totals?.lines.map((l) => (
-                <li key={l.sku} className="flex gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)]">
+                <li key={l.sku} data-cart-line={l.sku} className="flex gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)]">
                   <Link href={`/p/${l.entry.s}/`} className="shrink-0"><img src={thumb(l.entry.i)} alt="" width={76} height={76} className="h-[4.75rem] w-[4.75rem] rounded-xl object-contain" /></Link>
                   <div className="min-w-0 flex-1">
                     <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 text-sm font-medium leading-snug text-navy-900 hover:underline">{l.entry.n}</Link>

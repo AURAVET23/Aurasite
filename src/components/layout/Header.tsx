@@ -84,13 +84,13 @@ export function Header({ nav }: { nav: NavNode[] }) {
             {hydrated && favCount > 0 && <span className="absolute left-6 top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-navy-900 px-1 text-[0.6875rem] font-bold text-white">{favCount}</span>}
           </Link>
           {onCart || onCheckout ? (
-            <Link href="/panier/" aria-current={onCart ? "page" : undefined} className="relative flex h-11 items-center gap-2 rounded-full bg-navy-900 pl-4 pr-5 text-sm font-bold text-white transition hover:bg-navy-700" aria-label={`Voir le panier${hydrated && count ? `, ${count} article${count > 1 ? "s" : ""}` : ""}`}>
+            <Link href="/panier/" data-cart-target aria-current={onCart ? "page" : undefined} className="relative flex h-11 items-center gap-2 rounded-full bg-navy-900 pl-4 pr-5 text-sm font-bold text-white transition hover:bg-navy-700" aria-label={`Voir le panier${hydrated && count ? `, ${count} article${count > 1 ? "s" : ""}` : ""}`}>
             <ShoppingBag size={20} aria-hidden />
             <span className="hidden sm:inline">Panier</span>
             {hydrated && count > 0 && <span key={count} className="animate-pop grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1 text-xs font-extrabold text-navy-950">{count}</span>}
             </Link>
           ) : (
-          <button type="button" onClick={() => openCart(true)} className="relative flex h-11 items-center gap-2 rounded-full bg-navy-900 pl-4 pr-5 text-sm font-bold text-white transition hover:bg-navy-700" aria-label={`Ouvrir le panier${hydrated && count ? `, ${count} article${count > 1 ? "s" : ""}` : ""}`}>
+          <button type="button" data-cart-target onClick={() => openCart(true)} className="relative flex h-11 items-center gap-2 rounded-full bg-navy-900 pl-4 pr-5 text-sm font-bold text-white transition hover:bg-navy-700" aria-label={`Ouvrir le panier${hydrated && count ? `, ${count} article${count > 1 ? "s" : ""}` : ""}`}>
             <ShoppingBag size={20} aria-hidden />
             <span className="hidden sm:inline">Panier</span>
             {hydrated && count > 0 && <span key={count} className="animate-pop grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1 text-xs font-extrabold text-navy-950">{count}</span>}
@@ -156,7 +156,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
                 <span className="font-display text-lg font-extrabold leading-tight text-navy-900">
                   {current.path === "chat" ? "Tout pour votre chat" : current.path === "chien" ? "Tout pour votre chien" : `Tout le rayon ${current.name}`}
                 </span>
-                <span className="inline-flex items-center gap-1 text-sm font-bold text-navy-900">Voir les {current.count} produits <ChevronRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>
+                <span className="inline-flex items-center gap-1 text-sm font-bold text-navy-900">{current.count > 1 ? `Voir les ${current.count} produits` : "Voir le produit"} <ChevronRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>
                 {(current.path === "chat" || current.path === "chien") && (
                   <span className="arch absolute bottom-0 right-3 block h-32 w-24 !rounded-b-none">
                     <SitePhoto name={current.path === "chat" ? "chat-portrait" : "chien-portrait"} sizes="96px" className="object-[50%_60%] transition-transform duration-500 group-hover:scale-105" />

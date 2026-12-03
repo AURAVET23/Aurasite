@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!cat) return {};
   const copy = CATEGORY_COPY[path];
   const title = copy?.title ?? (cat.depth === 0 ? copy?.h1 ?? cat.name : `${cat.name} pour ${animalOf(path)} en Tunisie`);
-  const description = `${copy?.intro ?? `${cat.name} pour ${animalOf(path)}.`} ${cat.count} produits, paiement à la livraison.`.slice(0, 158);
+  const description = `${copy?.intro ?? `${cat.name} pour ${animalOf(path)}.`} ${cat.count} produit${cat.count > 1 ? "s" : ""}, paiement à la livraison.`.slice(0, 158);
   return { title, description, alternates: { canonical: `/${path}/` }, openGraph: { title, description } };
 }
 
@@ -72,7 +72,7 @@ export default async function CategoryPage({ params }: Props) {
                       <img src={thumb(first?.image ?? null)} alt="" width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 object-contain" />
                       <span className="min-w-0">
                         <span className="block font-display text-sm font-bold leading-tight group-hover:text-coral-700">{k.name}</span>
-                        <span className="text-xs text-navy-500">{k.count} produits</span>
+                        <span className="text-xs text-navy-500">{k.count} produit{k.count > 1 ? "s" : ""}</span>
                       </span>
                     </Link>
                   </li>

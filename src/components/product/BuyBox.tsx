@@ -11,6 +11,8 @@ import { backend, BackendError, useAccount } from "@/lib/backend";
 import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useEscape, useHydrated, useLockBody } from "@/lib/hooks";
+import { ShareButton } from "./ShareButton";
+import { flyToCart } from "@/lib/fly";
 import { track } from "@/lib/analytics";
 import { Price } from "@/components/ui/Price";
 import { QuickPick } from "./QuickPick";
@@ -109,6 +111,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
     if (product.isVet && !vetOk) { setNeedVet(true); document.getElementById("confirmation-veterinaire")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     add(selected.sku, qty);
     setAdded(true);
+    flyToCart(document.querySelector("[data-fly-source]"), selected.sku);
     track("add_to_cart", { item_id: selected.sku, item_name: product.name, quantity: qty, value: (price * qty) / 1000, currency: "TND" });
   };
   const wa = whatsappLink(`Bonjour, je souhaite commander : ${product.name}${selected && selected.label !== "Format unique" ? ` – ${selected.label}` : ""} (réf. ${selected?.sku ?? product.id}).`);
@@ -136,7 +139,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
       <div className="lg:sticky lg:top-44 lg:self-start">
         <div className="relative overflow-hidden rounded-[var(--radius-tile)] bg-white shadow-[var(--shadow-card)]">
           <button ref={zoomButton} type="button" onClick={() => photo && setZoom(true)} className="block aspect-square w-full cursor-zoom-in" aria-label="Agrandir la photo" disabled={!photo}>
-            <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" className="h-full w-full object-contain p-6 sm:p-10" />
+            <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" data-fly-source className="h-full w-full object-contain p-6 sm:p-10" />
           </button>
           {product.isVet && <span className="badge badge-vet absolute left-4 top-4"><Stethoscope size={13} aria-hidden /> Gamme vétérinaire</span>}
           {photo && <span className="pointer-events-none absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-navy-700 shadow ring-1 ring-navy-100"><ZoomIn size={18} aria-hidden /></span>}
@@ -289,8 +292,9 @@ export function BuyBox({ product, variants, gallery }: Props) {
             <MessageCircle size={18} aria-hidden /> Commander par WhatsApp
           </a>
         )}
+        <div className="mt-2"><ShareButton title={product.name} /></div>
 
-        <ul className="mt-7 divide-y divide-line rounded-[var(--radius-card)] bg-white px-5 shadow-[var(--shadow-card)]">
+        <ul className="mt-5 divide-y divide-line rounded-[var(--radius-card)] bg-white px-5 shadow-[var(--shadow-card)]">
           <li className="flex gap-3.5 py-4"><Truck size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Livraison partout en Tunisie.</strong> <span className="text-navy-600">9 DT pour les colis de moins de 5 kg. Pour les colis plus lourds, nous confirmons les frais avec vous avant l'envoi.</span></p></li>
           <li className="flex gap-3.5 py-4"><MapPin size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Retrait gratuit à Hammamet.</strong> <span className="text-navy-600">À {site.clinic}, dès que votre commande est prête.</span></p></li>
           <li className="flex gap-3.5 py-4"><Banknote size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Paiement à la livraison.</strong> <span className="text-navy-600">Vous réglez en espèces à la réception ou au retrait.</span></p></li>
@@ -320,6 +324,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
             choose(v);
             add(v.sku, qty);
             setAdded(true);
+            flyToCart(document.querySelector("[data-fly-source]"), v.sku);
             track("add_to_cart", { item_id: v.sku, item_name: product.name, quantity: qty, value: (priceOf(v) * qty) / 1000, currency: "TND" });
           }}
         />

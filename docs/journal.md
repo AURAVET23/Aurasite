@@ -255,3 +255,49 @@ Aucun défilement horizontal, aucun champ sous 16 px (pas de zoom automatique su
 
 ### Résultats
 52 parcours sur 52, 23 contrôles sur 11 appareils, 13 027 liens, boutons et champs sur 6 appareils : au vert sur la version corrigée.
+
+## 03/12/2026 — Session 11 : fonctions manquantes et animations
+
+Demande : vérifier ce qui manque aux fonctionnalités du site et le compléter, sans rien ajouter d'inutile ; ajouter des animations si possible.
+
+### Inventaire
+Le site couvre déjà le parcours complet d'une boutique (catalogue, recherche, filtres, fiche, panier, commande sans compte, suivi, compte, favoris, comparateur, avis, alertes de retour en stock, infolettre, guides, administration). Quatre vrais manques ont été retenus, tous liés à l'usage quotidien :
+
+1. **Écrire à la boutique.** La page « Nous contacter » n'affichait que des boutons WhatsApp, téléphone et e-mail… qui n'apparaissent que si ces coordonnées sont renseignées. Tant qu'elles ne le sont pas, un client n'avait aucun moyen d'écrire.
+2. **Annuler une commande.** Un client qui s'était trompé devait téléphoner. Il ne pouvait rien faire lui-même, même une minute après avoir commandé.
+3. **Bon de livraison.** L'équipe n'avait aucun document à glisser dans le colis ou à remettre au livreur.
+4. **Partager un produit.** Aucun moyen simple d'envoyer une fiche à un proche (usage courant sur téléphone, via WhatsApp).
+
+### Ajouté
+- **Formulaire de contact** (`/contact/`) : nom, téléphone ou e-mail pour la réponse, sujet, numéro de commande si le message concerne une commande, message. Coordonnées pré-remplies pour un client connecté. Le message arrive dans l'administration ; l'équipe reçoit un e-mail d'alerte si son adresse est réglée. Garde-fous : champ piège contre les robots, trois messages au plus par expéditeur en dix minutes, plafond global par heure.
+- **Administration › Messages** (`/admin/messages/`) : listes « À traiter », « Répondus », « Archivés » ; boutons pour appeler, écrire sur WhatsApp ou par e-mail ; note interne ; pastille du nombre de messages en attente dans le menu.
+- **Annulation par le client** : bouton « Annuler cette commande » sur le suivi de commande et dans « Mes commandes », avec confirmation (« Oui, annuler / Non, la garder »). Possible uniquement tant que l'équipe n'a pas confirmé la commande (états « reçue » et « en attente de confirmation ») ; au-delà, le bouton n'existe plus et le client contacte la boutique. Le client est reconnu par son compte, le lien de suivi ou le téléphone de la commande. L'annulation est inscrite à l'historique, libère le code promo, envoie l'e-mail d'annulation au client et prévient l'équipe.
+- **Bon de livraison imprimable** : bouton « Bon de livraison » dans le détail d'une commande (administration). Une page A4 : boutique, numéro et date, client, téléphone, adresse ou retrait, message du client, articles avec références, total à encaisser.
+- **« Partager ce produit »** sur la fiche : feuille de partage du téléphone quand elle existe, sinon copie du lien (« Lien copié »).
+- Au passage : « 1 produits » corrigé en « 1 produit » (rayons, marques, descriptions pour les moteurs de recherche).
+
+### Volontairement non ajouté
+Programme de fidélité et livraison offerte (les règles restent à fixer par AURA), paiement en ligne, abonnement, autres langues, discussion en direct, suppression de compte en libre-service (se demande désormais par le formulaire de contact), export comptable. Rien de tout cela n'est nécessaire pour ouvrir.
+
+### Animations
+- **Ajout au panier** : la vignette du produit s'envole et rejoint sa ligne dans le panier.
+- **Changement de page** : fondu court (pas au premier affichage, pour ne pas retarder l'apparition de la page).
+- **Grilles de produits, guides, marques, questions fréquentes** : les éléments entrent l'un après l'autre.
+- **Questions fréquentes, filtres, menus dépliants** : la réponse se déroule au lieu d'apparaître d'un coup (navigateurs récents ; ouverture immédiate ailleurs).
+- **Confirmation de commande** : le cercle puis la coche se dessinent.
+- **Pastille du panier** (barre du bas sur téléphone) : elle rebondit quand le nombre change. Fiche produit : les rangées « Pour compléter votre commande » et « Dans le même rayon » apparaissent au défilement.
+- Toutes sont coupées pour les visiteurs qui ont demandé « réduire les animations » à leur appareil.
+
+### Administration : quatre pages qui manquaient
+Demande en cours de session : créer les pages manquantes de l'espace admin. Quatre écrans s'appuient sur des données déjà enregistrées mais restées invisibles :
+- **À préparer** (`/admin/preparation/`) : tous les articles des commandes confirmées et pas encore expédiées, regroupés par fournisseur (quantité totale, référence fournisseur, stock AURA, commandes concernées), ou présentés commande par commande pour faire les colis. Liste imprimable. Les commandes de test n'y figurent pas.
+- **Équipe** (`/admin/equipe/`) : qui a accès à l'administration. Un administrateur ajoute une personne par l'adresse e-mail de son compte, change son rôle, suspend ou retire son accès — sans passer par du SQL. Il reste toujours au moins un administrateur actif.
+- **Recherches** (`/admin/recherches/`) : ce que les visiteurs tapent dans la recherche, sur 7, 30 ou 90 jours, et surtout les recherches **sans résultat** (produits demandés que la boutique ne propose pas). Aucun nom de client n'est enregistré.
+- **Journal** (`/admin/journal/`) : les 150 dernières modifications (prix, stock, commandes, codes promo, tarifs, réglages, accès), avec l'auteur et la valeur avant → après.
+
+Non créé, et pourquoi : une page « créer un produit ». Les fiches du site sont fabriquées à partir du fichier catalogue au moment de la publication ; un produit saisi dans l'administration n'aurait pas de page. Les prix, le stock, la disponibilité et la mise en vente se règlent déjà dans « Produits et prix ».
+
+### Base de données
+Migration `20261204100000_admin_equipe_recherches_journal.sql` : fonctions de lecture réservées à l'équipe (`admin_staff_list`, `admin_search_insights`, `admin_audit_log`) et gestion des accès réservée aux administrateurs (`admin_staff_save`, `admin_staff_remove`). Aucune table nouvelle.
+
+Migration `20261204090000_contact_annulation.sql` : table privée `contact_messages` (lecture et classement réservés à l'équipe, dépôt par fonction uniquement), fonctions `send_contact_message` et `cancel_my_order`, nouvel e-mail d'équipe `staff_notice` (message reçu, commande annulée par le client).

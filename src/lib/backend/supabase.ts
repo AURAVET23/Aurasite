@@ -176,6 +176,16 @@ export const supabaseBackend: Backend = {
     if (!data) return null;
     return toOrder({ ...(data as OrderRow), public_token: isToken ? tokenOrPhone.trim() : null });
   },
+  async sendContactMessage(i) {
+    const { error } = await sb().rpc("send_contact_message", { p_name: i.name, p_contact: i.contact, p_message: i.message, p_topic: i.topic, p_order_number: i.orderNumber.trim() || null });
+    if (error) fail(error);
+  },
+  async cancelOrder(number, key) {
+    const { data, error } = await sb().rpc("cancel_my_order", { p_number: number.trim(), p_key: key });
+    if (error) fail(error);
+    const isToken = !!key && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key.trim());
+    return toOrder({ ...(data as OrderRow), public_token: isToken ? key!.trim() : null });
+  },
   async myOrders() {
     await userId();
     const { data, error } = await sb().from("orders")

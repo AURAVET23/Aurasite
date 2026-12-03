@@ -10,6 +10,7 @@ import { PriceRange } from "@/components/ui/Price";
 import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated } from "@/lib/hooks";
+import { flyToCart } from "@/lib/fly";
 import { track } from "@/lib/analytics";
 import { useLive } from "@/lib/live";
 import { QuickPick } from "./QuickPick";
@@ -98,7 +99,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
           {unavailable ? null : p.singleSku ? (
             <button
               type="button"
-              onClick={() => { add(p.singleSku!); track("add_to_cart", { item_id: p.singleSku, value: priceMin / 1000 }); }}
+              onClick={(e) => { add(p.singleSku!); flyToCart(e.currentTarget.closest("article"), p.singleSku!); track("add_to_cart", { item_id: p.singleSku, value: priceMin / 1000 }); }}
               aria-label={`Ajouter ${p.name} au panier`}
               className="relative z-10 ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-coral-500 text-navy-950 transition hover:bg-coral-400 active:scale-95"
             >

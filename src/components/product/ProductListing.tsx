@@ -165,7 +165,7 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
           </div>
         ) : (
           <>
-            <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+            <ul className="stagger grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
               {result.slice(0, shown).map((p, i) => (
                 <li key={p.id}><ProductCard p={p} priority={i < 4} /></li>
               ))}

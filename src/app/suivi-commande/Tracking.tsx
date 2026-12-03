@@ -2,18 +2,21 @@
 import { useEffect, useState } from "react";
 import { backend, type Order } from "@/lib/backend";
 import { OrderCard } from "@/components/account/OrderCard";
+import { CancelOrder } from "@/components/account/CancelOrder";
 
 export function Tracking() {
   const [number, setNumber] = useState("");
   const [phone, setPhone] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
   const [state, setState] = useState<"idle" | "busy" | "notfound" | "error">("idle");
+  const [key, setKey] = useState<string | null>(null); // jeton du lien ou téléphone qui a ouvert la commande
 
-  async function lookup(n: string, key: string) {
+  async function lookup(n: string, k: string) {
     setState("busy");
     try {
-      const o = await backend.trackOrder(n, key);
+      const o = await backend.trackOrder(n, k);
       setOrder(o);
+      setKey(o ? k : null);
       setState(o ? "idle" : "notfound");
     } catch { setState("error"); }
   }
@@ -35,7 +38,7 @@ export function Tracking() {
       </form>
       {state === "notfound" && <p className="mt-5 rounded-2xl bg-coral-50 p-4 text-[0.9375rem] font-medium text-coral-800" role="alert">Aucune commande ne correspond à ce numéro et à ce téléphone. Vérifiez les deux, ou contactez-nous.</p>}
       {state === "error" && <p className="mt-5 rounded-2xl bg-coral-50 p-4 text-[0.9375rem] font-medium text-coral-800" role="alert">La recherche n'a pas abouti. Vérifiez votre connexion et réessayez.</p>}
-      {order && <div className="mt-6"><OrderCard order={order} /></div>}
+      {order && <div className="mt-6"><OrderCard order={order} /><div className="mt-3"><CancelOrder order={order} accessKey={key} onDone={setOrder} /></div></div>}
     </div>
   );
 }

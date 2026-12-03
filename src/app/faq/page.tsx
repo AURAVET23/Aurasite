@@ -23,7 +23,7 @@ export default function Page() {
     <div className="container-page max-w-3xl pb-10">
       <Breadcrumb items={[{ name: "Questions fréquentes" }]} />
       <h1 className="text-3xl font-extrabold sm:text-4xl">Questions fréquentes</h1>
-      <div className="mt-6 space-y-3">
+      <div className="stagger mt-6 space-y-3">
         {faq.map(([q, a]) => (
           <details key={q} className="group rounded-[var(--radius-card)] bg-white px-5 shadow-[var(--shadow-card)]">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-[1.0625rem] font-bold [&::-webkit-details-marker]:hidden">

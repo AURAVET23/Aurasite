@@ -13,7 +13,7 @@ export default function Page() {
       <Breadcrumb items={[{ name: "Guides" }]} />
       <h1 className="text-3xl font-extrabold sm:text-4xl">Guides et conseils</h1>
       <p className="mt-3 max-w-2xl text-lg text-navy-700">Des repères simples pour choisir et bien utiliser les produits du quotidien.</p>
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="stagger mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {guides.map((g) => (
           <li key={g.slug}>
             <Link href={`/guides/${g.slug}/`} className="group block h-full overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">

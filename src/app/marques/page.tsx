@@ -16,7 +16,7 @@ export default function BrandsPage() {
       <Breadcrumb items={[{ name: "Marques" }]} />
       <h1 className="text-3xl font-extrabold sm:text-4xl">Les marques du catalogue</h1>
       <p className="mt-3 max-w-2xl text-[1.0625rem] text-navy-700">{list.length} marques d'alimentation, de soins et d'accessoires pour chats et chiens.</p>
-      <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <ul className="stagger mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {list.map((b) => (
           <li key={b.slug}>
             <Link href={`/marques/${b.slug}/`} className="flex h-24 flex-col items-center justify-center rounded-2xl bg-white px-3 text-center shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">

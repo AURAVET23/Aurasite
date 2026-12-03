@@ -876,6 +876,94 @@ await test("Menu des rayons : un clic après le survol garde le menu ouvert ; de
   await page.evaluate(() => localStorage.removeItem("aura-cart"));
 });
 
+await test("Contact : formulaire avec contrôle du moyen de réponse, puis confirmation d'envoi", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(BASE + "/contact/", { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Écrivez-nous" }).waitFor();
+    await page.locator("#c-name").fill("Test Automatique");
+    await page.locator("#c-contact").fill("12345");
+    await page.locator("#c-message").fill("Bonjour, avez-vous ce produit en sac de 2 kg ?");
+    assert((await page.locator("#c-order").count()) === 0, "le numéro de commande ne doit être demandé que pour une commande");
+    await page.getByRole("button", { name: "Envoyer le message" }).click();
+    await page.getByText("Indiquez un numéro tunisien à 8 chiffres ou une adresse e-mail").waitFor({ timeout: 4000 });
+    await page.locator("#c-topic").selectOption("commande");
+    await page.locator("#c-order").fill("TEST-261203-0001");
+    await page.locator("#c-contact").fill("20 123 456");
+    await page.getByRole("button", { name: "Envoyer le message" }).click();
+    await page.getByRole("heading", { name: "Message envoyé" }).waitFor({ timeout: 4000 });
+    assert((await page.locator("main").innerText()).includes("démonstration"), "en démonstration, il faut dire que rien n'est transmis");
+    await page.getByRole("button", { name: "Écrire un autre message" }).click();
+    assert((await page.locator("#c-name").inputValue()) === "Test Automatique" && (await page.locator("#c-message").inputValue()) === "", "nouveau message : coordonnées gardées, texte vidé");
+  } finally { await ctx.close(); }
+});
+
+await test("Annulation par le client : possible avant confirmation, avec retour en arrière, puis définitive", async () => {
+  const variants = await (await fetch(BASE + "/data/variants.json")).json();
+  const sku = Object.entries(variants).find(([, v]) => v.w && v.w <= 1000)[0];
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    await page.evaluate((s) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [{ sku: s, qty: 1 }] }, version: 0 })), sku);
+    await page.goto(BASE + "/commande/", { waitUntil: "networkidle" });
+    await page.locator("#f-firstName").fill("Annule");
+    await page.locator("#f-lastName").fill("Automatique");
+    await page.locator("#f-phone").fill("20 765 432");
+    await page.locator("#f-governorate").selectOption("Nabeul");
+    await page.locator("#f-city").fill("Hammamet");
+    await page.locator("#f-address").fill("3 rue des Orangers");
+    await page.locator("#f-terms").check();
+    await page.getByRole("button", { name: "Confirmer ma commande" }).click();
+    await page.waitForURL(/\/commande\/confirmation\//);
+    await page.getByText("Numéro de commande").waitFor({ timeout: 15000 });
+    const number = (await page.locator("main").innerText()).match(/TEST-\d{6}-\d{4}/)?.[0];
+    assert(number, "numéro de commande absent");
+    await page.goto(BASE + "/suivi-commande/", { waitUntil: "networkidle" });
+    await page.locator("#t-number").fill(number);
+    await page.locator("#t-phone").fill("20765432");
+    await page.getByRole("button", { name: "Voir ma commande" }).click();
+    await page.getByRole("heading", { name: `Commande ${number}` }).waitFor();
+    await page.getByRole("button", { name: "Annuler cette commande" }).click();
+    await page.getByText(`Annuler la commande ${number} ?`).waitFor();
+    await page.getByRole("button", { name: "Non, la garder" }).click();
+    await page.getByRole("button", { name: "Annuler cette commande" }).click();
+    await page.getByRole("button", { name: "Oui, annuler" }).click();
+    await page.getByText("Annulée", { exact: true }).first().waitFor({ timeout: 4000 });
+    assert((await page.getByRole("button", { name: "Annuler cette commande" }).count()) === 0, "une commande annulée ne propose plus l'annulation");
+    // L'annulation est enregistrée : elle se retrouve en rouvrant le suivi.
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("#t-number").fill(number);
+    await page.locator("#t-phone").fill("20765432");
+    await page.getByRole("button", { name: "Voir ma commande" }).click();
+    await page.getByText("Annulée", { exact: true }).first().waitFor({ timeout: 4000 });
+    assert((await page.getByRole("button", { name: "Annuler cette commande" }).count()) === 0, "annulation non conservée");
+  } finally { await ctx.close(); }
+});
+
+await test("Fiche produit : « Partager » copie l'adresse de la fiche ; l'ajout au panier anime la vignette sans bloquer", async () => {
+  const cards = await (await fetch(BASE + "/data/cards.json")).json();
+  const single = cards.find((c) => c.singleSku && c.image && !c.isVet);
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  try {
+    await page.goto(BASE + `/p/${single.slug}/`, { waitUntil: "networkidle" });
+    await page.evaluate(() => { try { delete Navigator.prototype.share; } catch {} });
+    await page.getByRole("button", { name: "Partager ce produit" }).click();
+    await page.getByText("Lien copié").waitFor({ timeout: 3000 });
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert(copied === page.url().split("#")[0], "lien copié inattendu : " + copied);
+    await page.getByRole("button", { name: "Ajouter au panier" }).first().click();
+    await until(async () => (await page.evaluate(() => document.querySelectorAll("body > div[aria-hidden='true'][style*='position: fixed']").length)) === 1, "la vignette animée n'apparaît pas", 1500);
+    await page.getByText("Ajouté au panier.").waitFor();
+    await until(async () => (await page.evaluate(() => document.querySelectorAll("body > div[aria-hidden='true'][style*='position: fixed']").length)) === 0, "la vignette animée doit disparaître", 3000);
+    assert(errors.length === 0, errors.join(" | "));
+  } finally { await ctx.close(); }
+});
+
 await test("Administration : inaccessible sans base ni compte équipe, et jamais indexée", async () => {
   await go("/admin/");
   const text = await page.locator("body").innerText();

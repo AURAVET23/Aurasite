@@ -11,6 +11,7 @@ import { Price } from "@/components/ui/Price";
 import { useCart } from "@/store/cart";
 import { useLockBody, useVariants } from "@/lib/hooks";
 import { track } from "@/lib/analytics";
+import { flyToCart } from "@/lib/fly";
 
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
@@ -35,9 +36,9 @@ export function QuickPick({ p, onClose, onPick }: {
   }, [onClose]);
   const variants = useMemo(() => (index ? Object.entries(index).filter(([, e]) => e.s === p.slug) : null), [index, p.slug]);
   const href = `/p/${p.slug}/`;
-  const pick = (sku: string, price: number) => {
+  const pick = (sku: string, price: number, from: Element) => {
     if (onPick) onPick(sku);
-    else { add(sku); track("add_to_cart", { item_id: sku, item_name: p.name, value: price / 1000, currency: "TND" }); }
+    else { add(sku); flyToCart(from, sku); track("add_to_cart", { item_id: sku, item_name: p.name, value: price / 1000, currency: "TND" }); }
     onClose();
   };
 
@@ -61,7 +62,7 @@ export function QuickPick({ p, onClose, onPick }: {
               <button
                 type="button"
                 disabled={e.off}
-                onClick={() => pick(sku, e.p)}
+                onClick={(ev) => pick(sku, e.p, ev.currentTarget)}
                 aria-label={e.off ? `${e.l} : indisponible` : `Ajouter au panier : ${e.l}, ${formatPrice(e.p)}`}
                 className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-2.5 text-left shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)] disabled:opacity-55 disabled:shadow-none"
               >

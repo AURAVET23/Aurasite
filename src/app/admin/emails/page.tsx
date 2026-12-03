@@ -6,7 +6,7 @@ import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
 const KIND: Record<string, string> = {
   order_received: "Commande reçue", order_confirmed: "Commande confirmée", order_awaiting_supplier: "Réapprovisionnement",
   order_ready: "Prête à retirer", order_shipped: "Expédiée", order_delivered: "Livrée / retirée", order_cancelled: "Annulée",
-  staff_new_order: "Nouvelle commande (équipe)", back_in_stock: "Retour en stock", test: "Essai",
+  staff_new_order: "Nouvelle commande (équipe)", staff_notice: "Message ou annulation (équipe)", back_in_stock: "Retour en stock", test: "Essai",
   auth_signup: "Confirmation d'adresse", auth_recovery: "Mot de passe oublié", auth_email_change: "Changement d'adresse", auth_other: "Connexion",
   newsletter_confirm: "Confirmation d'infolettre", review_request: "Demande d'avis", welcome: "Bienvenue", cart_reminder: "Panier laissé de côté",
   reorder_reminder: "Rappel de réassort", price_drop: "Baisse de prix", winback: "Retour après absence", pet_birthday: "Anniversaire", campaign: "Campagne",
