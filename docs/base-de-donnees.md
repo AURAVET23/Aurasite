@@ -31,6 +31,8 @@ Le projet réel contient toujours 386 fiches et 1 175 variantes. Pour y faire en
 3. `seed/002_fournisseurs.private.sql` (fichier privé, à transmettre hors du dépôt, comme la première fois) ;
 4. seulement ensuite, la mise en ligne du site : un site publié avant le seed proposerait des articles que la base ne connaît pas encore (commande refusée).
 
+État au 03/12 (session 8) : le site de test a été publié **avant** ces trois étapes, parce que l'accès à la base n'était plus disponible depuis l'environnement de travail (le connecteur Supabase était relié à un autre compte). Conséquence, sans risque pour les commandes : sur https://auravet23.github.io/Aurasite/ les 139 fiches nouvelles et les 356 variantes ajoutées s'affichent « indisponibles » (un article absent de la base n'est jamais vendable) ; la démonstration (`/demo/`) n'est pas concernée. Pour lever ce point : reconnecter le connecteur Supabase au compte du projet AURAVET23, ou appliquer les trois fichiers à la main dans l'ordre ci-dessus.
+
 Ce que le seed fait et ne fait pas sur une base déjà en service (vérifié en local sur une copie de l'état actuel, deux passages) :
 les 1 175 variantes et les 386 fiches existantes gardent leur identifiant, leur adresse, leur libellé, leur code-barres, leur **prix**,
 leur prix barré, leur disponibilité, leur stock et leur statut ; 139 fiches et 1 126 variantes sont créées (« sur commande ») ;

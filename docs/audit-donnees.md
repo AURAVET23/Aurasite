@@ -88,6 +88,7 @@ Source : second fichier Excel du Drive (version du 30/11/2026), 243 fiches `AURA
 | Photos référencées / présentes | 1 106 / 1 106 | 2 188 / 2 188 |
 | Variantes sans photo (« photo à venir ») | 57 | 101 |
 | Fiches sans aucune photo | 4 | 8 |
+| … après recherche sur les pages du fournisseur (session 8) | | **32 variantes, 5 fiches** |
 | Photos de moins de 400 px (mesurées) | 189 fichiers | 345 fichiers |
 | Codes-barres manquants / invalides | 77 / 5 | 124 / 9 |
 
@@ -124,4 +125,10 @@ Les 1 175 SKU existants gardent leur fiche, leur libellé, leur code-barres et l
 - **Couleur × taille** : 17 fiches à deux axes (9 avant). `AURA-0072` y passe ; `AURA-0189`, `AURA-0204` et `AURA-0272` reviennent à une liste simple, car certaines variantes ajoutées n'ont pas de couleur reconnue (« Taupe », « 1,5cm », « cord blue »).
 - **Poids** : lu dans le libellé de la variante uniquement. Trois précisions du lecteur de poids : « 3mm/56cm/ 40 kg » est le poids du chien, pas celui du collier (cela corrige aussi `AURA-0092-05`, existant, noté 70 kg à tort) ; « au lapin -80 g » est bien un poids ; « 4 x 405 g + 1 gratuite » n'est pas deviné (poids inconnu, frais de livraison « à confirmer »).
 - **Gamme vétérinaire** : 3 fiches nouvelles (4 après scission), 1 variante ajoutée à `AURA-0331`.
+
+## Photos retrouvées et agrandies (session 8, 03/12/2026)
+
+- **69 photos retrouvées** : la base indiquait « photo à venir » pour 101 variantes. La page produit du fournisseur en montrait pourtant une pour 69 d'entre elles. Chacune a été regardée avant d'être rattachée (`data/photos_complement.json`, SKU → fichier). Restent 32 variantes sans photo : 29 pages sans image, 3 variantes sans page.
+- **5 fiches sans aucune photo** : `AURA-0365` (Virbac Ostopet), `AURA-0367` (Virbac Nutrich), `AURA-N0110` (Beaphar FIPROtec), `AURA-N0173` (Felican Chaussures de protection), `AURA-N0192` (Fontaine Trevi 2 L). Une photo fournie par le propriétaire suffit : la déposer dans `data/photos-originales/` et ajouter la ligne dans `data/photos_complement.json`.
+- **Agrandissement** : les photos de moins de 900 px sont agrandies par `tools/photos/ameliorer.py`, avec contrôle de fidélité à l'original. Le gain est réel sur les contours et les aplats ; les petits textes des emballages restent illisibles quand ils l'étaient sur l'original.
 
