@@ -9,12 +9,14 @@ import { site, whatsappLink } from "@/lib/config";
 import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody } from "@/lib/hooks";
-import { Logo, Mascot } from "@/components/ui/Mascot";
+import { Logo } from "@/components/ui/Mascot";
+import { SitePhoto } from "@/components/ui/SitePhoto";
 import { SearchBox } from "./SearchBox";
 
 const EXTRA = [
   { name: "Marques", href: "/marques/" },
   { name: "Guides", href: "/guides/" },
+  { name: "La clinique", href: "/clinique/" },
 ];
 
 export function Header({ nav }: { nav: NavNode[] }) {
@@ -154,7 +156,11 @@ export function Header({ nav }: { nav: NavNode[] }) {
                   {current.path === "chat" ? "Tout pour votre chat" : current.path === "chien" ? "Tout pour votre chien" : `Tout le rayon ${current.name}`}
                 </span>
                 <span className="inline-flex items-center gap-1 text-sm font-bold text-navy-900">Voir les {current.count} produits <ChevronRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>
-                {(current.path === "chat" || current.path === "chien") && <Mascot kind={current.path} className="absolute -bottom-3 right-2 h-32 w-auto" />}
+                {(current.path === "chat" || current.path === "chien") && (
+                  <span className="arch absolute bottom-0 right-3 block h-32 w-24 !rounded-b-none">
+                    <SitePhoto name={current.path === "chat" ? "chat-portrait" : "chien-portrait"} sizes="96px" className="object-[50%_60%] transition-transform duration-500 group-hover:scale-105" />
+                  </span>
+                )}
               </Link>
             </div>
           </div>

@@ -36,7 +36,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
   const [picking, setPicking] = useState(false);
 
   return (
-    <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-pop)] sm:p-4">
+    <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)] sm:p-4">
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-white">
         <img
           src={img(p.image)}

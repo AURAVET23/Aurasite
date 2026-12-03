@@ -9,7 +9,7 @@ import { guides } from "@/lib/guides";
 import { hasImage } from "@/lib/media";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductListing } from "@/components/product/ProductListing";
-import { Mascot } from "@/components/ui/Mascot";
+import { SitePhoto } from "@/components/ui/SitePhoto";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -53,7 +53,11 @@ export default async function CategoryPage({ params }: Props) {
           <h1 className="text-3xl font-extrabold sm:text-4xl">{copy?.h1 ?? cat.name}</h1>
           <p className="mt-3 text-[1.0625rem] leading-relaxed text-navy-700">{copy?.intro ?? `${cat.name} pour ${animalOf(path)}, livraison partout en Tunisie et retrait à Hammamet.`}</p>
         </div>
-        {(path === "chat" || path === "chien") && <Mascot kind={path} className="absolute -bottom-5 right-8 hidden h-44 w-auto md:block" />}
+        {(path === "chat" || path === "chien") && (
+          <div className="arch absolute bottom-0 right-8 top-5 hidden w-52 !rounded-b-none md:block lg:w-60">
+            <SitePhoto name={path === "chat" ? "chat-maison" : "chien-promenade"} sizes="240px" priority className={path === "chat" ? "object-[80%_50%]" : "object-[72%_45%]"} />
+          </div>
+        )}
       </header>
 
       {kids.length > 0 && (
