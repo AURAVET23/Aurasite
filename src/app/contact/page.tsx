@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { site, whatsappLink } from "@/lib/config";
+import { site, telHref, whatsappLink } from "@/lib/config";
 import { ContactForm } from "@/components/contact/ContactForm";
 
 export const metadata: Metadata = { title: "Nous contacter", description: "Une question sur un produit ou une commande ? Contactez l'équipe AURA PET SHOP.", alternates: { canonical: "/contact/" } };
@@ -11,7 +11,7 @@ export default function Page() {
   const wa = whatsappLink("Bonjour AURA PET SHOP, j'ai une question.");
   const ways = [
     wa && { icon: MessageCircle, title: "WhatsApp", text: "La réponse la plus rapide.", href: wa, cta: "Écrire sur WhatsApp" },
-    site.phone && { icon: Phone, title: "Téléphone", text: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}`, cta: "Appeler" },
+    site.phone && { icon: Phone, title: "Téléphone", text: `${site.phone}, ${site.hours}`, href: telHref(site.phone), cta: "Appeler" },
     site.email && { icon: Mail, title: "E-mail", text: site.email, href: `mailto:${site.email}`, cta: "Écrire un e-mail" },
   ].filter(Boolean) as { icon: typeof Mail; title: string; text: string; href: string; cta: string }[];
   return (
@@ -32,8 +32,12 @@ export default function Page() {
         <li className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-peach text-coral-700"><MapPin size={22} aria-hidden /></span>
           <h2 className="mt-3 font-display text-lg font-bold">Point de retrait</h2>
-          <p className="text-navy-700">{site.clinic}{site.address ? `, ${site.address}` : ""}</p>
-          <Link href="/retrait-hammamet/" className="btn btn-outline btn-sm mt-4">Comment retirer</Link>
+          <p className="text-navy-700">{site.clinic}{site.address ? `, ${site.address}` : ""}{site.address && site.landmark ? ` (${site.landmark})` : ""}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-navy-600"><Clock size={15} aria-hidden /> Ouvert {site.hours}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href={site.mapsUrl} target="_blank" rel="noopener" className="btn btn-navy btn-sm"><Navigation size={15} aria-hidden /> Itinéraire</a>
+            <Link href="/retrait-hammamet/" className="btn btn-outline btn-sm">Comment retirer</Link>
+          </div>
         </li>
       </ul>
       <p className="mt-8 text-navy-700">La réponse est peut-être déjà dans nos <Link href="/faq/" className="font-semibold text-coral-700 underline underline-offset-2">questions fréquentes</Link>.</p>

@@ -22,7 +22,7 @@ function Underline() {
 function Crescent({ className = "" }: { className?: string }) {
   return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden className={className}><path d="M20 4a10 10 0 1 1-16 12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>;
 }
-const photo = (name: string) => ({ src: asset(`/media/site/${name}.webp`), srcSet: `${asset(`/media/site/${name}-s.webp`)} 640w, ${asset(`/media/site/${name}.webp`)} 1280w` });
+const photo = (name: string) => ({ src: asset(`/media/site/${name}.webp`), srcSet: `${asset(`/media/site/${name}-s.webp`)} 480w, ${asset(`/media/site/${name}.webp`)} 960w` });
 
 function SectionHead({ id, title, href, link }: { id?: string; title: string; href?: string; link?: string }) {
   return (
@@ -76,10 +76,10 @@ export default function HomePage() {
             <div aria-hidden className="animate-bob absolute right-[12%] top-[7%] h-[13%] w-[13%] rounded-full bg-saffron-300" />
             <div aria-hidden className="arch-outline absolute bottom-[-2.5%] right-[-1.5%] aspect-[3/4.25] w-[47%] text-navy-900" />
             <div className="arch animate-arch absolute bottom-[11%] left-[3%] aspect-[3/4.25] w-[47%] bg-peach shadow-[var(--shadow-pop)]" style={{ animationDelay: "180ms" }}>
-              <img {...photo("chat-portrait")} sizes="(min-width: 1024px) 260px, 46vw" alt="Chat tigré assis" width={960} height={1280} fetchPriority="high" className="object-[50%_62%]" />
+              <img {...photo("chat-arbre")} sizes="(min-width: 1024px) 260px, 46vw" alt="Arbre à chat Felican Big Heart" width={960} height={1280} fetchPriority="high" />
             </div>
             <div className="arch animate-arch absolute bottom-0 right-[1.5%] aspect-[3/4.25] w-[47%] bg-mist shadow-[var(--shadow-pop)]" style={{ animationDelay: "320ms" }}>
-              <img {...photo("chien-portrait")} sizes="(min-width: 1024px) 260px, 46vw" alt="Chien assis, la gueule ouverte" width={960} height={1280} fetchPriority="high" className="object-[50%_58%]" />
+              <img {...photo("chien-accueil")} sizes="(min-width: 1024px) 260px, 46vw" alt="Un chien patiente à l'accueil de la clinique, devant le mur orange" width={960} height={1280} fetchPriority="high" />
             </div>
             <p className="animate-bob absolute bottom-[3%] left-0 flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-xs font-bold text-navy-900 shadow-[var(--shadow-pop)] sm:text-sm" style={{ animationDelay: "1.2s" }}>
               <span className="grid h-8 w-8 place-items-center rounded-full bg-coral-500 text-navy-950"><MapPin size={16} aria-hidden /></span>
@@ -97,8 +97,8 @@ export default function HomePage() {
       {/* ───── Univers ───── */}
       <section className="container-page mt-12 lg:mt-16" aria-label="Nos univers">
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr_0.82fr]">
-          {([["/chat/", "Tout pour votre chat", "Croquettes, pâtées, litières, arbres à chat et jouets.", "bg-peach", "chat-maison", "Chat roux et blanc allongé sur un tapis", "object-[80%_50%]"],
-            ["/chien/", "Tout pour votre chien", "Croquettes, friandises, harnais, laisses et couchages.", "bg-mist", "chien-promenade", "Chien en promenade dans une ruelle blanche", "object-[72%_45%]"]] as const).map(([href, title, text, bg, img, alt, pos], i) => (
+          {([["/chat/", "Tout pour votre chat", "Croquettes, pâtées, litières, arbres à chat et jouets.", "bg-peach", "chat-griffoir", "Arbre à chat Felican Grey Line, en forme de cactus", "object-center"],
+            ["/chien/", "Tout pour votre chien", "Croquettes, friandises, harnais, laisses et couchages.", "bg-mist", "chiens-clinique", "Deux pékinois à la clinique", "object-[30%_50%]"]] as const).map(([href, title, text, bg, img, alt, pos], i) => (
             <Reveal key={href} delay={i * 90}>
               <Link href={href} className={`group relative flex min-h-64 overflow-hidden rounded-[var(--radius-tile)] ${bg} p-6 sm:min-h-72 sm:p-7`}>
                 <div className="relative z-10 flex max-w-[52%] flex-col justify-between">
@@ -109,7 +109,7 @@ export default function HomePage() {
                   <span className="link-arrow mt-5 inline-flex items-center gap-1.5 text-sm font-bold">Découvrir <ArrowRight size={16} aria-hidden /></span>
                 </div>
                 <div className="arch absolute bottom-0 right-4 top-6 w-[42%] !rounded-b-none sm:right-6">
-                  <img {...photo(img)} sizes="(min-width: 1024px) 220px, 42vw" alt={alt} width={1280} height={960} loading="lazy" className={`${pos} transition-transform duration-700 group-hover:scale-105`} />
+                  <img {...photo(img)} sizes="(min-width: 1024px) 220px, 42vw" alt={alt} width={960} height={1280} loading="lazy" className={`${pos} transition-transform duration-700 group-hover:scale-105`} />
                 </div>
               </Link>
             </Reveal>

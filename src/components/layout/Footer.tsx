@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Banknote, Mail, MapPin, MessageCircle, Phone, Truck } from "lucide-react";
-import { site, whatsappLink } from "@/lib/config";
+import { site, telHref, whatsappLink } from "@/lib/config";
 import { NewsletterForm } from "./NewsletterForm";
 
 const cols = [
@@ -28,10 +28,10 @@ export function Footer() {
           <ul className="mt-5 space-y-2.5 text-sm">
             <li className="flex items-start gap-2.5"><Truck size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> Livraison à domicile partout en Tunisie</li>
             <li className="flex items-start gap-2.5"><Banknote size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> Paiement à la livraison</li>
-            <li className="flex items-start gap-2.5"><MapPin size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> Retrait gratuit à {site.clinic}{site.address ? `, ${site.address}` : ""}</li>
-            {site.phone && <li className="flex items-start gap-2.5"><Phone size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:text-white">{site.phone}</a></li>}
-            {wa && <li className="flex items-start gap-2.5"><MessageCircle size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={wa} target="_blank" rel="noopener" className="hover:text-white">Écrire sur WhatsApp</a></li>}
-            {site.email && <li className="flex items-start gap-2.5"><Mail size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></li>}
+            <li className="flex items-start gap-2.5"><MapPin size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <span>Retrait gratuit à {site.clinic}{site.address ? `, ${site.address}` : ""}. <a href={site.mapsUrl} target="_blank" rel="noopener" className="whitespace-nowrap underline underline-offset-2 hover:text-white">Voir sur Google Maps</a></span></li>
+            {site.phone && <li className="flex items-start gap-2.5"><Phone size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={telHref(site.phone)} className="-my-1.5 inline-flex min-h-8 items-center font-semibold tabular-nums hover:text-white">{site.phone}</a></li>}
+            {wa && <li className="flex items-start gap-2.5"><MessageCircle size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={wa} target="_blank" rel="noopener" className="-my-1.5 inline-flex min-h-8 items-center hover:text-white">Écrire sur WhatsApp</a></li>}
+            {site.email && <li className="flex items-start gap-2.5"><Mail size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={`mailto:${site.email}`} className="-my-1.5 inline-flex min-h-8 items-center break-all hover:text-white">{site.email}</a></li>}
           </ul>
         </div>
         {cols.map((c) => (

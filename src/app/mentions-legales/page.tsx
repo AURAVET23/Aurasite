@@ -10,7 +10,8 @@ export default function Page() {
   const rows: [string, string | null][] = [
     ["Dénomination", site.legal.name],
     ["Forme juridique et capital", site.legal.form],
-    ["Siège social", site.address],
+    ["Siège social", site.legal.address],
+    ["Point de retrait", site.address ? `${site.clinic}, ${site.address}` : null],
     ["Registre national des entreprises", site.legal.rne],
     ["Matricule fiscal", site.legal.taxId],
     ["Téléphone", site.phone],

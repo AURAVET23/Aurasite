@@ -159,7 +159,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
                 <span className="inline-flex items-center gap-1 text-sm font-bold text-navy-900">{current.count > 1 ? `Voir les ${current.count} produits` : "Voir le produit"} <ChevronRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>
                 {(current.path === "chat" || current.path === "chien") && (
                   <span className="arch absolute bottom-0 right-3 block h-32 w-24 !rounded-b-none">
-                    <SitePhoto name={current.path === "chat" ? "chat-portrait" : "chien-portrait"} sizes="96px" className="object-[50%_60%] transition-transform duration-500 group-hover:scale-105" />
+                    <SitePhoto name={current.path === "chat" ? "chat-arbre" : "chien-accueil"} sizes="96px" className="transition-transform duration-500 group-hover:scale-105" />
                   </span>
                 )}
               </Link>

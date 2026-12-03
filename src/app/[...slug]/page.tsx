@@ -55,7 +55,7 @@ export default async function CategoryPage({ params }: Props) {
         </div>
         {(path === "chat" || path === "chien") && (
           <div className="arch absolute bottom-0 right-8 top-5 hidden w-52 !rounded-b-none md:block lg:w-60">
-            <SitePhoto name={path === "chat" ? "chat-maison" : "chien-promenade"} sizes="240px" priority className={path === "chat" ? "object-[80%_50%]" : "object-[72%_45%]"} />
+            <SitePhoto name={path === "chat" ? "chat-griffoir" : "chiens-clinique"} sizes="240px" priority className={path === "chat" ? "object-[50%_28%]" : "object-[30%_50%]"} />
           </div>
         )}
       </header>

@@ -252,7 +252,12 @@
   .prose-aura li { position: relative; padding-left: 1.5rem; line-height: 1.6; color: var(--color-navy-700); max-width: 70ch; }
   .prose-aura li::before { content: ""; position: absolute; left: 0.25rem; top: 0.6em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-coral-500); }
   .prose-aura h2 { font-size: 1.375rem; font-weight: 800; margin: 2rem 0 0.75rem; }
-  .prose-aura a { color: var(--color-coral-700); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .prose-aura a:not(.btn, .not-prose a) { color: var(--color-coral-700); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  /* Encart dans une page d'information : la mise en forme du texte courant ne s'y applique pas. */
+  .prose-aura .not-prose p { margin: 0; }
+  .prose-aura .not-prose ul { margin: 0; }
+  .prose-aura .not-prose li { padding-left: 0; max-width: none; }
+  .prose-aura .not-prose li::before { display: none; }
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Caveat, Figtree } from "next/font/google";
 import "./globals.css";
 import { buildNav } from "@/lib/nav";
-import { site, asset } from "@/lib/config";
+import { site, asset, telHref } from "@/lib/config";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -42,7 +42,14 @@ const orgJsonLd = {
   areaServed: { "@type": "Country", name: "Tunisie" },
   currenciesAccepted: "TND",
   paymentAccepted: "Paiement à la livraison",
-  parentOrganization: { "@type": "VeterinaryCare", name: site.clinic },
+  telephone: site.phone ? telHref(site.phone).slice(4) : undefined,
+  parentOrganization: {
+    "@type": "VeterinaryCare", name: site.clinic,
+    telephone: site.phone ? telHref(site.phone).slice(4) : undefined,
+    address: site.address ? { "@type": "PostalAddress", streetAddress: "Avenue Assad Ibn El Fourat, route touristique", addressLocality: "Hammamet", postalCode: "8050", addressCountry: "TN" } : undefined,
+    openingHours: "Mo-Su 09:00-20:00",
+    hasMap: site.mapsUrl,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

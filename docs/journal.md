@@ -330,7 +330,7 @@ Demande : les illustrations des guides « sentent l'image fabriquée » ; partir
 - **Mise en page.** Liste des guides : un guide à la une, les autres en lignes. Page guide : titre et image côte à côte, sommaire fixe sur ordinateur, planches de produits cliquables, photos de la clinique légendées, « À lire ensuite ». Ponctuation française insécable (pas de « ? » seul en début de ligne).
 - **Couvertures** (accueil, rayons, fiches produit, partage) : composées par `tools/guides/couvertures.py` à partir des mêmes photos, en trois tailles.
 - Fichiers : `src/lib/guides.ts`, `src/components/guides/GuideParts.tsx`, `src/app/guides/`, `tools/guides/couvertures.py`.
-- **À savoir, hors guides** : les quatre photos d'ambiance de l'accueil (`public/media/site/`) n'ont pas d'origine documentée et ne sont pas des photos de la clinique. Elles restent en place ; à remplacer dès que de vraies photos sont fournies.
+- **À savoir, hors guides** : les quatre photos d'ambiance de l'accueil (`public/media/site/`) n'avaient pas d'origine documentée. Remplacées en session 12.
 
 ### Résultats
 - Types : sans erreur. Base : 332 assertions dans 7 fichiers, 0 échec. E-mails : 41 contrôles.
@@ -343,3 +343,41 @@ Demande : les illustrations des guides « sentent l'image fabriquée » ; partir
 - Les pages d'administration et les nouvelles rubriques du compte avec une vraie session sur la vraie base (elles ne l'ont été qu'en démonstration, avec une base simulée, et par les tests SQL des règles d'accès).
 - L'envoi réel des e-mails (message à l'équipe, lien de mot de passe), Safari sur iPhone et Chrome sur Android réels.
 
+## 03/12/2026 — Session 12 : coordonnées, accès du propriétaire, images d'ambiance réelles
+
+Demande : « fais le reste (contact : prends-le de Google Maps) ».
+
+### Coordonnées
+- **Google Maps n'est pas joignable depuis l'environnement de travail** (hôte refusé par le réseau). Les coordonnées viennent donc de la recherche web, recoupées entre sources :
+  - adresse : avenue Assad Ibn El Fourat, route touristique, 8050 Hammamet, en face du Radisson Blu (animalia.tn, ween.tn, SafePet Tunisie) ;
+  - téléphone : 28 741 717 (plaque de la clinique, confirmé par SafePet Tunisie) ;
+  - horaires : 7j/7, de 9h à 20h (plaque, confirmés par animalia.tn).
+- Un second numéro (92 004 766) n'apparaît que dans un seul annuaire : non publié. Aucune source ne dit lequel des deux a WhatsApp : le bouton WhatsApp reste donc masqué.
+- **Sur le site** : téléphone cliquable (indicatif +216), adresse, repère, horaires et bouton « Itinéraire » sur Contact, Retrait à Hammamet, La clinique et le pied de page. Le bouton ouvre la fiche Google Maps de la clinique par son nom : c'est la fiche à jour qui s'affiche, quoi qu'en disent les annuaires.
+- **Mentions légales et CGV** : l'adresse du retrait n'est plus présentée comme « siège social » ; le siège a sa propre variable (`LEGAL_ADDRESS`), vide tant qu'il n'est pas donné.
+- **Base** : `contact.phone`, `contact.address`, `pickup.location` renseignés (l'e-mail « commande prête » donne maintenant l'adresse et les horaires). Seed aligné.
+- Données structurées (schema.org) : adresse, téléphone, horaires et lien de carte de la clinique.
+
+### Accès du propriétaire
+- Son compte existait déjà (créé le 29/11, adresse confirmée) : il a reçu le rôle `admin`. Un second compte client existe ; il n'a reçu aucun droit (à ajouter depuis Administration › Équipe si c'est un membre de l'équipe).
+- Fonction `send-emails` republiée (version 4) : le modèle « information à l'équipe » est en service.
+
+### Images d'ambiance : même règle que les guides
+- Les quatre images (chat et chien « de studio ») sans origine connue sont retirées.
+- Chiens : deux photos prises à la clinique (le chien de l'accueil devant le mur orange ; deux pékinois).
+- Chats : la clinique n'a fourni aucune photo de chat. Plutôt qu'une image d'origine inconnue, deux arbres à chat du catalogue (Felican Big Heart, Felican Grey Line), détourés et posés sur une couleur de la charte.
+- `tools/site/ambiance.py` refait les quatre images à partir des originaux ; `src/components/ui/SitePhoto.tsx` les décrit.
+- **Photo refusée** : le propriétaire a demandé de ne pas utiliser `clinique-27` (une personne reconnaissable). Elle n'était pas publiée ; elle est inscrite dans `data/clinique.json` (`exclues`) et les deux scripts d'images s'arrêtent si on la leur donne.
+
+### Résultats
+- Types : sans erreur. 61 parcours sur 61 (un nouveau : coordonnées, itinéraire, mentions légales, images d'ambiance). Base : 332 assertions, 0 échec. E-mails : 41 contrôles. 23 contrôles sur 23 sur 11 appareils après correction.
+- Pages relues en captures sur ordinateur et téléphone : accueil, rayons chat et chien, contact, retrait, clinique, page introuvable. Aucun débordement.
+- **Défaut trouvé par les contrôles, corrigé avant publication** : dans le pied de page, le numéro de téléphone faisait 20 px de haut, sous les 24 px requis pour être touché sans erreur (9 appareils sur 11 en échec). Zone portée à 32 px ; même réglage pour les liens WhatsApp et e-mail, qui auraient eu le même défaut le jour où ils seront renseignés.
+
+### Non vérifié
+- La fiche Google Maps elle-même (non joignable d'ici) : l'adresse et le téléphone sont à relire une fois sur la fiche.
+- Le bouton « Itinéraire » n'a pas été ouvert jusqu'à Google Maps (même raison) ; son adresse suit le format documenté par Google.
+
+### Reste côté propriétaire
+- Dire quel numéro a WhatsApp ; donner l'adresse e-mail qui reçoit les commandes ; une ou deux vraies photos de chat pour l'accueil.
+- Protection contre les mots de passe compromis (tableau de bord Supabase) ; relecture des guides santé par la clinique ; identité légale ; seuil de livraison offerte ; tarifs au-delà de 5 kg.

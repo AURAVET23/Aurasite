@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, ArrowRight, BedDouble, Check, FlaskConical, HeartPulse, MapPin, MessageCircle, ScanLine, Siren, Smile, Stethoscope, Syringe } from "lucide-react";
-import { site, asset, whatsappLink } from "@/lib/config";
+import { site, asset, telHref, whatsappLink } from "@/lib/config";
 import { clinic, clinicPhotos, clinicVideo } from "@/lib/clinic";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Reveal } from "@/components/motion/Reveal";
@@ -123,7 +123,8 @@ export default function Page() {
         <Reveal className="mt-10 flex flex-col items-start justify-between gap-5 rounded-[var(--radius-tile)] bg-lagoon-50 p-7 sm:flex-row sm:items-center sm:p-9">
           <div>
             <h2 className="text-2xl font-extrabold sm:text-3xl">Une question avant de commander ?</h2>
-            <p className="mt-2 max-w-xl text-navy-700">Pour un produit de la boutique, écrivez-nous. Pour un rendez-vous ou une urgence, appelez la clinique au <a href={`tel:+216${clinic.phone.replace(/\s/g, "")}`} className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">{clinic.phone}</a> : elle est ouverte {clinic.hours}.</p>
+            <p className="mt-2 max-w-xl text-navy-700">Pour un produit de la boutique, écrivez-nous. Pour un rendez-vous ou une urgence, appelez la clinique au <a href={telHref(clinic.phone)} className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">{clinic.phone}</a> : elle est ouverte {clinic.hours}.</p>
+            {site.address && <p className="mt-2 max-w-xl text-navy-700">Elle se trouve {site.address}{site.landmark ? `, ${site.landmark}` : ""}. <a href={site.mapsUrl} target="_blank" rel="noopener" className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">Voir l’itinéraire</a></p>}
           </div>
           {wa ? <a href={wa} target="_blank" rel="noopener" className="btn btn-primary shrink-0"><MessageCircle size={18} aria-hidden /> Écrire sur WhatsApp</a> : <Link href="/contact/" className="btn btn-primary shrink-0">Nous contacter <ArrowRight size={17} aria-hidden /></Link>}
         </Reveal>

@@ -11,9 +11,17 @@ export const site = {
   /** Formulation imposée pour la nutrition vétérinaire. */
   vetMention: "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || null, // ex. 216XXXXXXXX
-  phone: process.env.NEXT_PUBLIC_PHONE || null,
+  /** Téléphone de la clinique, lu sur sa plaque et recoupé dans les annuaires publics. */
+  phone: process.env.NEXT_PUBLIC_PHONE || "28 741 717",
   email: process.env.NEXT_PUBLIC_EMAIL || null,
-  address: process.env.NEXT_PUBLIC_ADDRESS || null,
+  /** Adresse du point de retrait (la clinique), recoupée dans trois annuaires publics. */
+  address: process.env.NEXT_PUBLIC_ADDRESS || "avenue Assad Ibn El Fourat, route touristique, 8050 Hammamet",
+  /** Repère donné par les annuaires : plus parlant qu'un numéro de rue. */
+  landmark: process.env.NEXT_PUBLIC_LANDMARK || "en face du Radisson Blu",
+  /** Horaires de la clinique (sa plaque) : ce sont aussi ceux du retrait. */
+  hours: "7j/7, de 9h à 20h",
+  /** Fiche Google Maps de la clinique : la recherche par nom ouvre la fiche à jour (et l'application sur téléphone). */
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("AURA Clinique Vétérinaire Hammamet"),
   /** Identité légale de l'exploitant. Chaque ligne n'apparaît sur le site que si elle est renseignée. */
   legal: {
     name: process.env.NEXT_PUBLIC_LEGAL_NAME || null,
@@ -21,6 +29,8 @@ export const site = {
     rne: process.env.NEXT_PUBLIC_LEGAL_RNE || null,
     taxId: process.env.NEXT_PUBLIC_LEGAL_TAX_ID || null,
     publisher: process.env.NEXT_PUBLIC_LEGAL_PUBLISHER || null,
+    /** Siège social : il peut différer de l'adresse du point de retrait, il n'est donc jamais déduit d'elle. */
+    address: process.env.NEXT_PUBLIC_LEGAL_ADDRESS || null,
   },
   social: {
     facebook: process.env.NEXT_PUBLIC_FACEBOOK || null,
@@ -54,6 +64,12 @@ export const GOVERNORATES = [
   "Le Kef", "Mahdia", "La Manouba", "Médenine", "Monastir", "Nabeul", "Sfax", "Sidi Bouzid", "Siliana", "Sousse",
   "Tataouine", "Tozeur", "Tunis", "Zaghouan",
 ] as const;
+
+/** Lien d'appel : un numéro tunisien à 8 chiffres reçoit l'indicatif +216. */
+export function telHref(phone: string): string {
+  const d = phone.replace(/[^\d+]/g, "");
+  return `tel:${/^\d{8}$/.test(d) ? "+216" + d : d}`;
+}
 
 export function whatsappLink(text: string): string | null {
   return site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}` : null;

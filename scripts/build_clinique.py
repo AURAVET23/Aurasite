@@ -37,7 +37,10 @@ def main():
     conf = json.loads((ROOT / "data/clinique.json").read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     attendus, legendes = {"legendes.json"}, {}
+    exclues = set(conf.get("exclues", []))
     for p in conf["photos"]:
+        if p["source"] in exclues:  # refus explicite du propriétaire : on s'arrête plutôt que de publier
+            raise SystemExit(f"{p['source']} est dans « exclues » (data/clinique.json) : photo à ne jamais publier.")
         im = ImageOps.exif_transpose(Image.open(SRC / p["source"])).convert("RGB")
         im = cadrer(im, p.get("cadre"))
         for suffixe, taille, q in (("", BIG, 82), ("-s", SMALL, 78)):

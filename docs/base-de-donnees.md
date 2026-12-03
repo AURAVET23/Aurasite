@@ -31,6 +31,8 @@ Le projet réel contient toujours 386 fiches et 1 175 variantes. Pour y faire en
 3. `seed/002_fournisseurs.private.sql` (fichier privé, à transmettre hors du dépôt, comme la première fois) ;
 4. seulement ensuite, la mise en ligne du site : un site publié avant le seed proposerait des articles que la base ne connaît pas encore (commande refusée).
 
+État au 03/12 (session 12) : le compte du propriétaire est inscrit dans `staff` avec le rôle `admin` (c'est le seul). `contact.phone`, `contact.address` et `pickup.location` sont renseignés (téléphone de la plaque de la clinique, adresse recoupée dans trois annuaires publics). La fonction `send-emails` est en version 4, avec le modèle `staff_notice`. Restent vides : `contact.whatsapp`, `notifications.staff_email`, `site.url`.
+
 État au 03/12 (session 11) : 18 migrations enregistrées. Les deux dernières (`20261204090000_contact_annulation`, `20261204100000_admin_equipe_recherches_journal`) ont été appliquées et contrôlées : 7 fonctions nouvelles présentes, table `contact_messages` fermée aux visiteurs (dépôt par fonction seulement), commande de test AP-261202-0001 intacte, extension temporaire supprimée. À faire côté propriétaire : aucun compte n'est encore inscrit dans la table `staff` (le premier administrateur se crée une fois son compte ouvert), l'adresse e-mail de l'équipe (`notifications.staff_email`) n'est pas réglée, et la protection contre les mots de passe compromis se coche dans le tableau de bord Supabase.
 
 État au 03/12 (session 8, fin) : **les trois étapes sont appliquées au vrai projet.** 16 migrations enregistrées, 525 fiches, 2 301 variantes, 55 rubriques, 2 301 liens fournisseur. Contrôles : les 1 175 variantes déjà en service ont gardé identifiant, prix et disponibilité ; la base et le site ont les mêmes 2 301 SKU aux mêmes prix ; un devis serveur sur un article nouveau répond ; l'extension et la fonction temporaires utilisées pour le chargement sont supprimées.
@@ -137,7 +139,7 @@ Erreurs métier : code SQL `P0001`, message en français, code dans `details` (`
 
 ## Valeurs laissées vides, à confirmer par AURA
 
-Téléphone, WhatsApp et adresse (`contact.*`), seuil de livraison offerte, tarifs au-delà de 5 kg, barème de fidélité (`loyalty.enabled = false`), coûts d'achat (`variant_suppliers.cost_millimes`).
+Numéro WhatsApp (`contact.whatsapp`), adresse e-mail de l'équipe (`notifications.staff_email`), seuil de livraison offerte, tarifs au-delà de 5 kg, barème de fidélité (`loyalty.enabled = false`), coûts d'achat (`variant_suppliers.cost_millimes`).
 
 ## Validation
 

@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <InfoPage title="Conditions générales de vente">
       <h2>1. Vendeur</h2>
-      <p>Le site {site.name} est la boutique en ligne associée à {site.clinic}{site.legal.name ? `, exploitée par ${site.legal.name}` : ""}{site.legal.rne ? `, immatriculée au Registre national des entreprises sous le numéro ${site.legal.rne}` : ""}{site.legal.taxId ? `, matricule fiscal ${site.legal.taxId}` : ""}{site.address ? `, dont le siège est situé ${site.address}` : ""}.</p>
+      <p>Le site {site.name} est la boutique en ligne associée à {site.clinic}{site.legal.name ? `, exploitée par ${site.legal.name}` : ""}{site.legal.rne ? `, immatriculée au Registre national des entreprises sous le numéro ${site.legal.rne}` : ""}{site.legal.taxId ? `, matricule fiscal ${site.legal.taxId}` : ""}{site.legal.address ? `, dont le siège est situé ${site.legal.address}` : ""}.</p>
       <h2>2. Produits et prix</h2>
       <p>Les produits proposés sont ceux décrits sur le site au jour de la commande. Les prix sont indiqués en dinars tunisiens, toutes taxes comprises, hors frais de livraison. Les frais de livraison sont indiqués ou confirmés avant la validation définitive de la commande.</p>
       <h2>3. Disponibilité</h2>

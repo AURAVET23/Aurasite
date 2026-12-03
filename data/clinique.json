@@ -1,5 +1,9 @@
 {
   "_": "Photos de la clinique publiées sur le site. Les originaux (Drive du propriétaire) restent hors dépôt, dans data/clinique-originales/. cadre = [gauche, haut, droite, bas] en fraction de l'image ; absent = image entière. Aucune photo avec un visage reconnaissable.",
+  "_exclues": "Photos que le propriétaire a demandé de ne jamais publier (03/12/2026). scripts/build_clinique.py refuse de les traiter.",
+  "exclues": [
+    "clinique-27.jpg"
+  ],
   "_film": "Ordre des photos dans le film (tools/clinique/film.py) : le plateau technique d'abord.",
   "film": [
     "02-consultation",

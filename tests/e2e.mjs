@@ -1044,6 +1044,40 @@ await test("Menu des rayons : un clic après le survol garde le menu ouvert ; de
   await page.evaluate(() => localStorage.removeItem("aura-cart"));
 });
 
+await test("Coordonnées : téléphone cliquable, adresse du retrait, itinéraire et images d'ambiance réelles", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  try {
+    for (const url of ["/contact/", "/retrait-hammamet/"]) {
+      await page.goto(BASE + url, { waitUntil: "networkidle" });
+      const main = page.locator("main");
+      const text = await main.innerText();
+      assert(text.includes("Assad Ibn El Fourat") && text.includes("Radisson Blu"), `${url} : l'adresse du point de retrait et son repère doivent être écrits`);
+      assert(text.includes("9h à 20h"), `${url} : les horaires du retrait doivent être écrits`);
+      assert((await main.locator('a[href="tel:+21628741717"]').count()) >= 1, `${url} : le téléphone doit s'appeler d'un appui, avec l'indicatif`);
+      const maps = main.locator('a[href^="https://www.google.com/maps/search/?api=1&query="]').first();
+      assert((await maps.getAttribute("target")) === "_blank" && (await maps.getAttribute("rel"))?.includes("noopener"), `${url} : l'itinéraire s'ouvre dans Google Maps, dans un nouvel onglet`);
+      assert(decodeURIComponent((await maps.getAttribute("href")) ?? "").includes("AURA Clinique Vétérinaire Hammamet"), `${url} : l'itinéraire doit viser la clinique par son nom`);
+    }
+    assert((await page.locator('footer a[href="tel:+21628741717"]').count()) === 1, "le pied de page doit donner le téléphone");
+    // Mentions légales : l'adresse du retrait n'est jamais présentée comme un siège social.
+    await page.goto(BASE + "/mentions-legales/", { waitUntil: "networkidle" });
+    const legal = await page.locator("main").innerText();
+    assert(!legal.includes("Siège social") && legal.includes("Point de retrait"), "mentions légales : pas de siège social déduit de l'adresse du retrait");
+    // Images d'ambiance : uniquement les quatre images réelles (clinique ou catalogue), toutes chargées.
+    const real = /\/media\/site\/(chien-accueil|chiens-clinique|chat-arbre|chat-griffoir)(-s)?\.webp$/;
+    for (const url of ["/", "/chat/", "/chien/"]) {
+      await page.setViewportSize({ width: 1366, height: 850 });
+      await page.goto(BASE + url, { waitUntil: "networkidle" });
+      await page.evaluate(async () => { for (let y = 0; y < 2400; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } });
+      const imgs = await page.locator('img[src*="/media/site/"]').evaluateAll((els) => els.map((el) => ({ src: el.currentSrc || el.src, ok: el.complete && el.naturalWidth > 0, visible: el.getBoundingClientRect().width > 0 })));
+      assert(imgs.length >= 1, `${url} : une image d'ambiance attendue`);
+      for (const im of imgs) assert(real.test(new URL(im.src).pathname), `${url} : image d'ambiance inattendue ${im.src}`);
+      for (const im of imgs.filter((x) => x.visible)) assert(im.ok, `${url} : image non chargée ${im.src}`);
+    }
+  } finally { await ctx.close(); }
+});
+
 await test("Contact : formulaire avec contrôle du moyen de réponse, puis confirmation d'envoi", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
   const page = await ctx.newPage();
