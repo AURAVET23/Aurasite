@@ -54,6 +54,7 @@ await test("Liens : toutes les pages du site se répondent entre elles, aucune i
 // ───────────────────────── 2. Appareils ─────────────────────────
 const dev = (name, fallback) => devices[name] ?? fallback;
 const DEVICES = [
+  ["Très petit téléphone (320)", { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
   ["iPhone SE (375)", dev("iPhone SE", { viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })],
   ["iPhone 14 (390)", dev("iPhone 14", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 })],
   ["iPhone 14 Pro Max (430)", dev("iPhone 14 Pro Max", { viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 })],

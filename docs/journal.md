@@ -213,3 +213,18 @@ Demande du propriétaire : photos manquantes ou de mauvaise qualité, produits a
 ### Non fait
 - Vraie base : non mise à jour pendant la session (connecteur relié à un autre compte), puis **appliquée le même jour** une fois le connecteur rebranché par le propriétaire : migration `20261203090000`, seeds `001` et `002`. 525 fiches et 2 301 variantes en base, identiques au site ; les 1 175 variantes existantes inchangées ; devis serveur vérifié sur un article nouveau. Le dossier Drive « Base aura app V2 » contient le fichier déjà intégré en session 7 (même fichier, non modifié depuis le 30/11) : rien de plus à importer.
 - Envoi réel d'e-mails, vrai Safari, ouverture du site publié depuis l'environnement de travail : toujours non vérifiables d'ici.
+
+## 03/12/2026 — Session 9 : contrôle de la base 2 et essais sur tous les appareils
+
+### Vérifié
+- **Base 2 (dossier Drive « Base aura app V2 »)** : comparaison ligne par ligne du fichier Excel avec le site et la vraie base. 1 126 variantes sur 1 127 présentes aux mêmes prix ; la seule écartée est un doublon de code-barres déjà en vente (`AURA-0141-02`). 44 variantes sans photo dans le fichier, dont 24 complétées depuis les pages du fournisseur. Les 2 254 photos référencées ont leurs deux fichiers.
+- **Version branchée sur la vraie base**, 8 appareils simulés (ordinateur, iPhone, Android, iPad) : pages principales, fiche d'un article nouveau, ajout au panier, prix relu dans la base, formulaire de commande, recherche. Deux commandes d'essai réelles (livraison et retrait) et le suivi : réussis, puis supprimés de la base avec l'inscription d'essai à l'infolettre.
+
+### Corrigé
+- **Petits téléphones (320 px)** : la page d'un rayon et la page commande débordaient de 11 à 16 px (défilement horizontal). Causes : grille des sous-rayons trop serrée, et `fieldset` qui refuse de rétrécir. Un appareil de 320 px rejoint les essais automatiques (11 appareils).
+
+### Résultats
+51 parcours sur 51, 23 contrôles sur 11 appareils, 13 027 liens, boutons et champs sur 6 appareils.
+
+### Non vérifié
+- Les essais simulent les appareils dans Chromium : ni vrai Safari, ni Firefox. Les essais de compte client sur la vraie base demandent un compte d'essai (non fourni) ; ils passent sur la démonstration.

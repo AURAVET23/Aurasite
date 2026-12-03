@@ -183,6 +183,8 @@
 
   /* ── Cadres ── */
   /* Arche : cadre des photos. La photo remplit l'arche ; un liseré ou un aplat décalé peut la doubler. */
+  /* Un fieldset refuse par défaut de rétrécir sous la largeur de son contenu : il faisait déborder les petits écrans. */
+  fieldset { min-width: 0; }
   .arch { border-radius: var(--radius-arch); overflow: hidden; isolation: isolate; }
   .arch > img { width: 100%; height: 100%; object-fit: cover; }
   .arch-outline { border-radius: var(--radius-arch); box-shadow: inset 0 0 0 2px currentColor; }

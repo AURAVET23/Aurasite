@@ -63,11 +63,11 @@ export default async function CategoryPage({ params }: Props) {
       {kids.length > 0 && (
         <nav aria-label={`Sous-rayons de ${cat.name}`} className="mt-6">
           {isRoot ? (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <ul className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
               {kids.map((k) => {
                 const first = cards(productsInCategory(k.path).filter((p) => hasImage(p.image)))[0];
                 return (
-                  <li key={k.path}>
+                  <li key={k.path} className="min-w-0">
                     <Link href={`/${k.path}/`} className="group flex h-full items-center gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">
                       <img src={thumb(first?.image ?? null)} alt="" width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 object-contain" />
                       <span className="min-w-0">

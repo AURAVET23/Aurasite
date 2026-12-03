@@ -122,9 +122,9 @@ export function Checkout() {
       <h1 className="text-3xl font-extrabold">Finaliser ma commande</h1>
       {!account && <p className="mt-2 text-sm text-navy-600">Pas besoin de compte. <Link href="/connexion/?retour=/commande/" className="font-semibold text-coral-700 underline underline-offset-2">Me connecter</Link> pour retrouver mes adresses.</p>}
 
-      <form onSubmit={submit} noValidate className="mt-6 grid gap-8 lg:grid-cols-[1fr_24rem]">
+      <form onSubmit={submit} noValidate className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="space-y-6">
-          <fieldset className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
+          <fieldset className="min-w-0 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
             <legend className="float-left mb-5 w-full font-display text-xl font-extrabold">1. Vos coordonnées</legend>
             <div className="clear-both grid gap-4 sm:grid-cols-2">
               <div><label className="field-label" htmlFor="f-firstName">Prénom</label><input className="field" autoComplete="given-name" value={f.firstName} onChange={set("firstName")} {...aria("firstName")} />{err("firstName")}</div>
@@ -142,7 +142,7 @@ export function Checkout() {
             </div>
           </fieldset>
 
-          <fieldset className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
+          <fieldset className="min-w-0 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
             <legend className="float-left mb-5 w-full font-display text-xl font-extrabold">2. Livraison ou retrait</legend>
             <div className="clear-both grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Mode de réception">
               <label className={radio(method === "delivery")}>
