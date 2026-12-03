@@ -16,7 +16,7 @@ const browser = await chromium.launch();
 const problems = [];
 let checked = 0;
 for (const [name, opts] of DEVICES) {
-  const ctx = await browser.newContext(opts);
+  const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });   // tout est affiché d'emblée, donc tout est contrôlé
   const page = await ctx.newPage();
   for (const path of PAGES) {
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });

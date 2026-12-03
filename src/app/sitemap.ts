@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     u("/", 1, "daily"),
     ...categories.map((c) => u(`/${c.path}/`, c.depth === 0 ? 0.9 : 0.8, "daily")),
-    u("/nutrition-veterinaire/", 0.8), u("/marques/", 0.6), u("/guides/", 0.6),
+    u("/nutrition-veterinaire/", 0.8), u("/marques/", 0.6), u("/guides/", 0.6), u("/clinique/", 0.6),
     ...brands.filter((b) => !b.generic).map((b) => u(`/marques/${b.slug}/`, 0.6)),
     ...products.map((p) => u(`/p/${p.slug}/`, 0.7)),
     ...guides.map((g) => u(`/guides/${g.slug}/`, 0.5, "monthly")),

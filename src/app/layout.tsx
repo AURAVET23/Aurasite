@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Figtree } from "next/font/google";
 import "./globals.css";
 import { buildNav } from "@/lib/nav";
 import { site, asset } from "@/lib/config";
@@ -14,8 +14,11 @@ import { NetworkNotice } from "@/components/layout/NetworkNotice";
 import { CompareBar } from "@/components/product/CompareBar";
 import { ShopOnly } from "@/components/layout/ShopOnly";
 
-const manrope = Manrope({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Titres : Bricolage Grotesque (grotesque expressive, à largeur et taille optique variables).
+// Texte courant : Figtree (lisible, plus ronde qu'une police système). Annotations : Caveat (manuscrite, avec parcimonie).
+const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-display-face", display: "swap" });
+const text = Figtree({ subsets: ["latin"], variable: "--font-text-face", display: "swap" });
+const hand = Caveat({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-hand-face", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: site.url ? new URL(site.url) : undefined,
@@ -45,7 +48,11 @@ const orgJsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const nav = buildNav();
   return (
-    <html lang="fr" className={`${manrope.variable} ${inter.variable}`}>
+    <html lang="fr" suppressHydrationWarning className={`${display.variable} ${text.variable} ${hand.variable}`}>
+      <head>
+        {/* Signale la présence du script avant le premier affichage : les apparitions au défilement n'existent qu'avec lui. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body className="min-h-dvh">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-white">Aller au contenu</a>
         <ShopOnly><DemoBanner /><Header nav={nav} /></ShopOnly>

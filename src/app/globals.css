@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 /* ───────────── Design system AURA PET SHOP ─────────────
-   Couleurs relevées sur le logo et les visuels de marque existants :
-   corail #E8705F, bleu nuit #0F2A4D, crème #FFF9F3, pêche #F9E4DA, brume #E8EDF5. */
+   Identité : le corail #E8705F et le bleu nuit #0F2A4D du logo, sur fond crème #FFF9F3.
+   Couleurs d'appoint : safran (le soleil, pour les accents et les repères) et lagune (la santé, pour ce qui
+   touche à la clinique). Elles accompagnent le logo sans jamais le remplacer.
+   Formes : l'arche (portes et fenêtres de la médina d'Hammamet) cadre les photos ; le croissant du logo
+   souligne et relie. */
 @theme {
   --color-coral-50: #fff4ef;
   --color-coral-100: #fce5dc;
@@ -38,11 +41,25 @@
   --color-amber-50: #fdf3e1;
   --color-line: #ecdfd2;
 
-  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-saffron-100: #fdf1d3;
+  --color-saffron-300: #f8d37a;
+  --color-saffron-500: #f2b233;
+  --color-saffron-700: #a8740a;
+  --color-lagoon-50: #e9f4f1;
+  --color-lagoon-100: #d3e9e3;
+  --color-lagoon-300: #8cc4b6;
+  --color-lagoon-600: #2f7d6c;
+  --color-lagoon-800: #1c5448;
+  --color-lagoon-900: #133d35;
+
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-text-face), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-hand-face), "Segoe Print", cursive;
 
   --radius-card: 1.25rem;
   --radius-tile: 1.75rem;
+  /* L'arche : plein cintre en haut, angles doux en bas. */
+  --radius-arch: 999px 999px 1.5rem 1.5rem;
   --shadow-card: 0 1px 2px rgb(15 42 77 / 0.04), 0 8px 24px -12px rgb(15 42 77 / 0.12);
   --shadow-pop: 0 12px 40px -12px rgb(15 42 77 / 0.28);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -57,14 +74,18 @@
     background: var(--color-cream);
     color: var(--color-navy-900);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    font-synthesis-weight: none;
   }
+  /* Titres : Bricolage Grotesque légèrement resserrée, serrée en interlettrage — du caractère sans crier. */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-variation-settings: "wdth" 92;
+    letter-spacing: -0.028em;
+    line-height: 1.08;
     text-wrap: balance;
   }
+  h3, h4 { font-variation-settings: "wdth" 96; letter-spacing: -0.018em; line-height: 1.2; }
   p { text-wrap: pretty; }
   :focus-visible {
     outline: 2px solid var(--color-navy-900);
@@ -76,7 +97,11 @@
   button:disabled { cursor: not-allowed; }
   input, select, textarea { font: inherit; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    .marquee > ul { animation: none !important; }
+    .marquee > ul[aria-hidden="true"] { display: none; }
+    .marquee { mask-image: none; }
+    .marquee > ul { flex-wrap: wrap; justify-content: center; row-gap: 0.5rem; }
   }
 }
 
@@ -99,11 +124,14 @@
     white-space: nowrap;
   }
   .btn:active { transform: translateY(1px); }
+  /* La flèche d'un bouton ou d'un lien avance quand on le survole. */
+  .btn > svg:last-child, .link-arrow > svg { transition: transform 0.2s var(--ease-out-soft); }
+  .btn:hover > svg:last-child, .link-arrow:hover > svg, .group:hover .link-arrow > svg { transform: translateX(4px); }
   .btn-primary { background: var(--color-coral-500); color: var(--color-navy-950); }
-  .btn-primary:hover { background: var(--color-coral-400); box-shadow: 0 6px 18px -8px var(--color-coral-600); }
+  .btn-primary:hover { background: var(--color-coral-400); box-shadow: 0 10px 22px -10px var(--color-coral-600); transform: translateY(-1px); }
   .btn-primary:disabled { background: var(--color-navy-100); color: var(--color-navy-400); box-shadow: none; }
   .btn-navy { background: var(--color-navy-900); color: #fff; }
-  .btn-navy:hover { background: var(--color-navy-700); }
+  .btn-navy:hover { background: var(--color-navy-700); transform: translateY(-1px); }
   .btn-outline { background: #fff; color: var(--color-navy-900); box-shadow: inset 0 0 0 1.5px var(--color-navy-200); }
   .btn-outline:hover { box-shadow: inset 0 0 0 1.5px var(--color-navy-900); }
   .btn-ghost { color: var(--color-navy-900); }
@@ -152,6 +180,40 @@
   .badge-wait { background: var(--color-amber-50); color: var(--color-amber-600); }
   .badge-mute { background: var(--color-navy-50); color: var(--color-navy-600); }
 
+  /* ── Cadres ── */
+  /* Arche : cadre des photos. La photo remplit l'arche ; un liseré ou un aplat décalé peut la doubler. */
+  .arch { border-radius: var(--radius-arch); overflow: hidden; isolation: isolate; }
+  .arch > img { width: 100%; height: 100%; object-fit: cover; }
+  .arch-outline { border-radius: var(--radius-arch); box-shadow: inset 0 0 0 2px currentColor; }
+  /* Titre de section : grand, avec le croissant du logo en guise de soulignement. */
+  .title-xl { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); font-weight: 800; }
+  .crescent-underline { position: relative; display: inline-block; white-space: nowrap; }
+  .crescent-underline > svg { position: absolute; left: -2%; right: -2%; bottom: -0.32em; width: 104%; height: 0.42em; overflow: visible; color: var(--color-coral-500); pointer-events: none; }
+  .crescent-underline > svg { clip-path: inset(-40% 100% -40% 0); animation: wipe 0.9s 0.6s var(--ease-out-soft) forwards; }
+  .hero-crescent path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.5s 0.25s var(--ease-out-soft) forwards; }
+  /* Annotation manuscrite : deux ou trois par page, jamais plus. */
+  .hand { font-family: var(--font-hand); font-weight: 700; font-size: 1.5rem; line-height: 1; letter-spacing: 0; }
+
+  /* ── Bandeau défilant ── */
+  .marquee { display: flex; overflow: hidden; user-select: none; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .marquee > ul { display: flex; flex-shrink: 0; align-items: center; min-width: 100%; justify-content: space-around; animation: marquee var(--marquee-speed, 38s) linear infinite; }
+  .marquee:hover > ul, .marquee:focus-within > ul { animation-play-state: paused; }
+  .marquee-reverse > ul { animation-direction: reverse; }
+
+  /* ── Apparition au défilement ── */
+  /* N'agit que si le script a signalé sa présence (classe « js » sur <html>) et si l'utilisateur accepte les animations :
+     sans script ou en « animations réduites », tout est visible d'emblée. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s var(--ease-out-soft), transform 0.7s var(--ease-out-soft); transition-delay: var(--reveal-delay, 0ms); }
+    .js .reveal[data-reveal="scale"] { transform: scale(0.94); }
+    /* Entrées latérales seulement sur grand écran : sur téléphone elles élargiraient la page le temps de l'animation. */
+    @media (min-width: 1024px) {
+      .js .reveal[data-reveal="left"] { transform: translateX(-28px); }
+      .js .reveal[data-reveal="right"] { transform: translateX(28px); }
+    }
+    .js .reveal.is-in { opacity: 1; transform: none; }
+  }
+
   /* Les packshots ont un fond blanc : sur fond coloré on les fond dans la surface. */
   .blend { mix-blend-mode: multiply; }
 
@@ -183,7 +245,17 @@
   .prose-aura a { color: var(--color-coral-700); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 }
 
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes wipe { to { clip-path: inset(-40% 0 -40% 0); } }
+@keyframes marquee { to { transform: translateX(-100%); } }
+/* L'arche se découvre du bas vers le haut, comme un rideau qu'on lève. */
+@keyframes arch-in { from { clip-path: inset(100% 0 0 0 round 999px 999px 1.5rem 1.5rem); transform: translateY(24px); } to { clip-path: inset(0 0 0 0 round 999px 999px 1.5rem 1.5rem); transform: none; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.animate-arch { animation: arch-in 1s var(--ease-out-soft) both; }
+.animate-bob { animation: bob 5.5s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 40s linear infinite; }
 @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
