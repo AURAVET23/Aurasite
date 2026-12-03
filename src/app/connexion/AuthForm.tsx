@@ -89,7 +89,7 @@ export function AuthForm() {
         {(mode === "signin" || mode === "signup") && (
           <div className="mb-6 grid grid-cols-2 rounded-full bg-navy-50 p-1" role="tablist" aria-label="Connexion ou inscription">
             {(["signin", "signup"] as Mode[]).map((m) => (
-              <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); setInfo(null); }} className={`h-10 rounded-full font-display text-sm font-bold transition ${mode === m ? "bg-white text-navy-900 shadow-sm" : "text-navy-600"}`}>
+              <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); setInfo(null); }} className={`h-11 rounded-full px-1 font-display text-[0.8125rem] font-bold transition min-[360px]:text-sm ${mode === m ? "bg-white text-navy-900 shadow-sm" : "text-navy-600"}`}>
                 {m === "signin" ? "J'ai un compte" : "Créer un compte"}
               </button>
             ))}
@@ -138,12 +138,12 @@ export function AuthForm() {
           <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy || (mode === "newpass" && !account)}>{busy ? "Un instant…" : mode === "verify" ? "Confirmer mon adresse" : mode === "signin" ? "Me connecter" : mode === "signup" ? "Créer mon compte" : mode === "newpass" ? "Enregistrer le mot de passe" : "Recevoir le lien"}</button>
         </form>
         <p className="mt-4 text-center text-sm">
-          {mode === "signin" && <button type="button" className="inline-flex min-h-6 items-center font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("reset"); setError(null); }}>Mot de passe oublié ?</button>}
-          {mode === "reset" && <button type="button" className="inline-flex min-h-6 items-center font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("signin"); setInfo(null); }}>Revenir à la connexion</button>}
+          {mode === "signin" && <button type="button" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("reset"); setError(null); }}>Mot de passe oublié ?</button>}
+          {mode === "reset" && <button type="button" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("signin"); setInfo(null); }}>Revenir à la connexion</button>}
           {mode === "verify" && (
             <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-              <button type="button" className="inline-flex min-h-6 items-center font-semibold text-coral-700 underline underline-offset-2 disabled:text-navy-500 disabled:no-underline" onClick={resend} disabled={wait > 0}>{wait > 0 ? `Renvoyer le code dans ${wait} s` : "Renvoyer le code"}</button>
-              <button type="button" className="inline-flex min-h-6 items-center font-semibold text-navy-700 underline underline-offset-2" onClick={() => { setMode("signup"); setError(null); setInfo(null); setF((s) => ({ ...s, code: "" })); }}>Modifier mon adresse</button>
+              <button type="button" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-2 disabled:text-navy-500 disabled:no-underline" onClick={resend} disabled={wait > 0}>{wait > 0 ? `Renvoyer le code dans ${wait} s` : "Renvoyer le code"}</button>
+              <button type="button" className="inline-flex min-h-11 items-center font-semibold text-navy-700 underline underline-offset-2" onClick={() => { setMode("signup"); setError(null); setInfo(null); setF((s) => ({ ...s, code: "" })); }}>Modifier mon adresse</button>
             </span>
           )}
         </p>

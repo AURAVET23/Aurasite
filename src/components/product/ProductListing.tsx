@@ -139,7 +139,7 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
           )}
           <label className="flex items-center gap-2 text-sm">
             <span className="hidden font-medium text-navy-700 sm:inline">Trier par</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-9 rounded-full bg-white pl-3.5 pr-8 text-sm font-semibold shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" aria-label="Trier les produits">
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-11 rounded-full bg-white pl-3.5 pr-8 text-sm font-semibold lg:h-9 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" aria-label="Trier les produits">
               {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
@@ -149,7 +149,7 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
           <ul className="mb-5 flex flex-wrap gap-2" aria-label="Filtres actifs">
             {active.map((a) => (
               <li key={a.k + a.v}>
-                <button type="button" onClick={() => toggle(a.k, a.v)} className="inline-flex items-center gap-1.5 rounded-full bg-navy-900 py-1.5 pl-3 pr-2 text-xs font-semibold text-white" aria-label={`Retirer le filtre ${a.label}`}>
+                <button type="button" onClick={() => toggle(a.k, a.v)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-navy-900 py-1.5 pl-3.5 pr-2.5 text-xs font-semibold text-white lg:min-h-0" aria-label={`Retirer le filtre ${a.label}`}>
                   {a.label} <X size={14} aria-hidden />
                 </button>
               </li>

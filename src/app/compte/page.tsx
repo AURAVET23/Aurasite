@@ -35,7 +35,7 @@ export default function Dashboard() {
       <section aria-labelledby="d-last">
         <div className="mb-3 flex items-center justify-between">
           <h2 id="d-last" className="font-display text-xl font-extrabold">Dernière commande</h2>
-          {orders && orders.length > 1 && <Link href="/compte/commandes/" className="inline-flex min-h-6 items-center gap-1 text-sm font-bold hover:text-coral-700">Toutes mes commandes <ArrowRight size={15} aria-hidden /></Link>}
+          {orders && orders.length > 1 && <Link href="/compte/commandes/" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:text-coral-700">Toutes mes commandes <ArrowRight size={15} aria-hidden /></Link>}
         </div>
         {orders == null ? <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-white" /> : orders.length ? <OrderCard order={orders[0]} expanded={false} /> : (
           <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
@@ -49,7 +49,7 @@ export default function Dashboard() {
       <section aria-labelledby="d-pets">
         <div className="mb-3 flex items-center justify-between">
           <h2 id="d-pets" className="font-display text-xl font-extrabold">Mes animaux</h2>
-          <Link href="/compte/animaux/" className="inline-flex min-h-6 items-center gap-1 text-sm font-bold hover:text-coral-700">Gérer <ArrowRight size={15} aria-hidden /></Link>
+          <Link href="/compte/animaux/" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:text-coral-700">Gérer <ArrowRight size={15} aria-hidden /></Link>
         </div>
         {pets.length ? (
           <ul className="grid gap-3 sm:grid-cols-2">

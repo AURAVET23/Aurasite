@@ -219,10 +219,10 @@ export function Checkout() {
                     : quote?.promo && !quote.promo.valid ? <p className="field-error" role="alert">{quote.promo.message}</p>
                     : quote?.promo?.valid ? <p className="mt-1.5 text-[0.8125rem] font-semibold text-leaf-600" role="status">Code {quote.promo.code} appliqué.</p>
                     : null}
-                  {promoApplied && <button type="button" className="mt-1.5 inline-flex min-h-6 items-center text-sm font-semibold text-navy-700 underline underline-offset-2" onClick={() => { setPromoApplied(""); setF((s) => ({ ...s, promoCode: "" })); setErrors((er) => ({ ...er, promoCode: undefined })); }}>Retirer le code</button>}
+                  {promoApplied && <button type="button" className="mt-1.5 inline-flex min-h-11 items-center text-sm font-semibold text-navy-700 underline underline-offset-2" onClick={() => { setPromoApplied(""); setF((s) => ({ ...s, promoCode: "" })); setErrors((er) => ({ ...er, promoCode: undefined })); }}>Retirer le code</button>}
                 </div>
               ) : (
-                <button type="button" className="inline-flex min-h-6 items-center text-sm font-semibold text-coral-700 underline underline-offset-2" onClick={() => setPromoOpen(true)}>J'ai un code promo</button>
+                <button type="button" className="inline-flex min-h-11 items-center text-sm font-semibold text-coral-700 underline underline-offset-2" onClick={() => setPromoOpen(true)}>J'ai un code promo</button>
               )}
             </div>
 
@@ -267,7 +267,7 @@ export function Checkout() {
             <button type="submit" disabled={busy || quoting} className="btn btn-primary btn-lg btn-block mt-5">{busy ? "Enregistrement…" : "Confirmer ma commande"}</button>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-navy-500"><Lock size={13} aria-hidden /> Vos coordonnées servent uniquement à traiter la commande.</p>
           </div>
-          <Link href="/panier/" className="mt-3 block min-h-6 text-center text-sm font-semibold leading-6 text-navy-700 underline underline-offset-2">Modifier mon panier</Link>
+          <Link href="/panier/" className="mt-1 flex min-h-11 items-center justify-center text-sm font-semibold text-navy-700 underline underline-offset-2">Modifier mon panier</Link>
         </aside>
       </form>
     </div>

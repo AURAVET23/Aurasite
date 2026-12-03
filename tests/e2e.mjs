@@ -431,15 +431,47 @@ await test("Mobile : menu des rayons, navigation basse, filtres en volet", async
   await m.goto(BASE + "/", { waitUntil: "networkidle" });
   await m.getByRole("button", { name: "Ouvrir le menu des rayons" }).click();
   await m.getByRole("dialog", { name: "Rayons" }).waitFor();
+  // Le menu doit couvrir tout l'écran : enfermé dans l'en-tête, il serait coupé au bout de deux rayons.
+  const menuBox = await m.getByRole("dialog", { name: "Rayons" }).boundingBox();
+  assert(menuBox && menuBox.height >= m.viewportSize().height - 2, `menu des rayons coupé : ${Math.round(menuBox?.height ?? 0)} px de haut sur ${m.viewportSize().height}`);
   await m.getByRole("dialog", { name: "Rayons" }).locator("summary", { hasText: "Chat" }).click();
   await m.getByRole("dialog", { name: "Rayons" }).getByRole("link", { name: /Litières/ }).click();
   await m.waitForURL(/\/chat\/litieres-et-accessoires\//);
   assert(await m.getByRole("navigation", { name: "Navigation rapide" }).isVisible(), "navigation basse absente");
   await m.getByRole("button", { name: /Filtrer/ }).click();
   await m.getByRole("dialog", { name: "Filtres" }).waitFor();
+  const sheetBox = await m.getByRole("dialog", { name: "Filtres" }).boundingBox();
+  assert(sheetBox && sheetBox.height >= m.viewportSize().height - 2, "volet des filtres coupé");
   await m.getByRole("dialog", { name: "Filtres" }).locator("label").first().click();
   await m.getByRole("button", { name: /^Voir \d+ produit/ }).click();
   assert(m.url().includes("brand="), "filtre mobile non appliqué");
+});
+await test("Mobile : sur une carte, les pastilles ne passent pas sous le cœur et l'achat tient dans l'écran", async () => {
+  await m.goto(BASE + "/nutrition-veterinaire/", { waitUntil: "networkidle" });
+  const hidden = await m.evaluate(() => {
+    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    return [...document.querySelectorAll("article")].filter((card) => {
+      const heart = card.querySelector("button[aria-pressed]")?.getBoundingClientRect();
+      return heart && [...card.querySelectorAll(".badge")].some((b) => hit(b.getBoundingClientRect(), heart));
+    }).length;
+  });
+  assert(hidden === 0, `${hidden} carte(s) dont une pastille passe sous le bouton des favoris`);
+  // Fiche produit : quantité, bouton d'achat et favori ne se chevauchent pas, même sur un petit écran.
+  const cards = await (await m.request.get(BASE + "/data/cards.json")).json();
+  await m.goto(BASE + `/p/${cards[0].slug}/`, { waitUntil: "networkidle" });
+  const clash = await m.evaluate(() => {
+    const cta = [...document.querySelectorAll("button")].find((b) => /Ajouter au panier/.test(b.textContent ?? "") && b.classList.contains("btn-lg"));
+    if (!cta) return "bouton d'achat introuvable";
+    const row = cta.parentElement, r = cta.getBoundingClientRect();
+    if (cta.scrollWidth > cta.clientWidth + 1) return "le texte du bouton d'achat dépasse du bouton";
+    for (const el of row.children) {
+      if (el === cta) continue;
+      const o = el.getBoundingClientRect();
+      if (o.left < r.right - 1 && r.left < o.right - 1 && o.top < r.bottom - 1 && r.top < o.bottom - 1) return "le bouton d'achat chevauche un voisin";
+    }
+    return "";
+  });
+  assert(!clash, clash);
 });
 await test("Mobile : ajout rapide au panier depuis une carte", async () => {
   const cards = await (await m.request.get(BASE + "/data/cards.json")).json();

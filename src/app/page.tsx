@@ -29,7 +29,7 @@ function SectionHead({ id, title, href, link }: { id?: string; title: string; hr
     <Reveal className="mb-7 flex items-end justify-between gap-4">
       <h2 id={id} className="title-xl">{title}</h2>
       {href && (
-        <Link href={href} className="link-arrow hidden min-h-6 shrink-0 items-center gap-1.5 text-sm font-bold text-navy-900 hover:text-coral-700 sm:inline-flex">
+        <Link href={href} className="link-arrow hidden min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-navy-900 hover:text-coral-700 sm:inline-flex">
           {link} <ArrowRight size={16} aria-hidden />
         </Link>
       )}

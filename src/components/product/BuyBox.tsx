@@ -156,7 +156,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
 
       {/* Achat */}
       <div>
-        {product.brand && <Link href={`/marques/${product.brandSlug}/`} className="text-sm font-bold text-coral-700 hover:underline">{product.brand}</Link>}
+        {product.brand && <Link href={`/marques/${product.brandSlug}/`} className="-my-2 inline-flex min-h-10 min-w-10 items-center text-sm font-bold text-coral-700 hover:underline">{product.brand}</Link>}
         <h1 className="mt-1 text-[1.75rem] font-extrabold leading-tight sm:text-[2.125rem]">{product.name}</h1>
 
         <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -271,10 +271,10 @@ export function BuyBox({ product, variants, gallery }: Props) {
 
         <div ref={ctaRef} className="mt-6 flex flex-wrap items-center gap-3">
           <QtyStepper value={qty} onChange={setQty} label={product.name} />
-          <button type="button" onClick={addToCart} disabled={!!selected && !avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1">
+          <button type="button" onClick={addToCart} disabled={!!selected && !avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1 px-4 max-[409px]:order-last max-[409px]:basis-full sm:px-7">
             <ShoppingBag size={20} aria-hidden /> {added ? "Ajouté au panier" : "Ajouter au panier"}
           </button>
-          <button type="button" onClick={() => toggleFav(product.id)} aria-pressed={fav} aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"} className="grid h-[3.375rem] w-[3.375rem] shrink-0 place-items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] transition hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]">
+          <button type="button" onClick={() => toggleFav(product.id)} aria-pressed={fav} aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"} className="grid h-[3.375rem] w-[3.375rem] shrink-0 place-items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] transition hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)] max-[409px]:ml-auto">
             <Heart size={22} aria-hidden className={fav ? "animate-pop fill-coral-500 text-coral-500" : "text-navy-800"} />
           </button>
         </div>

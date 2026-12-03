@@ -116,7 +116,7 @@ export default function Page() {
               <span className="grid h-12 w-12 place-items-center rounded-full bg-lagoon-100 text-lagoon-800"><x.icon size={22} aria-hidden /></span>
               <h3 className="mt-4 font-display text-xl font-bold">{x.title}</h3>
               <p className="mt-2 flex-1 leading-relaxed text-navy-700">{x.text}</p>
-              <Link href={x.href} className="link-arrow mt-5 inline-flex items-center gap-1.5 font-bold text-navy-900">{x.cta} <ArrowRight size={16} aria-hidden /></Link>
+              <Link href={x.href} className="link-arrow mt-3 inline-flex min-h-11 items-center gap-1.5 font-bold text-navy-900">{x.cta} <ArrowRight size={16} aria-hidden /></Link>
             </Reveal>
           ))}
         </ul>

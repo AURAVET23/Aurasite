@@ -18,7 +18,7 @@ export function CompareBar() {
         <Scale size={18} aria-hidden />
         <span>{compare.length} produit{compare.length > 1 ? "s" : ""} à comparer</span>
         {compare.length >= 2 ? <Link href="/comparer/" className="btn btn-primary btn-sm">Comparer</Link> : <span className="text-navy-200">Ajoutez-en un autre</span>}
-        <button type="button" onClick={clear} aria-label="Vider le comparateur" className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15"><X size={16} aria-hidden /></button>
+        <button type="button" onClick={clear} aria-label="Vider le comparateur" className="tap relative grid h-8 w-8 place-items-center rounded-full hover:bg-white/15"><X size={16} aria-hidden /></button>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Banknote, ChevronDown, ChevronRight, Heart, MapPin, Menu, MessageCircle, Percent, ShoppingBag, Stethoscope, Truck, User, X } from "lucide-react";
@@ -51,7 +52,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
   const current = nav.find((n) => n.path === mega);
 
   return (
-    <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/85">
+    <header className="sticky -top-9 z-40 bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/90 lg:top-0 [@media(max-height:480px)]:relative [@media(max-height:480px)]:top-0">
       {/* Barre d'annonce : uniquement des informations vraies et utiles */}
       <div className="bg-navy-900 text-white">
         <ul className="container-page flex h-9 items-center justify-center gap-x-8 overflow-hidden text-[0.8125rem] font-medium">
@@ -167,8 +168,9 @@ export function Header({ nav }: { nav: NavNode[] }) {
         )}
       </div>
 
-      {/* Menu mobile */}
-      {drawer && (
+      {/* Menu mobile. Rendu hors de l'en-tête : le flou d'arrière-plan de l'en-tête enfermerait un élément « fixed »
+          dans sa propre hauteur, et le menu serait coupé au bout de deux rayons. */}
+      {drawer && createPortal(
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Rayons">
           <button className="absolute inset-0 bg-navy-950/50" aria-label="Fermer le menu" onClick={() => setDrawer(false)} style={{ animation: "fade-in 0.2s" }} />
           <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-left 0.25s var(--ease-out-soft)" }}>
@@ -176,7 +178,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
               <Logo className="h-10 w-auto" />
               <button className="grid h-11 w-11 place-items-center rounded-full hover:bg-navy-50" aria-label="Fermer le menu" onClick={() => setDrawer(false)}><X size={22} aria-hidden /></button>
             </div>
-            <div className="flex-1 overflow-y-auto px-2 pb-24">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-2 pb-24">
               {nav.map((n) => (
                 <details key={n.path} className="group border-b border-line" open={pathname.startsWith(n.href)}>
                   <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-4 font-display text-lg font-extrabold text-navy-900 [&::-webkit-details-marker]:hidden">
@@ -202,7 +204,8 @@ export function Header({ nav }: { nav: NavNode[] }) {
               ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );

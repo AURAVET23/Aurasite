@@ -37,7 +37,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
 
   return (
     <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)] sm:p-4">
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-frame">
+      <div className="@container relative aspect-square overflow-hidden rounded-2xl bg-frame">
         <img
           src={img(p.image)}
           alt={p.alt || p.name}
@@ -47,8 +47,9 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
           decoding="async"
           className="h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.06]"
         />
-        <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
-          {p.isVet && <span className="badge badge-vet"><Stethoscope size={12} aria-hidden /> Gamme vétérinaire</span>}
+        {/* Carte étroite (deux par ligne sur téléphone) : les pastilles passent en bas pour ne pas glisser sous le cœur. */}
+        <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1 @min-[13rem]:bottom-auto @min-[13rem]:top-2">
+          {p.isVet && <span className="badge badge-vet whitespace-nowrap"><Stethoscope size={12} aria-hidden /> <span className="@min-[10rem]:hidden">Vétérinaire</span><span className="hidden @min-[10rem]:inline">Gamme vétérinaire</span></span>}
           {promo && <span className="badge bg-coral-500 font-bold text-navy-950">− {lp!.discount} %</span>}
           {unavailable && <span className="badge badge-mute">Indisponible</span>}
         </div>
@@ -58,7 +59,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
         onClick={() => { toggleFav(p.id); if (!fav) track("add_to_wishlist", { item_id: p.id }); }}
         aria-pressed={fav}
         aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`}
-        className="absolute right-5 top-5 z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-navy-700 shadow-sm ring-1 ring-navy-100 transition hover:text-coral-600 sm:right-6 sm:top-6"
+        className="tap absolute right-5 top-5 z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-navy-700 shadow-sm ring-1 ring-navy-100 transition hover:text-coral-600 sm:right-6 sm:top-6"
       >
         <Heart size={18} className={fav ? "animate-pop fill-coral-500 text-coral-500" : ""} aria-hidden />
       </button>

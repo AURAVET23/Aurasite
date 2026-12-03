@@ -13,12 +13,12 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
     itemListElement: all.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, ...(c.href ? { item: `${site.url}${c.href}` } : {}) })),
   };
   return (
-    <nav aria-label="Fil d'Ariane" className="py-4">
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-navy-600">
+    <nav aria-label="Fil d'Ariane" className="py-2">
+      <ol className="flex flex-wrap items-center gap-x-1.5 text-[0.8125rem] text-navy-600">
         {all.map((c, i) => (
-          <li key={i} className="flex items-center gap-1.5">
+          <li key={i} className={`items-center gap-1.5 ${i === all.length - 1 && all.length > 2 ? "hidden sm:flex" : "flex"}`}>
             {i > 0 && <ChevronRight size={13} aria-hidden className="text-navy-300" />}
-            {c.href && i < all.length - 1 ? <Link href={c.href} className="inline-flex min-h-6 items-center hover:text-navy-900 hover:underline">{c.name}</Link> : <span aria-current="page" className="font-semibold text-navy-900">{c.name}</span>}
+            {c.href && i < all.length - 1 ? <Link href={c.href} className="inline-flex min-h-10 items-center hover:text-navy-900 hover:underline">{c.name}</Link> : <span aria-current="page" className="inline-flex min-h-10 items-center font-semibold text-navy-900">{c.name}</span>}
           </li>
         ))}
       </ol>

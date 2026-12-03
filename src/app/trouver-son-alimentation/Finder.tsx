@@ -101,7 +101,7 @@ export function Finder() {
         <section className="mt-8" aria-labelledby="t-resultats">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 id="t-resultats" className="text-2xl font-extrabold" aria-live="polite">{results.length === 0 ? "Aucun aliment ne correspond exactement" : `${results.length} aliment${results.length > 1 ? "s" : ""} pour votre ${a.animal}`}</h2>
-            <Link href={`${aisle}${filters.toString() ? `?${filters}` : ""}`} className="inline-flex min-h-6 items-center text-sm font-bold text-coral-700 underline underline-offset-2">Voir tout le rayon avec ces filtres</Link>
+            <Link href={`${aisle}${filters.toString() ? `?${filters}` : ""}`} className="inline-flex min-h-11 items-center text-sm font-bold text-coral-700 underline underline-offset-2">Voir tout le rayon avec ces filtres</Link>
           </div>
           {results.length === 0 ? (
             <p className="mt-4 max-w-2xl rounded-[var(--radius-card)] bg-white p-5 text-navy-700 shadow-[var(--shadow-card)]">Le catalogue ne contient pas encore d'aliment prévu précisément pour ce profil. Parcourez le rayon complet, ou demandez conseil à l'équipe de la clinique avant de choisir.</p>

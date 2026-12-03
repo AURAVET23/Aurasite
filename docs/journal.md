@@ -228,3 +228,30 @@ Demande du propriétaire : photos manquantes ou de mauvaise qualité, produits a
 
 ### Non vérifié
 - Les essais simulent les appareils dans Chromium : ni vrai Safari, ni Firefox. Les essais de compte client sur la vraie base demandent un compte d'essai (non fourni) ; ils passent sur la démonstration.
+
+## 03/12/2026 — Session 10 : chasse aux défauts sur téléphone
+
+Demande : vérifier les défauts de la version téléphone. Méthode : audit automatique de 25 pages sur trois tailles (320, 360 et 390 px), puis examen à l'œil d'une soixantaine d'écrans et d'états ouverts (menu, recherche, filtres, « Choisir », fiche, panier, commande, compte, clinique, assistant), en portrait et en paysage.
+
+### Corrigé
+- **Menu des rayons coupé** (le plus gênant) : ouvert depuis « Rayons » ou l'icône ☰, le menu ne faisait que 164 px de haut — on ne voyait que « Chat » et « Chien », le reste se faisait défiler dans une fente. Cause : le flou d'arrière-plan de l'en-tête enferme tout élément « fixed » qu'il contient. Le menu est maintenant rendu hors de l'en-tête et occupe tout l'écran.
+- **Pastilles sous le cœur** : sur les cartes à deux par ligne, « Gamme vétérinaire », la remise et « Indisponible » passaient sous le bouton des favoris. Sur une carte étroite, les pastilles se placent en bas de la photo et le libellé devient « Vétérinaire ».
+- **Fiche produit, 320 à 400 px** : le bouton « Ajouter au panier » débordait et recouvrait la quantité et le cœur. Il passe sur sa propre ligne, en pleine largeur.
+- **Recherche** : la croix d'effacement se glissait sous le bouton « Chercher » ; le texte tapé aussi. Sur un petit écran, le texte d'invite est coupé proprement.
+- **Fil d'Ariane** : le nom du produit revenait à la ligne avec un chevron orphelin. Sur téléphone, la page en cours (reprise par le titre juste dessous) n'y figure plus.
+- **En-tête** : la barre d'annonce défile avec la page au lieu de rester collée ; l'en-tête collant rend 36 px à l'écran. En paysage (moins de 480 px de haut), il ne colle plus du tout.
+- **Zones tactiles** : bouton « Chercher », filtres, tri, puces des sous-rayons, corbeille du panier, « J'ai un code promo », « Modifier mon panier », « Mot de passe oublié ? », liens du fil d'Ariane, case de l'infolettre, cœur des cartes : 40 à 44 px au lieu de 24 à 36.
+- **Divers** : pastille du nombre d'articles accrochée à l'icône panier (elle dérivait en paysage), bouton « Passer la commande » du tiroir qui débordait à 320 px, onglets « J'ai un compte / Créer un compte » serrés à 320 px, suggestions de recherche qui passaient sous le contenu en paysage.
+
+### Contrôles ajoutés
+- Le menu des rayons et le volet des filtres doivent couvrir toute la hauteur de l'écran.
+- Aucune pastille sous le bouton des favoris ; sur la fiche, le bouton d'achat ne déborde pas et ne chevauche rien.
+
+### Constaté sans défaut
+Aucun défilement horizontal, aucun champ sous 16 px (pas de zoom automatique sur iPhone), aucune image cassée, aucun texte sous 11 px, rien de masqué par les barres fixes, claviers adaptés (téléphone, e-mail, code postal), aucune erreur JavaScript.
+
+### Non vérifié
+- Essais dans Chromium en simulation de téléphone : ni vrai Safari sur iPhone, ni vrai Chrome sur Android. Le comportement de la barre d'adresse qui se replie et de la zone du bas des iPhone sans bouton ne se simule pas ; la barre du bas réserve désormais cette zone si le navigateur la communique.
+
+### Résultats
+52 parcours sur 52, 23 contrôles sur 11 appareils, 13 027 liens, boutons et champs sur 6 appareils : au vert sur la version corrigée.

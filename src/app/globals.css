@@ -174,6 +174,13 @@
   .chip[aria-pressed="true"], .chip[aria-checked="true"], .chip[aria-current="true"] { background: var(--color-navy-900); color: #fff; box-shadow: none; }
   .chip:disabled { opacity: 0.45; }
 
+  /* Au doigt : les petits boutons gardent leur dessin, mais se touchent sur 44 px. */
+  @media (pointer: coarse), (max-width: 1023px) {
+    .chip, .btn-sm { min-height: 2.75rem; }
+  }
+  /* « tap » : agrandit la zone sensible d'un petit bouton (déjà positionné) sans changer sa taille visible. */
+  .tap::after { content: ""; position: absolute; inset: -0.375rem; }
+
   .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1875rem 0.5625rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.3; }
   .badge-vet { background: var(--color-navy-900); color: #fff; }
   .badge-soft { background: var(--color-peach); color: var(--color-coral-800); }

@@ -92,8 +92,8 @@ export default function PetsPage() {
                     {p.notes && <p className="mt-1 text-sm text-navy-700">{p.notes}</p>}
                   </div>
                   <div className="flex gap-1">
-                    <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-navy-600 hover:bg-navy-50" aria-label={`Modifier la fiche de ${p.name}`} onClick={() => setEdit(p)}><Pencil size={16} aria-hidden /></button>
-                    <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" aria-label={`Supprimer la fiche de ${p.name}`} onClick={() => { if (confirm(`Supprimer la fiche de ${p.name} ?`)) backend.deletePet(p.id).then(load); }}><Trash2 size={16} aria-hidden /></button>
+                    <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-navy-50" aria-label={`Modifier la fiche de ${p.name}`} onClick={() => setEdit(p)}><Pencil size={16} aria-hidden /></button>
+                    <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" aria-label={`Supprimer la fiche de ${p.name}`} onClick={() => { if (confirm(`Supprimer la fiche de ${p.name} ?`)) backend.deletePet(p.id).then(load); }}><Trash2 size={16} aria-hidden /></button>
                   </div>
                 </div>
                 <Link href={s.href} className="btn btn-outline btn-sm mt-4">{s.label}</Link>

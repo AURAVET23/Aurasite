@@ -91,7 +91,7 @@ export function CartPage() {
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
                   <div className="flex items-center gap-2">
                     <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} />
-                    <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-navy-500 hover:bg-coral-50 hover:text-coral-700" onClick={() => { remove(l.sku); track("remove_from_cart", { item_id: l.sku }); }} aria-label={`Retirer ${l.entry.n} du panier`}><Trash2 size={17} aria-hidden /></button>
+                    <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-500 hover:bg-coral-50 hover:text-coral-700" onClick={() => { remove(l.sku); track("remove_from_cart", { item_id: l.sku }); }} aria-label={`Retirer ${l.entry.n} du panier`}><Trash2 size={17} aria-hidden /></button>
                   </div>
                   <div className="text-right">
                     <Price value={l.total} />

@@ -70,14 +70,14 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
             if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(-1, a - 1)); }
             if (e.key === "Escape") setOpen(false);
           }}
-          className="h-12 w-full rounded-full bg-white pl-12 pr-24 text-[0.9375rem] text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] transition placeholder:text-navy-400 focus:shadow-[inset_0_0_0_2px_var(--color-navy-900)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className={`h-12 w-full text-ellipsis rounded-full bg-white pl-12 ${q ? "pr-36" : "pr-28"} text-[0.9375rem] text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] transition placeholder:text-navy-400 focus:shadow-[inset_0_0_0_2px_var(--color-navy-900)] focus:outline-none [&::-webkit-search-cancel-button]:hidden`}
         />
         {q && (
-          <button type="button" onClick={() => setQ("")} aria-label="Effacer la recherche" className="absolute right-[5.25rem] top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-navy-500 hover:bg-navy-50">
+          <button type="button" onClick={() => setQ("")} aria-label="Effacer la recherche" className="tap absolute right-[6.5rem] top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-navy-500 hover:bg-navy-50">
             <X size={16} aria-hidden />
           </button>
         )}
-        <button type="submit" className="absolute right-1.5 top-1.5 h-9 rounded-full bg-navy-900 px-4 font-display text-sm font-bold text-white transition hover:bg-navy-700">
+        <button type="submit" className="absolute right-1 top-1 h-10 rounded-full bg-navy-900 px-4 font-display text-sm font-bold text-white transition hover:bg-navy-700">
           Chercher
         </button>
       </form>

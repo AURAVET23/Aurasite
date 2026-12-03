@@ -60,7 +60,7 @@ export function Compare() {
               {items.map((p) => (
                 <th key={p.id} scope="col" className="p-4 text-left align-top font-normal">
                   <div className="relative">
-                    <button type="button" onClick={() => toggle(p.id)} aria-label={`Retirer ${p.name} de la comparaison`} className="absolute right-0 top-0 grid h-8 w-8 place-items-center rounded-full text-navy-500 hover:bg-navy-50"><X size={16} aria-hidden /></button>
+                    <button type="button" onClick={() => toggle(p.id)} aria-label={`Retirer ${p.name} de la comparaison`} className="tap absolute right-0 top-0 grid h-8 w-8 place-items-center rounded-full text-navy-500 hover:bg-navy-50"><X size={16} aria-hidden /></button>
                     <img src={img(p.image)} alt="" width={120} height={120} className="h-28 w-28 object-contain" />
                     <Link href={`/p/${p.slug}/`} className="mt-2 block font-medium leading-snug text-navy-900 hover:underline">{p.name}</Link>
                   </div>

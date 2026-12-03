@@ -95,7 +95,7 @@ export function CartDrawer() {
                       <Price value={l.total} size="sm" />
                     </div>
                   </div>
-                  <button className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-navy-500 hover:bg-coral-50 hover:text-coral-700" onClick={() => remove(l.sku)} aria-label={`Retirer ${l.entry.n} du panier`}><Trash2 size={16} aria-hidden /></button>
+                  <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-navy-500 hover:bg-coral-50 hover:text-coral-700" onClick={() => remove(l.sku)} aria-label={`Retirer ${l.entry.n} du panier`}><Trash2 size={16} aria-hidden /></button>
                 </li>
               ))}
             </ul>
@@ -105,7 +105,7 @@ export function CartDrawer() {
                 {totals ? <Price value={totals.subtotal} size="lg" /> : <span className="h-7 w-24 animate-pulse rounded bg-navy-100" />}
               </div>
               <p className="mt-1 text-xs text-navy-500">Livraison calculée à l'étape suivante. Retrait gratuit à Hammamet. Paiement à la livraison.</p>
-              <Link href="/commande/" className="btn btn-primary btn-lg btn-block mt-4">Passer la commande{totals ? ` · ${formatPrice(totals.subtotal)}` : ""}</Link>
+              <Link href="/commande/" className="btn btn-primary btn-lg btn-block mt-4 flex-wrap gap-x-1.5 gap-y-0 whitespace-normal px-4 text-center max-[359px]:text-base"><span>Passer la commande</span>{totals && <span className="whitespace-nowrap">· {formatPrice(totals.subtotal)}</span>}</Link>
               <Link href="/panier/" className="btn btn-ghost btn-block mt-2">Voir le panier en détail</Link>
             </div>
           </>

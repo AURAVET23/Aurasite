@@ -68,8 +68,8 @@ export default function AddressesPage() {
                   <p className="mt-1 text-navy-700">{a.fullName}<br />{a.street}<br />{[a.postalCode, a.city, a.governorate].filter(Boolean).join(" ")}<br />{a.phone}</p>
                 </div>
                 <div className="flex gap-1">
-                  <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-navy-600 hover:bg-navy-50" aria-label={`Modifier l'adresse ${a.label}`} onClick={() => setEdit(a)}><Pencil size={16} aria-hidden /></button>
-                  <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" aria-label={`Supprimer l'adresse ${a.label}`} onClick={() => { if (confirm(`Supprimer l'adresse « ${a.label} » ?`)) backend.deleteAddress(a.id).then(load); }}><Trash2 size={16} aria-hidden /></button>
+                  <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-navy-50" aria-label={`Modifier l'adresse ${a.label}`} onClick={() => setEdit(a)}><Pencil size={16} aria-hidden /></button>
+                  <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" aria-label={`Supprimer l'adresse ${a.label}`} onClick={() => { if (confirm(`Supprimer l'adresse « ${a.label} » ?`)) backend.deleteAddress(a.id).then(load); }}><Trash2 size={16} aria-hidden /></button>
                 </div>
               </div>
             </li>

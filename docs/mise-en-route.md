@@ -10,7 +10,7 @@ Aucun mot de passe ne doit être écrit dans le projet ni dans une conversation 
 modification poussée sur GitHub (branche main)
         │
         ├─ Contrôle qualité ......... types, modèles d'e-mail, 261 règles de la base,
-        │                             51 parcours client, tous les liens et boutons sur 10 appareils
+        │                             52 parcours client, tous les liens et boutons sur 11 appareils
         ├─ Base Supabase ............ nouvelles migrations + fonction d'envoi (si le dossier supabase/ a changé)
         ├─ Site de test ............. https://auravet23.github.io/Aurasite/ et …/Aurasite/demo/ (non référencés)
         └─ Mise en ligne Hostinger .. seulement à votre demande, et seulement si les deux premiers sont verts
