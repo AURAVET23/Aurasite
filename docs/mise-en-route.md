@@ -45,7 +45,7 @@ Les commandes passées sur la seconde adresse sont de vraies lignes dans la base
 
 Ensuite, chaque modification de la base poussée sur GitHub s'applique toute seule, après un essai à blanc.
 Tant que ces deux secrets manquent, la chaîne « Base Supabase » s'arrête proprement avec un rappel et ne touche à rien.
-Les 15 premières migrations sont déjà installées et enregistrées. La 16e (`20261203090000`, espèces oiseau et rongeur) s'appliquera à la première exécution ; le catalogue de la base 2 (seeds) se passe ensuite à la main, voir `docs/base-de-donnees.md`.
+Les 16 migrations actuelles sont déjà installées et enregistrées : la première exécution n'aura rien à rejouer.
 
 ## 3. Régler l'adresse du site dans Supabase (2 minutes)
 

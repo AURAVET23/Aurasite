@@ -24,14 +24,14 @@ select id, 'admin' from auth.users where email = 'votre-adresse@exemple.tn';
 
 Le pas-à-pas complet est dans `docs/mise-en-route.md`.
 
-### À appliquer : fusion de la base 2 (préparée le 03/12, PAS encore appliquée au vrai projet)
+### Fusion de la base 2 (appliquée au vrai projet le 03/12)
 Le projet réel contient toujours 386 fiches et 1 175 variantes. Pour y faire entrer la base 2, dans cet ordre :
 1. migration `20261203090000_species_oiseaux_rongeurs.sql` (espèces « oiseau » et « rongeur » acceptées sur les fiches) — poussée toute seule par GitHub si les secrets sont saisis, sinon à exécuter dans l'éditeur SQL ;
 2. `seed/001_catalogue.sql` (525 fiches, 2 301 variantes, 55 rubriques, images) ;
 3. `seed/002_fournisseurs.private.sql` (fichier privé, à transmettre hors du dépôt, comme la première fois) ;
 4. seulement ensuite, la mise en ligne du site : un site publié avant le seed proposerait des articles que la base ne connaît pas encore (commande refusée).
 
-État au 03/12 (session 8) : le site de test a été publié **avant** ces trois étapes, parce que l'accès à la base n'était plus disponible depuis l'environnement de travail (le connecteur Supabase était relié à un autre compte). Conséquence, sans risque pour les commandes : sur https://auravet23.github.io/Aurasite/ les 139 fiches nouvelles et les 356 variantes ajoutées s'affichent « indisponibles » (un article absent de la base n'est jamais vendable) ; la démonstration (`/demo/`) n'est pas concernée. Pour lever ce point : reconnecter le connecteur Supabase au compte du projet AURAVET23, ou appliquer les trois fichiers à la main dans l'ordre ci-dessus.
+État au 03/12 (session 8, fin) : **les trois étapes sont appliquées au vrai projet.** 16 migrations enregistrées, 525 fiches, 2 301 variantes, 55 rubriques, 2 301 liens fournisseur. Contrôles : les 1 175 variantes déjà en service ont gardé identifiant, prix et disponibilité ; la base et le site ont les mêmes 2 301 SKU aux mêmes prix ; un devis serveur sur un article nouveau répond ; l'extension et la fonction temporaires utilisées pour le chargement sont supprimées.
 
 Ce que le seed fait et ne fait pas sur une base déjà en service (vérifié en local sur une copie de l'état actuel, deux passages) :
 les 1 175 variantes et les 386 fiches existantes gardent leur identifiant, leur adresse, leur libellé, leur code-barres, leur **prix**,

@@ -211,5 +211,5 @@ Demande du propriétaire : photos manquantes ou de mauvaise qualité, produits a
 - Poids : `public/media/p` passe de 79 à 139 Mo (1 200 px au lieu de 900).
 
 ### Non fait
-- **Vraie base non mise à jour** : le connecteur Supabase de l'environnement de travail n'était plus relié au compte du projet. Migration `20261203090000` et seeds `001` / `002` restent à appliquer (`base-de-donnees.md`). D'ici là, le site de test branché sur la base affiche les articles de la base 2 comme indisponibles ; la démonstration fonctionne entièrement.
+- Vraie base : non mise à jour pendant la session (connecteur relié à un autre compte), puis **appliquée le même jour** une fois le connecteur rebranché par le propriétaire : migration `20261203090000`, seeds `001` et `002`. 525 fiches et 2 301 variantes en base, identiques au site ; les 1 175 variantes existantes inchangées ; devis serveur vérifié sur un article nouveau. Le dossier Drive « Base aura app V2 » contient le fichier déjà intégré en session 7 (même fichier, non modifié depuis le 30/11) : rien de plus à importer.
 - Envoi réel d'e-mails, vrai Safari, ouverture du site publié depuis l'environnement de travail : toujours non vérifiables d'ici.
