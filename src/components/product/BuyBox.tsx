@@ -242,7 +242,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
         <p className={`badge mt-6 ${avail.tone === "ok" ? "badge-ok" : avail.tone === "wait" ? "badge-wait" : "badge-mute"} !px-3 !py-1.5 !text-[0.8125rem]`}>
           {avail.tone === "ok" ? <Check size={15} aria-hidden /> : <Clock size={15} aria-hidden />} {avail.label}
         </p>
-        <p className="mt-2 text-sm text-navy-600">{product.isVet ? `${site.vetMention} La clinique valide votre commande avant sa préparation.` : avail.help}</p>
+        <p className="mt-2 text-sm text-navy-600">{product.isVet ? `${site.vetMention} Nous vous appelons pour confirmer la commande avant de la préparer.` : avail.help}</p>
 
         {selected && !avail.orderable && (
           <form onSubmit={askAlert} className="mt-4 rounded-2xl bg-navy-50 p-4">
@@ -268,7 +268,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
               <span>Je confirme que cet aliment a été recommandé pour mon animal par un vétérinaire.</span>
             </label>
             {needVet && !vetOk && <p className="field-error" role="alert">Cochez cette confirmation pour ajouter un aliment vétérinaire au panier.</p>}
-            <p className="mt-2 pl-[1.875rem] text-xs leading-relaxed text-navy-600">Pas encore d'avis vétérinaire ? L'équipe d'{site.clinic} peut vous conseiller avant la commande.</p>
+            <p className="mt-2 pl-[1.875rem] text-xs leading-relaxed text-navy-600">Pas encore d'avis vétérinaire ? Parlez-en au vôtre avant de commander.</p>
           </div>
         )}
 
@@ -296,7 +296,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
 
         <ul className="mt-5 divide-y divide-line rounded-[var(--radius-card)] bg-white px-5 shadow-[var(--shadow-card)]">
           <li className="flex gap-3.5 py-4"><Truck size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Livraison partout en Tunisie.</strong> <span className="text-navy-600">9 DT pour les colis de moins de 5 kg. Pour les colis plus lourds, nous confirmons les frais avec vous avant l'envoi.</span></p></li>
-          <li className="flex gap-3.5 py-4"><MapPin size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Retrait gratuit à Hammamet.</strong> <span className="text-navy-600">À {site.clinic}, dès que votre commande est prête.</span></p></li>
+          <li className="flex gap-3.5 py-4"><MapPin size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Retrait gratuit à Hammamet.</strong> <span className="text-navy-600">À notre point de retrait, dès que votre commande est prête.</span></p></li>
           <li className="flex gap-3.5 py-4"><Banknote size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Paiement à la livraison.</strong> <span className="text-navy-600">Vous réglez en espèces à la réception ou au retrait.</span></p></li>
         </ul>
         {selected?.ean && <p className="mt-4 text-xs text-navy-500">Réf. {selected.sku} · EAN {selected.ean}</p>}

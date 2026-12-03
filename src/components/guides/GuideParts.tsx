@@ -1,12 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
-// Les pièces d'un guide. Tout ce qui est montré existe : photos prises à la clinique, photos des fiches produit,
-// schémas tracés à partir des données du catalogue. Composants serveur : aucun script côté navigateur.
+// Les pièces d'un guide : la photo d'illustration de l'en-tête, les photos des fiches produit et les schémas tracés
+// à partir des données du catalogue. Composants serveur : aucun script côté navigateur.
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { asset } from "@/lib/config";
 import { getProductById } from "@/lib/catalog";
 import { hasImage, imageUrl } from "@/lib/media";
-import type { GuideHero, GuidePhoto, GuidePlanche, GuideSection } from "@/lib/guides";
+import { TRANSITION, guideCover } from "@/lib/guides";
+import type { Guide, GuidePlanche, GuideSection } from "@/lib/guides";
 import type { Product } from "@/lib/types";
 
 /** Espaces insécables devant la ponctuation double et dans les guillemets : jamais de « ? » seul en début de ligne. */
@@ -54,81 +54,32 @@ export function Planche({ planche }: { planche: GuidePlanche }) {
   );
 }
 
-/** Photo prise à la clinique, avec sa légende. */
-export function ClinicFigure({ photo, className = "" }: { photo: GuidePhoto; className?: string }) {
-  return (
-    <figure className={className}>
-      <img
-        src={asset(`/media/clinique/${photo.name}.webp`)}
-        srcSet={`${asset(`/media/clinique/${photo.name}-s.webp`)} 480w, ${asset(`/media/clinique/${photo.name}.webp`)} 900w`}
-        sizes="(min-width: 1024px) 16rem, 60vw" width={900} height={1200} alt="" loading="lazy" decoding="async"
-        className="aspect-[3/4] w-full rounded-[var(--radius-tile)] object-cover shadow-[var(--shadow-card)]"
-      />
-      <figcaption className="mt-2.5 text-sm leading-snug text-navy-500">{fr(photo.caption)}</figcaption>
-    </figure>
-  );
-}
-
 /* ───────────────────────── En-tête illustré ───────────────────────── */
 
-function HeroPhoto({ photo, marks }: { photo: GuidePhoto; marks?: "collier" }) {
+/** La photo d'illustration du guide, en grand, avec sa légende. */
+export function GuideHeroFigure({ guide }: { guide: Guide }) {
   return (
-    <figure className="mx-auto w-full max-w-md lg:max-w-[30rem] lg:justify-self-end">
-      <div className="relative overflow-hidden rounded-[var(--radius-tile)] shadow-[var(--shadow-pop)]">
-        <img
-          src={asset(`/media/clinique/${photo.name}.webp`)}
-          srcSet={`${asset(`/media/clinique/${photo.name}-s.webp`)} 480w, ${asset(`/media/clinique/${photo.name}.webp`)} 900w`}
-          sizes="(min-width: 1024px) 32rem, 92vw" width={900} height={1200} alt="" fetchPriority="high" decoding="async"
-          className="block aspect-[3/4] w-full object-cover"
-        />
-        {marks === "collier" && (
-          <>
-            {/* Repère tracé sur la photo : l'endroit où repose le collier, donc où l'on mesure le tour de cou. */}
-            <svg viewBox="0 0 900 1200" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-              <ellipse cx="588" cy="782" rx="168" ry="78" fill="none" stroke="#fff" strokeWidth="7" strokeDasharray="20 16" strokeLinecap="round" transform="rotate(4 588 782)" />
-              <path d="M262 664 C 300 742, 352 772, 408 780" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
-              <path d="M408 780 l-34 -24 M408 780 l-36 18" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
-            </svg>
-            <p aria-hidden className="hand absolute left-[5%] top-[44%] -rotate-3 rounded-2xl bg-white px-4 py-2.5 text-[1.375rem] text-navy-900 shadow-[var(--shadow-card)] sm:text-[1.625rem]">Tour de cou : ici</p>
-          </>
-        )}
-      </div>
-      <figcaption className="mt-3 text-sm leading-snug text-navy-500">{fr(photo.caption)}</figcaption>
+    <figure className="mx-auto w-full max-w-xl lg:max-w-none">
+      <img
+        src={asset(guideCover(guide))} srcSet={`${asset(guideCover(guide, "s"))} 600w, ${asset(guideCover(guide))} 1200w`}
+        sizes="(min-width: 1024px) 36rem, 92vw" width={1200} height={900} alt={guide.hero.alt} fetchPriority="high" decoding="async"
+        className="block aspect-[4/3] w-full rounded-[var(--radius-tile)] object-cover shadow-[var(--shadow-pop)]"
+      />
+      <figcaption className="mt-3 text-sm leading-snug text-navy-500">{fr(guide.hero.caption)}</figcaption>
     </figure>
   );
 }
 
-function HeroPlanche({ planche }: { planche: GuidePlanche }) {
-  const items = resolve(planche);
-  return (
-    <figure>
-      <ul className="grid grid-cols-3 items-start gap-1.5 rounded-[var(--radius-tile)] bg-sand px-2 pb-5 pt-5 min-[360px]:gap-2.5 min-[360px]:px-3 sm:gap-5 sm:px-7 sm:pb-7 sm:pt-7">
-        {items.map(({ note, p, name }, i) => (
-          <li key={p.id} className={`min-w-0 ${i === 1 ? "" : "mt-7 sm:mt-12"}`}>
-            <Link href={`/p/${p.slug}/`} className="group block text-center">
-              {/* Les photos produit ont de larges marges blanches : agrandies dans l'arche, elles montrent le sac de près. */}
-              <span className="arch block aspect-[3/4] bg-white shadow-[var(--shadow-card)]">
-                <img src={imageUrl(p.image, "l")} alt="" width={600} height={600} fetchPriority={i === 1 ? "high" : undefined} className="h-full w-full scale-[1.28] object-contain transition-transform duration-500 group-hover:scale-[1.36]" />
-              </span>
-              <span className="mt-3 block hyphens-auto font-display text-[0.8125rem] font-extrabold leading-tight text-navy-900 group-hover:text-coral-700 min-[400px]:text-[0.9375rem] sm:mt-4 sm:text-xl">{note}</span>
-              <span className="mt-1 block text-xs leading-snug text-navy-600 sm:text-sm">{name}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <figcaption className="mt-3 text-sm leading-snug text-navy-500">{fr(planche.caption)} Photos des fiches produit.</figcaption>
-    </figure>
-  );
-}
+/* ───────────────────────── Calendrier de transition ───────────────────────── */
 
 /** Part du nouvel aliment, jour par jour : 25 %, 50 %, 75 %, puis tout. */
 const WEEK = [25, 25, 50, 50, 75, 75, 100];
 
-function HeroTransition({ from, to, caption }: { from: string; to: string; caption: string }) {
-  const a = getProductById(from), b = getProductById(to);
+export function TransitionCalendar() {
+  const a = getProductById(TRANSITION.from), b = getProductById(TRANSITION.to);
   return (
-    <figure>
-      <div className="rounded-[var(--radius-tile)] bg-white p-5 shadow-[var(--shadow-pop)] sm:p-7">
+    <figure className="mt-6">
+      <div className="rounded-[var(--radius-tile)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
         <ol className="grid grid-cols-7 gap-1.5 sm:gap-3" aria-label="Calendrier de transition sur sept jours">
           {WEEK.map((part, i) => (
             <li key={i} className="flex min-w-0 flex-col items-center">
@@ -157,15 +108,9 @@ function HeroTransition({ from, to, caption }: { from: string; to: string; capti
           ))}
         </dl>
       </div>
-      <figcaption className="mt-3 text-sm leading-snug text-navy-500">{fr(caption)}</figcaption>
+      <figcaption className="mt-3 text-sm leading-snug text-navy-500">L&apos;exemple d&apos;un chiot de petite race qui passe à l&apos;aliment adulte, avec deux sacs du rayon.</figcaption>
     </figure>
   );
-}
-
-export function GuideHeroFigure({ hero }: { hero: GuideHero }) {
-  if (hero.kind === "photo") return <HeroPhoto photo={hero.photo} marks={hero.marks} />;
-  if (hero.kind === "planche") return <HeroPlanche planche={hero.planche} />;
-  return <HeroTransition from={hero.from} to={hero.to} caption={hero.caption} />;
 }
 
 /* ───────────────────────── Échelle des tailles ───────────────────────── */
@@ -271,9 +216,9 @@ export function GuideSectionBlock({ s }: { s: GuideSection }) {
       {s.points && (
         <dl className="mt-6">
           {s.points.map((pt) => (
-            <div key={pt.title} className={`border-t border-navy-900/15 py-4 last:pb-0 ${s.photo ? "" : "sm:grid sm:grid-cols-[13.5rem_minmax(0,1fr)] sm:gap-7"}`}>
+            <div key={pt.title} className="border-t border-navy-900/15 py-4 last:pb-0 sm:grid sm:grid-cols-[13.5rem_minmax(0,1fr)] sm:gap-7">
               <dt className="font-display text-lg font-bold leading-snug text-navy-900">{fr(pt.title)}</dt>
-              <dd className={`leading-relaxed text-navy-700 ${s.photo ? "mt-1.5" : "mt-1.5 sm:mt-0"}`}>{fr(pt.text)}</dd>
+              <dd className="mt-1.5 leading-relaxed text-navy-700 sm:mt-0">{fr(pt.text)}</dd>
             </div>
           ))}
         </dl>
@@ -290,13 +235,9 @@ export function GuideSectionBlock({ s }: { s: GuideSection }) {
   return (
     <section id={s.id} aria-labelledby={`h-${s.id}`} className="scroll-mt-28 border-t border-line pt-9 first:border-0 first:pt-0 lg:scroll-mt-48">
       <h2 id={`h-${s.id}`} className="max-w-[34ch] text-balance font-display text-[1.625rem] font-extrabold leading-tight text-navy-900 sm:text-[2rem]">{fr(s.heading)}</h2>
-      {s.photo ? (
-        <div className="grid gap-7 sm:grid-cols-[minmax(0,1fr)_13rem] sm:gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
-          <div className="min-w-0">{body}</div>
-          <ClinicFigure photo={s.photo} className="mx-auto w-full max-w-[15rem] sm:mt-5 sm:max-w-none" />
-        </div>
-      ) : body}
+      {body}
       {s.figure === "tailles" && <SizeLadder />}
+      {s.figure === "calendrier" && <TransitionCalendar />}
       {s.planche && <Planche planche={s.planche} />}
       {s.note && (
         <aside className="mt-6 max-w-[62ch] rounded-2xl bg-saffron-100 px-5 py-4">
@@ -308,17 +249,12 @@ export function GuideSectionBlock({ s }: { s: GuideSection }) {
   );
 }
 
-/** Rappel de la clinique, sur les guides qui touchent à la santé ou à la nutrition. */
-export function ClinicNote({ vet }: { vet: boolean }) {
+/** Rappel en fin de guide, sur les sujets qui touchent à la santé ou à la nutrition. */
+export function VetNote() {
   return (
-    <aside aria-labelledby="g-clinique" className="mt-14 grid items-center gap-6 overflow-hidden rounded-[var(--radius-tile)] bg-lagoon-900 p-6 text-white sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-8 sm:p-8">
-      <img src={asset("/media/clinique/10-comptoir-s.webp")} alt="" width={480} height={640} loading="lazy" className="arch mx-auto aspect-[3/4] w-32 object-cover sm:w-full" />
-      <div>
-        <h2 id="g-clinique" className="font-display text-2xl font-extrabold leading-tight">Un doute ? Parlez-en à votre vétérinaire.</h2>
-        <p className="mt-3 max-w-[58ch] leading-relaxed text-lagoon-100">Ce guide donne des repères généraux. Il ne remplace pas l&apos;examen de votre animal par un vétérinaire, qui reste le seul à pouvoir adapter ces conseils à son cas.</p>
-        <p className="mt-3 font-display font-semibold leading-snug text-saffron-300">{vet ? "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet." : "Sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet."}</p>
-        <Link href="/clinique/" className="link-arrow mt-4 inline-flex min-h-11 items-center gap-2 font-display font-bold text-white underline decoration-2 underline-offset-4 hover:text-saffron-300">Découvrir la clinique <ArrowRight size={18} aria-hidden /></Link>
-      </div>
+    <aside aria-labelledby="g-veto" className="mt-14 rounded-[var(--radius-tile)] bg-lagoon-900 p-6 text-white sm:p-9">
+      <h2 id="g-veto" className="font-display text-2xl font-extrabold leading-tight">Un doute ? Parlez-en à votre vétérinaire.</h2>
+      <p className="mt-3 max-w-[62ch] leading-relaxed text-lagoon-100">Ce guide donne des repères généraux. Il ne remplace pas l&apos;examen de votre animal par un vétérinaire, qui reste le seul à pouvoir adapter ces conseils à son cas.</p>
     </aside>
   );
 }

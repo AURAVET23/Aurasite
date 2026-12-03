@@ -381,3 +381,48 @@ Demande : « fais le reste (contact : prends-le de Google Maps) ».
 ### Reste côté propriétaire
 - Dire quel numéro a WhatsApp ; donner l'adresse e-mail qui reçoit les commandes ; une ou deux vraies photos de chat pour l'accueil.
 - Protection contre les mots de passe compromis (tableau de bord Supabase) ; relecture des guides santé par la clinique ; identité légale ; seuil de livraison offerte ; tarifs au-delà de 5 kg.
+
+## 03/12/2026 — Session 13 : la boutique et la clinique sont séparées
+
+Demande du propriétaire : retirer tout ce qui concerne la clinique de la boutique (« je divise la clinique toute seule et AURA PET SHOP tout seul »), sauf la page clinique, qui reste telle quelle ; ne plus utiliser de photos réelles du Drive hors de cette page ; remettre les premières photos de l'accueil ; refaire les images de « Bien choisir, bien utiliser » en photos d'illustration ; remplacer « sans compte, et vous payez à la réception » ; les bandes défilantes paraissent fixes.
+
+### La boutique sans la clinique
+- **Accueil** : pastille « La boutique associée à AURA Clinique Vétérinaire Hammamet » retirée, section « Derrière la boutique » et sa galerie retirées, textes de la gamme vétérinaire réécrits sans la clinique.
+- **Menu et pied de page** : le lien « La clinique » est retiré des deux. La page existe toujours à l'adresse `/clinique/` (une ligne à remettre dans `Header.tsx` ou `Footer.tsx` si un lien est voulu).
+- **Mention de la gamme vétérinaire** : « Gamme vétérinaire : à utiliser sur recommandation de votre vétérinaire. » remplace partout l'ancienne mention qui nommait la clinique (fiches, panier, commande, assistant, guides, e-mails, réglage `vet_range.mention`). C'est un retour sur une consigne antérieure, imposé par la nouvelle.
+- **Retrait à Hammamet** : le lieu s'appelle « Point de retrait AURA PET SHOP », même adresse, même repère, mêmes horaires, même téléphone. Le bouton « Itinéraire » cherche l'adresse écrite dans Google Maps au lieu d'ouvrir la fiche de la clinique (variable `MAPS_URL` prévue pour le lien de la fiche de la boutique).
+- **Fiches produit** : 68 fiches portaient une étiquette ou une phrase nommant la clinique. `scripts/build_catalog.py` les retire désormais et s'arrête s'il en reste une ; catalogue et seed régénérés (seuls étiquettes, textes et descriptions de ces 68 fiches changent : ni prix, ni stock, ni identifiant).
+- **Autres pages** : livraison, à propos, contact, FAQ, CGV, mentions légales, nutrition vétérinaire, guides, administration (bon de livraison), données structurées (l'organisation mère est remplacée par l'adresse et les horaires de la boutique).
+- **Page clinique** : inchangée, sauf la photo des deux pékinois (chien blanc et chien noir), retirée de la page et du film (7 photos, 21 s). Ses textes viennent maintenant de `src/lib/clinic.ts` seul.
+
+### Photos
+- **Accueil, rayons, page introuvable** : les quatre premières photos (chat et chien) sont remises, d'après le commit 2ddfa950. Les quatre images tirées des photos de la clinique et `tools/site/ambiance.py` sont supprimés.
+- **Guides** : cinq photos d'illustration nouvelles (litière, collier et harnais, transition alimentaire, hygiène dentaire, nutrition vétérinaire), créées avec l'outil d'images de Figma, originaux dans `design/photos/guides/`. Chacune est légendée « Photo d'illustration ». Plus aucune photo de la clinique dans les guides ; l'encadré « demandez à la clinique » devient « Un doute ? Parlez-en à votre vétérinaire. ».
+- Le calendrier de transition alimentaire (dessiné, sans photo) passe en première section de son guide.
+
+### Accueil
+- Note manuscrite : « Commandez en quelques clics, on s'occupe du reste » (« 2 clics » aurait été inexact : il faut choisir, donner une adresse et confirmer).
+- **Bandes défilantes** : elles défilaient, sauf quand l'appareil demande de réduire les animations (réglage d'accessibilité ou économie d'énergie) : elles étaient alors figées, et c'est très probablement ce que le propriétaire a vu. Elles défilent maintenant dans les deux cas, plus lentement quand les animations sont réduites, et se mettent en pause au survol, au toucher ou au clavier (bouton « Mettre le défilement en pause »).
+
+### Base réelle
+- Fiches : étiquettes, blocs de description et descriptions courtes des 68 fiches mis à jour ; plus aucune fiche ne contient « clini ».
+- Réglages : `pickup.location` et `vet_range.mention` mis à jour, descriptions de trois réglages neutralisées.
+- Fonction `send-emails` republiée (version 5) : l'e-mail de bienvenue ne nomme plus la clinique.
+- Laissé tel quel : l'historique (journal d'audit, e-mails déjà mis en file pour la commande de test AP-261202-0001, annulée par le propriétaire le 03/12).
+
+### Résultats
+- Types : sans erreur. 63 parcours sur 63, dont deux nouveaux : « Boutique et clinique séparées » (24 pages et les données du catalogue sans mention, sans lien ni image de la clinique ; page clinique toujours en place, sans la photo retirée) et « Bandeaux défilants » (mouvement mesuré, y compris en animations réduites, et pause).
+- Base : 332 assertions, 0 échec. E-mails : 41 contrôles. 23 contrôles sur 23 sur 11 appareils. 13 599 liens, boutons et champs contrôlés sur 6 appareils : aucun élément recouvert, aucun faux bouton.
+- Site construit : le nom de la clinique n'apparaît dans aucun fichier hors du dossier `clinique/`.
+- Captures relues sur ordinateur et téléphone : accueil, rayons, guides et chaque guide, contact, retrait, page introuvable, clinique, pied de page.
+- **Défauts trouvés à la relecture, corrigés** : la note manuscrite se coupait mal sur téléphone ; « Julius-K9 » se coupait en deux lignes ; l'e-mail de bienvenue invitait à « répondre à cet e-mail » alors qu'aucune adresse de réponse n'est réglée (phrase retirée).
+
+### Non vérifié
+- Le bouton « Itinéraire » jusqu'à Google Maps (hôte non joignable d'ici).
+- Les bandes défilantes sur le téléphone du propriétaire : à regarder sur l'adresse de test.
+
+### Reste côté propriétaire
+- Le lien de la fiche Google Maps de la boutique, s'il en existe une (sinon l'itinéraire part de l'adresse écrite).
+- Sur place, le client verra l'enseigne de la clinique : dire si le point de retrait doit porter un autre nom ou une précision.
+- Inchangé : numéro WhatsApp, adresse e-mail qui reçoit les commandes, protection contre les mots de passe compromis, identité légale, seuil de livraison offerte, tarifs au-delà de 5 kg.
+

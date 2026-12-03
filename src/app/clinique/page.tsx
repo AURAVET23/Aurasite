@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, ArrowRight, BedDouble, Check, FlaskConical, HeartPulse, MapPin, MessageCircle, ScanLine, Siren, Smile, Stethoscope, Syringe } from "lucide-react";
-import { site, asset, telHref, whatsappLink } from "@/lib/config";
+import { asset, telHref, whatsappLink } from "@/lib/config";
 import { clinic, clinicPhotos, clinicVideo } from "@/lib/clinic";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Reveal } from "@/components/motion/Reveal";
@@ -11,7 +11,7 @@ import { ClinicFilm } from "@/components/home/ClinicFilm";
 
 export const metadata: Metadata = {
   title: "La clinique vétérinaire",
-  description: `${clinic.tagline} AURA PET SHOP est la boutique associée à ${site.clinic} : retrait gratuit des commandes sur place et nutrition vétérinaire accompagnée.`,
+  description: `${clinic.tagline} AURA PET SHOP est la boutique associée à ${clinic.name} : retrait gratuit des commandes sur place et nutrition vétérinaire accompagnée.`,
   alternates: { canonical: "/clinique/" },
 };
 
@@ -109,7 +109,7 @@ export default function Page() {
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-navy-700">AURA PET SHOP est la boutique associée à la clinique. Elle a sa propre équipe et son propre catalogue ; la clinique lui apporte deux choses.</p>
         <ul className="mt-8 grid gap-5 md:grid-cols-2">
           {[
-            { icon: HeartPulse, title: "La nutrition vétérinaire", text: "Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s'utilisent sur recommandation de votre vétérinaire. " + site.vetMention, href: "/nutrition-veterinaire/", cta: "Voir la gamme" },
+            { icon: HeartPulse, title: "La nutrition vétérinaire", text: "Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s'utilisent sur recommandation de votre vétérinaire. " + clinic.vetMention, href: "/nutrition-veterinaire/", cta: "Voir la gamme" },
             { icon: MapPin, title: "Le retrait gratuit sur place", text: `Vous commandez en ligne et vous récupérez votre colis à ${clinic.name}, sans frais de livraison.`, href: "/retrait-hammamet/", cta: "Comment ça marche" },
           ].map((x, i) => (
             <Reveal as="li" key={x.title} delay={i * 90} className="flex flex-col rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-7">
@@ -124,7 +124,7 @@ export default function Page() {
           <div>
             <h2 className="text-2xl font-extrabold sm:text-3xl">Une question avant de commander ?</h2>
             <p className="mt-2 max-w-xl text-navy-700">Pour un produit de la boutique, écrivez-nous. Pour un rendez-vous ou une urgence, appelez la clinique au <a href={telHref(clinic.phone)} className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">{clinic.phone}</a> : elle est ouverte {clinic.hours}.</p>
-            {site.address && <p className="mt-2 max-w-xl text-navy-700">Elle se trouve {site.address}{site.landmark ? `, ${site.landmark}` : ""}. <a href={site.mapsUrl} target="_blank" rel="noopener" className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">Voir l’itinéraire</a></p>}
+            {<p className="mt-2 max-w-xl text-navy-700">Elle se trouve {clinic.address}, {clinic.landmark}. <a href={clinic.mapsUrl} target="_blank" rel="noopener" className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">Voir l’itinéraire</a></p>}
           </div>
           {wa ? <a href={wa} target="_blank" rel="noopener" className="btn btn-primary shrink-0"><MessageCircle size={18} aria-hidden /> Écrire sur WhatsApp</a> : <Link href="/contact/" className="btn btn-primary shrink-0">Nous contacter <ArrowRight size={17} aria-hidden /></Link>}
         </Reveal>

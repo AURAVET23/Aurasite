@@ -10,7 +10,7 @@ Aucun mot de passe ne doit être écrit dans le projet ni dans une conversation 
 modification poussée sur GitHub (branche main)
         │
         ├─ Contrôle qualité ......... types, modèles d'e-mail, 332 règles de la base,
-        │                             61 parcours client, tous les liens et boutons sur 11 appareils
+        │                             63 parcours client, tous les liens et boutons sur 11 appareils
         ├─ Base Supabase ............ nouvelles migrations + fonction d'envoi (si le dossier supabase/ a changé)
         ├─ Site de test ............. https://auravet23.github.io/Aurasite/ et …/Aurasite/demo/ (non référencés)
         └─ Mise en ligne Hostinger .. seulement à votre demande, et seulement si les deux premiers sont verts
@@ -147,7 +147,8 @@ Quand vous voudrez que chaque modification validée parte toute seule en ligne :
 | Information | Où la saisir | Effet tant qu'elle manque |
 |---|---|---|
 | Numéro WhatsApp, e-mail de contact | GitHub → Settings → Variables (`WHATSAPP`, `EMAIL`) | Les boutons WhatsApp (dont « Commander sur WhatsApp ») et l'e-mail ne s'affichent pas |
-| Téléphone, adresse du retrait, repère | Déjà renseignés dans `src/lib/config.ts` (28 741 717 ; avenue Assad Ibn El Fourat, route touristique, 8050 Hammamet ; en face du Radisson Blu). Pour les changer sans toucher au code : variables `PHONE`, `ADDRESS` | Sans objet : à corriger si la fiche Google Maps de la clinique dit autre chose |
+| Téléphone, adresse du retrait, repère | Déjà renseignés dans `src/lib/config.ts` (28 741 717 ; avenue Assad Ibn El Fourat, route touristique, 8050 Hammamet ; en face du Radisson Blu). Pour les changer sans toucher au code : variables `PHONE`, `ADDRESS` | Sans objet |
+| Lien Google Maps de la boutique | GitHub → Settings → Variables (`MAPS_URL`) : le lien « Partager » de la fiche Google Maps de la boutique | Le bouton « Itinéraire » ouvre Google Maps sur l'adresse écrite (avenue Assad Ibn El Fourat, Hammamet), moins précis qu'une fiche |
 | Siège social | GitHub → Settings → Variables (`LEGAL_ADDRESS`) | La ligne « Siège social » ne s'affiche pas (elle n'est jamais déduite de l'adresse du retrait) |
 | Raison sociale, forme juridique, registre, matricule fiscal, responsable de la publication | GitHub → Settings → Variables (`LEGAL_NAME`, `LEGAL_FORM`, `LEGAL_RNE`, `LEGAL_TAX_ID`, `LEGAL_PUBLISHER`) | Ces lignes ne s'affichent pas dans les mentions légales ni les CGV (aucun texte d'attente n'est montré) |
 | Seuil de livraison offerte | Administration → Réglages | Pas de livraison offerte, pas de jauge dans le panier |

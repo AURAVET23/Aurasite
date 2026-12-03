@@ -196,7 +196,7 @@ function DeliverySlip({ o }: { o: AdminOrder }) {
   return (
     <div className="print-slip" aria-hidden>
       <header>
-        <div><p className="slip-brand">{site.name}</p><p>{site.clinic}{site.address ? `, ${site.address}` : ""}</p>{site.phone && <p>{site.phone}</p>}</div>
+        <div><p className="slip-brand">{site.name}</p>{site.address && <p>{site.address.charAt(0).toUpperCase() + site.address.slice(1)}</p>}{site.phone && <p>{site.phone}</p>}</div>
         <div className="slip-right"><p className="slip-title">Bon de livraison</p><p>Commande <strong>{o.number}</strong></p><p>{new Date(o.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</p></div>
       </header>
       <section className="slip-cols">
@@ -207,7 +207,7 @@ function DeliverySlip({ o }: { o: AdminOrder }) {
         </div>
         <div>
           <h2>{pickup ? "Retrait" : "Adresse de livraison"}</h2>
-          {pickup ? <p>Retrait à {site.clinic}</p> : <><p>{o.address}</p><p>{[o.postal_code, o.city].filter(Boolean).join(" ")}</p><p>{o.governorates?.name}</p></>}
+          {pickup ? <p>Retrait à Hammamet{site.address ? ` : ${site.address}` : ""}</p> : <><p>{o.address}</p><p>{[o.postal_code, o.city].filter(Boolean).join(" ")}</p><p>{o.governorates?.name}</p></>}
           {o.carrier && <p>Transporteur : {o.carrier}{o.tracking_number ? ` · ${o.tracking_number}` : ""}</p>}
         </div>
       </section>

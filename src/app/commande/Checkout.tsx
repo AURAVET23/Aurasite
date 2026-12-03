@@ -151,7 +151,7 @@ export function Checkout() {
               </label>
               <label className={radio(method === "pickup")}>
                 <input type="radio" name="method" className="mt-1 h-4 w-4 accent-navy-900" checked={method === "pickup"} onChange={() => setMethod("pickup")} />
-                <span><span className="flex items-center gap-2 font-display font-bold"><MapPin size={18} aria-hidden className="text-coral-600" /> Retrait à Hammamet</span><span className="mt-1 block text-sm text-navy-600">Gratuit, à {site.clinic}.</span></span>
+                <span><span className="flex items-center gap-2 font-display font-bold"><MapPin size={18} aria-hidden className="text-coral-600" /> Retrait à Hammamet</span><span className="mt-1 block text-sm text-navy-600">Gratuit, à notre point de retrait.</span></span>
               </label>
             </div>
 
@@ -174,7 +174,7 @@ export function Checkout() {
                 <div><label className="field-label" htmlFor="f-postalCode">Code postal <span className="font-normal text-navy-500">(facultatif)</span></label><input className="field" inputMode="numeric" autoComplete="postal-code" maxLength={4} value={f.postalCode} onChange={set("postalCode")} id="f-postalCode" /></div>
               </div>
             ) : (
-              <p className="mt-5 rounded-2xl bg-sand p-4 text-sm leading-relaxed text-navy-700">Nous vous prévenons par téléphone dès que votre commande est prête à être retirée à {site.clinic}{site.address ? `, ${site.address}` : ""}. Vous réglez sur place.</p>
+              <p className="mt-5 rounded-2xl bg-sand p-4 text-sm leading-relaxed text-navy-700">Nous vous prévenons par téléphone dès que votre commande est prête à être retirée{site.address ? ` : ${site.address}${site.landmark ? `, ${site.landmark}` : ""}` : " à Hammamet"}. Vous réglez sur place.</p>
             )}
             <div className="mt-4">
               <label className="field-label" htmlFor="f-notes">Précision pour notre équipe <span className="font-normal text-navy-500">(facultatif)</span></label>
@@ -186,7 +186,7 @@ export function Checkout() {
             <h2 id="t-pay" className="font-display text-xl font-extrabold">3. Paiement</h2>
             <p className="mt-4 flex items-start gap-3.5 rounded-2xl bg-leaf-50 p-4 text-[0.9375rem] text-navy-800">
               <Banknote size={22} aria-hidden className="mt-0.5 shrink-0 text-leaf-600" />
-              <span><strong className="font-semibold">{method === "pickup" ? "Paiement au retrait." : "Paiement à la livraison."}</strong> Vous réglez en espèces {method === "pickup" ? "à la clinique, au moment du retrait" : "au livreur, à la réception du colis"}. Aucun paiement en ligne.</span>
+              <span><strong className="font-semibold">{method === "pickup" ? "Paiement au retrait." : "Paiement à la livraison."}</strong> Vous réglez en espèces {method === "pickup" ? "sur place, au moment du retrait" : "au livreur, à la réception du colis"}. Aucun paiement en ligne.</span>
             </p>
           </section>
         </div>

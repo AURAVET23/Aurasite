@@ -11,7 +11,6 @@
     "04-laboratoire",
     "05-chirurgie",
     "01-accueil",
-    "06-pekinois",
     "07-oh-my-dog",
     "08-salle-attente"
   ],
@@ -59,12 +58,6 @@
       ]
     },
     {
-      "source": "clinique-19.jpg",
-      "nom": "06-pekinois",
-      "alt": "Deux pékinois en salle de consultation",
-      "titre": "En consultation"
-    },
-    {
       "source": "clinique-08.jpg",
       "nom": "07-oh-my-dog",
       "alt": "Un chien patiente à l'accueil, devant le mur « Oh my dog ! »",
@@ -88,5 +81,6 @@
       "alt": "Le comptoir d'accueil et les cartes de la clinique",
       "titre": "Le comptoir"
     }
-  ]
+  ],
+  "_retirees": "Photo des deux pékinois (clinique-19.jpg, « 06-pekinois ») retirée à la demande du propriétaire le 03/12/2026 : ne pas la remettre."
 }

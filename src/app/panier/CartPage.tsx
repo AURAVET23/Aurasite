@@ -86,7 +86,7 @@ export function CartPage() {
                 {l.entry.b && <p className="text-xs font-semibold text-navy-500">{l.entry.b}</p>}
                 <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 min-h-6 font-medium leading-snug hover:underline">{l.entry.n}</Link>
                 {l.entry.l !== "Format unique" && <p className="mt-0.5 text-sm text-navy-600">{l.entry.l}</p>}
-                {l.entry.v && <p className="mt-1 text-xs font-semibold text-navy-700">Gamme vétérinaire : la clinique valide la commande.</p>}
+                {l.entry.v && <p className="mt-1 text-xs font-semibold text-navy-700">Gamme vétérinaire : sur recommandation de votre vétérinaire.</p>}
                 {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
                   <div className="flex items-center gap-2">

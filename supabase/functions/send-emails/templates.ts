@@ -153,8 +153,7 @@ export function render(kind: string, d: Data): Mail {
         ...promo(d),
         box([["Paiement", "à la livraison, en espèces"], ["Livraison", "partout en Tunisie"], ["Retrait", "gratuit à Hammamet"]]),
         ...(shop ? [button("Découvrir la boutique", shop),
-          textLink("Vous hésitez entre plusieurs croquettes ?", "Trouver la bonne alimentation en quelques questions", link(d, "/trouver-son-alimentation/"))] : []),
-        small("AURA PET SHOP est associée à AURA Clinique Vétérinaire Hammamet.")],
+          textLink("Vous hésitez entre plusieurs croquettes ?", "Trouver la bonne alimentation en quelques questions", link(d, "/trouver-son-alimentation/"))] : [])],
         "Conseils, rappels de réassort et offres : voici ce que vous recevrez.");
     case "cart_reminder": {
       const url = link(d, d.restore_path);

@@ -138,6 +138,30 @@ COLORS = OrderedDict([
 ])
 
 
+# La boutique et la clinique sont deux maisons distinctes (décision du propriétaire, 03/12/2026) : aucune fiche
+# publiée ne nomme la clinique. Les bases Excel d'origine la citent encore ; ces mentions sont neutralisées ici.
+SANS_CLINIQUE = (
+    (re.compile(r"retrait à AURA Clinique Vétérinaire Hammamet", re.I), "retrait à Hammamet"),
+    (re.compile(r"Disponible à la clinique, nos vétérinaires vous(?:…| indiquent s'il est adapté à votre animal et à quelle dose\.)"),
+     "Demandez à votre vétérinaire s'il est adapté à votre animal et à quelle dose."),
+    (re.compile(r"Conseil personnalisé à la clinique\."), "À utiliser sur le conseil de votre vétérinaire."),
+)
+TAGS_CLINIQUE = {"Vendu par Aura Clinique Vétérinaire"}
+
+
+def sans_clinique(o):
+    """Parcourt une fiche (textes, listes, blocs) et retire toute mention de la clinique."""
+    if isinstance(o, str):
+        for motif, neutre in SANS_CLINIQUE:
+            o = motif.sub(neutre, o)
+        return o
+    if isinstance(o, list):
+        return [sans_clinique(x) for x in o if not (isinstance(x, str) and x in TAGS_CLINIQUE)]
+    if isinstance(o, dict):
+        return {k: sans_clinique(v) for k, v in o.items()}
+    return o
+
+
 def parse_description(text):
     """Découpe la description en blocs (paragraphes, titres, listes) et extrait les mentions techniques."""
     blocks, choices, fmt = [], None, None
@@ -147,7 +171,7 @@ def parse_description(text):
     for i, l in enumerate(lines):
         if l.startswith("Disponibilité :") or l.startswith("Gamme vétérinaire :"):
             continue  # rendu par le site (statut de disponibilité), pas dans le texte
-        if re.fullmatch(r"Livraison en Tunisie et retrait à AURA Clinique Vétérinaire Hammamet\.?", l):
+        if re.fullmatch(r"Livraison en Tunisie et retrait à (?:AURA Clinique Vétérinaire )?Hammamet\.?", l):
             continue  # information portée par le bloc livraison de la fiche
         m = re.match(r"Choix disponibles?\s*(?:\(([^)]*)\))?\s*:\s*(.+)", l)
         if m:
@@ -688,6 +712,11 @@ def main():
     if blocking:
         sys.exit("build_catalog: ERREUR — " + " ; ".join(f"{k} : {audit[k][:5]}" for k in blocking))
     files = sorted({f for p in products for f in p["gallery"]} | {g for p in products for g in p["guides"]})
+
+    products = [sans_clinique(p) for p in products]
+    reste = [p["id"] for p in products if re.search(r"clini", json.dumps(p, ensure_ascii=False), re.I)]
+    if reste:
+        sys.exit(f"build_catalog: ERREUR — la clinique est encore citée dans {len(reste)} fiche(s) : {', '.join(reste[:10])}")
 
     # garde-fou : rien de ce qui est déjà publié ne change (sauf --force)
     try:

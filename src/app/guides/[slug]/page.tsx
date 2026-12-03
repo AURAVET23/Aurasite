@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Clock } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
-import { ClinicNote, GuideHeroFigure, GuideSectionBlock, fr } from "@/components/guides/GuideParts";
+import { GuideHeroFigure, GuideSectionBlock, VetNote, fr } from "@/components/guides/GuideParts";
 import { getGuide, guideCover, guides, readingMinutes } from "@/lib/guides";
 import { cards, products, productsInCategory } from "@/lib/catalog";
 import { hasImage } from "@/lib/media";
@@ -44,7 +44,7 @@ export default async function GuidePage({ params }: Props) {
             <p className="mt-5 max-w-[36rem] text-lg leading-relaxed text-navy-700 sm:text-xl sm:leading-relaxed">{fr(g.standfirst)}</p>
             <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-navy-600"><Clock size={17} aria-hidden />{minutes} min de lecture</p>
           </div>
-          <GuideHeroFigure hero={g.hero} />
+          <GuideHeroFigure guide={g} />
         </header>
 
         <section aria-labelledby="g-essentiel" className="mt-12 rounded-[var(--radius-tile)] bg-sand px-6 py-7 sm:px-9 sm:py-9">
@@ -72,7 +72,7 @@ export default async function GuidePage({ params }: Props) {
         </div>
       </article>
 
-      {g.needsVetReview && <ClinicNote vet={g.category === "nutrition-veterinaire"} />}
+      {g.needsVetReview && <VetNote />}
 
       {related.length > 0 && (
         <section className="mt-14" aria-labelledby="t-rel">

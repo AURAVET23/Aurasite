@@ -1,12 +1,21 @@
-import type { ReactNode } from "react";
+"use client";
+import { useState, type ReactNode } from "react";
 
 /** Bandeau défilant. La liste est doublée pour boucler sans couture ; la copie est masquée aux lecteurs d'écran.
- *  Le défilement s'arrête au survol et disparaît si l'utilisateur a demandé moins d'animations. */
-export function Marquee({ items, label, reverse = false, speed = 38, className = "" }: { items: ReactNode[]; label: string; reverse?: boolean; speed?: number; className?: string }) {
+ *  Le défilement s'arrête au survol. Un toucher (ou un clic) sur un bandeau met tous les bandeaux de la page en pause,
+ *  un second les relance ; `control` ajoute le même réglage pour le clavier, visible seulement quand il a le focus. */
+export function Marquee({ items, label, reverse = false, speed = 38, className = "", control = false }: { items: ReactNode[]; label: string; reverse?: boolean; speed?: number; className?: string; control?: boolean }) {
+  const [paused, setPaused] = useState(false);
+  const toggle = () => setPaused(document.documentElement.toggleAttribute("data-bands-paused"));
   const row = (hidden: boolean) => (
     <ul aria-hidden={hidden || undefined} aria-label={hidden ? undefined : label}>
       {items.map((item, i) => <li key={i} className="flex shrink-0 items-center">{item}</li>)}
     </ul>
   );
-  return <div className={`marquee ${reverse ? "marquee-reverse" : ""} ${className}`} style={{ ["--marquee-speed" as string]: `${speed}s` }}>{row(false)}{row(true)}</div>;
+  return (
+    <div className={`marquee ${reverse ? "marquee-reverse" : ""} ${className}`} style={{ ["--marquee-speed" as string]: `${speed}s` }} onClick={toggle}>
+      {control && <button type="button" className="marquee-toggle" aria-pressed={paused} onClick={(e) => { e.stopPropagation(); toggle(); }}>{paused ? "Relancer le défilement" : "Mettre le défilement en pause"}</button>}
+      {row(false)}{row(true)}
+    </div>
+  );
 }

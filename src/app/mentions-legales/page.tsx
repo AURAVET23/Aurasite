@@ -11,7 +11,7 @@ export default function Page() {
     ["Dénomination", site.legal.name],
     ["Forme juridique et capital", site.legal.form],
     ["Siège social", site.legal.address],
-    ["Point de retrait", site.address ? `${site.clinic}, ${site.address}` : null],
+    ["Point de retrait", site.address],
     ["Registre national des entreprises", site.legal.rne],
     ["Matricule fiscal", site.legal.taxId],
     ["Téléphone", site.phone],
@@ -22,7 +22,7 @@ export default function Page() {
   return (
     <InfoPage title="Mentions légales">
       <h2>Éditeur du site</h2>
-      <p>Le site {site.name} est la boutique en ligne associée à {site.clinic}, en Tunisie.</p>
+      <p>Le site {site.name} est une boutique en ligne d'alimentation et d'accessoires pour chats et chiens, en Tunisie.</p>
       {known.length > 0 && <ul>{known.map(([label, v]) => <li key={label}>{label} : {v}</li>)}</ul>}
       <p>Pour toute question, écrivez-nous depuis la page <Link href="/contact/">Contact</Link>.</p>
       <h2>Hébergement</h2>

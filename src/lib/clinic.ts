@@ -1,16 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
-import { site } from "./config";
 
 /** Ce que le site affirme sur la clinique. Tout vient du dossier de présentation rédigé par la clinique elle-même
  *  (« Cahier des charges site web », mars 2026) et de sa plaque (horaires, téléphone) : rien n'est ajouté pour
  *  « faire bien ». Toute modification (horaires, équipements, équipe) doit venir de la clinique. */
 export const clinic = {
-  name: site.clinic,
+  name: "AURA Clinique Vétérinaire Hammamet",
   city: "Hammamet",
   /** Lus sur la plaque de la clinique. */
   hours: "7j/7, de 9h à 20h",
   phone: "28 741 717",
+  address: "avenue Assad Ibn El Fourat, route touristique, 8050 Hammamet",
+  landmark: "en face du Radisson Blu",
+  /** Fiche Google Maps de la clinique : la recherche par nom ouvre la fiche à jour. */
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("AURA Clinique Vétérinaire Hammamet"),
+  vetMention: "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.",
   tagline: "Une clinique vétérinaire moderne, humaine et bien équipée à Hammamet.",
   intro:
     "Aura Clinique Vétérinaire Hammamet a été pensée pour offrir aux animaux une médecine vétérinaire de qualité dans un environnement propre, moderne et rassurant. L'équipe accorde autant d'importance à la rigueur des soins qu'à la manière de les apporter : avec calme, clarté et attention.",

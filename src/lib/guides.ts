@@ -1,16 +1,13 @@
-// Guides pratiques. Règle d'illustration : tout ce qu'on voit existe.
-//   - photos prises à AURA Clinique Vétérinaire (public/media/clinique, légendes dans legendes.json) ;
-//   - photos des produits du catalogue (identifiant AURA-xxxx, résolu à la construction) ;
-//   - schémas tracés en HTML à partir de données réelles (tailles lues sur les variantes du catalogue).
-// Aucun dessin ni image générée. Les couvertures (public/media/guides) sont composées à partir de ces mêmes
-// photos par tools/guides/couvertures.py.
-
-export type ClinicPhotoName = "02-consultation" | "03-echographie" | "04-laboratoire" | "06-pekinois" | "07-oh-my-dog" | "09-table-examen" | "10-comptoir";
+// Guides pratiques. Deux sortes d'images, et rien d'autre :
+//   - une photo d'illustration par guide (design/photos/guides → public/media/guides, tools/guides/couvertures.py),
+//     qui sert de couverture et d'en-tête ; elle est annoncée comme telle dans sa légende ;
+//   - les photos des produits du catalogue (identifiant AURA-xxxx, résolu à la construction) et les schémas tracés
+//     en HTML à partir de données réelles (tailles lues sur les variantes du catalogue).
+// La boutique et la clinique sont deux maisons distinctes : aucune photo ni mention de la clinique ici.
 
 /** Un produit du catalogue cité dans un guide : son identifiant et ce qu'il illustre. */
 export interface GuidePick { id: string; note: string }
 export interface GuidePlanche { caption: string; picks: GuidePick[] }
-export interface GuidePhoto { name: ClinicPhotoName; caption: string }
 
 export interface GuideSection {
   id: string;
@@ -22,17 +19,15 @@ export interface GuideSection {
   steps?: { title: string; text: string }[];
   bullets?: string[];
   planche?: GuidePlanche;
-  /** Schéma tracé en HTML : l'échelle des tailles du harnais Julius-K9 IDC, lue dans le catalogue. */
-  figure?: "tailles";
-  photo?: GuidePhoto;
+  /** Schéma tracé en HTML : l'échelle des tailles du harnais Julius-K9 IDC (lue dans le catalogue),
+   *  ou le calendrier de transition sur sept jours. */
+  figure?: "tailles" | "calendrier";
   /** Remarque courte, mise en marge. */
   note?: string;
 }
 
-export type GuideHero =
-  | { kind: "photo"; photo: GuidePhoto; marks?: "collier" }
-  | { kind: "planche"; planche: GuidePlanche }
-  | { kind: "transition"; from: string; to: string; caption: string };
+/** En-tête : la photo d'illustration du guide (sa couverture), décrite pour les lecteurs d'écran et légendée. */
+export interface GuideHero { alt: string; caption: string }
 
 export interface Guide {
   slug: string;
@@ -44,14 +39,15 @@ export interface Guide {
   file: string; // nom du visuel associé dans la base produits (lien fiche produit → guide)
   category: string; // rayon lié
   categoryLabel: string;
-  /** Sujets nutrition/santé : à relire par la clinique avant publication (cahier des charges §24). */
+  /** Sujets nutrition/santé : le guide se termine par un rappel « parlez-en à votre vétérinaire ». */
   needsVetReview: boolean;
   hero: GuideHero;
   essentials: string[];
   sections: GuideSection[];
 }
 
-const CLINIQUE = "AURA Clinique Vétérinaire, à Hammamet";
+/** Les deux sacs du calendrier de transition : un chiot de petite race qui passe à l'aliment adulte. */
+export const TRANSITION = { from: "AURA-0318", to: "AURA-0317" };
 
 export const guides: Guide[] = [
   {
@@ -62,14 +58,7 @@ export const guides: Guide[] = [
     image: "litiere", file: "guide-choisir-litiere.png",
     category: "chat/litieres-et-accessoires", categoryLabel: "Voir les litières",
     needsVetReview: false,
-    hero: { kind: "planche", planche: {
-      caption: "Trois sacs du rayon, un par famille.",
-      picks: [
-        { id: "AURA-0218", note: "Agglomérante" },
-        { id: "AURA-0289", note: "Absorbante" },
-        { id: "AURA-0302", note: "Papier recyclé" },
-      ],
-    } },
+    hero: { alt: "Un chat gris et blanc assis à côté d'un bac à litière propre, une pelle posée contre le bac", caption: "Un bac propre, quelques centimètres de litière, une pelle à portée de main. Photo d'illustration." },
     essentials: [
       "Agglomérante : vous retirez les blocs chaque jour, le reste du bac reste propre.",
       "Absorbante : pas de tri quotidien, mais un changement complet à intervalle régulier.",
@@ -136,7 +125,7 @@ export const guides: Guide[] = [
     image: "collier-harnais", file: "guide-tailles-collier-harnais.png",
     category: "chien/colliers-harnais-et-laisses", categoryLabel: "Voir colliers, harnais et laisses",
     needsVetReview: false,
-    hero: { kind: "photo", marks: "collier", photo: { name: "07-oh-my-dog", caption: `Un chien patiente à l'accueil d'${CLINIQUE}. Son collier repose à la base du cou : c'est là que se prend la mesure.` } },
+    hero: { alt: "Deux mains règlent la sangle d'un harnais gris sur un chien au pelage doré, dans une ruelle blanche", caption: "Une sangle bien réglée laisse passer deux doigts à plat entre elle et le corps du chien. Photo d'illustration." },
     essentials: [
       "Tour de cou : à la base du cou, là où le collier repose.",
       "Tour de poitrail : juste derrière les pattes avant, au plus large.",
@@ -184,13 +173,18 @@ export const guides: Guide[] = [
     image: "transition", file: "guide-transition-alimentaire.png",
     category: "chien/alimentation/croquettes", categoryLabel: "Voir les croquettes",
     needsVetReview: true,
-    hero: { kind: "transition", from: "AURA-0318", to: "AURA-0317", caption: "L'exemple d'un chiot de petite race qui passe à l'aliment adulte, avec deux sacs du rayon." },
+    hero: { alt: "Un chien assis regarde deux gamelles de croquettes posées côte à côte, l'une claire, l'autre foncée", caption: "L'ancien aliment et le nouveau. Pendant la semaine de transition, ils se mélangent dans une seule gamelle. Photo d'illustration." },
     essentials: [
       "On mélange l'ancien et le nouvel aliment dans la même gamelle, en augmentant la part du nouveau tous les deux jours.",
       "On garde les mêmes horaires de repas et de l'eau fraîche à volonté.",
       "Si les selles ramollissent, on reste un ou deux jours de plus sur l'étape en cours.",
     ],
     sections: [
+      { id: "calendrier", heading: "Le calendrier, jour par jour",
+        paragraphs: [
+          "Deux jours par étape : un quart de nouvel aliment, puis la moitié, puis les trois quarts. Le septième jour, la gamelle ne contient plus que le nouveau.",
+        ],
+        figure: "calendrier" },
       { id: "quand", heading: "Quand change-t-on d'aliment ?",
         points: [
           { title: "Il grandit", text: "Un chiot de petite race passe à l'aliment adulte vers 10 mois ; un chiot de grande race, plus tard. La fiche de chaque aliment indique l'âge visé." },
@@ -211,8 +205,7 @@ export const guides: Guide[] = [
           { title: "Des selles molles", text: "Restez un ou deux jours de plus sur l'étape en cours avant d'avancer." },
           { title: "Il trie ou boude sa gamelle", text: "Revenez à l'étape précédente et avancez plus lentement. Un chat, surtout, demande parfois dix jours ou davantage." },
           { title: "Vomissements, diarrhée qui dure, animal abattu", text: "Arrêtez la transition et appelez votre vétérinaire." },
-        ],
-        photo: { name: "02-consultation", caption: `La salle de consultation d'${CLINIQUE}.` } },
+        ] },
     ],
   },
   {
@@ -223,7 +216,7 @@ export const guides: Guide[] = [
     image: "dentaire", file: "guide-hygiene-dentaire.png",
     category: "hygiene-et-soins/hygiene-dentaire", categoryLabel: "Voir l'hygiène dentaire",
     needsVetReview: true,
-    hero: { kind: "photo", photo: { name: "06-pekinois", caption: `Deux pékinois en salle de consultation, à ${CLINIQUE}. Celui de gauche montre ses dents du bas.` } },
+    hero: { alt: "Un chien au pelage doré, couché sur un tapis, mâche un bâtonnet tenu entre ses pattes", caption: "Un bâtonnet à mâcher complète le brossage ; il ne le remplace pas. Photo d'illustration." },
     essentials: [
       "Brosser deux à trois fois par semaine, avec un dentifrice pour animaux.",
       "Compléter avec un bâtonnet à mâcher.",
@@ -272,8 +265,7 @@ export const guides: Guide[] = [
           "des gencives rouges ou qui saignent ;",
           "un dépôt brun sur les dents ;",
           "un chien qui mâche d'un seul côté, bave ou lâche ses croquettes.",
-        ],
-        photo: { name: "09-table-examen", caption: `Un pékinois sur la table d'examen d'${CLINIQUE}.` } },
+        ] },
     ],
   },
   {
@@ -284,7 +276,7 @@ export const guides: Guide[] = [
     image: "nutrition-veterinaire", file: "guide-gamme-veterinaire-aura.png",
     category: "nutrition-veterinaire", categoryLabel: "Voir la nutrition vétérinaire",
     needsVetReview: true,
-    hero: { kind: "photo", photo: { name: "03-echographie", caption: `Une échographie en cours à ${CLINIQUE}. Le choix d'un aliment vétérinaire commence par un examen.` } },
+    hero: { alt: "Un chat tigré mange dans un bol blanc, à côté d'une balance de cuisine où une ration de croquettes est pesée", caption: "Un aliment vétérinaire se donne à la ration indiquée : elle se pèse. Photo d'illustration." },
     essentials: [
       "Un aliment vétérinaire répond à un besoin précis : urinaire, digestif, rénal…",
       "Il se donne sur recommandation d'un vétérinaire, pour la durée qu'il indique.",
@@ -301,8 +293,7 @@ export const guides: Guide[] = [
           { title: "Le bilan", text: "Un vétérinaire examine votre animal. Selon le cas, il complète par une analyse ou une échographie." },
           { title: "Le choix", text: "Il recommande l'aliment adapté, la ration et la durée." },
           { title: "Le suivi", text: "L'aliment et la ration sont réévalués aux contrôles suivants. Certains aliments se donnent quelques semaines, d'autres toute la vie." },
-        ],
-        photo: { name: "04-laboratoire", caption: "Le laboratoire d'analyses de la clinique, AURA Lab." } },
+        ] },
       { id: "exemples", heading: "Quelques exemples du rayon",
         paragraphs: [
           "Ces quatre aliments illustrent le principe : un besoin, une recette. Ils ne remplacent pas un avis. Ne changez pas l'aliment d'un animal malade sans en parler à son vétérinaire.",

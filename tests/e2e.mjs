@@ -38,10 +38,32 @@ await test("Accueil : titre, H1 unique, sections clés", async () => {
   assert((await page.locator("article").count()) >= 20, "peu de cartes produit");
 });
 
-await test("Accueil : mention vétérinaire exacte du cahier des charges", async () => {
+await test("Accueil : gamme vétérinaire présentée sans la clinique, accroche et bandeaux", async () => {
   const body = await page.locator("body").innerText();
-  assert(body.includes("Sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet"), "formulation imposée absente");
-  assert(!/sous (supervision|expertise) vétérinaire/i.test(body), "formulation interdite présente");
+  assert(body.includes("sur recommandation de votre vétérinaire"), "rappel « sur recommandation de votre vétérinaire » absent");
+  assert(!/sous (supervision|expertise|l.accompagnement)/i.test(body), "formulation interdite présente");
+  assert(!/clini/i.test(body), "l'accueil ne doit plus parler de la clinique");
+  assert(body.includes("Commandez en quelques clics") && !body.includes("sans compte, et vous payez à la réception"), "accroche manuscrite attendue sous les boutons");
+});
+
+await test("Bandeaux défilants : ils défilent, même en « animations réduites », et se mettent en pause", async () => {
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
+    const p = await ctx.newPage();
+    try {
+      await p.goto(BASE + "/", { waitUntil: "networkidle" });
+      const xs = () => p.locator(".marquee > ul:first-of-type").evaluateAll((l) => l.map((u) => u.getBoundingClientRect().x));
+      const a = await xs(); await p.waitForTimeout(1200); const b = await xs();
+      assert(a.length === 2, "deux bandeaux attendus sur l'accueil");
+      for (let i = 0; i < a.length; i++) assert(a[i] - b[i] > 15, `bandeau ${i + 1} immobile (${reducedMotion}) : ${a[i]} → ${b[i]}`);
+      // Pause accessible au clavier : le bouton n'apparaît qu'au focus, et arrête tous les bandeaux.
+      const pause = p.getByRole("button", { name: "Mettre le défilement en pause" });
+      await pause.focus(); await p.keyboard.press("Enter");
+      await p.getByRole("button", { name: "Relancer le défilement" }).waitFor();
+      const c = await xs(); await p.waitForTimeout(600); const d = await xs();
+      for (let i = 0; i < c.length; i++) assert(Math.abs(c[i] - d[i]) < 1, `bandeau ${i + 1} : la pause ne l'arrête pas`);
+    } finally { await ctx.close(); }
+  }
 });
 
 await test("Liens internes de l'accueil : aucun lien cassé", async () => {
@@ -515,17 +537,17 @@ await test("Pages d'information, guides, marques, 404", async () => {
   assert((await (await page.request.get(BASE + "/robots.txt")).text()).includes("Disallow: /"), "le site de test doit bloquer l'indexation");
 });
 
-await test("Guides : photos réelles, produits du catalogue, schémas, liens", async () => {
+await test("Guides : photos d'illustration, produits du catalogue, schémas, liens", async () => {
   const slugs = ["choisir-la-litiere-de-son-chat", "trouver-la-bonne-taille-de-collier-et-de-harnais", "changer-d-aliment-en-7-jours", "hygiene-dentaire-du-chien", "comprendre-la-nutrition-veterinaire"];
-  // Toutes les images affichées doivent être chargées, et venir de la clinique, du catalogue ou des couvertures composées.
+  // Toutes les images affichées doivent être chargées, et venir du catalogue ou des photos d'illustration des guides : jamais de la clinique.
   const images = async (where, scope = "[data-guide] img") => {
     await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } window.scrollTo(0, 0); });
     await until(async () => page.locator(scope).evaluateAll((l) => l.every((i) => i.complete)), `${where} : images encore en chargement`);
     const list = await page.locator(scope).evaluateAll((l) => l.map((i) => ({ src: i.currentSrc || i.src, ok: i.naturalWidth > 0 })));
     const broken = list.filter((i) => !i.ok).map((i) => i.src);
     assert(broken.length === 0, `${where} : image absente ${broken[0]}`);
-    const odd = list.map((i) => new URL(i.src).pathname).filter((u) => !/\/media\/(clinique|p|guides)\//.test(u) || /\/guide-[^/]+$/.test(u));
-    assert(odd.length === 0, `${where} : image qui n'est ni une photo de la clinique, ni un produit, ni une couverture : ${odd[0]}`);
+    const odd = list.map((i) => new URL(i.src).pathname).filter((u) => !/\/media\/(p|guides)\//.test(u) || /\/guide-[^/]+$/.test(u));
+    assert(odd.length === 0, `${where} : image qui n'est ni un produit ni une photo d'illustration de guide : ${odd[0]}`);
     return list.length;
   };
   await go("/guides/");
@@ -543,6 +565,10 @@ await test("Guides : photos réelles, produits du catalogue, schémas, liens", a
     assert(anchors.length >= 3, `${sl} : sommaire trop court`);
     for (const id of anchors) assert((await page.locator(`section#${id} h2`).count()) === 1, `${sl} : section « ${id} » introuvable`);
     assert((await images(sl)) >= 3, `${sl} : un guide doit être illustré`);
+    // En-tête : la photo d'illustration du guide, décrite et annoncée comme telle.
+    const hero = page.locator("[data-guide] header figure");
+    assert(/\/media\/guides\//.test(await hero.locator("img").evaluate((i) => i.currentSrc || i.src)) && ((await hero.locator("img").getAttribute("alt")) ?? "").length > 20, `${sl} : photo d'en-tête décrite attendue`);
+    assert((await hero.locator("figcaption").innerText()).includes("Photo d'illustration"), `${sl} : la légende doit annoncer une photo d'illustration`);
     // Chaque produit montré mène à une vraie fiche.
     const fiches = [...new Set(await page.locator("[data-guide] a[href*='/p/']").evaluateAll((as) => as.map((a) => a.getAttribute("href"))))];
     if (sl !== "comprendre-la-nutrition-veterinaire" || fiches.length) assert(fiches.length >= 2, `${sl} : produits du catalogue attendus`);
@@ -558,13 +584,12 @@ await test("Guides : photos réelles, produits du catalogue, schémas, liens", a
   for (const t of ["Minimini", "40–53", "Mini", "49–67", "58–76", "96–138"]) assert(tailles.includes(t), `échelle des tailles : « ${t} » absent`);
   assert(!/965/.test(tailles), "une plage mal saisie dans le catalogue ne doit pas être affichée");
   assert(/60 cm de tour de poitrail/.test(tailles) && /taille Mini/.test(tailles), "exemple de lecture absent");
-  // Mention imposée sur le guide de nutrition vétérinaire ; rappel de la clinique sur les guides santé seulement.
+  // Rappel « parlez-en à votre vétérinaire » sur les guides santé seulement, sans renvoi vers la clinique.
   await go("/guides/comprendre-la-nutrition-veterinaire/");
-  assert((await page.locator("main").innerText()).includes("Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet."), "mention imposée absente du guide vétérinaire");
-  await page.getByRole("link", { name: "Découvrir la clinique" }).click();
-  await page.waitForURL("**/clinique/");
+  assert(await page.getByRole("heading", { name: "Un doute ? Parlez-en à votre vétérinaire." }).isVisible(), "rappel vétérinaire absent du guide de nutrition");
+  assert((await page.locator("a[href*='/clinique/']").count()) === 0 && !/clini/i.test(await page.locator("main").innerText()), "un guide ne renvoie plus vers la clinique");
   await go("/guides/choisir-la-litiere-de-son-chat/");
-  assert((await page.getByRole("link", { name: "Découvrir la clinique" }).count()) === 0, "le rappel de la clinique est réservé aux guides santé");
+  assert((await page.getByRole("heading", { name: "Un doute ? Parlez-en à votre vétérinaire." }).count()) === 0, "le rappel vétérinaire est réservé aux guides santé");
   // Une fiche produit liée à un guide montre la couverture du guide et y mène.
   await page.locator("[data-guide] a[href*='/p/']").first().click();
   await page.waitForURL("**/p/**");
@@ -759,7 +784,7 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   assert(names.length >= 3, "résultats attendus");
   const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
   for (const n of names) { const c = cards.find((x) => x.name === n.trim()); assert(c && c.lifeStage.includes("chaton") && c.category === "chat/alimentation/croquettes" && !c.isVet && !c.sterilised, "résultat hors profil : " + n); }
-  assert((await page.locator("body").innerText()).includes("Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet."), "mention vétérinaire exacte absente");
+  assert((await page.locator("body").innerText()).includes("Gamme vétérinaire : à utiliser sur recommandation de votre vétérinaire."), "rappel de la gamme vétérinaire absent");
   await page.getByRole("link", { name: "Voir tout le rayon avec ces filtres" }).click();
   await page.waitForURL(/\/chat\/alimentation\/croquettes\/\?life=chaton/);
   // Chat stérilisé : les aliments « stérilisé » passent avant ceux qui conviennent simplement à un adulte.
@@ -1044,7 +1069,7 @@ await test("Menu des rayons : un clic après le survol garde le menu ouvert ; de
   await page.evaluate(() => localStorage.removeItem("aura-cart"));
 });
 
-await test("Coordonnées : téléphone cliquable, adresse du retrait, itinéraire et images d'ambiance réelles", async () => {
+await test("Coordonnées : téléphone cliquable, adresse du retrait, itinéraire et photos d'ambiance", async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   try {
@@ -1057,15 +1082,17 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
       assert((await main.locator('a[href="tel:+21628741717"]').count()) >= 1, `${url} : le téléphone doit s'appeler d'un appui, avec l'indicatif`);
       const maps = main.locator('a[href^="https://www.google.com/maps/search/?api=1&query="]').first();
       assert((await maps.getAttribute("target")) === "_blank" && (await maps.getAttribute("rel"))?.includes("noopener"), `${url} : l'itinéraire s'ouvre dans Google Maps, dans un nouvel onglet`);
-      assert(decodeURIComponent((await maps.getAttribute("href")) ?? "").includes("AURA Clinique Vétérinaire Hammamet"), `${url} : l'itinéraire doit viser la clinique par son nom`);
+      const cible = decodeURIComponent((await maps.getAttribute("href")) ?? "");
+      assert(cible.includes("Assad Ibn El Fourat") && cible.includes("Hammamet") && !/clini/i.test(cible), `${url} : l'itinéraire vise l'adresse du point de retrait, sans nommer la clinique`);
+      assert(text.includes("Point de retrait") && !/clini/i.test(text), `${url} : le point de retrait porte le nom de la boutique`);
     }
     assert((await page.locator('footer a[href="tel:+21628741717"]').count()) === 1, "le pied de page doit donner le téléphone");
     // Mentions légales : l'adresse du retrait n'est jamais présentée comme un siège social.
     await page.goto(BASE + "/mentions-legales/", { waitUntil: "networkidle" });
     const legal = await page.locator("main").innerText();
     assert(!legal.includes("Siège social") && legal.includes("Point de retrait"), "mentions légales : pas de siège social déduit de l'adresse du retrait");
-    // Images d'ambiance : uniquement les quatre images réelles (clinique ou catalogue), toutes chargées.
-    const real = /\/media\/site\/(chien-accueil|chiens-clinique|chat-arbre|chat-griffoir)(-s)?\.webp$/;
+    // Photos d'ambiance : les quatre photos de la boutique, toutes chargées ; aucune ne vient de la clinique.
+    const real = /\/media\/site\/(chat-portrait|chien-portrait|chat-maison|chien-promenade)(-s)?\.webp$/;
     for (const url of ["/", "/chat/", "/chien/"]) {
       await page.setViewportSize({ width: 1366, height: 850 });
       await page.goto(BASE + url, { waitUntil: "networkidle" });
@@ -1075,6 +1102,43 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
       for (const im of imgs) assert(real.test(new URL(im.src).pathname), `${url} : image d'ambiance inattendue ${im.src}`);
       for (const im of imgs.filter((x) => x.visible)) assert(im.ok, `${url} : image non chargée ${im.src}`);
     }
+  } finally { await ctx.close(); }
+});
+
+await test("Boutique et clinique séparées : aucune mention hors de la page clinique, qui reste en place", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  try {
+    const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
+    const vet = cards.find((c) => c.isVet), std = cards.find((c) => !c.isVet);
+    const pages = ["/", "/chat/", "/chien/", "/nutrition-veterinaire/", "/guides/", "/guides/hygiene-dentaire-du-chien/", "/guides/comprendre-la-nutrition-veterinaire/", "/guides/changer-d-aliment-en-7-jours/",
+      "/livraison/", "/retrait-hammamet/", "/faq/", "/a-propos/", "/contact/", "/cgv/", "/mentions-legales/", "/confidentialite/", "/retours/", "/panier/", "/trouver-son-alimentation/", "/marques/",
+      `/p/${vet.slug}/`, `/p/${std.slug}/`, "/p/virbac-ostopet-aliment-complementaire-chien-et-chat-150-ml/", "/p/charlotte-celya-matelas-dehoussable-pour-chien-80-cm/"];
+    for (const url of pages) {
+      const r = await page.goto(BASE + url, { waitUntil: "networkidle" });
+      assert(r.status() === 200, `${url} -> ${r.status()}`);
+      const html = await page.content();
+      const text = await page.locator("body").innerText();
+      assert(!/clini/i.test(text), `${url} : le texte parle encore de la clinique (« ${(text.match(/.{0,40}clini.{0,30}/i) ?? [""])[0]} »)`);
+      assert((await page.locator("a[href*='/clinique']").count()) === 0, `${url} : lien vers la page clinique`);
+      assert((await page.locator("img[src*='/media/clinique/'], video[src*='/media/clinique/']").count()) === 0, `${url} : image de la clinique`);
+      assert(!/Clinique Vétérinaire/i.test(html), `${url} : la clinique est encore nommée dans le code de la page (titre, description ou données)`);
+    }
+    // Les données chargées à la demande (recherche, cartes) ne nomment pas la clinique non plus.
+    for (const f of ["/data/cards.json", "/data/search.json"]) {
+      const res = await page.request.get(BASE + f);
+      if (res.status() === 200) assert(!/clini/i.test(await res.text()), `${f} : la clinique est encore citée`);
+    }
+    // La page clinique, elle, reste telle quelle : son diaporama, son film, ses coordonnées, sans la photo des deux pékinois.
+    const r = await page.goto(BASE + "/clinique/", { waitUntil: "networkidle" });
+    assert(r.status() === 200 && (await page.locator("h1").count()) === 1, "la page clinique doit rester en place");
+    const body = await page.locator("main").innerText();
+    assert(body.includes("AURA Clinique Vétérinaire Hammamet") && body.includes("28 741 717") && body.includes("Radisson Blu"), "page clinique : nom, téléphone et adresse attendus");
+    const srcs = await page.locator("main img").evaluateAll((l) => l.map((i) => i.getAttribute("src") ?? ""));
+    assert(srcs.filter((u) => u.includes("/media/clinique/")).length >= 9, "page clinique : ses photos doivent rester");
+    assert(!srcs.some((u) => u.includes("pekinois")) && !/pékinois en salle/i.test(await page.content()), "page clinique : la photo des deux pékinois doit avoir disparu");
+    assert((await page.locator("video").count()) === 1, "page clinique : le film doit rester");
+    assert((await page.request.get(BASE + "/media/clinique/06-pekinois.webp")).status() === 404, "le fichier de la photo retirée ne doit plus être publié");
   } finally { await ctx.close(); }
 });
 

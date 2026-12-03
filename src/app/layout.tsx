@@ -43,13 +43,8 @@ const orgJsonLd = {
   currenciesAccepted: "TND",
   paymentAccepted: "Paiement à la livraison",
   telephone: site.phone ? telHref(site.phone).slice(4) : undefined,
-  parentOrganization: {
-    "@type": "VeterinaryCare", name: site.clinic,
-    telephone: site.phone ? telHref(site.phone).slice(4) : undefined,
-    address: site.address ? { "@type": "PostalAddress", streetAddress: "Avenue Assad Ibn El Fourat, route touristique", addressLocality: "Hammamet", postalCode: "8050", addressCountry: "TN" } : undefined,
-    openingHours: "Mo-Su 09:00-20:00",
-    hasMap: site.mapsUrl,
-  },
+  address: site.address ? { "@type": "PostalAddress", streetAddress: "Avenue Assad Ibn El Fourat, route touristique", addressLocality: "Hammamet", postalCode: "8050", addressCountry: "TN" } : undefined,
+  openingHours: "Mo-Su 09:00-20:00",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

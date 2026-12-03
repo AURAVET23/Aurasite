@@ -6,22 +6,24 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, ""),
   noindex: process.env.NEXT_PUBLIC_NOINDEX !== "false",
   locale: "fr-TN",
-  clinic: "AURA Clinique Vétérinaire Hammamet",
   pickupCity: "Hammamet",
-  /** Formulation imposée pour la nutrition vétérinaire. */
-  vetMention: "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.",
+  /** Nom du point de retrait, tel qu'il est écrit sur le site et sur les bons de livraison. */
+  pickupName: "Point de retrait AURA PET SHOP",
+  /** Rappel affiché sur la gamme vétérinaire. */
+  vetMention: "Gamme vétérinaire : à utiliser sur recommandation de votre vétérinaire.",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || null, // ex. 216XXXXXXXX
-  /** Téléphone de la clinique, lu sur sa plaque et recoupé dans les annuaires publics. */
+  /** Téléphone de la boutique. */
   phone: process.env.NEXT_PUBLIC_PHONE || "28 741 717",
   email: process.env.NEXT_PUBLIC_EMAIL || null,
-  /** Adresse du point de retrait (la clinique), recoupée dans trois annuaires publics. */
+  /** Adresse du point de retrait. */
   address: process.env.NEXT_PUBLIC_ADDRESS || "avenue Assad Ibn El Fourat, route touristique, 8050 Hammamet",
-  /** Repère donné par les annuaires : plus parlant qu'un numéro de rue. */
+  /** Repère : plus parlant qu'un numéro de rue. */
   landmark: process.env.NEXT_PUBLIC_LANDMARK || "en face du Radisson Blu",
-  /** Horaires de la clinique (sa plaque) : ce sont aussi ceux du retrait. */
+  /** Horaires du point de retrait et du téléphone. */
   hours: "7j/7, de 9h à 20h",
-  /** Fiche Google Maps de la clinique : la recherche par nom ouvre la fiche à jour (et l'application sur téléphone). */
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("AURA Clinique Vétérinaire Hammamet"),
+  /** Itinéraire : recherche Google Maps sur l'adresse du point de retrait (ouvre l'application sur téléphone).
+   *  À remplacer par le lien de la fiche Google Maps de la boutique dès qu'elle existe. */
+  mapsUrl: process.env.NEXT_PUBLIC_MAPS_URL || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Avenue Assad Ibn El Fourat, route touristique, 8050 Hammamet, Tunisie"),
   /** Identité légale de l'exploitant. Chaque ligne n'apparaît sur le site que si elle est renseignée. */
   legal: {
     name: process.env.NEXT_PUBLIC_LEGAL_NAME || null,

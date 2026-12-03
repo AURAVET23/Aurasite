@@ -40,7 +40,7 @@ Tous sont **éteints** au départ. Réglages dans **Administration → E-mails �
 
 | Scénario | Quand | À qui | Contenu | Réglage |
 |---|---|---|---|---|
-| **Bienvenue** | Dans les 3 jours suivant l'accord (compte confirmé ou infolettre confirmée) | Nouveaux inscrits ayant dit oui | Ce que la personne va recevoir, paiement à la livraison et retrait gratuit, lien avec la clinique, assistant « Trouver la bonne alimentation ». Code de bienvenue **si vous en choisissez un** | Code promo au choix (aucun par défaut) |
+| **Bienvenue** | Dans les 3 jours suivant l'accord (compte confirmé ou infolettre confirmée) | Nouveaux inscrits ayant dit oui | Ce que la personne va recevoir, paiement à la livraison et retrait gratuit, assistant « Trouver la bonne alimentation ». Code de bienvenue **si vous en choisissez un** | Code promo au choix (aucun par défaut) |
 | **Votre avis** | 5 jours après la livraison | Clients d'une commande livrée dont au moins un article n'a pas d'avis | Lien direct vers la commande pour noter les produits. Une seule fois par commande | Délai en jours |
 | **Panier laissé de côté** | 4 heures après la dernière modification du panier, jusqu'à 7 jours | Clients **connectés** ayant dit oui, sans commande depuis | Les articles du panier avec leurs prix du moment, bouton « Reprendre mon panier » qui le recharge sur n'importe quel appareil | Délai en heures |
 | **Bientôt la fin du sac ?** | 25 jours après la livraison | Clients ayant acheté de l'alimentation, des friandises ou de la litière, sans commande depuis | Les mêmes produits, bouton « Commander à nouveau » | Délai en jours |
@@ -65,7 +65,7 @@ Dans **Administration → Campagnes** : objet, phrase d'aperçu, texte d'introdu
 
 | Période | Thème | Public |
 |---|---|---|
-| Mars – avril | Saison des puces et des tiques : antiparasitaires, shampooings, conseils de la clinique | Tous |
+| Mars – avril | Saison des puces et des tiques : antiparasitaires, shampooings, conseils d'utilisation | Tous |
 | Juin – août | Chaleur : fontaines, gamelles, tapis rafraîchissants, hydratation du chat | Tous |
 | 8 août | Journée internationale du chat | Propriétaires de chat |
 | 26 août | Journée mondiale du chien | Propriétaires de chien |
@@ -73,7 +73,7 @@ Dans **Administration → Campagnes** : objet, phrase d'aperçu, texte d'introdu
 | 4 octobre | Journée mondiale des animaux | Tous |
 | Novembre – décembre | Froid : couchages, manteaux ; idées cadeaux de fin d'année | Tous |
 | À chaque arrivage | Nouvelles références ou retour d'une marque attendue | Selon l'espèce |
-| Toute l'année | Conseil nutrition signé de la clinique, sans promotion | Selon l'espèce |
+| Toute l'année | Conseil nutrition, sans promotion | Selon l'espèce |
 
 Un conseil utile sans rien à vendre, de temps en temps, protège le taux de désabonnement mieux que n'importe quelle remise.
 
@@ -123,7 +123,7 @@ grandes. Ils indiquent **un ordre de priorité**, pas un résultat à attendre �
 - Les e-mails automatiques représentent une toute petite part des envois mais une grande part du chiffre d'affaires venu de l'e-mail : environ 2 % des envois pour 30 % des revenus chez Omnisend (2025), 5,3 % des envois pour près de 41 % des revenus chez Klaviyo (2026). → *Les scénarios passent avant les campagnes.*
 - Le rappel de panier est le scénario qui rapporte le plus par destinataire. → *C'est pourquoi il existe, en un seul rappel.*
 - L'e-mail de retour en stock a le meilleur taux de conversion des automatismes (6,46 % chez Omnisend). → *Le bouton « Prévenez-moi » est sur chaque fiche en rupture.*
-- Les e-mails de bienvenue sont ouverts deux à trois fois plus que les campagnes. → *C'est le bon endroit pour présenter la clinique et l'assistant de choix.*
+- Les e-mails de bienvenue sont ouverts deux à trois fois plus que les campagnes. → *C'est le bon endroit pour présenter la boutique et l'assistant de choix.*
 - Dans l'animalerie, l'achat qui revient (réassort) est le cœur du modèle des leaders : Chewy indique un panier moyen plus élevé sur ses commandes récurrentes. → *Le rappel de réassort et le bouton « Commander à nouveau » en sont la version sans abonnement ni carte bancaire.*
 - En Tunisie, le paiement à la livraison reste la norme et la confiance passe par le contact direct. → *Les e-mails de commande annoncent l'appel de confirmation ; WhatsApp reste proposé à chaque étape.*
 

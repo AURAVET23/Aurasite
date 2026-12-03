@@ -32,7 +32,7 @@ export default function Page() {
         <li className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-peach text-coral-700"><MapPin size={22} aria-hidden /></span>
           <h2 className="mt-3 font-display text-lg font-bold">Point de retrait</h2>
-          <p className="text-navy-700">{site.clinic}{site.address ? `, ${site.address}` : ""}{site.address && site.landmark ? ` (${site.landmark})` : ""}</p>
+          <p className="text-navy-700">{site.address ? `${site.address.charAt(0).toUpperCase() + site.address.slice(1)}${site.landmark ? ` (${site.landmark})` : ""}` : "Hammamet"}</p>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-navy-600"><Clock size={15} aria-hidden /> Ouvert {site.hours}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={site.mapsUrl} target="_blank" rel="noopener" className="btn btn-navy btn-sm"><Navigation size={15} aria-hidden /> Itinéraire</a>

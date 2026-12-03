@@ -1,13 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { ArrowRight, Banknote, Check, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
+import { ArrowRight, Banknote, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { homeData } from "@/lib/home";
 import { guideCover, guides } from "@/lib/guides";
-import { site, whatsappLink, asset } from "@/lib/config";
+import { asset } from "@/lib/config";
 import { Reveal } from "@/components/motion/Reveal";
 import { Marquee } from "@/components/motion/Marquee";
-import { ClinicGallery } from "@/components/home/ClinicGallery";
-import { clinic, clinicPhotos } from "@/lib/clinic";
 import { ProductRow } from "@/components/product/ProductRow";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ForYourPet } from "@/components/product/ForYourPet";
@@ -22,7 +20,7 @@ function Underline() {
 function Crescent({ className = "" }: { className?: string }) {
   return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden className={className}><path d="M20 4a10 10 0 1 1-16 12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>;
 }
-const photo = (name: string) => ({ src: asset(`/media/site/${name}.webp`), srcSet: `${asset(`/media/site/${name}-s.webp`)} 480w, ${asset(`/media/site/${name}.webp`)} 960w` });
+const photo = (name: string) => ({ src: asset(`/media/site/${name}.webp`), srcSet: `${asset(`/media/site/${name}-s.webp`)} 640w, ${asset(`/media/site/${name}.webp`)} 1280w` });
 
 function SectionHead({ id, title, href, link }: { id?: string; title: string; href?: string; link?: string }) {
   return (
@@ -39,9 +37,7 @@ function SectionHead({ id, title, href, link }: { id?: string; title: string; hr
 
 export default function HomePage() {
   const d = homeData();
-  const wa = whatsappLink("Bonjour AURA PET SHOP, j'ai besoin d'un conseil pour mon animal.");
-  const gallery = clinicPhotos().map((f) => ({ ...f, src: asset(f.src) }));
-  const promises = ["Paiement à la livraison", "Livraison partout en Tunisie", "Retrait gratuit à Hammamet", `La boutique associée à ${site.clinic}`, "Commande sans compte"];
+  const promises = ["Paiement à la livraison", "Livraison partout en Tunisie", "Retrait gratuit à Hammamet", "Commande sans compte", "Une équipe qui répond à vos questions"];
 
   return (
     <>
@@ -51,23 +47,19 @@ export default function HomePage() {
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-saffron-100" />
         <div className="container-page relative grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[1.08fr_1fr] lg:gap-14 lg:pb-24 lg:pt-16">
           <div className="max-w-2xl">
-            <p className="animate-rise mb-5 inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-navy-800 shadow-[var(--shadow-card)]">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-lagoon-100 text-lagoon-800"><Stethoscope size={15} aria-hidden /></span>
-              La boutique associée à {site.clinic}
-            </p>
-            <h1 className="animate-rise text-[2.75rem] font-extrabold leading-[0.98] sm:text-6xl lg:text-[4.5rem]" style={{ fontVariationSettings: '"wdth" 86', animationDelay: "60ms" }}>
+            <h1 className="animate-rise text-[2.75rem] font-extrabold leading-[0.98] sm:text-6xl lg:text-[4.5rem]" style={{ fontVariationSettings: '"wdth" 86' }}>
               Tout pour votre chat et votre chien, <span className="crescent-underline">livré partout<Underline /></span> en Tunisie
             </h1>
             <p className="animate-rise mt-7 max-w-lg text-lg leading-relaxed text-navy-700" style={{ animationDelay: "140ms" }}>
-              Croquettes, litières, friandises et accessoires, choisis près d'une clinique vétérinaire. Vous payez à la livraison, ou vous retirez gratuitement votre commande à Hammamet.
+              Croquettes, litières, friandises et accessoires, de Royal Canin à <span className="whitespace-nowrap">Julius-K9</span>. Vous payez à la livraison, ou vous retirez gratuitement votre commande à Hammamet.
             </p>
             <div className="animate-rise relative mt-8 flex flex-wrap gap-3" style={{ animationDelay: "220ms" }}>
               <Link href="/chat/" className="btn btn-primary btn-lg">Le rayon chat <ArrowRight size={19} aria-hidden /></Link>
               <Link href="/chien/" className="btn btn-navy btn-lg">Le rayon chien <ArrowRight size={19} aria-hidden /></Link>
             </div>
-            <p className="animate-rise hand mt-5 flex items-center gap-2 text-coral-700" style={{ animationDelay: "420ms" }}>
-              <svg viewBox="0 0 40 30" width="34" height="26" aria-hidden className="-mt-3 shrink-0"><path d="M36 26C22 26 8 20 6 5m0 0-4 7m4-7 7 3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              sans compte, et vous payez à la réception
+            <p className="animate-rise hand mt-5 flex items-start gap-2 text-balance !leading-[1.15] text-coral-700 sm:items-center" style={{ animationDelay: "420ms" }}>
+              <svg viewBox="0 0 40 30" width="34" height="26" aria-hidden className="-mt-2 shrink-0 sm:-mt-3"><path d="M36 26C22 26 8 20 6 5m0 0-4 7m4-7 7 3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span>Commandez en quelques clics, on s'occupe du reste</span>
             </p>
           </div>
 
@@ -76,10 +68,10 @@ export default function HomePage() {
             <div aria-hidden className="animate-bob absolute right-[12%] top-[7%] h-[13%] w-[13%] rounded-full bg-saffron-300" />
             <div aria-hidden className="arch-outline absolute bottom-[-2.5%] right-[-1.5%] aspect-[3/4.25] w-[47%] text-navy-900" />
             <div className="arch animate-arch absolute bottom-[11%] left-[3%] aspect-[3/4.25] w-[47%] bg-peach shadow-[var(--shadow-pop)]" style={{ animationDelay: "180ms" }}>
-              <img {...photo("chat-arbre")} sizes="(min-width: 1024px) 260px, 46vw" alt="Arbre à chat Felican Big Heart" width={960} height={1280} fetchPriority="high" />
+              <img {...photo("chat-portrait")} sizes="(min-width: 1024px) 260px, 46vw" alt="Chat tigré assis" width={960} height={1280} fetchPriority="high" className="object-[50%_62%]" />
             </div>
             <div className="arch animate-arch absolute bottom-0 right-[1.5%] aspect-[3/4.25] w-[47%] bg-mist shadow-[var(--shadow-pop)]" style={{ animationDelay: "320ms" }}>
-              <img {...photo("chien-accueil")} sizes="(min-width: 1024px) 260px, 46vw" alt="Un chien patiente à l'accueil de la clinique, devant le mur orange" width={960} height={1280} fetchPriority="high" />
+              <img {...photo("chien-portrait")} sizes="(min-width: 1024px) 260px, 46vw" alt="Chien assis, la gueule ouverte" width={960} height={1280} fetchPriority="high" className="object-[50%_58%]" />
             </div>
             <p className="animate-bob absolute bottom-[3%] left-0 flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-xs font-bold text-navy-900 shadow-[var(--shadow-pop)] sm:text-sm" style={{ animationDelay: "1.2s" }}>
               <span className="grid h-8 w-8 place-items-center rounded-full bg-coral-500 text-navy-950"><MapPin size={16} aria-hidden /></span>
@@ -91,14 +83,14 @@ export default function HomePage() {
 
       {/* ───── Bandeau des promesses ───── */}
       <section aria-label="Nos engagements en bref" className="bg-navy-900 py-4 text-white">
-        <Marquee label="Nos engagements" speed={42} items={promises.map((t) => <span key={t} className="flex items-center gap-4 px-5 font-display text-base font-bold sm:text-lg"><Crescent className="text-coral-400" /> {t}</span>)} />
+        <Marquee control label="Nos engagements" speed={42} items={promises.map((t) => <span key={t} className="flex items-center gap-4 px-5 font-display text-base font-bold sm:text-lg"><Crescent className="text-coral-400" /> {t}</span>)} />
       </section>
 
       {/* ───── Univers ───── */}
       <section className="container-page mt-12 lg:mt-16" aria-label="Nos univers">
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr_0.82fr]">
-          {([["/chat/", "Tout pour votre chat", "Croquettes, pâtées, litières, arbres à chat et jouets.", "bg-peach", "chat-griffoir", "Arbre à chat Felican Grey Line, en forme de cactus", "object-center"],
-            ["/chien/", "Tout pour votre chien", "Croquettes, friandises, harnais, laisses et couchages.", "bg-mist", "chiens-clinique", "Deux pékinois à la clinique", "object-[30%_50%]"]] as const).map(([href, title, text, bg, img, alt, pos], i) => (
+          {([["/chat/", "Tout pour votre chat", "Croquettes, pâtées, litières, arbres à chat et jouets.", "bg-peach", "chat-maison", "Chat roux et blanc allongé sur un tapis", "object-[80%_50%]"],
+            ["/chien/", "Tout pour votre chien", "Croquettes, friandises, harnais, laisses et couchages.", "bg-mist", "chien-promenade", "Chien en promenade dans une ruelle blanche", "object-[72%_45%]"]] as const).map(([href, title, text, bg, img, alt, pos], i) => (
             <Reveal key={href} delay={i * 90}>
               <Link href={href} className={`group relative flex min-h-64 overflow-hidden rounded-[var(--radius-tile)] ${bg} p-6 sm:min-h-72 sm:p-7`}>
                 <div className="relative z-10 flex max-w-[52%] flex-col justify-between">
@@ -109,7 +101,7 @@ export default function HomePage() {
                   <span className="link-arrow mt-5 inline-flex items-center gap-1.5 text-sm font-bold">Découvrir <ArrowRight size={16} aria-hidden /></span>
                 </div>
                 <div className="arch absolute bottom-0 right-4 top-6 w-[42%] !rounded-b-none sm:right-6">
-                  <img {...photo(img)} sizes="(min-width: 1024px) 220px, 42vw" alt={alt} width={960} height={1280} loading="lazy" className={`${pos} transition-transform duration-700 group-hover:scale-105`} />
+                  <img {...photo(img)} sizes="(min-width: 1024px) 220px, 42vw" alt={alt} width={1280} height={960} loading="lazy" className={`${pos} transition-transform duration-700 group-hover:scale-105`} />
                 </div>
               </Link>
             </Reveal>
@@ -120,51 +112,10 @@ export default function HomePage() {
               <div className="relative">
                 <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-coral-500 text-navy-950"><Stethoscope size={23} aria-hidden /></span>
                 <h2 className="text-[1.75rem] font-extrabold leading-[1.02] text-white">Nutrition vétérinaire</h2>
-                <p className="mt-2 text-sm leading-relaxed text-navy-200">Sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.</p>
+                <p className="mt-2 text-sm leading-relaxed text-navy-200">Des aliments formulés pour un besoin précis, sur recommandation de votre vétérinaire.</p>
               </div>
               <span className="link-arrow relative mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-coral-300">Voir la gamme <ArrowRight size={16} aria-hidden /></span>
             </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ───── La clinique, dès l'accueil ───── */}
-      <section className="mt-16 bg-lagoon-50 lg:mt-20" aria-labelledby="t-clinic">
-        <div className="container-page grid items-center gap-10 py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-20">
-          <Reveal from="left">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-lagoon-800"><Stethoscope size={15} aria-hidden /> {site.clinic}</p>
-            <h2 id="t-clinic" className="title-xl max-w-xl">Derrière la boutique, une clinique vétérinaire</h2>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-navy-700">
-              {clinic.tagline} Vous commandez en ligne ; la clinique reste là pour le retrait de votre colis et pour la nutrition vétérinaire.
-            </p>
-            <ul className="mt-7 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              {clinic.proofs.map((x) => (
-                <li key={x} className="flex items-start gap-3 font-semibold text-navy-900">
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lagoon-600 text-white"><Check size={14} strokeWidth={3} aria-hidden /></span>
-                  {x}
-                </li>
-              ))}
-              <li className="flex items-start gap-3 font-semibold text-navy-900">
-                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-coral-500 text-white"><MapPin size={13} strokeWidth={2.6} aria-hidden /></span>
-                Retrait gratuit de vos commandes
-              </li>
-            </ul>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/clinique/" className="btn btn-navy">Découvrir la clinique <ArrowRight size={17} aria-hidden /></Link>
-              {wa ? <a href={wa} target="_blank" rel="noopener" className="btn btn-outline"><MessageCircle size={18} aria-hidden /> Poser une question</a> : <Link href="/contact/" className="btn btn-outline">Nous contacter</Link>}
-            </div>
-          </Reveal>
-          <Reveal from="right" className="relative">
-            {gallery.length > 0 ? <ClinicGallery photos={gallery} /> : (
-              <div className="relative mx-auto aspect-[3/3.6] w-full max-w-xs" aria-hidden>
-                <div className="arch-outline absolute -right-3 -top-3 bottom-3 left-3 text-lagoon-600" />
-                <div className="arch absolute inset-0 grid place-items-center bg-lagoon-100">
-                  <svg viewBox="0 0 100 100" className="animate-spin-slow absolute inset-[9%] text-lagoon-300"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 5" strokeLinecap="round" /></svg>
-                  <img src={asset("/brand/symbole.png")} alt="" width={269} height={320} className="relative !h-[44%] !w-auto !object-contain" />
-                </div>
-                <div className="animate-bob absolute -left-4 bottom-10 h-16 w-16 rounded-full bg-saffron-300" />
-              </div>
-            )}
           </Reveal>
         </div>
       </section>
@@ -234,8 +185,8 @@ export default function HomePage() {
           <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.6fr] lg:items-center">
             <div>
               <h2 id="t-vet" className="title-xl text-white">Nutrition vétérinaire</h2>
-              <p className="mt-3 font-display text-lg font-semibold leading-snug text-coral-300">Sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.</p>
-              <p className="mt-3 text-[0.9375rem] leading-relaxed text-navy-200">Royal Canin Veterinary et Virbac Veterinary HPM : des aliments formulés pour un besoin précis, à utiliser sur recommandation de votre vétérinaire.</p>
+              <p className="mt-3 font-display text-lg font-semibold leading-snug text-coral-300">Royal Canin Veterinary et Virbac Veterinary HPM.</p>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-navy-200">Des aliments formulés pour un besoin précis, à utiliser sur recommandation de votre vétérinaire.</p>
               <Link href="/nutrition-veterinaire/" className="btn btn-primary mt-6">Voir la gamme vétérinaire <ArrowRight size={17} aria-hidden /></Link>
             </div>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -295,7 +246,7 @@ export default function HomePage() {
           {[
             { icon: Banknote, title: "Paiement à la livraison", text: "Vous réglez en espèces à la réception de votre colis.", tone: "bg-peach text-coral-700" },
             { icon: Truck, title: "Livraison partout en Tunisie", text: "9 DT pour les colis de moins de 5 kg. Frais confirmés avant envoi pour les colis lourds.", tone: "bg-mist text-navy-800" },
-            { icon: MapPin, title: "Retrait gratuit à Hammamet", text: `Récupérez votre commande à ${site.clinic}.`, tone: "bg-lagoon-100 text-lagoon-800" },
+            { icon: MapPin, title: "Retrait gratuit à Hammamet", text: "Récupérez votre commande à notre point de retrait, 7j/7.", tone: "bg-lagoon-100 text-lagoon-800" },
             { icon: MessageCircle, title: "Une équipe qui répond", text: "Une question sur un produit ? Nous vous aidons à choisir avant de commander.", tone: "bg-saffron-100 text-saffron-700" },
           ].map((r, i) => (
             <Reveal as="li" key={r.title} delay={i * 70} className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">

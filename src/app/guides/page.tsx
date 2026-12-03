@@ -15,7 +15,7 @@ export default function Page() {
     <div className="container-page pb-10">
       <Breadcrumb items={[{ name: "Guides" }]} />
       <h1 className="text-3xl font-extrabold sm:text-5xl">Guides et conseils</h1>
-      <p className="mt-4 max-w-[40rem] text-lg leading-relaxed text-navy-700">Des repères simples pour bien choisir et bien utiliser. Chaque guide est illustré avec des produits du rayon et des photos prises à AURA Clinique Vétérinaire, à Hammamet.</p>
+      <p className="mt-4 max-w-[40rem] text-lg leading-relaxed text-navy-700">Des repères simples pour bien choisir et bien utiliser. Chaque guide montre les produits du rayon dont il parle.</p>
 
       <Link href={`/guides/${first.slug}/`} className="group mt-9 grid overflow-hidden rounded-[var(--radius-tile)] bg-white shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <span className="block overflow-hidden">

@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <InfoPage title="Conditions générales de vente">
       <h2>1. Vendeur</h2>
-      <p>Le site {site.name} est la boutique en ligne associée à {site.clinic}{site.legal.name ? `, exploitée par ${site.legal.name}` : ""}{site.legal.rne ? `, immatriculée au Registre national des entreprises sous le numéro ${site.legal.rne}` : ""}{site.legal.taxId ? `, matricule fiscal ${site.legal.taxId}` : ""}{site.legal.address ? `, dont le siège est situé ${site.legal.address}` : ""}.</p>
+      <p>Le site {site.name} est une boutique en ligne d'alimentation et d'accessoires pour chats et chiens{site.legal.name ? `, exploitée par ${site.legal.name}` : ""}{site.legal.rne ? `, immatriculée au Registre national des entreprises sous le numéro ${site.legal.rne}` : ""}{site.legal.taxId ? `, matricule fiscal ${site.legal.taxId}` : ""}{site.legal.address ? `, dont le siège est situé ${site.legal.address}` : ""}.</p>
       <h2>2. Produits et prix</h2>
       <p>Les produits proposés sont ceux décrits sur le site au jour de la commande. Les prix sont indiqués en dinars tunisiens, toutes taxes comprises, hors frais de livraison. Les frais de livraison sont indiqués ou confirmés avant la validation définitive de la commande.</p>
       <h2>3. Disponibilité</h2>
@@ -16,13 +16,13 @@ export default function Page() {
       <h2>4. Commande</h2>
       <p>La commande est enregistrée lorsque vous validez le formulaire. Elle devient définitive après la confirmation téléphonique par notre équipe (articles, adresse, délai, frais de livraison).</p>
       <h2>5. Paiement</h2>
-      <p>Le paiement s'effectue en espèces à la livraison, ou sur place lors du retrait à {site.clinic}.</p>
+      <p>Le paiement s'effectue en espèces à la livraison, ou sur place lors du retrait à Hammamet.</p>
       <h2>6. Livraison et retrait</h2>
-      <p>La livraison est assurée en Tunisie à l'adresse indiquée. Le retrait est gratuit à {site.clinic}. Les risques sont transférés à la remise du colis.</p>
+      <p>La livraison est assurée en Tunisie à l'adresse indiquée. Le retrait est gratuit à notre point de retrait d'Hammamet. Les risques sont transférés à la remise du colis.</p>
       <h2>7. Retours et échanges</h2>
       <p>Les conditions d'échange sont détaillées sur la page « Retours et échanges ».</p>
       <h2>8. Nutrition vétérinaire</h2>
-      <p>{site.vetMention} Ces aliments s'utilisent sur recommandation d'un vétérinaire ; les informations du site ne remplacent pas une consultation.</p>
+      <p>Les aliments de la gamme vétérinaire s'utilisent sur recommandation d'un vétérinaire ; les informations du site ne remplacent pas une consultation.</p>
       <h2>9. Données personnelles</h2>
       <p>Les données collectées servent à traiter les commandes. Voir la politique de confidentialité.</p>
       <h2>10. Litiges</h2>
