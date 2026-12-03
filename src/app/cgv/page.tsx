@@ -22,7 +22,7 @@ export default function Page() {
       <h2>7. Retours et échanges</h2>
       <p>Les conditions d'échange sont détaillées sur la page « Retours et échanges ».</p>
       <h2>8. Nutrition vétérinaire</h2>
-      <p>Les aliments de la gamme vétérinaire s'utilisent sur recommandation d'un vétérinaire ; les informations du site ne remplacent pas une consultation.</p>
+      <p>{site.vetMention} Les aliments de cette gamme s'utilisent sur recommandation d'un vétérinaire ; les informations du site ne remplacent pas une consultation.</p>
       <h2>9. Données personnelles</h2>
       <p>Les données collectées servent à traiter les commandes. Voir la politique de confidentialité.</p>
       <h2>10. Litiges</h2>

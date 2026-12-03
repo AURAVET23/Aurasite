@@ -10,7 +10,8 @@ export const site = {
   /** Nom du point de retrait, tel qu'il est écrit sur le site et sur les bons de livraison. */
   pickupName: "Point de retrait AURA PET SHOP",
   /** Rappel affiché sur la gamme vétérinaire. */
-  vetMention: "Gamme vétérinaire : à utiliser sur recommandation de votre vétérinaire.",
+  // Mention obligatoire de la gamme vétérinaire : à reprendre telle quelle, sans la reformuler.
+  vetMention: "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || null, // ex. 216XXXXXXXX
   /** Téléphone de la boutique. */
   phone: process.env.NEXT_PUBLIC_PHONE || "28 741 717",

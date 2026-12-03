@@ -389,7 +389,7 @@ Demande du propriétaire : retirer tout ce qui concerne la clinique de la boutiq
 ### La boutique sans la clinique
 - **Accueil** : pastille « La boutique associée à AURA Clinique Vétérinaire Hammamet » retirée, section « Derrière la boutique » et sa galerie retirées, textes de la gamme vétérinaire réécrits sans la clinique.
 - **Menu et pied de page** : le lien « La clinique » est retiré des deux. La page existe toujours à l'adresse `/clinique/` (une ligne à remettre dans `Header.tsx` ou `Footer.tsx` si un lien est voulu).
-- **Mention de la gamme vétérinaire** : « Gamme vétérinaire : à utiliser sur recommandation de votre vétérinaire. » remplace partout l'ancienne mention qui nommait la clinique (fiches, panier, commande, assistant, guides, e-mails, réglage `vet_range.mention`). C'est un retour sur une consigne antérieure, imposé par la nouvelle.
+- **Mention de la gamme vétérinaire** : elle avait d'abord été remplacée par une formule neutre. Le propriétaire a précisé dans la même session qu'elle est **obligatoire** : « Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet. » est remise mot pour mot là où la gamme est vendue (rayon Nutrition vétérinaire, fiches de la gamme, assistant de choix, conditions de vente, réglage `vet_range.mention`). C'est la seule phrase qui nomme la clinique hors de sa page ; elle n'est pas sur l'accueil.
 - **Retrait à Hammamet** : le lieu s'appelle « Point de retrait AURA PET SHOP », même adresse, même repère, mêmes horaires, même téléphone. Le bouton « Itinéraire » cherche l'adresse écrite dans Google Maps au lieu d'ouvrir la fiche de la clinique (variable `MAPS_URL` prévue pour le lien de la fiche de la boutique).
 - **Fiches produit** : 68 fiches portaient une étiquette ou une phrase nommant la clinique. `scripts/build_catalog.py` les retire désormais et s'arrête s'il en reste une ; catalogue et seed régénérés (seuls étiquettes, textes et descriptions de ces 68 fiches changent : ni prix, ni stock, ni identifiant).
 - **Autres pages** : livraison, à propos, contact, FAQ, CGV, mentions légales, nutrition vétérinaire, guides, administration (bon de livraison), données structurées (l'organisation mère est remplacée par l'adresse et les horaires de la boutique).
@@ -404,16 +404,19 @@ Demande du propriétaire : retirer tout ce qui concerne la clinique de la boutiq
 - Note manuscrite : « Commandez en quelques clics, on s'occupe du reste » (« 2 clics » aurait été inexact : il faut choisir, donner une adresse et confirmer).
 - **Bandes défilantes** : elles défilaient, sauf quand l'appareil demande de réduire les animations (réglage d'accessibilité ou économie d'énergie) : elles étaient alors figées, et c'est très probablement ce que le propriétaire a vu. Elles défilent maintenant dans les deux cas, plus lentement quand les animations sont réduites, et se mettent en pause au survol, au toucher ou au clavier (bouton « Mettre le défilement en pause »).
 
+### Friandises
+- Demande du propriétaire en cours de session : plus de prix au kilo sur les friandises (cartes du rayon, fiche, comparateur). `scripts/build_catalog.py` le retire pour les rubriques « friandises » (chat et chien, 24 fiches) ; croquettes, pâtées, litières et gamme vétérinaire le gardent. Rien ne change en base : le prix au kilo n'y est pas stocké.
+
 ### Base réelle
 - Fiches : étiquettes, blocs de description et descriptions courtes des 68 fiches mis à jour ; plus aucune fiche ne contient « clini ».
-- Réglages : `pickup.location` et `vet_range.mention` mis à jour, descriptions de trois réglages neutralisées.
+- Réglages : `pickup.location` mis à jour, descriptions de trois réglages neutralisées ; `vet_range.mention` garde la mention obligatoire.
 - Fonction `send-emails` republiée (version 5) : l'e-mail de bienvenue ne nomme plus la clinique.
 - Laissé tel quel : l'historique (journal d'audit, e-mails déjà mis en file pour la commande de test AP-261202-0001, annulée par le propriétaire le 03/12).
 
 ### Résultats
-- Types : sans erreur. 63 parcours sur 63, dont deux nouveaux : « Boutique et clinique séparées » (24 pages et les données du catalogue sans mention, sans lien ni image de la clinique ; page clinique toujours en place, sans la photo retirée) et « Bandeaux défilants » (mouvement mesuré, y compris en animations réduites, et pause).
+- Types : sans erreur. 64 parcours sur 64, dont trois nouveaux : « Friandises : pas de prix au kilo », « Boutique et clinique séparées » (24 pages et les données du catalogue sans lien ni image de la clinique, et sans autre mention que la phrase obligatoire de la gamme vétérinaire, dont la présence est contrôlée ; page clinique toujours en place, sans la photo retirée) et « Bandeaux défilants » (mouvement mesuré, y compris en animations réduites, et pause).
 - Base : 332 assertions, 0 échec. E-mails : 41 contrôles. 23 contrôles sur 23 sur 11 appareils. 13 599 liens, boutons et champs contrôlés sur 6 appareils : aucun élément recouvert, aucun faux bouton.
-- Site construit : le nom de la clinique n'apparaît dans aucun fichier hors du dossier `clinique/`.
+- Site construit : hors du dossier `clinique/`, le nom de la clinique n'apparaît que dans la mention obligatoire.
 - Captures relues sur ordinateur et téléphone : accueil, rayons, guides et chaque guide, contact, retrait, page introuvable, clinique, pied de page.
 - **Défauts trouvés à la relecture, corrigés** : la note manuscrite se coupait mal sur téléphone ; « Julius-K9 » se coupait en deux lignes ; l'e-mail de bienvenue invitait à « répondre à cet e-mail » alors qu'aucune adresse de réponse n'est réglée (phrase retirée).
 

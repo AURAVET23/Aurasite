@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClipboardCheck, HeartHandshake, Stethoscope, Utensils } from "lucide-react";
 import { cards, products } from "@/lib/catalog";
+import { site } from "@/lib/config";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductListing } from "@/components/product/ProductListing";
 
@@ -26,7 +27,7 @@ export default function VetPage() {
         <div className="relative max-w-2xl">
           <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-coral-500 text-navy-950"><Stethoscope size={24} aria-hidden /></span>
           <h1 className="text-3xl font-extrabold text-white sm:text-[2.75rem] sm:leading-tight">Nutrition vétérinaire</h1>
-          <p className="mt-3 font-display text-lg font-semibold text-coral-300">Royal Canin Veterinary et Virbac Veterinary HPM.</p>
+          <p className="mt-3 font-display text-lg font-semibold text-coral-300">{site.vetMention}</p>
           <p className="mt-4 leading-relaxed text-navy-200">Ces aliments répondent à un besoin précis : digestion, reins, poids, peau, voies urinaires. Ils s'utilisent sur recommandation d'un vétérinaire. Si vous n'en avez pas encore parlé au vôtre, commencez par là.</p>
         </div>
         <ol className="relative mt-8 grid gap-3 sm:grid-cols-3">

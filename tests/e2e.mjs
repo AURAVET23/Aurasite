@@ -784,7 +784,7 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   assert(names.length >= 3, "résultats attendus");
   const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
   for (const n of names) { const c = cards.find((x) => x.name === n.trim()); assert(c && c.lifeStage.includes("chaton") && c.category === "chat/alimentation/croquettes" && !c.isVet && !c.sterilised, "résultat hors profil : " + n); }
-  assert((await page.locator("body").innerText()).includes("Gamme vétérinaire : à utiliser sur recommandation de votre vétérinaire."), "rappel de la gamme vétérinaire absent");
+  assert((await page.locator("body").innerText()).includes("Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet."), "mention obligatoire de la gamme vétérinaire absente");
   await page.getByRole("link", { name: "Voir tout le rayon avec ces filtres" }).click();
   await page.waitForURL(/\/chat\/alimentation\/croquettes\/\?life=chaton/);
   // Chat stérilisé : les aliments « stérilisé » passent avant ceux qui conviennent simplement à un adulte.
@@ -1105,7 +1105,10 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
   } finally { await ctx.close(); }
 });
 
-await test("Boutique et clinique séparées : aucune mention hors de la page clinique, qui reste en place", async () => {
+await test("Boutique et clinique séparées : seule la mention obligatoire de la gamme vétérinaire nomme la clinique hors de sa page", async () => {
+  // La mention de la gamme vétérinaire est obligatoire : elle reste, mot pour mot, là où la gamme est vendue. Jamais sur l'accueil.
+  const MENTION = /Nutrition vétérinaire – sous l.accompagnement d.AURA Clinique Vétérinaire Hammamet\./g;
+  const sansMention = (url, s) => (url === "/" ? s : s.replace(MENTION, ""));
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
   const page = await ctx.newPage();
   try {
@@ -1117,12 +1120,18 @@ await test("Boutique et clinique séparées : aucune mention hors de la page cli
     for (const url of pages) {
       const r = await page.goto(BASE + url, { waitUntil: "networkidle" });
       assert(r.status() === 200, `${url} -> ${r.status()}`);
-      const html = await page.content();
-      const text = await page.locator("body").innerText();
+      const html = sansMention(url, await page.content());
+      const text = sansMention(url, await page.locator("body").innerText());
       assert(!/clini/i.test(text), `${url} : le texte parle encore de la clinique (« ${(text.match(/.{0,40}clini.{0,30}/i) ?? [""])[0]} »)`);
       assert((await page.locator("a[href*='/clinique']").count()) === 0, `${url} : lien vers la page clinique`);
       assert((await page.locator("img[src*='/media/clinique/'], video[src*='/media/clinique/']").count()) === 0, `${url} : image de la clinique`);
       assert(!/Clinique Vétérinaire/i.test(html), `${url} : la clinique est encore nommée dans le code de la page (titre, description ou données)`);
+    }
+    // La mention obligatoire est bien là où la gamme est vendue : son rayon, ses fiches, les conditions de vente.
+    for (const url of ["/nutrition-veterinaire/", `/p/${vet.slug}/`, "/cgv/"]) {
+      await page.goto(BASE + url, { waitUntil: "networkidle" });
+      assert(MENTION.test(await page.locator("main").innerText()), `${url} : mention obligatoire de la gamme vétérinaire absente`);
+      MENTION.lastIndex = 0;
     }
     // Les données chargées à la demande (recherche, cartes) ne nomment pas la clinique non plus.
     for (const f of ["/data/cards.json", "/data/search.json"]) {
@@ -1236,6 +1245,25 @@ await test("Administration : inaccessible sans base ni compte équipe, et jamais
   assert(!/Tableau de bord/.test(text), "le tableau de bord ne doit pas s'afficher sans compte équipe");
   const robots = await (await page.request.get(BASE + "/robots.txt")).text();
   assert(/Disallow:\s*\/(admin|$)/m.test(robots), "robots.txt doit interdire /admin/ : " + robots.slice(0, 80));
+});
+
+await test("Friandises : pas de prix au kilo ; les croquettes le gardent", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  try {
+    const AU_KILO = /DT\s*\/\s*(kg|L)\b/;
+    const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
+    const treats = cards.filter((c) => c.category.includes("friandises"));
+    assert(treats.length >= 20 && treats.every((c) => c.unitPriceMin == null), "une friandise porte encore un prix au kilo dans les données");
+    for (const url of ["/chien/friandises-et-os-a-macher/", "/chat/friandises/", `/p/${treats[0].slug}/`, `/p/${treats[treats.length - 1].slug}/`]) {
+      const r = await page.goto(BASE + url, { waitUntil: "networkidle" });
+      assert(r.status() === 200, `${url} -> ${r.status()}`);
+      const text = await page.locator("main").innerText();
+      assert(!AU_KILO.test(text), `${url} : un prix au kilo est encore affiché (« ${(text.match(/.{0,30}DT\s*\/\s*(kg|L)/) ?? [""])[0]} »)`);
+    }
+    await page.goto(BASE + "/chien/alimentation/croquettes/", { waitUntil: "networkidle" });
+    assert(AU_KILO.test(await page.locator("main").innerText()), "les croquettes doivent garder leur prix au kilo");
+  } finally { await ctx.close(); }
 });
 
 await test("Aucune erreur JavaScript pendant le parcours", async () => {

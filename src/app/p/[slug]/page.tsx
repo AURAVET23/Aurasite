@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
           {p.isVet && (
             <p className="mt-6 rounded-2xl bg-navy-900 p-5 text-[0.9375rem] font-medium leading-relaxed text-white">
-              Gamme vétérinaire : cet aliment s'utilise sur recommandation de votre vétérinaire, pour la durée qu'il indique.
+              {site.vetMention} Cet aliment s'utilise sur recommandation de votre vétérinaire, pour la durée qu'il indique.
             </p>
           )}
         </section>

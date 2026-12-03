@@ -718,6 +718,12 @@ def main():
     if reste:
         sys.exit(f"build_catalog: ERREUR — la clinique est encore citée dans {len(reste)} fiche(s) : {', '.join(reste[:10])}")
 
+    # Friandises : pas de prix au kilo (demande du propriétaire). Il reste sur les croquettes, pâtées et litières.
+    for p in products:
+        if "friandises" in p["category"]:
+            for v in p["variants"]:
+                v.pop("unitPrice", None)
+
     # garde-fou : rien de ce qui est déjà publié ne change (sauf --force)
     try:
         previous = json.loads((ROOT / "data/catalog.json").read_text())
