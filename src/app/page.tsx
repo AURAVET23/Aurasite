@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ArrowRight, Banknote, Check, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { homeData } from "@/lib/home";
-import { guides } from "@/lib/guides";
+import { guideCover, guides } from "@/lib/guides";
 import { site, whatsappLink, asset } from "@/lib/config";
 import { Reveal } from "@/components/motion/Reveal";
 import { Marquee } from "@/components/motion/Marquee";
@@ -278,7 +278,7 @@ export default function HomePage() {
           {guides.slice(0, 4).map((g, i) => (
             <Reveal as="li" key={g.slug} delay={i * 70} className="w-[70vw] max-w-xs lg:w-auto lg:max-w-none">
               <Link href={`/guides/${g.slug}/`} className="group block overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-pop)]">
-                <div className="overflow-hidden"><img src={asset(`/media/guides/${g.image}.webp`)} alt="" width={600} height={600} loading="lazy" className="aspect-[4/3] w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" /></div>
+                <div className="overflow-hidden"><img src={asset(guideCover(g, "s"))} alt="" width={600} height={450} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105" /></div>
                 <div className="p-5">
                   <h3 className="font-display text-lg font-bold leading-snug group-hover:text-coral-700">{g.title}</h3>
                   <p className="mt-1.5 line-clamp-2 text-sm text-navy-600">{g.excerpt}</p>

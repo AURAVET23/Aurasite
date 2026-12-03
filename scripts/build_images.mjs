@@ -16,7 +16,6 @@ const OUT = "public/media/p";
 const FORCE = process.argv.includes("--force");
 const BIG = 1200, SMALL = 560;
 await mkdir(path.join(OUT, "s"), { recursive: true });
-await mkdir("public/media/guides", { recursive: true });
 const mtime = (f) => stat(f).then((s) => s.mtimeMs, () => 0);
 
 const files = (await readdir(SRC)).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort();
@@ -28,26 +27,28 @@ async function worker() {
     const f = queue.shift();
     if (!f) return;
     const base = f.replace(/\.[^.]+$/, "");
+    // Les visuels « guide-… » de la base sont des dessins : ils ne sont plus publiés. Les guides s'illustrent avec
+    // des photos réelles (tools/guides/couvertures.py). Le nom reste au manifeste : il relie une fiche à son guide.
     const isGuide = base.startsWith("guide-");
-    const big = isGuide ? `public/media/guides/${base}.webp` : `${OUT}/${base}.webp`;
+    const big = `${OUT}/${base}.webp`;
     const small = `${OUT}/s/${base}.webp`;
     try {
       const meta = await sharp(path.join(SRC, f), { failOn: "none" }).metadata();
+      manifest[f] = { w: meta.width, h: meta.height };
+      if (isGuide) { skipped++; continue; }
       const better = path.join(BETTER, `${base}.png`);
-      const betterAt = isGuide ? 0 : await mtime(better);
+      const betterAt = await mtime(better);
       const source = betterAt ? better : path.join(SRC, f);
-      const [sourceAt, bigAt, smallAt] = [betterAt || (await mtime(source)), await mtime(big), isGuide ? Infinity : await mtime(small)];
+      const [sourceAt, bigAt, smallAt] = [betterAt || (await mtime(source)), await mtime(big), await mtime(small)];
       if (FORCE || !bigAt || !smallAt || sourceAt > Math.min(bigAt, smallAt)) {
         const img = sharp(source, { failOn: "none" }).rotate().flatten({ background: "#ffffff" });
         await img.clone().resize({ width: BIG, height: BIG, fit: "inside", withoutEnlargement: true })
           .webp({ quality: 84 }).toFile(big);
-        if (!isGuide)
-          await img.clone().resize({ width: SMALL, height: SMALL, fit: "inside", withoutEnlargement: true })
-            .webp({ quality: 80 }).toFile(small);
+        await img.clone().resize({ width: SMALL, height: SMALL, fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 80 }).toFile(small);
         done++;
         if (betterAt) improved++;
       } else skipped++;
-      manifest[f] = { w: meta.width, h: meta.height };
     } catch (e) {
       console.error("ERREUR", f, e.message);
     }

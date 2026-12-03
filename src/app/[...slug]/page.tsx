@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cards, categories, categoryTrail, childCategories, getCategory, productsInCategory } from "@/lib/catalog";
 import { CATEGORY_COPY } from "@/lib/category-copy";
-import { guides } from "@/lib/guides";
+import { guideCover, guides } from "@/lib/guides";
 import { hasImage } from "@/lib/media";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductListing } from "@/components/product/ProductListing";
@@ -102,7 +102,7 @@ export default async function CategoryPage({ params }: Props) {
 
       {guide && (
         <aside className="mt-12 flex flex-col items-start gap-5 rounded-[var(--radius-tile)] bg-white p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-center">
-          <img src={asset(`/media/guides/${guide.image}.webp`)} alt="" width={140} height={140} loading="lazy" className="h-28 w-28 shrink-0 rounded-2xl object-cover object-top" />
+          <img src={asset(guideCover(guide, "c"))} alt="" width={140} height={140} loading="lazy" className="h-28 w-28 shrink-0 rounded-2xl object-cover" />
           <div>
             <h2 className="font-display text-xl font-extrabold">{guide.title}</h2>
             <p className="mt-1 max-w-xl text-[0.9375rem] text-navy-600">{guide.excerpt}</p>

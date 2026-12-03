@@ -63,7 +63,7 @@ jobs:
           python3 tests/serve.py 4173 > serveur.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4173/ && exit 0; sleep 1; done
           echo "Le serveur de test ne répond pas." && exit 1
-      - name: Parcours d'achat, compte, e-mails (59 scénarios)
+      - name: Parcours d'achat, compte, e-mails (60 scénarios)
         run: npm run test:e2e
       - name: Tout ce qui a l'air cliquable l'est vraiment (six appareils)
         run: npm run test:cliquable

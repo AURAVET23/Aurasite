@@ -316,8 +316,26 @@ Le compte avait six rubriques (tableau de bord, commandes, animaux, adresses, no
 - **Pourquoi les contrôles ne l'avaient pas vu** : ils comparaient la largeur du contenu à `window.innerWidth`, qui grandit avec le contenu sur un téléphone émulé. La référence est maintenant la largeur de l'écran (`screen.width`) dans `tests/parcours.mjs` et `tests/e2e.mjs`.
 - Avec la bonne mesure, repassage de 45 pages sur 4 tailles d'écran et des 525 fiches produit à 320 px : la galerie d'une fiche à 4 vignettes débordait de 8 px, trois fiches débordaient par leur tableau de caractéristiques (valeurs longues sans espace), un bouton de la page Sécurité dépassait à 320 px. Tout est corrigé.
 
+### Guides : tout ce qu'on voit existe
+Demande : les illustrations des guides « sentent l'image fabriquée » ; partir de la réalité, d'une bonne idée, et la servir.
+- **Constat.** Les cinq guides s'illustraient avec des planches dessinées (mascottes, pictogrammes) venues de la base produits. Le texte tenait en quelques puces.
+- **Règle retenue.** Une image de guide est soit une photo prise à AURA Clinique Vétérinaire, soit la photo d'un produit du catalogue, soit un schéma tracé à partir de données réelles. Aucun dessin, aucune image générée. Les cinq planches dessinées sont retirées du site et `scripts/build_images.mjs` ne les publie plus.
+- **Une idée par guide.**
+  - Litière : trois sacs du rayon, un par famille (agglomérante, absorbante, papier recyclé). Le catalogue n'a pas de litière « végétale » autre que le papier recyclé : la troisième famille est renommée en conséquence.
+  - Collier et harnais : la photo du chien à l'accueil de la clinique, avec un repère tracé là où repose son collier ; puis l'échelle des tailles du harnais Julius-K9 IDC, lue dans les variantes du catalogue (une plage mal saisie, « 71-965cm », est écartée), avec un exemple à 60 cm.
+  - Transition alimentaire : le calendrier des sept jours en barres (part de l'ancien et du nouvel aliment), avec deux sacs du rayon en exemple (Mini Puppy vers Mini Adult).
+  - Hygiène dentaire : les deux pékinois de la salle de consultation ; les produits rangés par habitude (brosser, faire mâcher, s'il refuse la brosse).
+  - Nutrition vétérinaire : l'échographie en cours et le laboratoire de la clinique ; quatre aliments du rayon en exemple.
+- **Écriture.** Chaque guide a un chapeau, un encadré « L'essentiel » en trois points, des sections courtes, des étapes numérotées seulement quand l'ordre compte, des remarques « À savoir », un temps de lecture calculé. Les affirmations sur un produit reprennent sa fiche (matière, format, parfum) ; rien n'est inventé. Les trois guides santé gardent le drapeau « à relire par la clinique » et se terminent par un rappel : parlez-en à votre vétérinaire, avec la mention imposée.
+- **Mise en page.** Liste des guides : un guide à la une, les autres en lignes. Page guide : titre et image côte à côte, sommaire fixe sur ordinateur, planches de produits cliquables, photos de la clinique légendées, « À lire ensuite ». Ponctuation française insécable (pas de « ? » seul en début de ligne).
+- **Couvertures** (accueil, rayons, fiches produit, partage) : composées par `tools/guides/couvertures.py` à partir des mêmes photos, en trois tailles.
+- Fichiers : `src/lib/guides.ts`, `src/components/guides/GuideParts.tsx`, `src/app/guides/`, `tools/guides/couvertures.py`.
+- **À savoir, hors guides** : les quatre photos d'ambiance de l'accueil (`public/media/site/`) n'ont pas d'origine documentée et ne sont pas des photos de la clinique. Elles restent en place ; à remplacer dès que de vraies photos sont fournies.
+
 ### Résultats
 - Types : sans erreur. Base : 332 assertions dans 7 fichiers, 0 échec. E-mails : 41 contrôles.
+- Envoi « espace client » : 59 parcours sur 59, tous les éléments cliquables sans défaut, 23 contrôles sur 23 sur 11 appareils.
+- Guides : un parcours de plus (60), qui vérifie que chaque image est chargée et vient de la clinique, du catalogue ou des couvertures, que chaque produit montré mène à sa fiche, le calendrier, l'échelle des tailles et la mention imposée. Pages relues en captures sur ordinateur et téléphone, et mesurées à 320, 768 et 1 024 px.
 - Pages d'administration (Messages, À préparer, Équipe, Recherches, Journal, bon de livraison) : relues sur ordinateur et téléphone avec une base simulée (réponses fabriquées pour l'essai, jamais enregistrées).
 
 ### Non vérifié

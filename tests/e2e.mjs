@@ -515,6 +515,64 @@ await test("Pages d'information, guides, marques, 404", async () => {
   assert((await (await page.request.get(BASE + "/robots.txt")).text()).includes("Disallow: /"), "le site de test doit bloquer l'indexation");
 });
 
+await test("Guides : photos réelles, produits du catalogue, schémas, liens", async () => {
+  const slugs = ["choisir-la-litiere-de-son-chat", "trouver-la-bonne-taille-de-collier-et-de-harnais", "changer-d-aliment-en-7-jours", "hygiene-dentaire-du-chien", "comprendre-la-nutrition-veterinaire"];
+  // Toutes les images affichées doivent être chargées, et venir de la clinique, du catalogue ou des couvertures composées.
+  const images = async (where, scope = "[data-guide] img") => {
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } window.scrollTo(0, 0); });
+    await until(async () => page.locator(scope).evaluateAll((l) => l.every((i) => i.complete)), `${where} : images encore en chargement`);
+    const list = await page.locator(scope).evaluateAll((l) => l.map((i) => ({ src: i.currentSrc || i.src, ok: i.naturalWidth > 0 })));
+    const broken = list.filter((i) => !i.ok).map((i) => i.src);
+    assert(broken.length === 0, `${where} : image absente ${broken[0]}`);
+    const odd = list.map((i) => new URL(i.src).pathname).filter((u) => !/\/media\/(clinique|p|guides)\//.test(u) || /\/guide-[^/]+$/.test(u));
+    assert(odd.length === 0, `${where} : image qui n'est ni une photo de la clinique, ni un produit, ni une couverture : ${odd[0]}`);
+    return list.length;
+  };
+  await go("/guides/");
+  const links = await page.locator("main a[href*='/guides/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  for (const sl of slugs) assert(links.some((h) => h.endsWith(`/guides/${sl}/`)), `guide absent de la liste : ${sl}`);
+  assert((await images("/guides/", "main img")) >= 5, "la liste des guides doit montrer une couverture par guide");
+  for (const sl of slugs) {
+    const r = await go(`/guides/${sl}/`);
+    assert(r.status() === 200, `${sl} -> ${r.status()}`);
+    assert(await page.getByRole("heading", { name: "L'essentiel" }).isVisible(), `${sl} : encadré « L'essentiel » absent`);
+    assert((await page.locator("section[aria-labelledby='g-essentiel'] li").count()) === 3, `${sl} : trois points attendus dans « L'essentiel »`);
+    assert(/\d+ min de lecture/.test(await page.locator("[data-guide] header").innerText()), `${sl} : temps de lecture absent`);
+    // Le sommaire mène à des sections qui existent.
+    const anchors = await page.locator("nav[aria-labelledby='g-sommaire'] a").evaluateAll((as) => as.map((a) => a.getAttribute("href").slice(1)));
+    assert(anchors.length >= 3, `${sl} : sommaire trop court`);
+    for (const id of anchors) assert((await page.locator(`section#${id} h2`).count()) === 1, `${sl} : section « ${id} » introuvable`);
+    assert((await images(sl)) >= 3, `${sl} : un guide doit être illustré`);
+    // Chaque produit montré mène à une vraie fiche.
+    const fiches = [...new Set(await page.locator("[data-guide] a[href*='/p/']").evaluateAll((as) => as.map((a) => a.getAttribute("href"))))];
+    if (sl !== "comprendre-la-nutrition-veterinaire" || fiches.length) assert(fiches.length >= 2, `${sl} : produits du catalogue attendus`);
+    for (const h of fiches.map(bare)) assert((await page.request.get(BASE + h)).status() === 200, `${sl} : fiche produit introuvable ${h}`);
+  }
+  // Schémas tracés à partir de données réelles.
+  await go("/guides/changer-d-aliment-en-7-jours/");
+  const jours = page.getByRole("list", { name: "Calendrier de transition sur sept jours" }).getByRole("listitem");
+  assert((await jours.count()) === 7, "le calendrier doit compter sept jours");
+  assert((await jours.nth(0).innerText()).includes("25 % de nouvel aliment") && (await jours.nth(6).innerText()).includes("uniquement le nouvel aliment"), "calendrier : 25 % le premier jour, 100 % le septième");
+  await go("/guides/trouver-la-bonne-taille-de-collier-et-de-harnais/");
+  const tailles = await page.locator("section#lire figure").first().innerText();
+  for (const t of ["Minimini", "40–53", "Mini", "49–67", "58–76", "96–138"]) assert(tailles.includes(t), `échelle des tailles : « ${t} » absent`);
+  assert(!/965/.test(tailles), "une plage mal saisie dans le catalogue ne doit pas être affichée");
+  assert(/60 cm de tour de poitrail/.test(tailles) && /taille Mini/.test(tailles), "exemple de lecture absent");
+  // Mention imposée sur le guide de nutrition vétérinaire ; rappel de la clinique sur les guides santé seulement.
+  await go("/guides/comprendre-la-nutrition-veterinaire/");
+  assert((await page.locator("main").innerText()).includes("Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet."), "mention imposée absente du guide vétérinaire");
+  await page.getByRole("link", { name: "Découvrir la clinique" }).click();
+  await page.waitForURL("**/clinique/");
+  await go("/guides/choisir-la-litiere-de-son-chat/");
+  assert((await page.getByRole("link", { name: "Découvrir la clinique" }).count()) === 0, "le rappel de la clinique est réservé aux guides santé");
+  // Une fiche produit liée à un guide montre la couverture du guide et y mène.
+  await page.locator("[data-guide] a[href*='/p/']").first().click();
+  await page.waitForURL("**/p/**");
+  const retour = page.locator("a[href*='/guides/choisir-la-litiere-de-son-chat/']").first();
+  assert(await retour.isVisible(), "la fiche d'une litière doit renvoyer vers son guide");
+  await until(async () => retour.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0 && /\/media\/guides\/litiere-c\.webp$/.test(i.currentSrc || i.src)), "vignette du guide absente sur la fiche produit");
+});
+
 await test("Catalogue : 525 fiches produit accessibles, sans donnée fournisseur exposée", async () => {
   const sitemap = await (await page.request.get(BASE + "/sitemap.xml")).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]*\/p\/[^<]+)<\/loc>/g)].map((m) => m[1]);
