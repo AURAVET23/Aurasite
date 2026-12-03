@@ -51,7 +51,7 @@ export default async function CategoryPage({ params }: Props) {
       <header className={`relative overflow-hidden rounded-[var(--radius-tile)] ${tint} px-6 py-8 sm:px-10 sm:py-10`}>
         <div className="max-w-2xl">
           <h1 className="text-3xl font-extrabold sm:text-4xl">{copy?.h1 ?? cat.name}</h1>
-          <p className="mt-3 text-[1.0625rem] leading-relaxed text-navy-700">{copy?.intro ?? `${cat.name} pour ${animalOf(path)}, livraison partout en Tunisie et retrait à Hammamet.`}</p>
+          <p className="mt-3 text-[1.0625rem] leading-relaxed text-navy-700">{copy?.intro ?? `${cat.name} pour ${animalOf(path)}, livraison partout en Tunisie et retrait à la clinique vétérinaire AURA.`}</p>
         </div>
         {(path === "chat" || path === "chien") && (
           <div className="arch absolute bottom-0 right-8 top-5 hidden w-52 !rounded-b-none md:block lg:w-60">

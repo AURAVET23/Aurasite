@@ -23,7 +23,7 @@ const hand = Caveat({ subsets: ["latin"], weight: ["600", "700"], variable: "--f
 export const metadata: Metadata = {
   metadataBase: site.url ? new URL(site.url) : undefined,
   title: { default: "AURA PET SHOP — Animalerie en ligne en Tunisie pour chats et chiens", template: "%s | AURA PET SHOP" },
-  description: "Croquettes, pâtées, litières, friandises et accessoires pour chats et chiens. Livraison partout en Tunisie, paiement à la livraison, retrait à Hammamet.",
+  description: "Croquettes, pâtées, litières, friandises et accessoires pour chats et chiens. Livraison partout en Tunisie, paiement à la livraison, retrait à la clinique vétérinaire AURA.",
   applicationName: "AURA PET SHOP",
   robots: site.noindex ? { index: false, follow: false } : { index: true, follow: true },
   openGraph: { type: "website", siteName: "AURA PET SHOP", locale: "fr_TN" },

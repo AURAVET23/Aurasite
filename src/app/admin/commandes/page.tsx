@@ -59,7 +59,7 @@ export default function AdminOrders() {
                 <tr key={o.id} className="cursor-pointer border-b border-line last:border-0 hover:bg-navy-50" onClick={() => setOpenId(o.id)}>
                   <td className="p-3 pl-5"><button type="button" className="font-display font-bold underline-offset-2 hover:underline" onClick={(e) => { e.stopPropagation(); setOpenId(o.id); }}>{o.number}</button>{o.is_test && <span className="badge badge-mute ml-2">Test</span>}<br /><span className="text-xs text-navy-500">{when(o.created_at)}</span></td>
                   <td className="p-3">{o.customer_first_name} {o.customer_last_name}<br /><span className="text-xs tabular-nums text-navy-500">{tel(o.phone)}</span></td>
-                  <td className="p-3">{o.delivery_method === "pickup" ? "Retrait Hammamet" : <>Livraison<br /><span className="text-xs text-navy-500">{[o.city, o.governorates?.name].filter(Boolean).join(", ")}</span></>}</td>
+                  <td className="p-3">{o.delivery_method === "pickup" ? "Retrait à la clinique" : <>Livraison<br /><span className="text-xs text-navy-500">{[o.city, o.governorates?.name].filter(Boolean).join(", ")}</span></>}</td>
                   <td className="p-3 text-right font-semibold tabular-nums">{formatPrice(o.total_millimes)}{o.delivery_method === "delivery" && o.shipping_millimes == null && <><br /><span className="text-xs font-medium text-amber-600">+ livraison à fixer</span></>}</td>
                   <td className="p-3 pr-5"><StatusBadge status={o.status} /></td>
                 </tr>
@@ -94,7 +94,7 @@ function OrderPanel({ id, onClose, onChanged }: { id: string; onClose: () => voi
       <button className="absolute inset-0 bg-navy-950/50" aria-label="Fermer" onClick={onClose} />
       <div className="absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col overflow-y-auto bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-in 0.25s var(--ease-out-soft)" }}>
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-cream px-5 py-4">
-          <div><h2 className="font-display text-xl font-extrabold">{o ? `Commande ${o.number}` : "Chargement…"}</h2>{o && <p className="text-sm text-navy-600">{when(o.created_at)} · {o.delivery_method === "pickup" ? "Retrait à Hammamet" : "Livraison à domicile"}</p>}</div>
+          <div><h2 className="font-display text-xl font-extrabold">{o ? `Commande ${o.number}` : "Chargement…"}</h2>{o && <p className="text-sm text-navy-600">{when(o.created_at)} · {o.delivery_method === "pickup" ? "Retrait à la clinique vétérinaire AURA" : "Livraison à domicile"}</p>}</div>
           <div className="flex items-center gap-1">
             {o && <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()}><Printer size={15} aria-hidden /> <span className="max-sm:sr-only">Bon de livraison</span></button>}
             <button type="button" className="grid h-10 w-10 place-items-center rounded-full hover:bg-navy-50" onClick={onClose} aria-label="Fermer"><X size={22} aria-hidden /></button>
@@ -207,7 +207,7 @@ function DeliverySlip({ o }: { o: AdminOrder }) {
         </div>
         <div>
           <h2>{pickup ? "Retrait" : "Adresse de livraison"}</h2>
-          {pickup ? <p>Retrait à Hammamet{site.address ? ` : ${site.address}` : ""}</p> : <><p>{o.address}</p><p>{[o.postal_code, o.city].filter(Boolean).join(" ")}</p><p>{o.governorates?.name}</p></>}
+          {pickup ? <p>Retrait à la clinique vétérinaire AURA{site.address ? ` : ${site.address}` : ""}</p> : <><p>{o.address}</p><p>{[o.postal_code, o.city].filter(Boolean).join(" ")}</p><p>{o.governorates?.name}</p></>}
           {o.carrier && <p>Transporteur : {o.carrier}{o.tracking_number ? ` · ${o.tracking_number}` : ""}</p>}
         </div>
       </section>

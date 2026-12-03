@@ -7,11 +7,14 @@ export const site = {
   noindex: process.env.NEXT_PUBLIC_NOINDEX !== "false",
   locale: "fr-TN",
   pickupCity: "Hammamet",
-  /** Nom du point de retrait, tel qu'il est écrit sur le site et sur les bons de livraison. */
-  pickupName: "Point de retrait AURA PET SHOP",
+  /** Le retrait se fait à la clinique : c'est le nom à écrire, plutôt que la ville (demande du propriétaire). */
+  pickupName: "Clinique vétérinaire AURA",
   /** Rappel affiché sur la gamme vétérinaire. */
   // Mention obligatoire de la gamme vétérinaire : à reprendre telle quelle, sans la reformuler.
   vetMention: "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.",
+  /** Conseil vétérinaire : la clinique qui accompagne la gamme vétérinaire. Citée seulement là où il est question
+   *  de cette gamme ou d'un sujet de santé (voir `VetAdvice`), jamais sur l'accueil. */
+  vetAdvisor: { name: "AURA Clinique Vétérinaire Hammamet", phone: "28 741 717" },
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || null, // ex. 216XXXXXXXX
   /** Téléphone de la boutique. */
   phone: process.env.NEXT_PUBLIC_PHONE || "28 741 717",
@@ -22,9 +25,8 @@ export const site = {
   landmark: process.env.NEXT_PUBLIC_LANDMARK || "en face du Radisson Blu",
   /** Horaires du point de retrait et du téléphone. */
   hours: "7j/7, de 9h à 20h",
-  /** Itinéraire : recherche Google Maps sur l'adresse du point de retrait (ouvre l'application sur téléphone).
-   *  À remplacer par le lien de la fiche Google Maps de la boutique dès qu'elle existe. */
-  mapsUrl: process.env.NEXT_PUBLIC_MAPS_URL || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Avenue Assad Ibn El Fourat, route touristique, 8050 Hammamet, Tunisie"),
+  /** Itinéraire : fiche Google Maps de la clinique, où se fait le retrait (ouvre l'application sur téléphone). */
+  mapsUrl: process.env.NEXT_PUBLIC_MAPS_URL || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("AURA Clinique Vétérinaire Hammamet"),
   /** Identité légale de l'exploitant. Chaque ligne n'apparaît sur le site que si elle est renseignée. */
   legal: {
     name: process.env.NEXT_PUBLIC_LEGAL_NAME || null,

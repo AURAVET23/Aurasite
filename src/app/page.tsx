@@ -22,10 +22,13 @@ function Crescent({ className = "" }: { className?: string }) {
 }
 const photo = (name: string) => ({ src: asset(`/media/site/${name}.webp`), srcSet: `${asset(`/media/site/${name}-s.webp`)} 640w, ${asset(`/media/site/${name}.webp`)} 1280w` });
 
-function SectionHead({ id, title, href, link }: { id?: string; title: string; href?: string; link?: string }) {
+function SectionHead({ id, title, sub, href, link }: { id?: string; title: string; sub?: string; href?: string; link?: string }) {
   return (
     <Reveal className="mb-7 flex items-end justify-between gap-4">
-      <h2 id={id} className="title-xl">{title}</h2>
+      <div>
+        <h2 id={id} className="title-xl">{title}</h2>
+        {sub && <p className="mt-2 max-w-xl text-[0.9375rem] leading-relaxed text-navy-600">{sub}</p>}
+      </div>
       {href && (
         <Link href={href} className="link-arrow hidden min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-navy-900 hover:text-coral-700 sm:inline-flex">
           {link} <ArrowRight size={16} aria-hidden />
@@ -37,7 +40,7 @@ function SectionHead({ id, title, href, link }: { id?: string; title: string; hr
 
 export default function HomePage() {
   const d = homeData();
-  const promises = ["Paiement à la livraison", "Livraison partout en Tunisie", "Retrait gratuit à Hammamet", "Commande sans compte", "Une équipe qui répond à vos questions"];
+  const promises = ["Paiement à la livraison", "Livraison partout en Tunisie", "Retrait gratuit à la clinique vétérinaire AURA", "Commande sans compte", "Une équipe qui répond à vos questions"];
 
   return (
     <>
@@ -51,7 +54,7 @@ export default function HomePage() {
               Tout pour votre chat et votre chien, <span className="crescent-underline">livré partout<Underline /></span> en Tunisie
             </h1>
             <p className="animate-rise mt-7 max-w-lg text-lg leading-relaxed text-navy-700" style={{ animationDelay: "140ms" }}>
-              Croquettes, litières, friandises et accessoires, de Royal Canin à <span className="whitespace-nowrap">Julius-K9</span>. Vous payez à la livraison, ou vous retirez gratuitement votre commande à Hammamet.
+              Croquettes, litières, friandises et accessoires, de Royal Canin à <span className="whitespace-nowrap">Julius-K9</span>. Vous payez à la livraison, ou vous retirez gratuitement votre commande à la clinique vétérinaire AURA.
             </p>
             <div className="animate-rise relative mt-8 flex flex-wrap gap-3" style={{ animationDelay: "220ms" }}>
               <Link href="/chat/" className="btn btn-primary btn-lg">Le rayon chat <ArrowRight size={19} aria-hidden /></Link>
@@ -75,7 +78,7 @@ export default function HomePage() {
             </div>
             <p className="animate-bob absolute bottom-[3%] left-0 flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-xs font-bold text-navy-900 shadow-[var(--shadow-pop)] sm:text-sm" style={{ animationDelay: "1.2s" }}>
               <span className="grid h-8 w-8 place-items-center rounded-full bg-coral-500 text-navy-950"><MapPin size={16} aria-hidden /></span>
-              Retrait gratuit à Hammamet
+              Retrait gratuit à la clinique vétérinaire AURA
             </p>
           </div>
         </div>
@@ -168,7 +171,7 @@ export default function HomePage() {
 
       {/* ───── Notre sélection ───── */}
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-sel">
-        <SectionHead id="t-sel" title="Notre sélection" />
+        <SectionHead id="t-sel" title="Notre sélection" sub="Les indispensables du quotidien, pour un chat comme pour un chien : le repas, la litière, la sortie, la toilette." />
         <ProductRow items={d.selection} label="Notre sélection" />
       </section>
 
@@ -246,7 +249,7 @@ export default function HomePage() {
           {[
             { icon: Banknote, title: "Paiement à la livraison", text: "Vous réglez en espèces à la réception de votre colis.", tone: "bg-peach text-coral-700" },
             { icon: Truck, title: "Livraison partout en Tunisie", text: "9 DT pour les colis de moins de 5 kg. Frais confirmés avant envoi pour les colis lourds.", tone: "bg-mist text-navy-800" },
-            { icon: MapPin, title: "Retrait gratuit à Hammamet", text: "Récupérez votre commande à notre point de retrait, 7j/7.", tone: "bg-lagoon-100 text-lagoon-800" },
+            { icon: MapPin, title: "Retrait gratuit à la clinique vétérinaire AURA", text: "Récupérez votre commande à notre point de retrait, 7j/7.", tone: "bg-lagoon-100 text-lagoon-800" },
             { icon: MessageCircle, title: "Une équipe qui répond", text: "Une question sur un produit ? Nous vous aidons à choisir avant de commander.", tone: "bg-saffron-100 text-saffron-700" },
           ].map((r, i) => (
             <Reveal as="li" key={r.title} delay={i * 70} className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">

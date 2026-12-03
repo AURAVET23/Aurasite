@@ -3,16 +3,16 @@ import { InfoPage } from "@/components/ui/InfoPage";
 import { Clock, MapPin, Navigation, Phone } from "lucide-react";
 import { site, telHref } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Retrait gratuit à Hammamet", description: "Commandez en ligne et retirez gratuitement votre commande à Hammamet, 7j/7.", alternates: { canonical: "/retrait-hammamet/" } };
+export const metadata: Metadata = { title: "Retrait gratuit à la clinique vétérinaire AURA", description: "Commandez en ligne et retirez gratuitement votre commande à la clinique vétérinaire AURA, 7j/7.", alternates: { canonical: "/retrait-hammamet/" } };
 
 export default function Page() {
   return (
-    <InfoPage title="Retrait à Hammamet" intro="Commandez en ligne, puis récupérez votre commande à notre point de retrait d'Hammamet. C'est gratuit, quel que soit le poids.">
+    <InfoPage title="Retrait à la clinique vétérinaire AURA" intro="Commandez en ligne, puis récupérez votre commande à la clinique vétérinaire AURA, à Hammamet. C'est gratuit, quel que soit le poids.">
       <h2>En trois étapes</h2>
       <ul>
-        <li>Au moment de commander, choisissez « Retrait à Hammamet ».</li>
+        <li>Au moment de commander, choisissez « Retrait à la clinique vétérinaire AURA ».</li>
         <li>Nous vous appelons pour confirmer, puis une seconde fois dès que la commande est prête.</li>
-        <li>Vous passez au point de retrait avec votre numéro de commande et vous réglez sur place.</li>
+        <li>Vous passez à la clinique avec votre numéro de commande et vous réglez sur place.</li>
       </ul>
       <h2>Bon à savoir</h2>
       <ul>

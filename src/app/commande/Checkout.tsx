@@ -151,7 +151,7 @@ export function Checkout() {
               </label>
               <label className={radio(method === "pickup")}>
                 <input type="radio" name="method" className="mt-1 h-4 w-4 accent-navy-900" checked={method === "pickup"} onChange={() => setMethod("pickup")} />
-                <span><span className="flex items-center gap-2 font-display font-bold"><MapPin size={18} aria-hidden className="text-coral-600" /> Retrait à Hammamet</span><span className="mt-1 block text-sm text-navy-600">Gratuit, à notre point de retrait.</span></span>
+                <span><span className="flex items-center gap-2 font-display font-bold"><MapPin size={18} aria-hidden className="text-coral-600" /> Retrait à la clinique vétérinaire AURA</span><span className="mt-1 block text-sm text-navy-600">Gratuit, à notre point de retrait.</span></span>
               </label>
             </div>
 
@@ -174,7 +174,7 @@ export function Checkout() {
                 <div><label className="field-label" htmlFor="f-postalCode">Code postal <span className="font-normal text-navy-500">(facultatif)</span></label><input className="field" inputMode="numeric" autoComplete="postal-code" maxLength={4} value={f.postalCode} onChange={set("postalCode")} id="f-postalCode" /></div>
               </div>
             ) : (
-              <p className="mt-5 rounded-2xl bg-sand p-4 text-sm leading-relaxed text-navy-700">Nous vous prévenons par téléphone dès que votre commande est prête à être retirée{site.address ? ` : ${site.address}${site.landmark ? `, ${site.landmark}` : ""}` : " à Hammamet"}. Vous réglez sur place.</p>
+              <p className="mt-5 rounded-2xl bg-sand p-4 text-sm leading-relaxed text-navy-700">Nous vous prévenons par téléphone dès que votre commande est prête à être retirée à la clinique vétérinaire AURA{site.address ? ` : ${site.address}${site.landmark ? `, ${site.landmark}` : ""}` : ""}. Vous réglez sur place.</p>
             )}
             <div className="mt-4">
               <label className="field-label" htmlFor="f-notes">Précision pour notre équipe <span className="font-normal text-navy-500">(facultatif)</span></label>
@@ -230,7 +230,7 @@ export function Checkout() {
               <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="font-semibold tabular-nums">{formatPrice(subtotal)}</dd></div>
               {discount > 0 && <div className="flex justify-between"><dt className="text-navy-600">Remise{quote?.promo?.valid ? ` (${quote.promo.code})` : ""}</dt><dd className="font-semibold tabular-nums text-leaf-600">− {formatPrice(discount)}</dd></div>}
               <div className="flex justify-between gap-4">
-                <dt className="text-navy-600">{method === "pickup" ? "Retrait à Hammamet" : "Livraison"}</dt>
+                <dt className="text-navy-600">{method === "pickup" ? "Retrait à la clinique vétérinaire AURA" : "Livraison"}</dt>
                 <dd className={`text-right font-semibold tabular-nums ${shippingKnown && quote!.shipping === 0 ? "text-leaf-600" : ""}`}>
                   {quote == null ? "…" : toConfirm ? "À confirmer" : quote.shipping === 0 ? (method === "pickup" ? "Gratuit" : "Offerte") : formatPrice(quote.shipping!)}
                 </dd>

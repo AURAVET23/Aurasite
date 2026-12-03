@@ -39,6 +39,8 @@ export const productsOfBrand = (slug: string) => products.filter((p) => p.brandS
 /** Classement merchandising par défaut : produits avec photo d'abord, marques phares,
  *  puis alimentation et consommables (achats récurrents) avant les accessoires. Aucune donnée de vente inventée. */
 const BRAND_WEIGHT: Record<string, number> = { "royal-canin": 9, josera: 8, virbac: 7, inaba: 7, beaphar: 6, "morando-miglior": 6, flexi: 6, "julius-k9": 6, camon: 5, felican: 4 };
+/** Aliments réservés à une race : utiles à peu de clients, ils passent après les aliments qui conviennent à tous. */
+const BREED = /\b(Persan|Maine Coon|British Shorthair|Siamois|Sphynx|Bengal|Ragdoll|Bouledogue|Berger Allemand|Golden Retriever|Labrador|Jack Russell|Carlin|Rottweiler|Chihuahua|Yorkshire|Caniche|Shih Tzu|Teckel|Boxer|Cocker|Beagle|Bichon|Cavalier King|Westie|Schnauzer|Spitz|Poméranien|Pomeranian|West Highland|Maltais)\b/i;
 function rank(p: Product): number {
   let r = 0;
   if (hasImage(p.image)) r += 100;
@@ -46,6 +48,7 @@ function rank(p: Product): number {
   if (p.category.includes("alimentation")) r += 6;
   if (p.category.includes("litieres") || p.category.includes("friandises")) r += 4;
   if (p.variants.length > 1) r += 1;
+  if (BREED.test(p.name)) r -= 4;
   return r;
 }
 

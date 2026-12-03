@@ -17,7 +17,7 @@
 #               SITE_URL           (adresse publique, ex. https://www.<domaine>)
 #               SITE_INDEXABLE     (true au lancement officiel : ouvre le site aux moteurs de recherche)
 #               WHATSAPP, PHONE, EMAIL, ADDRESS (coordonnées affichées, facultatives)
-#               MAPS_URL           (lien de la fiche Google Maps de la boutique, facultatif)
+#               MAPS_URL           (lien Google Maps du lieu de retrait, facultatif : par défaut, la fiche de la clinique)
 #
 # Le dossier HOSTINGER_FTP_DIR doit être celui de la boutique : ne jamais viser le site
 # d'AURA Clinique Vétérinaire.

@@ -23,9 +23,61 @@ function diversify(list: ProductCardData[], limit: number, perBrand = 2): Produc
   return out;
 }
 
+/** Rangées de l'accueil : composées à la main, besoin par besoin, et non tirées d'un classement automatique.
+ *  Règles suivies : des produits qui conviennent au plus grand nombre (ni aliment de race, ni aliment diététique,
+ *  ni matériel de dressage), une seule fiche par besoin, les marques de référence du rayon, et des prix d'entrée
+ *  à côté des produits phares. Aucune donnée de vente n'est supposée : ce n'est pas un palmarès.
+ *  Une fiche retirée du catalogue ou sans photo est sautée ; la rangée se complète alors avec le classement du rayon. */
+const SELECTION = [
+  "royal-canin-sterilised-croquettes-et-patee-pour-chat-sterilise", // le repas du chat adulte
+  "josera-adult-poulet-et-riz-croquettes-pour-chien-adulte", // le repas du chien adulte
+  "vancat-compact-litiere-agglomerante-pour-chat", // la litière, l'achat qui revient le plus souvent
+  "julius-k9-harnais-idc-pour-chien", // la sortie : le harnais de référence
+  "inaba-churu-friandises-cremeuses-pour-chat-4-tubes", // la friandise du chat
+  "beaphar-hygiene-dentaire-sticks-et-friandises-haleine-fraiche-pour-chien", // la friandise utile du chien
+  "felican-basico-arbre-a-chat-compact", // griffer et grimper, à prix d'entrée
+  "flexi-new-classic-laisse-retractable-pour-chien", // la laisse de tous les jours
+  "miglior-gatto-patee-en-barquette-pour-chat-100-g", // la pâtée à petit prix
+  "beaphar-shampooing-doux-chien-et-chat-250-ml", // l'hygiène, pour les deux
+  "felican-sleeper-coussin-pour-chien-et-chat", // en réserve : le couchage
+  "felican-gipsy-cage-de-transport-pour-chat-et-petit-chien", // en réserve : le transport
+];
+/** Le parcours d'un chat : manger, la litière, griffer, jouer, boire, dormir. Sans redite avec « Notre sélection ». */
+const CAT_ROW = [
+  "royal-canin-kitten-croquettes-pour-chaton",
+  "royal-canin-patee-pour-chat-adulte-sachets-12-x-85-g",
+  "felicat-super-white-litiere-agglomerante-pour-chat",
+  "felican-birba-bac-a-litiere-pour-chat-et-kit-chaton",
+  "inaba-churu-bites-friandises-fourrees-pour-chat",
+  "felican-grey-line-arbre-a-chat-design-gris",
+  "felican-canne-a-peche-pour-chat-jouet-plumeau-interactif",
+  "felican-fontaine-a-eau-pour-chat-tulipe-1-7-l",
+  "charlotte-littlenest-coussin-tapis-et-tipi",
+  "felican-gipsy-cage-de-transport-pour-chat-et-petit-chien",
+];
+/** Le parcours d'un chien : manger, récompenser, sortir, jouer, dormir, laver. Sans redite avec « Notre sélection ». */
+const DOG_ROW = [
+  "royal-canin-mini-adult-croquettes-et-patee-pour-petit-chien",
+  "royal-canin-medium-puppy-croquettes-pour-chiot-de-taille-moyenne",
+  "miglior-cane-patee-en-boite-pour-chien-405-g",
+  "inaba-churu-friandises-cremeuses-pour-chien-8-tubes",
+  "felican-os-a-macher-pour-chien",
+  "camon-harnais-ajustable-doublepremium-pour-chien",
+  "julius-k9-collier-color-et-gray-pour-chien",
+  "felican-go-fetch-jouets-corde-et-balle-pour-chien",
+  "felican-sleeper-coussin-pour-chien-et-chat",
+  "beaphar-shampooing-pour-chien-250-ml",
+];
+const bySlug = new Map(products.map((p) => [p.slug, p]));
+function composed(slugs: string[], fallback: ProductCardData[], limit = 10): ProductCardData[] {
+  const out = slugs.map((s) => bySlug.get(s)).filter((p): p is Product => !!p && !p.isVet && hasImage(p.image)).slice(0, limit).map(toCard);
+  for (const c of fallback) { if (out.length >= limit) break; if (!out.some((x) => x.id === c.id)) out.push(c); }
+  return out;
+}
+
 export function homeData() {
-  const cat = diversify(cards(withPhoto(products.filter((p) => p.species.includes("chat") && !p.isVet && p.category.startsWith("chat/")))), 10);
-  const dog = diversify(cards(withPhoto(products.filter((p) => p.species.includes("chien") && !p.isVet && p.category.startsWith("chien/")))), 10);
+  const cat = composed(CAT_ROW, diversify(cards(withPhoto(products.filter((p) => p.species.includes("chat") && !p.isVet && p.category.startsWith("chat/")))), 10));
+  const dog = composed(DOG_ROW, diversify(cards(withPhoto(products.filter((p) => p.species.includes("chien") && !p.isVet && p.category.startsWith("chien/")))), 10));
   const vet = diversify(cards(withPhoto(products.filter((p) => p.isVet))), 4, 2);
 
   const pick = (pred: (p: Product) => boolean) => { const p = cards(withPhoto(products.filter(pred)))[0]; return p ?? null; };
@@ -62,7 +114,7 @@ export function homeData() {
     ["Chat senior", "/chat/alimentation/?life=senior", food("chat").filter((p) => p.attrs.lifeStage.includes("senior"))],
   ] as [string, string, Product[]][]).filter(([, , list]) => list.length >= 3).map(([label, href, list]) => ({ label, href, count: list.length }));
 
-  const selection = diversify(cards(withPhoto(products.filter((p) => !p.isVet))), 10, 1);
+  const selection = composed(SELECTION, diversify(cards(withPhoto(products.filter((p) => !p.isVet))), 10, 1));
   const topBrands = brands.filter((b) => !b.generic).slice(0, 12);
   return { cat, dog, vet, hero, popular, needs, selection, topBrands, total: products.length, toCard };
 }

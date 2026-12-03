@@ -24,7 +24,7 @@ function orderTable(d: Data): Block {
   };
 }
 function whereBlock(d: Data): Block {
-  if (d.delivery_method === "pickup") return box([["Retrait", s(d.pickup_location) || "Hammamet"], ["Paiement", "sur place, au retrait"]]);
+  if (d.delivery_method === "pickup") return box([["Retrait", s(d.pickup_location) || "Clinique vétérinaire AURA, Hammamet"], ["Paiement", "sur place, au retrait"]]);
   const place = [s(d.address), [s(d.city), s(d.governorate)].filter(Boolean).join(", ")].filter(Boolean).join(" — ");
   return box([["Livraison", place], ["Paiement", "à la livraison"]]);
 }
@@ -66,7 +66,7 @@ export function render(kind: string, d: Data): Mail {
         ...note, ...follow], ORDER_FOOTER);
     case "order_ready":
       return layout(`Commande ${num} prête à être retirée`, [hello,
-        p(`Votre commande vous attend : ${s(d.pickup_location) || "Hammamet"}. Le paiement se fait sur place.`),
+        p(`Votre commande vous attend : ${s(d.pickup_location) || "Clinique vétérinaire AURA, Hammamet"}. Le paiement se fait sur place.`),
         ...note, box([["Numéro de commande", num], ["Total à payer au retrait", dt(d.total)]]), ...follow], ORDER_FOOTER);
     case "order_shipped": {
       const rows: [string, string][] = [["Numéro de commande", num]];
@@ -151,7 +151,7 @@ export function render(kind: string, d: Data): Mail {
       return offer("Bienvenue chez AURA PET SHOP", d, [hello,
         p("Merci de votre confiance. Voici ce que vous recevrez de notre part : des conseils pour bien choisir, un rappel quand il est temps de recommander, et les offres du moment. Un e-mail de temps en temps, jamais plus."),
         ...promo(d),
-        box([["Paiement", "à la livraison, en espèces"], ["Livraison", "partout en Tunisie"], ["Retrait", "gratuit à Hammamet"]]),
+        box([["Paiement", "à la livraison, en espèces"], ["Livraison", "partout en Tunisie"], ["Retrait", "gratuit à la clinique vétérinaire AURA"]]),
         ...(shop ? [button("Découvrir la boutique", shop),
           textLink("Vous hésitez entre plusieurs croquettes ?", "Trouver la bonne alimentation en quelques questions", link(d, "/trouver-son-alimentation/"))] : [])],
         "Conseils, rappels de réassort et offres : voici ce que vous recevrez.");
@@ -187,7 +187,7 @@ export function render(kind: string, d: Data): Mail {
       const pets = names(d.pets), cards = products(d);
       return offer("Des nouvelles d'AURA PET SHOP", d, [hello,
         p(pets ? `Cela fait un moment. Comment ${Array.isArray(d.pets) && d.pets.length > 1 ? "vont" : "va"} ${pets} ?` : "Cela fait un moment que nous ne vous avons pas vu."),
-        ...(cards.html ? [p("Voici les promotions du moment :"), cards] : [p("Croquettes, litières, friandises, accessoires : la boutique reste ouverte, avec paiement à la livraison et retrait gratuit à Hammamet.")]),
+        ...(cards.html ? [p("Voici les promotions du moment :"), cards] : [p("Croquettes, litières, friandises, accessoires : la boutique reste ouverte, avec paiement à la livraison et retrait gratuit à la clinique vétérinaire AURA.")]),
         ...(shop ? [button(cards.html ? "Voir toutes les promotions" : "Revenir sur la boutique", cards.html ? link(d, "/promotions/") : shop)] : [])],
         "Des nouvelles de la boutique.");
     }

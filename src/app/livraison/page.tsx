@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "@/components/ui/InfoPage";
 
-export const metadata: Metadata = { title: "Livraison en Tunisie et paiement à la livraison", description: "Livraison à domicile partout en Tunisie, paiement à la livraison, retrait gratuit à Hammamet. Tarifs et fonctionnement.", alternates: { canonical: "/livraison/" } };
+export const metadata: Metadata = { title: "Livraison en Tunisie et paiement à la livraison", description: "Livraison à domicile partout en Tunisie, paiement à la livraison, retrait gratuit à la clinique vétérinaire AURA. Tarifs et fonctionnement.", alternates: { canonical: "/livraison/" } };
 
 export default function Page() {
   return (
@@ -11,7 +11,7 @@ export default function Page() {
       <ul>
         <li>Colis de moins de 5 kg : 9 DT.</li>
         <li>Colis de plus de 5 kg (grands sacs de croquettes, litières, arbres à chat) : les frais dépendent du poids et de votre gouvernorat. Nous vous les confirmons par téléphone avant tout envoi.</li>
-        <li>Retrait à Hammamet : gratuit.</li>
+        <li>Retrait à la clinique vétérinaire AURA : gratuit.</li>
       </ul>
       <p>Le montant de la livraison est toujours affiché ou annoncé avant la validation définitive. Rien n'est expédié sans votre accord.</p>
       <h2>Comment se passe une commande</h2>

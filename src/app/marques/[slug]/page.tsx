@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!b) return {};
   return {
     title: `${b.name} en Tunisie : ${b.count} produit${b.count > 1 ? "s" : ""} pour chien et chat`,
-    description: `Tous les produits ${b.name} disponibles chez AURA PET SHOP. Livraison partout en Tunisie, paiement à la livraison, retrait à Hammamet.`,
+    description: `Tous les produits ${b.name} disponibles chez AURA PET SHOP. Livraison partout en Tunisie, paiement à la livraison, retrait à la clinique vétérinaire AURA.`,
     alternates: { canonical: `/marques/${b.slug}/` },
   };
 }

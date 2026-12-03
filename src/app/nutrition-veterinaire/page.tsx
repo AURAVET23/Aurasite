@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ClipboardCheck, HeartHandshake, Stethoscope, Utensils } from "lucide-react";
 import { cards, products } from "@/lib/catalog";
 import { site } from "@/lib/config";
+import { VetAdvice } from "@/components/ui/VetAdvice";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductListing } from "@/components/product/ProductListing";
 
@@ -29,6 +30,7 @@ export default function VetPage() {
           <h1 className="text-3xl font-extrabold text-white sm:text-[2.75rem] sm:leading-tight">Nutrition vétérinaire</h1>
           <p className="mt-3 font-display text-lg font-semibold text-coral-300">{site.vetMention}</p>
           <p className="mt-4 leading-relaxed text-navy-200">Ces aliments répondent à un besoin précis : digestion, reins, poids, peau, voies urinaires. Ils s'utilisent sur recommandation d'un vétérinaire. Si vous n'en avez pas encore parlé au vôtre, commencez par là.</p>
+          <VetAdvice className="mt-3 leading-relaxed text-white" linkClassName="font-semibold text-coral-300 underline underline-offset-2" />
         </div>
         <ol className="relative mt-8 grid gap-3 sm:grid-cols-3">
           {steps.map((s) => (

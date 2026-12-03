@@ -121,7 +121,7 @@ export function CartPage() {
                 <dt className="text-navy-600">Livraison à domicile</dt>
                 <dd className="text-right font-semibold tabular-nums">{quote == null ? "…" : quote.shipping == null ? "À confirmer" : quote.shipping === 0 ? "Offerte" : formatPrice(quote.shipping)}</dd>
               </div>
-              <div className="flex justify-between"><dt className="text-navy-600">Retrait à Hammamet</dt><dd className="font-semibold text-leaf-600">Gratuit</dd></div>
+              <div className="flex justify-between"><dt className="text-navy-600">Retrait à la clinique vétérinaire AURA</dt><dd className="font-semibold text-leaf-600">Gratuit</dd></div>
             </dl>
             {quote != null && quote.shipping == null && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-600">
@@ -144,7 +144,7 @@ export function CartPage() {
           <ul className="mt-4 space-y-2.5 px-2 text-sm text-navy-700">
             <li className="flex items-center gap-2.5"><Banknote size={18} aria-hidden className="text-coral-600" /> Paiement à la livraison</li>
             <li className="flex items-center gap-2.5"><Truck size={18} aria-hidden className="text-coral-600" /> Livraison partout en Tunisie</li>
-            <li className="flex items-center gap-2.5"><MapPin size={18} aria-hidden className="text-coral-600" /> Retrait gratuit à Hammamet</li>
+            <li className="flex items-center gap-2.5"><MapPin size={18} aria-hidden className="text-coral-600" /> Retrait gratuit à la clinique vétérinaire AURA</li>
           </ul>
         </aside>
       </div>

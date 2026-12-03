@@ -3,6 +3,7 @@
 // à partir des données du catalogue. Composants serveur : aucun script côté navigateur.
 import Link from "next/link";
 import { asset } from "@/lib/config";
+import { VetAdvice } from "@/components/ui/VetAdvice";
 import { getProductById } from "@/lib/catalog";
 import { hasImage, imageUrl } from "@/lib/media";
 import { TRANSITION, guideCover } from "@/lib/guides";
@@ -255,6 +256,7 @@ export function VetNote() {
     <aside aria-labelledby="g-veto" className="mt-14 rounded-[var(--radius-tile)] bg-lagoon-900 p-6 text-white sm:p-9">
       <h2 id="g-veto" className="font-display text-2xl font-extrabold leading-tight">Un doute ? Parlez-en à votre vétérinaire.</h2>
       <p className="mt-3 max-w-[62ch] leading-relaxed text-lagoon-100">Ce guide donne des repères généraux. Il ne remplace pas l&apos;examen de votre animal par un vétérinaire, qui reste le seul à pouvoir adapter ces conseils à son cas.</p>
+      <VetAdvice className="mt-3 max-w-[62ch] leading-relaxed text-white" linkClassName="font-semibold text-white underline underline-offset-2" />
     </aside>
   );
 }

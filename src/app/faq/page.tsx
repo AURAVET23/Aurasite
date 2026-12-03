@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
-export const metadata: Metadata = { title: "Questions fréquentes", description: "Commande, paiement à la livraison, frais de livraison, retrait à Hammamet, disponibilité des produits : les réponses à vos questions.", alternates: { canonical: "/faq/" } };
+export const metadata: Metadata = { title: "Questions fréquentes", description: "Commande, paiement à la livraison, frais de livraison, retrait à la clinique vétérinaire AURA, disponibilité des produits : les réponses à vos questions.", alternates: { canonical: "/faq/" } };
 
 const faq: [string, string][] = [
   ["Faut-il créer un compte pour commander ?", "Non. Vous pouvez commander avec votre nom, votre téléphone et votre adresse. Le compte sert à retrouver vos commandes, vos adresses et le profil de votre animal."],
-  ["Comment se passe le paiement ?", "Vous payez en espèces à la réception du colis, ou sur place si vous retirez votre commande à Hammamet. Aucun paiement en ligne n'est demandé."],
+  ["Comment se passe le paiement ?", "Vous payez en espèces à la réception du colis, ou sur place si vous retirez votre commande à la clinique vétérinaire AURA. Aucun paiement en ligne n'est demandé."],
   ["Combien coûte la livraison ?", "9 DT pour les colis de moins de 5 kg. Pour les colis plus lourds, les frais dépendent du poids et du gouvernorat : nous vous les confirmons par téléphone avant l'envoi."],
-  ["Livrez-vous dans toute la Tunisie ?", "Oui, dans les 24 gouvernorats. Vous pouvez aussi retirer gratuitement votre commande à notre point de retrait d'Hammamet."],
+  ["Livrez-vous dans toute la Tunisie ?", "Oui, dans les 24 gouvernorats. Vous pouvez aussi retirer gratuitement votre commande à la clinique vétérinaire AURA, à Hammamet."],
   ["Que veut dire « disponible sur commande » ?", "L'article n'est pas dans notre stock à Hammamet : nous le commandons pour vous auprès de notre fournisseur. Nous confirmons sa disponibilité et le délai par téléphone avant que la commande ne soit définitive."],
   ["Pourquoi m'appelez-vous après ma commande ?", "Pour confirmer avec vous les articles, l'adresse, le délai et, pour les colis lourds, les frais de livraison. Une commande n'est préparée qu'après cette confirmation."],
   ["Puis-je commander un aliment de la gamme vétérinaire ?", "Oui. Ces aliments s'utilisent sur recommandation d'un vétérinaire : demandez d'abord son avis au vôtre. Nous vous appelons pour confirmer la commande avant de la préparer."],

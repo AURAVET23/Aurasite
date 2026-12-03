@@ -1,7 +1,7 @@
 /** Textes d'introduction des rayons : utiles au client, sans bourrage de mots-clés. */
 export const CATEGORY_COPY: Record<string, { h1?: string; intro: string; title?: string }> = {
-  chat: { h1: "Tout pour votre chat", title: "Animalerie chat en Tunisie : croquettes, litières, arbres à chat", intro: "Alimentation, litières, arbres à chat, jouets et soins : tout le nécessaire pour votre chat, livré partout en Tunisie ou à retirer à Hammamet." },
-  chien: { h1: "Tout pour votre chien", title: "Animalerie chien en Tunisie : croquettes, harnais, friandises", intro: "Croquettes, friandises, harnais, laisses, couchages et jouets pour chiens de toutes tailles, livrés partout en Tunisie ou à retirer à Hammamet." },
+  chat: { h1: "Tout pour votre chat", title: "Animalerie chat en Tunisie : croquettes, litières, arbres à chat", intro: "Alimentation, litières, arbres à chat, jouets et soins : tout le nécessaire pour votre chat, livré partout en Tunisie ou à retirer à la clinique vétérinaire AURA." },
+  chien: { h1: "Tout pour votre chien", title: "Animalerie chien en Tunisie : croquettes, harnais, friandises", intro: "Croquettes, friandises, harnais, laisses, couchages et jouets pour chiens de toutes tailles, livrés partout en Tunisie ou à retirer à la clinique vétérinaire AURA." },
   "chat/alimentation": { intro: "Croquettes et pâtées pour chatons, chats adultes, chats stérilisés et chats seniors." },
   "chat/alimentation/croquettes": { title: "Croquettes pour chat en Tunisie", intro: "Croquettes pour chaton, chat adulte, chat stérilisé ou senior. Comparez les formats : le prix au kilo est indiqué sur chaque fiche." },
   "chat/alimentation/patees": { title: "Pâtées et sachets fraîcheur pour chat", intro: "Pâtées, mousses et bouchées en sachets ou en boîtes, à servir seules ou en complément des croquettes." },
@@ -26,7 +26,7 @@ export const CATEGORY_COPY: Record<string, { h1?: string; intro: string; title?:
   sante: { h1: "Santé et compléments", intro: "Compléments alimentaires, laits maternisés et accessoires de soins. En cas de doute sur la santé de votre animal, consultez votre vétérinaire." },
   transport: { h1: "Transport", intro: "Cages et sacs de transport pour les trajets en voiture et les visites chez le vétérinaire." },
   // Rayons sans chien ni chat : titre et introduction explicites (le texte par défaut dirait « pour chat et chien »).
-  "oiseaux-et-rongeurs": { h1: "Oiseaux et rongeurs", title: "Oiseaux et rongeurs : cages et accessoires en Tunisie", intro: "Cages et accessoires pour oiseaux et rongeurs, livrés partout en Tunisie ou à retirer à Hammamet." },
+  "oiseaux-et-rongeurs": { h1: "Oiseaux et rongeurs", title: "Oiseaux et rongeurs : cages et accessoires en Tunisie", intro: "Cages et accessoires pour oiseaux et rongeurs, livrés partout en Tunisie ou à retirer à la clinique vétérinaire AURA." },
   "oiseaux-et-rongeurs/cages": { title: "Cages pour oiseaux et rongeurs en Tunisie", intro: "Cages pour oiseaux et pour rongeurs. Les dimensions sont indiquées sur chaque fiche." },
   "oiseaux-et-rongeurs/accessoires": { title: "Accessoires pour oiseaux et rongeurs en Tunisie", intro: "Abreuvoirs, mangeoires, biberons et accessoires de cage pour oiseaux et rongeurs." },
 };

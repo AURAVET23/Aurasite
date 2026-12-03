@@ -11,7 +11,7 @@ export default function Page() {
     ["Dénomination", site.legal.name],
     ["Forme juridique et capital", site.legal.form],
     ["Siège social", site.legal.address],
-    ["Point de retrait", site.address],
+    ["Point de retrait", site.address ? `${site.pickupName}, ${site.address}` : null],
     ["Registre national des entreprises", site.legal.rne],
     ["Matricule fiscal", site.legal.taxId],
     ["Téléphone", site.phone],

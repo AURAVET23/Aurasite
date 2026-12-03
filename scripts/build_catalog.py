@@ -141,7 +141,7 @@ COLORS = OrderedDict([
 # La boutique et la clinique sont deux maisons distinctes (décision du propriétaire, 03/12/2026) : aucune fiche
 # publiée ne nomme la clinique. Les bases Excel d'origine la citent encore ; ces mentions sont neutralisées ici.
 SANS_CLINIQUE = (
-    (re.compile(r"retrait à AURA Clinique Vétérinaire Hammamet", re.I), "retrait à Hammamet"),
+    (re.compile(r"retrait à AURA Clinique Vétérinaire Hammamet", re.I), "retrait à la clinique vétérinaire AURA"),
     (re.compile(r"Disponible à la clinique, nos vétérinaires vous(?:…| indiquent s'il est adapté à votre animal et à quelle dose\.)"),
      "Demandez à votre vétérinaire s'il est adapté à votre animal et à quelle dose."),
     (re.compile(r"Conseil personnalisé à la clinique\."), "À utiliser sur le conseil de votre vétérinaire."),
@@ -714,7 +714,8 @@ def main():
     files = sorted({f for p in products for f in p["gallery"]} | {g for p in products for g in p["guides"]})
 
     products = [sans_clinique(p) for p in products]
-    reste = [p["id"] for p in products if re.search(r"clini", json.dumps(p, ensure_ascii=False), re.I)]
+    # Seule exception : le lieu du retrait, que le propriétaire veut nommé « la clinique vétérinaire AURA ».
+    reste = [p["id"] for p in products if re.search(r"clini", json.dumps(p, ensure_ascii=False).replace("retrait à la clinique vétérinaire AURA", ""), re.I)]
     if reste:
         sys.exit(f"build_catalog: ERREUR — la clinique est encore citée dans {len(reste)} fiche(s) : {', '.join(reste[:10])}")
 

@@ -35,7 +35,7 @@ export function Confirmation() {
         <h2 id="t-next" className="font-display text-lg font-extrabold">La suite</h2>
         <ol className="mt-3 space-y-3 text-[0.9375rem] text-navy-800">
           <li className="flex gap-3"><PhoneCall size={19} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /> Nous vous appelons au {order.customer.phone.replace(/(\d{2})(\d{3})(\d{3})/, "$1 $2 $3")} pour confirmer la commande{order.shipping == null ? " et les frais de livraison" : ""}.</li>
-          <li className="flex gap-3"><CheckCircle2 size={19} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /> {order.deliveryMethod === "pickup" ? "Nous vous prévenons dès qu'elle est prête à être retirée à Hammamet. Vous réglez sur place." : "Nous préparons votre colis et vous réglez en espèces au livreur."}</li>
+          <li className="flex gap-3"><CheckCircle2 size={19} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /> {order.deliveryMethod === "pickup" ? "Nous vous prévenons dès qu'elle est prête à être retirée à la clinique vétérinaire AURA. Vous réglez sur place." : "Nous préparons votre colis et vous réglez en espèces au livreur."}</li>
         </ol>
         <div className="mt-5 flex flex-wrap gap-3">
           {wa && <a href={wa} target="_blank" rel="noopener" className="btn btn-navy"><MessageCircle size={18} aria-hidden /> Confirmer par WhatsApp</a>}

@@ -16,9 +16,9 @@ export default function Page() {
       <h2>4. Commande</h2>
       <p>La commande est enregistrée lorsque vous validez le formulaire. Elle devient définitive après la confirmation téléphonique par notre équipe (articles, adresse, délai, frais de livraison).</p>
       <h2>5. Paiement</h2>
-      <p>Le paiement s'effectue en espèces à la livraison, ou sur place lors du retrait à Hammamet.</p>
+      <p>Le paiement s'effectue en espèces à la livraison, ou sur place lors du retrait à la clinique vétérinaire AURA.</p>
       <h2>6. Livraison et retrait</h2>
-      <p>La livraison est assurée en Tunisie à l'adresse indiquée. Le retrait est gratuit à notre point de retrait d'Hammamet. Les risques sont transférés à la remise du colis.</p>
+      <p>La livraison est assurée en Tunisie à l'adresse indiquée. Le retrait est gratuit à la clinique vétérinaire AURA, à Hammamet. Les risques sont transférés à la remise du colis.</p>
       <h2>7. Retours et échanges</h2>
       <p>Les conditions d'échange sont détaillées sur la page « Retours et échanges ».</p>
       <h2>8. Nutrition vétérinaire</h2>

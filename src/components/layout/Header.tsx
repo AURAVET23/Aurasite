@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Banknote, ChevronDown, ChevronRight, Heart, MapPin, Menu, MessageCircle, Percent, ShoppingBag, Stethoscope, Truck, User, X } from "lucide-react";
 import { useLive } from "@/lib/live";
 import type { NavNode } from "@/lib/nav";
-import { site, whatsappLink } from "@/lib/config";
+import { whatsappLink } from "@/lib/config";
 import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody } from "@/lib/hooks";
@@ -57,7 +57,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
         <ul className="container-page flex h-9 items-center justify-center gap-x-8 overflow-hidden text-[0.8125rem] font-medium">
           <li className="flex items-center gap-2 whitespace-nowrap"><Truck size={15} aria-hidden /> Livraison partout en Tunisie</li>
           <li className="hidden items-center gap-2 whitespace-nowrap sm:flex"><Banknote size={15} aria-hidden /> Paiement à la livraison</li>
-          <li className="hidden items-center gap-2 whitespace-nowrap md:flex"><MapPin size={15} aria-hidden /> Retrait gratuit à {site.pickupCity}</li>
+          <li className="hidden items-center gap-2 whitespace-nowrap md:flex"><MapPin size={15} aria-hidden /> Retrait gratuit à la clinique vétérinaire AURA</li>
         </ul>
       </div>
 

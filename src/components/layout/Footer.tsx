@@ -5,7 +5,7 @@ import { NewsletterForm } from "./NewsletterForm";
 
 const cols = [
   { title: "Boutique", links: [["Rayon chat", "/chat/"], ["Rayon chien", "/chien/"], ["Nutrition vétérinaire", "/nutrition-veterinaire/"], ["Hygiène & soins", "/hygiene-et-soins/"], ["Toutes les marques", "/marques/"], ["Trouver la bonne alimentation", "/trouver-son-alimentation/"], ["Guides et conseils", "/guides/"]] },
-  { title: "Aide", links: [["Livraison", "/livraison/"], ["Retrait à Hammamet", "/retrait-hammamet/"], ["Suivre ma commande", "/suivi-commande/"], ["Retours et échanges", "/retours/"], ["Questions fréquentes", "/faq/"], ["Nous contacter", "/contact/"]] },
+  { title: "Aide", links: [["Livraison", "/livraison/"], ["Retrait à la clinique vétérinaire AURA", "/retrait-hammamet/"], ["Suivre ma commande", "/suivi-commande/"], ["Retours et échanges", "/retours/"], ["Questions fréquentes", "/faq/"], ["Nous contacter", "/contact/"]] },
   { title: "AURA PET SHOP", links: [["Qui sommes-nous", "/a-propos/"], ["Mon compte", "/compte/"], ["Conseils et offres par e-mail", "/infolettre/"], ["Conditions générales de vente", "/cgv/"], ["Confidentialité", "/confidentialite/"], ["Mentions légales", "/mentions-legales/"]] },
 ] as const;
 
@@ -28,7 +28,7 @@ export function Footer() {
           <ul className="mt-5 space-y-2.5 text-sm">
             <li className="flex items-start gap-2.5"><Truck size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> Livraison à domicile partout en Tunisie</li>
             <li className="flex items-start gap-2.5"><Banknote size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> Paiement à la livraison</li>
-            <li className="flex items-start gap-2.5"><MapPin size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <span>Retrait gratuit à Hammamet{site.address ? ` : ${site.address}` : ""}. <a href={site.mapsUrl} target="_blank" rel="noopener" className="whitespace-nowrap underline underline-offset-2 hover:text-white">Voir sur Google Maps</a></span></li>
+            <li className="flex items-start gap-2.5"><MapPin size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <span>Retrait gratuit à la clinique vétérinaire AURA{site.address ? ` : ${site.address}` : ""}. <a href={site.mapsUrl} target="_blank" rel="noopener" className="whitespace-nowrap underline underline-offset-2 hover:text-white">Voir sur Google Maps</a></span></li>
             {site.phone && <li className="flex items-start gap-2.5"><Phone size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={telHref(site.phone)} className="-my-1.5 inline-flex min-h-8 items-center font-semibold tabular-nums hover:text-white">{site.phone}</a></li>}
             {wa && <li className="flex items-start gap-2.5"><MessageCircle size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={wa} target="_blank" rel="noopener" className="-my-1.5 inline-flex min-h-8 items-center hover:text-white">Écrire sur WhatsApp</a></li>}
             {site.email && <li className="flex items-start gap-2.5"><Mail size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <a href={`mailto:${site.email}`} className="-my-1.5 inline-flex min-h-8 items-center break-all hover:text-white">{site.email}</a></li>}

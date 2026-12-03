@@ -1,6 +1,6 @@
 # AURA PET SHOP — animalerie en ligne (Tunisie)
 
-Boutique e-commerce pour chats et chiens : livraison en Tunisie, retrait gratuit à Hammamet.
+Boutique e-commerce pour chats et chiens : livraison en Tunisie, retrait gratuit à la clinique vétérinaire AURA (Hammamet).
 Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, commandes).
 
 ## État au 29/11/2026
@@ -13,7 +13,7 @@ Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, co
 | Administration (`/admin/`) | Tableau de bord, commandes, articles à préparer, messages, produits et prix, codes promo, clients, avis, e-mails (scénarios, résultats), campagnes, réglages. Les changements de prix et de disponibilité sont visibles sur la boutique sans reconstruire le site |
 | Base Supabase | **Appliquée au projet AURAVET23** : 18 migrations enregistrées, référentiels, 525 fiches, 2 301 variantes, fournisseurs, fonction d'envoi d'e-mails. Sécurité (RLS) active sur toutes les tables |
 | E-mails automatiques | Vérification de l'adresse, suivi de commande, retour en stock, 7 scénarios d'offres (tous éteints) et campagnes : construits et testés ; l'envoi attend le domaine et les identifiants (`docs/mise-en-route.md`, `docs/strategie-emails.md`) |
-| Tests | 64 parcours client, contrôle de tous les liens et boutons sur 11 appareils (23 contrôles sur 11 appareils), 13 600 éléments cliquables vérifiés sur 6 appareils, 332 assertions SQL, 41 vérifications d'e-mails : tous au vert, en local et sur GitHub à chaque modification. 14 essais boutique et 15 étapes d'administration sur la vraie base (avant les ajouts de la session 5) |
+| Tests | 65 parcours client, contrôle de tous les liens et boutons sur 11 appareils (23 contrôles sur 11 appareils), 13 600 éléments cliquables vérifiés sur 6 appareils, 332 assertions SQL, 41 vérifications d'e-mails : tous au vert, en local et sur GitHub à chaque modification. 14 essais boutique et 15 étapes d'administration sur la vraie base (avant les ajouts de la session 5) |
 | Design | Fichier Figma : design system (couleurs, textes, 15 composants, photothèque), écrans accueil ordinateur et mobile, rayon, fiche produit, commande, vérification de l'adresse, assistant de choix (mobile et ordinateur), panier, infolettre, désabonnement, comparatif concurrents |
 | Mise à jour | Tout passe par GitHub : contrôle qualité, base Supabase, site de test, puis Hostinger à la demande (`docs/mise-en-route.md`). Secrets à saisir une fois par le propriétaire |
 | Site de test | En ligne, non référencé : https://auravet23.github.io/Aurasite/ (branché sur la base) et https://auravet23.github.io/Aurasite/demo/ (démonstration, tout est simulé dans le navigateur) |
@@ -37,7 +37,7 @@ Copiez `.env.example` en `.env.local` : le site se branche sur le projet Supabas
 ```bash
 NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build   # build en mode démonstration
 python3 tests/serve.py 4173 &         # sert out/ (ajouter « /aurasite » pour simuler le sous-dossier du site de test)
-npm run test:e2e                      # 64 parcours client complets (démonstration)
+npm run test:e2e                      # 65 parcours client complets (démonstration)
 npm run test:cliquable                # tout ce qui a l'air cliquable l'est : rien de recouvert, aucun faux bouton, aucun bouton sans effet
 npm run test:parcours                 # tous les liens, tous les boutons, 10 appareils, retour arrière (5 minutes)
 npm run test:sql                      # 332 assertions : schéma, sécurité, commandes, e-mails, scénarios, fusion du catalogue, contact, annulation, équipe (PostgreSQL 16 local)

@@ -24,7 +24,7 @@ export function OrderCard({ order, expanded = true }: { order: Order; expanded?:
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-extrabold">Commande {order.number}</h2>
-          <p className="text-sm text-navy-600">Passée le {dateFr(order.createdAt)} · {order.deliveryMethod === "pickup" ? "Retrait à Hammamet" : "Livraison à domicile"}</p>
+          <p className="text-sm text-navy-600">Passée le {dateFr(order.createdAt)} · {order.deliveryMethod === "pickup" ? "Retrait à la clinique vétérinaire AURA" : "Livraison à domicile"}</p>
         </div>
         <StatusBadge status={order.status} />
       </header>

@@ -104,7 +104,7 @@ export function CartDrawer() {
                 <span className="text-sm font-semibold text-navy-700">Sous-total</span>
                 {totals ? <Price value={totals.subtotal} size="lg" /> : <span className="h-7 w-24 animate-pulse rounded bg-navy-100" />}
               </div>
-              <p className="mt-1 text-xs text-navy-500">Livraison calculée à l'étape suivante. Retrait gratuit à Hammamet. Paiement à la livraison.</p>
+              <p className="mt-1 text-xs text-navy-500">Livraison calculée à l'étape suivante. Retrait gratuit à la clinique vétérinaire AURA. Paiement à la livraison.</p>
               <Link href="/commande/" className="btn btn-primary btn-lg btn-block mt-4 flex-wrap gap-x-1.5 gap-y-0 whitespace-normal px-4 text-center max-[359px]:text-base"><span>Passer la commande</span>{totals && <span className="whitespace-nowrap">· {formatPrice(totals.subtotal)}</span>}</Link>
               <Link href="/panier/" className="btn btn-ghost btn-block mt-2">Voir le panier en détail</Link>
             </div>

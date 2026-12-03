@@ -38,11 +38,12 @@ await test("Accueil : titre, H1 unique, sections clés", async () => {
   assert((await page.locator("article").count()) >= 20, "peu de cartes produit");
 });
 
-await test("Accueil : gamme vétérinaire présentée sans la clinique, accroche et bandeaux", async () => {
+await test("Accueil : la clinique n'y est citée que comme lieu du retrait ; accroche et bandeaux", async () => {
   const body = await page.locator("body").innerText();
   assert(body.includes("sur recommandation de votre vétérinaire"), "rappel « sur recommandation de votre vétérinaire » absent");
   assert(!/sous (supervision|expertise|l.accompagnement)/i.test(body), "formulation interdite présente");
-  assert(!/clini/i.test(body), "l'accueil ne doit plus parler de la clinique");
+  assert(body.includes("Retrait gratuit à la clinique vétérinaire AURA") && !/Retrait (gratuit )?à Hammamet/.test(body), "accueil : le retrait se fait « à la clinique vétérinaire AURA »");
+  assert(!/clini/i.test(body.replace(/à la clinique vétérinaire AURA/g, "")), "accueil : la clinique n'est nommée que comme lieu du retrait");
   assert(body.includes("Commandez en quelques clics") && !body.includes("sans compte, et vous payez à la réception"), "accroche manuscrite attendue sous les boutons");
 });
 
@@ -256,7 +257,7 @@ await test("Frais de livraison : 9 DT sous 5 kg, « à confirmer » au-delà, re
   await until(async () => (await page.locator("aside dl").innerText()).includes("9,000 DT"), "9 DT attendus pour un colis léger");
   const sub = variants[light].p / 1000;
   await until(async () => Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - (sub + 9)) < 0.001, "total = sous-total + 9 DT attendu");
-  await page.getByText("Retrait à Hammamet").first().click();
+  await page.getByText("Retrait à la clinique vétérinaire AURA").first().click();
   await until(async () => (await page.locator("aside dl").innerText()).includes("Gratuit"), "retrait gratuit attendu");
   await until(async () => Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - sub) < 0.001, "en retrait, total = sous-total attendu");
   await setCart([{ sku: heavy, qty: 1 }]);
@@ -584,10 +585,11 @@ await test("Guides : photos d'illustration, produits du catalogue, schémas, lie
   for (const t of ["Minimini", "40–53", "Mini", "49–67", "58–76", "96–138"]) assert(tailles.includes(t), `échelle des tailles : « ${t} » absent`);
   assert(!/965/.test(tailles), "une plage mal saisie dans le catalogue ne doit pas être affichée");
   assert(/60 cm de tour de poitrail/.test(tailles) && /taille Mini/.test(tailles), "exemple de lecture absent");
-  // Rappel « parlez-en à votre vétérinaire » sur les guides santé seulement, sans renvoi vers la clinique.
+  // Rappel « parlez-en à votre vétérinaire » sur les guides santé seulement, avec le conseil de la clinique (texte et lien, aucune photo).
   await go("/guides/comprendre-la-nutrition-veterinaire/");
   assert(await page.getByRole("heading", { name: "Un doute ? Parlez-en à votre vétérinaire." }).isVisible(), "rappel vétérinaire absent du guide de nutrition");
-  assert((await page.locator("a[href*='/clinique/']").count()) === 0 && !/clini/i.test(await page.locator("main").innerText()), "un guide ne renvoie plus vers la clinique");
+  assert((await page.locator("#g-veto").locator("xpath=..").innerText()).includes("L'équipe d'AURA Clinique Vétérinaire Hammamet est disponible pour vous conseiller au 28 741 717."), "guide santé : le conseil de la clinique doit être proposé");
+  assert((await page.locator("aside a[href$='/clinique/']").count()) === 1 && (await page.locator("img[src*='/media/clinique/']").count()) === 0, "guide santé : un lien vers la clinique, aucune photo d'elle");
   await go("/guides/choisir-la-litiere-de-son-chat/");
   assert((await page.getByRole("heading", { name: "Un doute ? Parlez-en à votre vétérinaire." }).count()) === 0, "le rappel vétérinaire est réservé aux guides santé");
   // Une fiche produit liée à un guide montre la couverture du guide et y mène.
@@ -1083,8 +1085,8 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
       const maps = main.locator('a[href^="https://www.google.com/maps/search/?api=1&query="]').first();
       assert((await maps.getAttribute("target")) === "_blank" && (await maps.getAttribute("rel"))?.includes("noopener"), `${url} : l'itinéraire s'ouvre dans Google Maps, dans un nouvel onglet`);
       const cible = decodeURIComponent((await maps.getAttribute("href")) ?? "");
-      assert(cible.includes("Assad Ibn El Fourat") && cible.includes("Hammamet") && !/clini/i.test(cible), `${url} : l'itinéraire vise l'adresse du point de retrait, sans nommer la clinique`);
-      assert(text.includes("Point de retrait") && !/clini/i.test(text), `${url} : le point de retrait porte le nom de la boutique`);
+      assert(cible.endsWith("query=AURA Clinique Vétérinaire Hammamet"), `${url} : l'itinéraire ouvre la fiche de la clinique, où se fait le retrait`);
+      assert(/clinique vétérinaire AURA/i.test(text), `${url} : le retrait se fait à la clinique vétérinaire AURA`);
     }
     assert((await page.locator('footer a[href="tel:+21628741717"]').count()) === 1, "le pied de page doit donner le téléphone");
     // Mentions légales : l'adresse du retrait n'est jamais présentée comme un siège social.
@@ -1105,10 +1107,14 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
   } finally { await ctx.close(); }
 });
 
-await test("Boutique et clinique séparées : seule la mention obligatoire de la gamme vétérinaire nomme la clinique hors de sa page", async () => {
-  // La mention de la gamme vétérinaire est obligatoire : elle reste, mot pour mot, là où la gamme est vendue. Jamais sur l'accueil.
+await test("Boutique et clinique : la clinique n'est citée que pour le retrait, la mention obligatoire et le conseil vétérinaire", async () => {
+  // Hors de sa page, la clinique n'apparaît que de trois façons : comme lieu du retrait (partout), dans la mention obligatoire
+  // de la gamme vétérinaire et dans le conseil de la clinique (là où il est question de cette gamme ou de santé, jamais sur l'accueil).
+  // Aucune photo d'elle, aucune rubrique à son sujet.
+  const RETRAIT = /à la clinique vétérinaire AURA|Clinique vétérinaire AURA|à la clinique avec votre numéro/g;
   const MENTION = /Nutrition vétérinaire – sous l.accompagnement d.AURA Clinique Vétérinaire Hammamet\./g;
-  const sansMention = (url, s) => (url === "/" ? s : s.replace(MENTION, ""));
+  const CONSEIL = /L.équipe d.AURA Clinique Vétérinaire Hammamet est disponible pour vous conseiller au 28 741 717\./g;
+  const sansMention = (url, s) => { const t = s.replace(RETRAIT, ""); return url === "/" ? t : t.replace(MENTION, "").replace(CONSEIL, ""); };
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
   const page = await ctx.newPage();
   try {
@@ -1120,12 +1126,16 @@ await test("Boutique et clinique séparées : seule la mention obligatoire de la
     for (const url of pages) {
       const r = await page.goto(BASE + url, { waitUntil: "networkidle" });
       assert(r.status() === 200, `${url} -> ${r.status()}`);
-      const html = sansMention(url, await page.content());
       const text = sansMention(url, await page.locator("body").innerText());
       assert(!/clini/i.test(text), `${url} : le texte parle encore de la clinique (« ${(text.match(/.{0,40}clini.{0,30}/i) ?? [""])[0]} »)`);
-      assert((await page.locator("a[href*='/clinique']").count()) === 0, `${url} : lien vers la page clinique`);
+      const fiche = url.startsWith("/p/") ? cards.find((c) => `/p/${c.slug}/` === url) : null;
+      const veto = url === "/nutrition-veterinaire/" || !!fiche?.isVet || (url.startsWith("/guides/") && url !== "/guides/");
+      const liens = await page.locator("a[href*='/clinique']").count();
+      assert(veto ? liens === 1 : liens === 0, `${url} : ${liens} lien(s) vers la page clinique (attendu : ${veto ? "un seul, dans le conseil de la clinique" : "aucun"})`);
+      if (veto) { assert(CONSEIL.test(await page.locator("main").innerText()), `${url} : le conseil de la clinique doit être proposé`); CONSEIL.lastIndex = 0; }
       assert((await page.locator("img[src*='/media/clinique/'], video[src*='/media/clinique/']").count()) === 0, `${url} : image de la clinique`);
-      assert(!/Clinique Vétérinaire/i.test(html), `${url} : la clinique est encore nommée dans le code de la page (titre, description ou données)`);
+      assert(!/clini/i.test(sansMention("/", await page.title())), `${url} : le titre de la page ne nomme la clinique que pour le retrait`);
+      assert(!/Derrière la boutique|boutique associée/i.test(text), `${url} : plus de rubrique sur la clinique`);
     }
     // La mention obligatoire est bien là où la gamme est vendue : son rayon, ses fiches, les conditions de vente.
     for (const url of ["/nutrition-veterinaire/", `/p/${vet.slug}/`, "/cgv/"]) {
@@ -1136,7 +1146,7 @@ await test("Boutique et clinique séparées : seule la mention obligatoire de la
     // Les données chargées à la demande (recherche, cartes) ne nomment pas la clinique non plus.
     for (const f of ["/data/cards.json", "/data/search.json"]) {
       const res = await page.request.get(BASE + f);
-      if (res.status() === 200) assert(!/clini/i.test(await res.text()), `${f} : la clinique est encore citée`);
+      if (res.status() === 200) assert(!/clini/i.test((await res.text()).replace(RETRAIT, "")), `${f} : la clinique est encore citée`);
     }
     // La page clinique, elle, reste telle quelle : son diaporama, son film, ses coordonnées, sans la photo des deux pékinois.
     const r = await page.goto(BASE + "/clinique/", { waitUntil: "networkidle" });
@@ -1245,6 +1255,38 @@ await test("Administration : inaccessible sans base ni compte équipe, et jamais
   assert(!/Tableau de bord/.test(text), "le tableau de bord ne doit pas s'afficher sans compte équipe");
   const robots = await (await page.request.get(BASE + "/robots.txt")).text();
   assert(/Disallow:\s*\/(admin|$)/m.test(robots), "robots.txt doit interdire /admin/ : " + robots.slice(0, 80));
+});
+
+await test("Accueil : « Notre sélection » est composée par besoin, sans produit de niche ni redite", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
+    const row = async (id) => {
+      const hrefs = await page.locator(`section:has(#${id}) article a[href*="/p/"]`).evaluateAll((l) => [...new Set(l.map((a) => a.getAttribute("href").replace(/^.*\/p\//, "").replace(/\/$/, "")))]);
+      return hrefs.map((slug) => cards.find((c) => c.slug === slug)).filter(Boolean);
+    };
+    const sel = await row("t-sel"), cat = await row("t-chat"), dog = await row("t-chien");
+    assert(sel.length === 10 && cat.length === 10 && dog.length === 10, `dix produits par rangée attendus (${sel.length}, ${cat.length}, ${dog.length})`);
+    // La sélection couvre les besoins de base, pour les deux animaux.
+    const has = (list, path) => list.some((c) => c.category.startsWith(path));
+    for (const path of ["chat/alimentation/croquettes", "chien/alimentation/croquettes", "chat/litieres-et-accessoires", "chien/colliers-harnais-et-laisses", "chat/friandises", "chien/friandises", "hygiene-et-soins/"])
+      assert(has(sel, path), `« Notre sélection » : il manque le besoin « ${path} »`);
+    assert(new Set(sel.map((c) => c.category)).size >= 9, "« Notre sélection » : une fiche par besoin, pas deux fois le même rayon");
+    assert(sel.filter((c) => c.species.includes("chat")).length >= 5 && sel.filter((c) => c.species.includes("chien")).length >= 5, "« Notre sélection » : autant pour le chat que pour le chien");
+    // Rien de niche : ni aliment de race, ni aliment vétérinaire ou diététique, ni oiseaux, ni cage, ni matériel de dressage.
+    const NICHE = /Berger Allemand|Bouledogue|Persan|Labrador|Golden|Rottweiler|diététique|Manchette|motivation|oiseaux|rongeurs|Chatière|Cage métal/i;
+    for (const c of [...sel, ...cat, ...dog]) assert(!NICHE.test(c.name) && !c.isVet && c.image, `produit de niche ou sans photo dans une rangée de l'accueil : ${c.name}`);
+    assert(cat.every((c) => c.species.includes("chat")) && dog.every((c) => c.species.includes("chien")), "chaque rangée ne montre que des produits de son animal");
+    const all = [...sel, ...cat, ...dog].map((c) => c.id);
+    assert(new Set(all).size >= all.length - 2, "les trois rangées de l'accueil ne se répètent pas");
+    assert((await page.locator("section:has(#t-sel)").innerText()).includes("Les indispensables du quotidien"), "la sélection explique ce qu'elle réunit");
+    // Dans les rayons, le tri « Notre sélection » fait passer les aliments pour tous avant les aliments de race.
+    await page.goto(BASE + "/chien/alimentation/croquettes/", { waitUntil: "networkidle" });
+    const premiers = (await page.locator("#contenu article h3").allInnerTexts()).slice(0, 4);
+    assert(premiers.length === 4 && !premiers.some((n) => NICHE.test(n)), `rayon croquettes chien : les premiers produits doivent convenir à tous (${premiers.join(" / ")})`);
+  } finally { await ctx.close(); }
 });
 
 await test("Friandises : pas de prix au kilo ; les croquettes le gardent", async () => {
