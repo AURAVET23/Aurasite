@@ -139,6 +139,6 @@ Téléphone, WhatsApp et adresse (`contact.*`), seuil de livraison offerte, tari
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 325 assertions (7 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 332 assertions (7 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

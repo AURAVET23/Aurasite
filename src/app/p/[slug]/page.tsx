@@ -109,7 +109,7 @@ export default async function ProductPage({ params }: Props) {
               ].filter(([, v]) => v).map(([k, v]) => (
                 <div key={k as string} className="flex gap-4 py-2.5">
                   <dt className="w-28 shrink-0 text-navy-500">{k}</dt>
-                  <dd className="min-w-0 flex-1 text-navy-900">{v}</dd>
+                  <dd className="min-w-0 flex-1 text-navy-900 [overflow-wrap:anywhere]">{v}</dd>
                 </div>
               ))}
             </dl>

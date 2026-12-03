@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, PawPrint } from "lucide-react";
+import { ArrowRight, ChevronRight, PawPrint, Star } from "lucide-react";
+import { ACCOUNT_NAV } from "@/components/account/AccountShell";
 import { backend, type Notice, type Order, type Pet } from "@/lib/backend";
 import { OrderCard, dateFr } from "@/components/account/OrderCard";
 import { ForYourPet } from "@/components/product/ForYourPet";
@@ -16,6 +17,7 @@ export default function Dashboard() {
     backend.notices().then(setNotices).catch(() => {});
   }, []);
   const unread = notices.filter((n) => !n.readAt);
+  const toReview = (orders ?? []).filter((o) => o.status === "delivered").reduce((n, o) => n + o.lines.filter((l) => l.itemId && !l.review).length, 0);
 
   return (
     <div className="space-y-8">
@@ -30,6 +32,14 @@ export default function Dashboard() {
             ))}
           </ul>
         </section>
+      )}
+
+      {toReview > 0 && (
+        <Link href="/compte/avis/" className="flex items-center gap-4 rounded-[var(--radius-card)] bg-white p-4 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-peach text-coral-700"><Star size={20} aria-hidden /></span>
+          <span className="min-w-0 flex-1"><span className="block font-display font-bold">{toReview} article{toReview > 1 ? "s" : ""} à évaluer</span><span className="block text-sm text-navy-600">Votre avis aide les autres propriétaires à choisir.</span></span>
+          <ChevronRight size={18} aria-hidden className="shrink-0 text-navy-500" />
+        </Link>
       )}
 
       <section aria-labelledby="d-last">
@@ -73,6 +83,22 @@ export default function Dashboard() {
         )}
       </section>
       <ForYourPet />
+
+      {/* Téléphone : le menu défile ; cette liste montre d'un coup tout ce que contient le compte. */}
+      <nav aria-labelledby="d-all" className="lg:hidden">
+        <h2 id="d-all" className="mb-3 font-display text-xl font-extrabold">Tout mon compte</h2>
+        <ul className="overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]">
+          {ACCOUNT_NAV.slice(1).map((n) => (
+            <li key={n.href} className="border-b border-line last:border-0">
+              <Link href={n.href} className="flex min-h-14 items-center gap-3.5 px-4 py-3 hover:bg-navy-50">
+                <n.icon size={20} aria-hidden className="shrink-0 text-navy-700" />
+                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{n.label}</span><span className="block truncate text-xs text-navy-500">{n.hint}</span></span>
+                <ChevronRight size={18} aria-hidden className="shrink-0 text-navy-400" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

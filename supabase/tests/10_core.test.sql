@@ -242,5 +242,33 @@ do $$ declare vid uuid; begin
   perform test.ok((select notified_at is not null from public.stock_alerts where variant_id = vid), 'alerte marquée comme envoyée');
 end $$;
 
+-- 12 bis. Espace client : « Mes avis » et « Mes alertes » ne montrent que les siens --------------------------
+do $$ declare vid uuid; n integer; begin
+  select id into vid from public.product_variants where sku <> 'AURA-0010-01' order by sku limit 1;
+  perform test.login('00000000-0000-4000-8000-00000000000a');
+  perform test.ok((select count(*) from public.reviews r join public.order_items oi on oi.id = r.order_item_id
+                    where r.user_id = '00000000-0000-4000-8000-00000000000a' and r.status = 'pending') = 1,
+                  'le client relit son avis en attente, avec l''article concerné');
+  update public.reviews set status = 'approved' where user_id = '00000000-0000-4000-8000-00000000000a';
+  get diagnostics n = row_count;
+  perform test.ok(n = 0, 'le client ne publie pas lui-même son avis');
+  insert into public.stock_alerts (variant_id, kind) values (vid, 'back_in_stock');
+  perform test.ok((select count(*) from public.stock_alerts) = 1 and (select count(*) from public.stock_alerts where variant_id = vid and notified_at is null) = 1,
+                  'le client voit son alerte, pas celles des autres');
+  reset role;
+  perform test.login('00000000-0000-4000-8000-00000000000b');
+  perform test.ok((select count(*) from public.reviews) = 0, 'l''avis en attente d''un autre client reste invisible');
+  perform test.ok((select count(*) from public.stock_alerts where variant_id = vid) = 0, 'l''alerte d''un autre client reste invisible');
+  delete from public.stock_alerts where variant_id = vid;
+  get diagnostics n = row_count;
+  perform test.ok(n = 0, 'un client ne retire pas l''alerte d''un autre');
+  reset role;
+  perform test.login('00000000-0000-4000-8000-00000000000a');
+  delete from public.stock_alerts where variant_id = vid;
+  get diagnostics n = row_count;
+  perform test.ok(n = 1 and (select count(*) from public.stock_alerts) = 0, 'le client retire sa propre alerte');
+  reset role;
+end $$;
+
 rollback;
 \echo '  12 groupes de tests SQL réussis'

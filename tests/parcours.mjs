@@ -71,12 +71,13 @@ const PAGES = [
   "/trouver-son-alimentation/", "/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=non&type=tout&besoin=aucun", "/recherche/?q=croquettes", "/promotions/", "/comparer/", "/favoris/",
   "/infolettre/", `/desabonnement/?t=${DEMO_TOKEN}`, "/suivi-commande/", "/nutrition-veterinaire/", "/marques/", "/guides/", "/faq/", "/livraison/", "/retrait-hammamet/", "/contact/", "/a-propos/", "/cgv/", "/page-qui-n-existe-pas/",
 ];
-const ACCOUNT_PAGES = ["/compte/", "/compte/commandes/", "/compte/animaux/", "/compte/adresses/", "/compte/notifications/", "/compte/profil/"];
+const ACCOUNT_PAGES = ["/compte/", "/compte/commandes/", "/compte/favoris/", "/compte/animaux/", "/compte/adresses/", "/compte/avis/", "/compte/alertes/", "/compte/notifications/", "/compte/profil/", "/compte/securite/"];
 
 /** Contrôles faits dans la page : débordement, titre, images, zones tactiles. */
 const audit = (touch) => {
   const out = [];
-  const vw = window.innerWidth;
+  // Sur téléphone, innerWidth grandit avec un contenu trop large (la page dézoome) : la référence est la largeur de l'écran.
+  const vw = Math.min(window.innerWidth, screen.width || window.innerWidth);
   if (document.documentElement.scrollWidth > vw + 1) {
     const wide = [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > vw + 1 && getComputedStyle(e).position !== "fixed"; }).slice(0, 3)
       .map((e) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : ""}`);
@@ -173,7 +174,7 @@ async function pressEverything(label, descriptor, paths, prepare) {
 const KEY_PAGES = ["/", "/chat/alimentation/croquettes/", `/p/${multi.slug}/`, "/panier/", "/commande/", "/connexion/", "/trouver-son-alimentation/", "/comparer/", "/infolettre/", "/suivi-commande/", "/faq/"];
 await pressEverything("ordinateur", { viewport: { width: 1366, height: 768 } }, KEY_PAGES);
 await pressEverything("iPhone", dev("iPhone 14", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), KEY_PAGES);
-await pressEverything("compte client", { viewport: { width: 1366, height: 768 } }, ["/compte/", "/compte/animaux/", "/compte/adresses/", "/compte/notifications/", "/compte/profil/"], (page) => signUp(page, "boutons"));
+await pressEverything("compte client", { viewport: { width: 1366, height: 768 } }, ["/compte/", "/compte/favoris/", "/compte/animaux/", "/compte/adresses/", "/compte/avis/", "/compte/alertes/", "/compte/notifications/", "/compte/profil/"], (page) => signUp(page, "boutons"));
 
 // ───────────────────────── 4. Retour et suivant ─────────────────────────
 for (const [label, descriptor] of [["ordinateur", { viewport: { width: 1366, height: 768 } }], ["iPhone", dev("iPhone 14", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })]]) {

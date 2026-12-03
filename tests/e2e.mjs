@@ -394,6 +394,115 @@ await test("Nouveau mot de passe : changement puis reconnexion avec le nouveau",
   await page.waitForURL(/\/compte\/$/);
 });
 
+await test("Espace client : toutes les rubriques s'ouvrent depuis le menu, avec un état vide qui explique quoi faire", async () => {
+  await go("/compte/");
+  const nav = page.getByRole("navigation", { name: "Mon compte" });
+  const labels = await nav.getByRole("link").allInnerTexts();
+  for (const l of ["Tableau de bord", "Mes commandes", "Mes favoris", "Mes animaux", "Mes adresses", "Mes avis", "Mes alertes", "Notifications", "Mon profil", "Sécurité"]) assert(labels.some((x) => x.trim().startsWith(l)), `rubrique absente du menu : ${l}`);
+  for (const [label, url, h1, text] of [
+    ["Mes avis", /\/compte\/avis\/$/, "Mes avis", "Aucun avis pour le moment"],
+    ["Mes alertes", /\/compte\/alertes\/$/, "Mes alertes", "Aucune alerte en cours"],
+    ["Sécurité", /\/compte\/securite\/$/, "Sécurité", "Changer mon mot de passe"],
+    ["Mes favoris", /\/compte\/favoris\/$/, "Mes favoris", null],
+  ]) {
+    await nav.getByRole("link", { name: label }).click();
+    await page.waitForURL(url);
+    await page.getByRole("heading", { level: 1, name: h1 }).waitFor();
+    if (text) await page.getByText(text).first().waitFor();
+    assert((await nav.locator('[aria-current="page"]').innerText()).trim().startsWith(label), `la rubrique ouverte n'est pas repérée dans le menu : ${label}`);
+  }
+  // Les favoris du compte sont ceux du cœur : le produit ajouté plus haut s'y retrouve, et le cœur l'en retire.
+  const cards = page.locator("main article");
+  await until(async () => (await cards.count()) >= 1, "le favori ajouté depuis une carte n'apparaît pas dans le compte");
+  const before = await cards.count();
+  await cards.first().getByRole("button", { name: /^Retirer .* des favoris$/ }).click();
+  await until(async () => (await cards.count()) === before - 1, "le cœur ne retire pas le produit des favoris du compte");
+});
+
+await test("Mes alertes : la demande « Me prévenir » s'y retrouve, se retire, et une alerte honorée renvoie vers le produit", async () => {
+  const variants = await (await fetch(BASE + "/data/variants.json")).json();
+  const withPhoto = Object.entries(variants).filter(([, v]) => v.i);
+  const [skuA, a] = withPhoto[0];
+  const [skuB, b] = withPhoto.find(([, v]) => v.s !== a.s);   // deux produits différents
+  // Aucun produit du catalogue de démonstration n'est indisponible : les deux demandes sont déposées telles que le bouton les enregistre.
+  await page.evaluate(([skuA, a, skuB, b]) => {
+    const db = JSON.parse(localStorage.getItem("aura-demo"));
+    (db.alerts ??= {})[db.session] = [
+      { id: "al-1", sku: skuA, productName: a.n, label: a.l, slug: a.s, image: a.i, createdAt: "2026-12-01T10:00:00Z", notifiedAt: null },
+      { id: "al-2", sku: skuB, productName: b.n, label: b.l, slug: b.s, image: b.i, createdAt: "2026-11-20T10:00:00Z", notifiedAt: "2026-11-28T09:00:00Z" }];
+    localStorage.setItem("aura-demo", JSON.stringify(db));
+  }, [skuA, a, skuB, b]);
+  await go("/compte/alertes/");
+  const waiting = page.getByRole("region", { name: "En attente du retour" });
+  await waiting.getByText(a.n).waitFor();
+  assert(await waiting.getByText("Demandée le 1 décembre 2026").isVisible(), "date de la demande absente");
+  const back = page.getByRole("region", { name: "De retour en boutique" });
+  assert(await back.getByText("nous vous avons prévenu le 28 novembre 2026").isVisible(), "date de l'alerte honorée absente");
+  assert(bare(await back.getByRole("link", { name: "Voir le produit" }).getAttribute("href")) === `/p/${b.s}/`, "l'alerte honorée ne mène pas au produit");
+  await waiting.getByRole("button", { name: /Ne plus me prévenir pour/ }).click();
+  await until(async () => (await page.getByRole("region", { name: "En attente du retour" }).count()) === 0, "l'alerte retirée reste affichée");
+  await page.reload({ waitUntil: "networkidle" });
+  await back.getByText(b.n).waitFor();
+  assert((await page.getByText(a.n).count()) === 0, "l'alerte retirée revient après rechargement");
+});
+
+await test("Sécurité : mot de passe actuel exigé, changement effectif, demande de suppression avec confirmation, déconnexion de tous les appareils", async () => {
+  await go("/compte/securite/");
+  await page.locator("#se-current").fill("pas-le-bon");
+  await page.locator("#se-next").fill("court");
+  await page.getByRole("button", { name: "Changer le mot de passe" }).click();
+  assert(await page.locator("#se-next").evaluate((el) => !el.checkValidity()), "un mot de passe de 5 caractères est accepté");
+  await page.locator("#se-next").fill("troisieme-motdepasse-3");
+  await page.getByRole("button", { name: "Changer le mot de passe" }).click();
+  await page.getByText("Le mot de passe actuel est incorrect.").waitFor();
+  await page.locator("#se-current").fill("nouveau-motdepasse-2");
+  await page.getByRole("button", { name: "Afficher les mots de passe" }).click();
+  assert((await page.locator("#se-next").getAttribute("type")) === "text", "« Afficher » ne montre pas le mot de passe");
+  await page.getByRole("button", { name: "Changer le mot de passe" }).click();
+  await page.getByText("Mot de passe changé.").waitFor();
+  assert((await page.locator("#se-current").inputValue()) === "", "les champs ne sont pas vidés après le changement");
+
+  // Suppression du compte : une demande, jamais un effacement en un clic.
+  await page.getByRole("button", { name: "Demander la suppression" }).click();
+  await page.getByRole("button", { name: "Non, garder mon compte" }).click();
+  await page.getByRole("button", { name: "Demander la suppression" }).click();
+  await page.getByRole("button", { name: "Oui, envoyer la demande" }).click();
+  await page.getByText(/Demande envoyée\. L'équipe vous répond à/).waitFor();
+  await go("/compte/");
+  await page.getByRole("heading", { level: 1, name: "Tableau de bord" }).waitFor();   // le compte est toujours là
+
+  await go("/compte/securite/");
+  await page.getByRole("button", { name: "Me déconnecter partout" }).click();
+  await page.waitForURL(/\/connexion\/$/);
+  await page.locator("#a-email").fill(email);
+  await page.locator("#a-pass").fill("nouveau-motdepasse-2");
+  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.getByText("E-mail ou mot de passe incorrect.").waitFor();
+  await page.locator("#a-pass").fill("troisieme-motdepasse-3");
+  await page.getByRole("button", { name: "Me connecter" }).click();
+  await page.waitForURL(/\/compte\/$/);
+});
+
+await test("Espace client sur téléphone : le tableau de bord liste toutes les rubriques et le menu amène la rubrique ouverte à l'écran", async () => {
+  const state = await page.evaluate(() => localStorage.getItem("aura-demo"));
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const m = await ctx.newPage();
+  try {
+    await m.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+    await m.evaluate((s) => localStorage.setItem("aura-demo", s), state);
+    await m.goto(BASE + "/compte/", { waitUntil: "networkidle" });
+    const all = m.getByRole("navigation", { name: "Tout mon compte" });
+    await all.waitFor();
+    assert((await all.getByRole("link").count()) === 9, "la liste « Tout mon compte » n'a pas ses 9 rubriques");
+    await all.getByRole("link", { name: /Sécurité/ }).click();
+    await m.waitForURL(/\/compte\/securite\/$/);
+    await m.getByRole("heading", { level: 1, name: "Sécurité" }).waitFor();
+    const nav = m.getByRole("navigation", { name: "Mon compte" });
+    await until(async () => nav.locator('[aria-current="page"]').evaluate((el) => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; }), "la rubrique ouverte reste hors de l'écran dans le menu");
+    assert(await m.evaluate(() => document.documentElement.scrollWidth <= Math.min(window.innerWidth, screen.width) + 1), "défilement horizontal sur la page Sécurité");
+  } finally { await ctx.close(); }
+});
+
 await test("Pages d'information, guides, marques, 404", async () => {
   for (const p of ["/livraison/", "/retrait-hammamet/", "/retours/", "/faq/", "/a-propos/", "/contact/", "/cgv/", "/confidentialite/", "/mentions-legales/", "/guides/", "/guides/choisir-la-litiere-de-son-chat/", "/marques/", "/marques/royal-canin/", "/nutrition-veterinaire/", "/hygiene-et-soins/", "/sante/", "/transport/"]) {
     const r = await go(p);
@@ -423,7 +532,8 @@ m.on("pageerror", (e) => consoleErrors.push(`[mobile] ${m.url()} : ${e.message}`
 await test("Mobile : pas de défilement horizontal (accueil, catégorie, fiche, panier, commande)", async () => {
   for (const p of ["/", "/chat/", "/chien/alimentation/croquettes/", productUrl, "/panier/", "/connexion/", "/nutrition-veterinaire/"]) {
     await m.goto(BASE + p, { waitUntil: "networkidle" });
-    const over = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    // La largeur de l'écran sert de référence : sur téléphone, clientWidth grandit avec un contenu trop large.
+    const over = await m.evaluate(() => document.documentElement.scrollWidth - Math.min(document.documentElement.clientWidth, screen.width));
     assert(over <= 1, `${p} déborde de ${over}px`);
   }
 });
@@ -716,7 +826,7 @@ await test("Mobile : bouton d'ajout au panier toujours accessible sur la fiche p
   await m.getByRole("dialog", { name: "Votre panier" }).waitFor();
   const cart = await m.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
   assert(cart.length === 1 && cart[0].sku === single.singleSku, "article non ajouté depuis la barre");
-  assert(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "défilement horizontal sur la fiche");
+  assert(await m.evaluate(() => document.documentElement.scrollWidth <= Math.min(window.innerWidth, screen.width) + 1), "défilement horizontal sur la fiche");
 });
 
 await test("Mobile, fiche à plusieurs formats : « Choisir » ouvre la liste des formats, un appui choisit et ajoute", async () => {

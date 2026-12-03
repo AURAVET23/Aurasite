@@ -136,7 +136,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
   return (
     <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
       {/* Galerie */}
-      <div className="lg:sticky lg:top-44 lg:self-start">
+      <div className="min-w-0 lg:sticky lg:top-44 lg:self-start">
         <div className="relative overflow-hidden rounded-[var(--radius-tile)] bg-white shadow-[var(--shadow-card)]">
           <button ref={zoomButton} type="button" onClick={() => photo && setZoom(true)} className="block aspect-square w-full cursor-zoom-in" aria-label="Agrandir la photo" disabled={!photo}>
             <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" data-fly-source className="h-full w-full object-contain p-6 sm:p-10" />

@@ -4,15 +4,15 @@
 import { loadVariants } from "../hooks";
 import { computeCart, quoteShipping } from "../cart-math";
 import { normalizeTnPhone } from "../format";
-import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type Pet, type Quote, type QuoteInput } from "./types";
+import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type Pet, type Quote, type QuoteInput, type StockAlertItem } from "./types";
 
 const KEY = "aura-demo";
 /** Code de vérification du mode démonstration (affiché à l'écran : aucun e-mail n'est envoyé). */
 export const DEMO_CODE = "123456";
 /** Jeton accepté par les pages de désabonnement et de confirmation en démonstration. */
 export const DEMO_TOKEN = "00000000-0000-4000-8000-000000000001";
-interface Db { accounts: (Account & { password: string; verified?: boolean })[]; session: string | null; orders: (Order & { owner: string | null })[]; pets: Record<string, Pet[]>; addresses: Record<string, Address[]>; notices: Record<string, Notice[]>; favorites: Record<string, string[]> }
-const empty: Db = { accounts: [], session: null, orders: [], pets: {}, addresses: {}, notices: {}, favorites: {} };
+interface Db { accounts: (Account & { password: string; verified?: boolean })[]; session: string | null; orders: (Order & { owner: string | null })[]; pets: Record<string, Pet[]>; addresses: Record<string, Address[]>; notices: Record<string, Notice[]>; favorites: Record<string, string[]>; alerts: Record<string, StockAlertItem[]> }
+const empty: Db = { accounts: [], session: null, orders: [], pets: {}, addresses: {}, notices: {}, favorites: {}, alerts: {} };
 const read = (): Db => { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { ...empty }; } };
 const write = (db: Db) => { localStorage.setItem(KEY, JSON.stringify(db)); window.dispatchEvent(new Event("aura:auth")); };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
@@ -51,6 +51,12 @@ export const localBackend: Backend = {
   async signOut() { const db = read(); db.session = null; write(db); },
   async resetPassword() { /* rien à envoyer en démonstration */ },
   async updatePassword(password) { const db = read(); const a = need(db); (a as typeof a & { password: string }).password = password; write(db); },
+  async changePassword(current, next) {
+    const db = read(); const a = need(db) as Account & { password: string };
+    if (a.password !== current) throw new BackendError("Le mot de passe actuel est incorrect.", "credentials");
+    a.password = next; write(db);
+  },
+  async signOutEverywhere() { const db = read(); db.session = null; write(db); },
   async updateAccount(patch) { const db = read(); const a = need(db); Object.assign(a, patch); write(db); },
 
   async quote(input: QuoteInput): Promise<Quote> {
@@ -96,7 +102,19 @@ export const localBackend: Backend = {
 
   async reviews() { return { count: 0, average: null, items: [] }; },
   async submitReview() { /* les commandes de démonstration ne sont jamais livrées */ },
-  async stockAlert() { /* rien à enregistrer en démonstration */ },
+  async myReviews() { need(read()); return []; },   // les commandes de démonstration ne sont jamais livrées
+  async stockAlert(sku) {
+    // Sans compte, rien à enregistrer en démonstration ; avec un compte, l'alerte se retrouve dans « Mes alertes ».
+    const db = read(); const a = me(db); if (!a) return;
+    const list = (db.alerts[a.id] ??= []);
+    if (list.some((x) => x.sku === sku && !x.notifiedAt)) return;
+    const v = (await loadVariants())[sku];
+    if (!v) throw new BackendError("Article introuvable.", "variant");
+    list.unshift({ id: uid(), sku, productName: v.n, label: v.l, slug: v.s, image: v.i, createdAt: new Date().toISOString(), notifiedAt: null });
+    write(db);
+  },
+  async myAlerts() { const db = read(); return db.alerts[need(db).id] ?? []; },
+  async deleteAlert(id) { const db = read(); const a = need(db); db.alerts[a.id] = (db.alerts[a.id] ?? []).filter((x) => x.id !== id); write(db); },
   async sendContactMessage(i) {
     if (i.name.trim().length < 2) throw new BackendError("Indiquez votre nom.", "invalid_name");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.contact.trim()) && !normalizeTnPhone(i.contact)) throw new BackendError("Indiquez un numéro tunisien à 8 chiffres ou une adresse e-mail pour la réponse.", "invalid_contact");

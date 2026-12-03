@@ -72,6 +72,11 @@ export interface Pet { id: string; name: string; species: "chat" | "chien"; bree
 export interface Address { id: string; label: string; fullName: string; phone: string; governorate: string; city: string; postalCode: string; street: string; isDefault: boolean }
 export interface Notice { id: string; title: string; body: string; url: string | null; createdAt: string; readAt: string | null }
 
+/** Un avis déposé par le client, avec son état de validation. */
+export interface MyReview { id: string; productName: string; label: string; slug: string | null; image: string | null; rating: number; title: string | null; body: string | null; status: "pending" | "approved" | "rejected"; createdAt: string }
+/** Une demande « Me prévenir » : en attente tant que notifiedAt est vide. */
+export interface StockAlertItem { id: string; sku: string; productName: string; label: string; slug: string | null; image: string | null; createdAt: string; notifiedAt: string | null }
+
 export type ContactTopic = "question" | "commande" | "produit" | "autre";
 export interface ContactInput { name: string; contact: string; message: string; topic: ContactTopic; orderNumber: string }
 /** Le client peut annuler lui-même tant que l'équipe n'a pas confirmé la commande. */
@@ -96,6 +101,10 @@ export interface Backend {
   resetPassword(email: string): Promise<void>;
   /** Change le mot de passe du compte connecté (après un lien de réinitialisation, ou depuis le profil). */
   updatePassword(password: string): Promise<void>;
+  /** Depuis le compte : le mot de passe actuel est vérifié avant le changement. */
+  changePassword(current: string, next: string): Promise<void>;
+  /** Ferme la session sur tous les appareils, celui-ci compris. */
+  signOutEverywhere(): Promise<void>;
   updateAccount(patch: Partial<Omit<Account, "id" | "email">>): Promise<void>;
   // commandes
   quote(input: QuoteInput): Promise<Quote>;
@@ -105,7 +114,10 @@ export interface Backend {
   // avis (réservés aux achats livrés, publiés après modération) et alertes de retour en stock
   reviews(productRef: string): Promise<ReviewSummary>;
   submitReview(input: { itemId: string; rating: number; title: string; body: string }): Promise<void>;
+  myReviews(): Promise<MyReview[]>;
   stockAlert(sku: string, contact: string): Promise<void>;
+  myAlerts(): Promise<StockAlertItem[]>;
+  deleteAlert(id: string): Promise<void>;
   /** Message du formulaire « Nous contacter ». `contact` : e-mail ou téléphone pour la réponse. */
   sendContactMessage(input: ContactInput): Promise<void>;
   /** Annule une commande que l'équipe n'a pas encore confirmée. `key` : jeton du lien de suivi ou téléphone de la commande

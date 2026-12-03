@@ -301,3 +301,26 @@ Non créé, et pourquoi : une page « créer un produit ». Les fiches du site s
 Migration `20261204100000_admin_equipe_recherches_journal.sql` : fonctions de lecture réservées à l'équipe (`admin_staff_list`, `admin_search_insights`, `admin_audit_log`) et gestion des accès réservée aux administrateurs (`admin_staff_save`, `admin_staff_remove`). Aucune table nouvelle.
 
 Migration `20261204090000_contact_annulation.sql` : table privée `contact_messages` (lecture et classement réservés à l'équipe, dépôt par fonction uniquement), fonctions `send_contact_message` et `cancel_my_order`, nouvel e-mail d'équipe `staff_notice` (message reçu, commande annulée par le client).
+
+### Espace client : les rubriques qui manquaient
+Le compte avait six rubriques (tableau de bord, commandes, animaux, adresses, notifications, profil). Quatre s'y ajoutent, toutes branchées sur des données que la base enregistrait déjà — aucune migration n'a été nécessaire.
+- **Mes favoris** (`/compte/favoris/`) : la liste du cœur, dans le compte. `/favoris/` reste ouverte aux visiteurs sans compte.
+- **Mes avis** (`/compte/avis/`) : les articles livrés à noter, puis les avis déposés avec leur état (en attente de validation, publié, non publié).
+- **Mes alertes** (`/compte/alertes/`) : les demandes « Me prévenir » en attente, celles déjà honorées avec un lien vers le produit, et le retrait d'une demande.
+- **Sécurité** (`/compte/securite/`) : changement de mot de passe avec vérification du mot de passe actuel, envoi du lien « mot de passe oublié », déconnexion de tous les appareils, demande de suppression du compte (transmise à l'équipe dans Messages ; jamais d'effacement en un clic).
+- Tableau de bord : rappel « N articles à évaluer » et, sur téléphone, la liste « Tout mon compte » qui montre les neuf rubriques d'un coup. Dans le menu, la rubrique ouverte est amenée à l'écran. Sur ordinateur, un lien d'aide vers le formulaire de contact.
+- Non ajouté : programme de fidélité (règles à décider), changement d'adresse e-mail en libre-service (le lien de confirmation ne peut pas être essayé ici ; l'équipe le fait sur demande), factures à télécharger (la boutique n'émet pas de facture depuis le site).
+
+### Défaut trouvé au passage : pages trop larges sur téléphone
+- **Tout l'espace client débordait sur téléphone** (page large de 1 143 px sur un écran de 390 px, donc affichée dézoomée) : la colonne du menu prenait la largeur du menu entier. Défaut présent depuis la création du compte. Corrigé (`min-w-0` sur la colonne).
+- **Pourquoi les contrôles ne l'avaient pas vu** : ils comparaient la largeur du contenu à `window.innerWidth`, qui grandit avec le contenu sur un téléphone émulé. La référence est maintenant la largeur de l'écran (`screen.width`) dans `tests/parcours.mjs` et `tests/e2e.mjs`.
+- Avec la bonne mesure, repassage de 45 pages sur 4 tailles d'écran et des 525 fiches produit à 320 px : la galerie d'une fiche à 4 vignettes débordait de 8 px, trois fiches débordaient par leur tableau de caractéristiques (valeurs longues sans espace), un bouton de la page Sécurité dépassait à 320 px. Tout est corrigé.
+
+### Résultats
+- Types : sans erreur. Base : 332 assertions dans 7 fichiers, 0 échec. E-mails : 41 contrôles.
+- Pages d'administration (Messages, À préparer, Équipe, Recherches, Journal, bon de livraison) : relues sur ordinateur et téléphone avec une base simulée (réponses fabriquées pour l'essai, jamais enregistrées).
+
+### Non vérifié
+- Les pages d'administration et les nouvelles rubriques du compte avec une vraie session sur la vraie base (elles ne l'ont été qu'en démonstration, avec une base simulée, et par les tests SQL des règles d'accès).
+- L'envoi réel des e-mails (message à l'équipe, lien de mot de passe), Safari sur iPhone et Chrome sur Android réels.
+

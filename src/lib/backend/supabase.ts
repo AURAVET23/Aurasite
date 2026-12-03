@@ -5,7 +5,7 @@ import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "../supabase";
 import { loadVariants } from "../hooks";
 import { normalizeTnPhone } from "../format";
-import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type OrderStatus, type Pet, type Quote, type QuoteInput } from "./types";
+import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type MyReview, type OrderStatus, type Pet, type Quote, type QuoteInput, type StockAlertItem } from "./types";
 
 const sb = (): SupabaseClient => {
   const c = getSupabase();
@@ -118,6 +118,23 @@ export const supabaseBackend: Backend = {
     const { error } = await sb().auth.updateUser({ password });
     if (error) authFail(error.message);
   },
+  async changePassword(current, next) {
+    const { data } = await sb().auth.getSession();
+    const email = data.session?.user.email;
+    if (!email) throw new BackendError("Connectez-vous pour continuer.", "auth");
+    // Le mot de passe actuel est vérifié par une reconnexion : personne ne change le mot de passe d'un compte resté ouvert.
+    const check = await sb().auth.signInWithPassword({ email, password: current });
+    if (check.error) {
+      if (/invalid login credentials/i.test(check.error.message)) throw new BackendError("Le mot de passe actuel est incorrect.", "credentials");
+      authFail(check.error.message);
+    }
+    const { error } = await sb().auth.updateUser({ password: next });
+    if (error) authFail(error.message);
+  },
+  async signOutEverywhere() {
+    const { error } = await sb().auth.signOut({ scope: "global" });
+    if (error) authFail(error.message);
+  },
   async updateAccount(patch) {
     const id = await userId();
     const { error } = await sb().from("profiles").update({
@@ -210,6 +227,34 @@ export const supabaseBackend: Backend = {
       if (error.code === "23505") throw new BackendError("Vous avez déjà donné votre avis sur cet article.", "exists");
       throw new BackendError("Votre avis n'a pas pu être enregistré. Seuls les articles d'une commande livrée peuvent être notés.", "review");
     }
+  },
+  async myReviews() {
+    const uid = await userId();
+    const { data, error } = await sb().from("reviews").select("id,rating,title,body,status,created_at,order_items(sku,name,variant_label)").eq("user_id", uid).order("created_at", { ascending: false }).limit(100);
+    if (error) fail(error);
+    const index = await loadVariants().catch(() => ({} as Awaited<ReturnType<typeof loadVariants>>));
+    type Row = { id: string; rating: number; title: string | null; body: string | null; status: MyReview["status"]; created_at: string; order_items: { sku: string; name: string; variant_label: string | null } | null };
+    return ((data ?? []) as unknown as Row[]).map((r): MyReview => ({
+      id: r.id, productName: r.order_items?.name ?? "Article", label: r.order_items?.variant_label ?? "Format unique",
+      slug: (r.order_items && index[r.order_items.sku]?.s) || null, image: (r.order_items && index[r.order_items.sku]?.i) || null,
+      rating: r.rating, title: r.title, body: r.body, status: r.status, createdAt: r.created_at,
+    }));
+  },
+  async myAlerts() {
+    const uid = await userId();
+    const { data, error } = await sb().from("stock_alerts").select("id,created_at,notified_at,product_variants(sku,label,products(name))").eq("user_id", uid).eq("kind", "back_in_stock").order("created_at", { ascending: false }).limit(100);
+    if (error) fail(error);
+    const index = await loadVariants().catch(() => ({} as Awaited<ReturnType<typeof loadVariants>>));
+    type Row = { id: string; created_at: string; notified_at: string | null; product_variants: { sku: string; label: string | null; products: { name: string } | null } | null };
+    return ((data ?? []) as unknown as Row[]).filter((r) => r.product_variants).map((r): StockAlertItem => {
+      const v = r.product_variants!; const e = index[v.sku];
+      return { id: r.id, sku: v.sku, productName: e?.n ?? v.products?.name ?? "Article", label: e?.l ?? v.label ?? "Format unique", slug: e?.s ?? null, image: e?.i ?? null, createdAt: r.created_at, notifiedAt: r.notified_at };
+    });
+  },
+  async deleteAlert(id) {
+    await userId();
+    const { error } = await sb().from("stock_alerts").delete().eq("id", id);
+    if (error) fail(error);
   },
   async stockAlert(sku, contact) {
     const { data: v } = await sb().from("product_variants").select("id").eq("sku", sku).maybeSingle();

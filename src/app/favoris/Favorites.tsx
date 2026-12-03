@@ -7,7 +7,8 @@ import { usePrefs } from "@/store/prefs";
 import { useHydrated } from "@/lib/hooks";
 import { ProductCard } from "@/components/product/ProductCard";
 
-export function Favorites() {
+/** Les produits marqués d'un cœur. `inAccount` : affichage dans l'espace client (colonne plus étroite, sans marge de page). */
+export function Favorites({ inAccount = false }: { inAccount?: boolean }) {
   const hydrated = useHydrated();
   const favorites = usePrefs((s) => s.favorites);
   const [all, setAll] = useState<SearchDoc[] | null>(null);
@@ -15,8 +16,9 @@ export function Favorites() {
   const items = hydrated && all ? favorites.map((id) => all.find((c) => c.id === id)).filter(Boolean) as SearchDoc[] : null;
 
   return (
-    <div className="container-page pb-8 pt-8">
+    <div className={inAccount ? "" : "container-page pb-8 pt-8"}>
       <h1 className="text-3xl font-extrabold">Mes favoris</h1>
+      {items != null && items.length > 0 && <p className="mt-2 text-sm text-navy-600">{items.length} produit{items.length > 1 ? "s" : ""} mis de côté. Le cœur d'une carte retire le produit de la liste.</p>}
       {items == null ? (
         <div className="mt-8 h-72 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />
       ) : items.length === 0 ? (
@@ -27,7 +29,7 @@ export function Favorites() {
           <div className="flex flex-wrap gap-3"><Link href="/chat/" className="btn btn-primary">Rayon chat</Link><Link href="/chien/" className="btn btn-outline">Rayon chien</Link></div>
         </div>
       ) : (
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+        <ul className={`mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 ${inAccount ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
           {items.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}
         </ul>
       )}
