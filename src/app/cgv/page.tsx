@@ -3,13 +3,12 @@ import { InfoPage } from "@/components/ui/InfoPage";
 import { site } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Conditions générales de vente", alternates: { canonical: "/cgv/" } };
-const TODO = "[à compléter]";
 
 export default function Page() {
   return (
-    <InfoPage title="Conditions générales de vente" draft>
+    <InfoPage title="Conditions générales de vente">
       <h2>1. Vendeur</h2>
-      <p>Le site AURA PET SHOP est exploité par {TODO} (raison sociale), immatriculée au Registre national des entreprises sous le numéro {TODO}, matricule fiscal {TODO}, dont le siège est situé {TODO}.</p>
+      <p>Le site {site.name} est la boutique en ligne associée à {site.clinic}{site.legal.name ? `, exploitée par ${site.legal.name}` : ""}{site.legal.rne ? `, immatriculée au Registre national des entreprises sous le numéro ${site.legal.rne}` : ""}{site.legal.taxId ? `, matricule fiscal ${site.legal.taxId}` : ""}{site.address ? `, dont le siège est situé ${site.address}` : ""}.</p>
       <h2>2. Produits et prix</h2>
       <p>Les produits proposés sont ceux décrits sur le site au jour de la commande. Les prix sont indiqués en dinars tunisiens, toutes taxes comprises, hors frais de livraison. Les frais de livraison sont indiqués ou confirmés avant la validation définitive de la commande.</p>
       <h2>3. Disponibilité</h2>
@@ -20,8 +19,8 @@ export default function Page() {
       <p>Le paiement s'effectue en espèces à la livraison, ou sur place lors du retrait à {site.clinic}.</p>
       <h2>6. Livraison et retrait</h2>
       <p>La livraison est assurée en Tunisie à l'adresse indiquée. Le retrait est gratuit à {site.clinic}. Les risques sont transférés à la remise du colis.</p>
-      <h2>7. Rétractation et retours</h2>
-      <p>Les conditions sont détaillées sur la page « Retours et échanges ». Elles s'appliquent dans le respect de la loi n° 2000-83 relative aux échanges et au commerce électroniques.</p>
+      <h2>7. Retours et échanges</h2>
+      <p>Les conditions d'échange sont détaillées sur la page « Retours et échanges ».</p>
       <h2>8. Nutrition vétérinaire</h2>
       <p>{site.vetMention} Ces aliments s'utilisent sur recommandation d'un vétérinaire ; les informations du site ne remplacent pas une consultation.</p>
       <h2>9. Données personnelles</h2>

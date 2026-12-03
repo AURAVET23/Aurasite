@@ -8,7 +8,7 @@ const BASE = (process.env.BASE || "http://localhost:4173").replace(/\/$/, "");
 const cards = await (await fetch(BASE + "/data/cards.json")).json();
 const multi = cards.find((c) => !c.singleSku && !c.isVet && c.image), single = cards.find((c) => c.singleSku && c.image), vet = cards.find((c) => c.isVet && !c.singleSku);
 const PAGES = ["/", "/chat/", "/chat/alimentation/croquettes/", "/chien/", "/nutrition-veterinaire/", "/promotions/", "/marques/", "/guides/", "/recherche/?q=royal", `/p/${multi.slug}/`, `/p/${single.slug}/`, `/p/${vet.slug}/`,
-  "/panier/?reprendre=" + single.singleSku + ":1", "/commande/", "/connexion/", "/connexion/?mode=inscription", "/favoris/", "/comparer/", "/suivi-commande/", "/trouver-son-alimentation/", "/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=oui&type=croquettes",
+  "/panier/?reprendre=" + single.singleSku + ":1", "/commande/", "/connexion/", "/connexion/?mode=inscription", "/favoris/", "/comparer/", "/suivi-commande/", "/trouver-son-alimentation/", "/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=oui&type=croquettes&besoin=aucun",
   "/infolettre/", "/contact/", "/livraison/", "/faq/", "/a-propos/"];
 const DEVICES = [["ordinateur", { viewport: { width: 1366, height: 850 } }], ["iPhone 13", devices["iPhone 13"]], ["iPad", devices["iPad (gen 7)"]], ["Android", devices["Pixel 7"]],
   ["petit téléphone 360 px", { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }], ["ordinateur 1024 px", { viewport: { width: 1024, height: 768 } }]];

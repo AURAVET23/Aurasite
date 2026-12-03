@@ -34,7 +34,6 @@ export default function Page() {
           <Link href="/retrait-hammamet/" className="btn btn-outline btn-sm mt-4">Comment retirer</Link>
         </li>
       </ul>
-      {ways.length === 0 && <p className="mt-6 rounded-2xl bg-amber-50 p-4 text-sm font-medium text-amber-600">Téléphone, WhatsApp et e-mail de la boutique : à renseigner dans la configuration du site avant la mise en ligne.</p>}
       <p className="mt-8 text-navy-700">La réponse est peut-être déjà dans nos <Link href="/faq/" className="font-semibold text-coral-700 underline underline-offset-2">questions fréquentes</Link>.</p>
     </div>
   );

@@ -67,7 +67,7 @@ const DEVICES = [
 ];
 const PAGES = [
   "/", "/chat/", "/chat/alimentation/croquettes/", `/p/${multi.slug}/`, `/p/${single.slug}/`, "/panier/", "/commande/", "/connexion/", "/connexion/?mode=inscription",
-  "/trouver-son-alimentation/", "/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=non&type=tout", "/recherche/?q=croquettes", "/promotions/", "/comparer/", "/favoris/",
+  "/trouver-son-alimentation/", "/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=non&type=tout&besoin=aucun", "/recherche/?q=croquettes", "/promotions/", "/comparer/", "/favoris/",
   "/infolettre/", `/desabonnement/?t=${DEMO_TOKEN}`, "/suivi-commande/", "/nutrition-veterinaire/", "/marques/", "/guides/", "/faq/", "/livraison/", "/retrait-hammamet/", "/contact/", "/a-propos/", "/cgv/", "/page-qui-n-existe-pas/",
 ];
 const ACCOUNT_PAGES = ["/compte/", "/compte/commandes/", "/compte/animaux/", "/compte/adresses/", "/compte/notifications/", "/compte/profil/"];

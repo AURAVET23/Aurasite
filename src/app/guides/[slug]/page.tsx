@@ -36,7 +36,6 @@ export default async function GuidePage({ params }: Props) {
         <div>
           <h1 className="text-3xl font-extrabold sm:text-[2.5rem] sm:leading-tight">{g.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-navy-700">{g.excerpt}</p>
-          {g.needsVetReview && process.env.NEXT_PUBLIC_LEGAL_DRAFT !== "false" && <p className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm font-medium text-amber-600">Contenu à faire relire par la clinique vétérinaire avant publication.</p>}
           <div className="prose-aura mt-6">
             {g.sections.map((s) => (
               <section key={s.heading}>

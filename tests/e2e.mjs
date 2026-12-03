@@ -552,6 +552,8 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   await page.getByRole("heading", { name: "Est-il stérilisé ?" }).waitFor();
   await page.getByRole("button", { name: "Non", exact: true }).click();
   await page.getByRole("button", { name: "Croquettes", exact: true }).click();
+  await page.getByRole("heading", { name: "A-t-il un besoin particulier ?" }).waitFor();
+  await page.getByRole("button", { name: "Non, aucun", exact: true }).click();
   await page.getByRole("heading", { name: /\d+ aliments? pour votre chat/ }).waitFor();
   const names = await page.locator("#contenu article h3, #contenu article h2").allInnerTexts();
   assert(names.length >= 3, "résultats attendus");
@@ -561,13 +563,37 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   await page.getByRole("link", { name: "Voir tout le rayon avec ces filtres" }).click();
   await page.waitForURL(/\/chat\/alimentation\/croquettes\/\?life=chaton/);
   // Chat stérilisé : les aliments « stérilisé » passent avant ceux qui conviennent simplement à un adulte.
-  await go("/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=oui&type=croquettes");
+  await go("/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=oui&type=croquettes&besoin=aucun");
   await page.getByRole("heading", { name: /\d+ aliments? pour votre chat/ }).waitFor();
   const ranked = (await page.locator("#contenu article h3, #contenu article h2").allInnerTexts()).map((n) => cards.find((x) => x.name === n.trim()));
   const firstOther = ranked.findIndex((c) => c && !c.sterilised), lastSter = ranked.map((c) => !!c?.sterilised).lastIndexOf(true);
   assert(ranked[0]?.sterilised && (firstOther === -1 || lastSter < firstOther), "les aliments pour chat stérilisé doivent être en tête : " + ranked.slice(0, 4).map((c) => c?.name).join(" / "));
+  // Aucun profil ne reçoit un aliment de race, un aliment diététique ou une formule de soin qu'il n'a pas demandée.
+  const BREED = /chihuahua|yorkshire|bouledogue|berger allemand|golden retriever|labrador|rottweiler|carlin|bichon|pomeranian|spitz|west highland|jack russell|persan|maine coon/i;
+  const CARE = { digestion: /digest|sensible|\bsensi\b/i, poids: /\blight\b|weight|surpoids|appetite control/i, pelage: /\bhair\b|\bskin\b/i, appetit: /exigent|difficile|savour/i, urinaire: /urinary/i };
+  const anyCare = (n) => Object.values(CARE).some((rx) => rx.test(n));
+  const results = async (query) => { await go("/trouver-son-alimentation/?" + query); await page.locator("#t-resultats").waitFor(); return (await page.locator("#contenu article h3, #contenu article h2").allInnerTexts()).map((n) => n.trim()); };
+  for (const q of ["animal=chien&age=adulte&taille=maxi&type=tout&besoin=aucun", "animal=chien&age=adulte&taille=mini&type=tout&besoin=aucun", "animal=chien&age=chiot&taille=tous&type=croquettes&besoin=aucun",
+    "animal=chat&age=adulte&sterilise=non&type=tout&besoin=aucun", "animal=chat&age=chaton&sterilise=non&type=tout&besoin=aucun"]) {
+    const list = await results(q);
+    assert(list.length >= 2, `profil ${q} : trop peu de résultats (${list.length})`);
+    const bad = list.filter((n) => BREED.test(n) || /di[ée]t[ée]tique/i.test(n) || anyCare(n));
+    assert(bad.length === 0, `profil ${q} : aliments inadaptés proposés — ${bad.slice(0, 3).join(" / ")}`);
+  }
+  // Un besoin choisi : uniquement les formules qui y répondent, et chaque besoin proposé a au moins un aliment.
+  for (const [animal, extra, needs] of [["chat", "sterilise=non", ["digestion", "poids", "pelage", "appetit", "urinaire"]], ["chien", "taille=tous", ["digestion", "poids", "appetit"]]])
+    for (const need of needs) {
+      const list = await results(`animal=${animal}&age=adulte&${extra}&type=tout&besoin=${need}`);
+      assert(list.length >= 1, `besoin « ${need} » (${animal}) : aucun aliment alors que le choix est proposé`);
+      assert(list.every((n) => CARE[need].test(n) && !BREED.test(n)), `besoin « ${need} » (${animal}) : résultat sans rapport — ${list.find((n) => !CARE[need].test(n))}`);
+    }
+  // Les aliments de race restent accessibles par un lien dédié.
+  await go("/trouver-son-alimentation/?animal=chien&age=adulte&taille=mini&type=tout&besoin=aucun");
+  await page.getByRole("link", { name: "Yorkshire", exact: true }).click();
+  await page.waitForURL(/\/recherche\/\?q=Yorkshire/);
+  await page.waitForSelector("article");
   // Adresse partagée : on retombe directement sur les résultats.
-  await go("/trouver-son-alimentation/?animal=chien&age=adulte&taille=mini&type=tout");
+  await go("/trouver-son-alimentation/?animal=chien&age=adulte&taille=mini&type=tout&besoin=aucun");
   await page.getByRole("heading", { name: /\d+ aliments? pour votre chien/ }).waitFor();
   await page.getByRole("button", { name: "Recommencer" }).click();
   await page.getByRole("heading", { name: "Pour qui cherchez-vous ?" }).waitFor();

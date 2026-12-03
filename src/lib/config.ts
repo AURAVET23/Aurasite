@@ -14,6 +14,14 @@ export const site = {
   phone: process.env.NEXT_PUBLIC_PHONE || null,
   email: process.env.NEXT_PUBLIC_EMAIL || null,
   address: process.env.NEXT_PUBLIC_ADDRESS || null,
+  /** Identité légale de l'exploitant. Chaque ligne n'apparaît sur le site que si elle est renseignée. */
+  legal: {
+    name: process.env.NEXT_PUBLIC_LEGAL_NAME || null,
+    form: process.env.NEXT_PUBLIC_LEGAL_FORM || null,
+    rne: process.env.NEXT_PUBLIC_LEGAL_RNE || null,
+    taxId: process.env.NEXT_PUBLIC_LEGAL_TAX_ID || null,
+    publisher: process.env.NEXT_PUBLIC_LEGAL_PUBLISHER || null,
+  },
   social: {
     facebook: process.env.NEXT_PUBLIC_FACEBOOK || null,
     instagram: process.env.NEXT_PUBLIC_INSTAGRAM || null,

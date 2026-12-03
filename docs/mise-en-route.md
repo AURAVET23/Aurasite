@@ -147,7 +147,7 @@ Quand vous voudrez que chaque modification validée parte toute seule en ligne :
 | Information | Où la saisir | Effet tant qu'elle manque |
 |---|---|---|
 | Numéro WhatsApp, téléphone, adresse | GitHub → Settings → Variables (`WHATSAPP`, `PHONE`, `EMAIL`, `ADDRESS`) | Les boutons WhatsApp (dont « Commander sur WhatsApp ») et les coordonnées ne s'affichent pas |
-| Raison sociale, matricule fiscal, registre | Pages « Mentions légales » et « CGV » (brouillons signalés) | Les pages restent marquées « à compléter » |
+| Raison sociale, forme juridique, registre, matricule fiscal, responsable de la publication | GitHub → Settings → Variables (`LEGAL_NAME`, `LEGAL_FORM`, `LEGAL_RNE`, `LEGAL_TAX_ID`, `LEGAL_PUBLISHER`) | Ces lignes ne s'affichent pas dans les mentions légales ni les CGV (aucun texte d'attente n'est montré) |
 | Seuil de livraison offerte | Administration → Réglages | Pas de livraison offerte, pas de jauge dans le panier |
 | Tarifs au-delà de 5 kg | Administration → Réglages → Tarifs de livraison | « Frais à confirmer » : vous les fixez à l'appel |
 | Codes de bienvenue et d'anniversaire | Administration → Codes promo, puis E-mails → Scénarios | Ces e-mails partent sans réduction |

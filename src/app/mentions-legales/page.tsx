@@ -1,23 +1,29 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { InfoPage } from "@/components/ui/InfoPage";
 import { site } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Mentions légales", alternates: { canonical: "/mentions-legales/" } };
-const TODO = "[à compléter]";
 
 export default function Page() {
+  // Seules les informations renseignées sont affichées : aucune ligne vide, aucun texte d'attente.
+  const rows: [string, string | null][] = [
+    ["Dénomination", site.legal.name],
+    ["Forme juridique et capital", site.legal.form],
+    ["Siège social", site.address],
+    ["Registre national des entreprises", site.legal.rne],
+    ["Matricule fiscal", site.legal.taxId],
+    ["Téléphone", site.phone],
+    ["E-mail", site.email],
+    ["Responsable de la publication", site.legal.publisher],
+  ];
+  const known = rows.filter(([, v]) => v);
   return (
-    <InfoPage title="Mentions légales" draft>
+    <InfoPage title="Mentions légales">
       <h2>Éditeur du site</h2>
-      <ul>
-        <li>Dénomination : {TODO}</li>
-        <li>Forme juridique et capital : {TODO}</li>
-        <li>Siège social : {site.address ?? TODO}</li>
-        <li>Registre national des entreprises : {TODO}</li>
-        <li>Matricule fiscal : {TODO}</li>
-        <li>Téléphone : {site.phone ?? TODO} · E-mail : {site.email ?? TODO}</li>
-        <li>Responsable de la publication : {TODO}</li>
-      </ul>
+      <p>Le site {site.name} est la boutique en ligne associée à {site.clinic}, en Tunisie.</p>
+      {known.length > 0 && <ul>{known.map(([label, v]) => <li key={label}>{label} : {v}</li>)}</ul>}
+      <p>Pour toute question, écrivez-nous depuis la page <Link href="/contact/">Contact</Link>.</p>
       <h2>Hébergement</h2>
       <p>Site hébergé par Hostinger International Ltd. Données applicatives hébergées par Supabase.</p>
       <h2>Propriété intellectuelle</h2>

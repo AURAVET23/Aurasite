@@ -84,6 +84,11 @@ jobs:
           NEXT_PUBLIC_PHONE: ${{ vars.PHONE }}
           NEXT_PUBLIC_EMAIL: ${{ vars.EMAIL }}
           NEXT_PUBLIC_ADDRESS: ${{ vars.ADDRESS }}
+          NEXT_PUBLIC_LEGAL_NAME: ${{ vars.LEGAL_NAME }}
+          NEXT_PUBLIC_LEGAL_FORM: ${{ vars.LEGAL_FORM }}
+          NEXT_PUBLIC_LEGAL_RNE: ${{ vars.LEGAL_RNE }}
+          NEXT_PUBLIC_LEGAL_TAX_ID: ${{ vars.LEGAL_TAX_ID }}
+          NEXT_PUBLIC_LEGAL_PUBLISHER: ${{ vars.LEGAL_PUBLISHER }}
       - name: Envoyer sur Hostinger (FTPS)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
