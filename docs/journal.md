@@ -382,7 +382,7 @@ Demande : « fais le reste (contact : prends-le de Google Maps) ».
 - Dire quel numéro a WhatsApp ; donner l'adresse e-mail qui reçoit les commandes ; une ou deux vraies photos de chat pour l'accueil.
 - Protection contre les mots de passe compromis (tableau de bord Supabase) ; relecture des guides santé par la clinique ; identité légale ; seuil de livraison offerte ; tarifs au-delà de 5 kg.
 
-## 03/12/2026 — Session 13 : la clinique à sa juste place, photos, accueil, sélection
+## 03-04/12/2026 — Session 13 : la clinique à sa juste place, photos, accueil, sélection, vignettes
 
 Demande de départ du propriétaire : retirer de la boutique tout ce qui concerne la clinique, sauf la page clinique ; ne plus utiliser de photos réelles du Drive hors de cette page ; remettre les premières photos de l'accueil ; refaire les images de « Bien choisir, bien utiliser » en photos d'illustration ; remplacer « sans compte, et vous payez à la réception » ; les bandes défilantes paraissent fixes.
 
@@ -391,10 +391,12 @@ Demande de départ du propriétaire : retirer de la boutique tout ce qui concern
 2. pour tout ce qui est vétérinaire, dire que le conseil de la clinique est disponible ;
 3. le retrait ne s'appelle pas « à Hammamet » mais « **à la clinique vétérinaire AURA** » ;
 4. pas de prix au kilo sur les friandises ;
-5. « Notre sélection » doit être réfléchie, pas tirée au hasard.
+5. « Notre sélection » doit être réfléchie, pas tirée au hasard ;
+6. le lien « **La clinique** » du menu **reste** : la page de la clinique revient dans le menu, mais pas sur l'accueil ;
+7. sous la grande photo d'une fiche, **la même photo ne doit pas se répéter** : une vignette par couleur (laisse Felican : bleu 1,5 cm et bleu 2 cm, c'est la même photo), une par emballage (Royal Canin Sterilised : deux photos, pas cinq) — à vérifier sur tous les produits.
 
 ### Ce que la boutique dit de la clinique, au final
-La clinique n'a plus ni rubrique, ni photo, ni lien de menu dans la boutique. Elle y est citée de trois façons seulement :
+La page de la clinique reste accessible par le lien « La clinique » du menu (ordinateur et téléphone) et du pied de page. Dans le contenu de la boutique, la clinique n'a ni rubrique ni photo ; elle y est citée de trois façons seulement :
 - **le lieu du retrait** : « Retrait gratuit à la clinique vétérinaire AURA » partout où le retrait est nommé (bandeau du haut, accueil, fiche, panier, commande, confirmation, pied de page, pages Livraison, Retrait, Contact, FAQ, CGV, e-mails, bon de livraison, 9 fiches produit). L'adresse, le repère, les horaires et le téléphone ne changent pas ; le bouton « Itinéraire » ouvre de nouveau la fiche Google Maps de la clinique ;
 - **la mention obligatoire** de la gamme vétérinaire, mot pour mot, là où la gamme est vendue : rayon Nutrition vétérinaire, fiches de la gamme, assistant de choix, conditions de vente, réglage `vet_range.mention` ;
 - **le conseil de la clinique** (« L'équipe d'AURA Clinique Vétérinaire Hammamet est disponible pour vous conseiller au 28 741 717 », avec un lien vers la page clinique) : rayon Nutrition vétérinaire, fiches de la gamme, guides santé. Composant `VetAdvice`.
@@ -403,7 +405,7 @@ Sur l'accueil : la clinique n'apparaît que comme lieu du retrait. Ni mention, n
 
 ### Retiré
 - Accueil : pastille « La boutique associée à AURA Clinique Vétérinaire Hammamet », section « Derrière la boutique » et sa galerie.
-- Menu et pied de page : lien « La clinique » (la page existe toujours à `/clinique/`, atteinte par le conseil vétérinaire).
+- Le lien « La clinique » du menu et du pied de page avait été retiré au premier jet : il est **remis** (précision 6).
 - Fiches : l'étiquette « Vendu par Aura Clinique Vétérinaire » et les phrases « disponible à la clinique… » de 68 fiches (`scripts/build_catalog.py` les retire et s'arrête s'il en reste ; ni prix, ni stock, ni identifiant ne changent).
 - Guides : photos de la clinique et encadré « demandez à la clinique ».
 - Page clinique : la photo des deux pékinois (chien blanc et chien noir), retirée de la page et du film (7 photos, 21 s). Le reste de la page est inchangé ; ses textes viennent de `src/lib/clinic.ts` seul.
@@ -422,6 +424,15 @@ Sur l'accueil : la clinique n'apparaît que comme lieu du retrait. Ni mention, n
 ### Friandises
 - Plus de prix au kilo sur les friandises (cartes du rayon, fiche, comparateur). `scripts/build_catalog.py` le retire pour les rubriques « friandises » (chat et chien, 24 fiches) ; croquettes, pâtées, litières et gamme vétérinaire le gardent. Rien ne change en base : le prix au kilo n'y est pas stocké.
 
+### Vignettes des fiches : plus de photo répétée
+- **Cause** : le catalogue donne un fichier photo par format. « Bleu 1,5 cm », « Bleu 2 cm » et « Bleu 2,5 cm », ou « 2 kg », « 4 kg » et « 10 kg », pointent vers la même image enregistrée sous plusieurs noms : la fiche montrait une vignette par fichier.
+- **Correction, sur tout le catalogue** : `scripts/build_image_twins.py` compare les photos de chaque fiche et écrit `data/image-twins.json`. La fiche n'affiche plus qu'une vignette par image réellement différente : (1) les fichiers identiques ou quasi identiques sont fusionnés (469 photos) ; (2) les formats d'une même couleur ou d'un même modèle qui ne diffèrent que par une mesure — largeur, longueur, poids, taille — partagent une vignette (100 photos), à condition que la teinte soit bien la même et, sans couleur déclarée, que les deux photos montrent le même emballage (une boîte et un sac, deux décors différents restent deux vignettes).
+- **Résultat** : 2 105 vignettes → 1 536 ; 164 fiches allégées. Laisse Felican Premium Uni : 18 → 6 (une par couleur). Royal Canin Sterilised : 5 → 2. Harnais Julius-K9 IDC : 27 → 8 (une par couleur).
+- Choisir un format affiche toujours la bonne photo, et la vignette de sa couleur est mise en évidence. Aucun fichier supprimé, rien ne change en base ni dans les prix.
+- Contrôle à l'œil sur planches : regroupements ajoutés et paires encore proches. Deux réglages d'abord trop larges ont été resserrés après relecture (ils cachaient une boîte derrière un sac, un panier bleu marine derrière un bleu clair, la friandise au bœuf derrière celle au poulet).
+- **Limite assumée** : des saveurs ou modèles différents dont les emballages se ressemblent beaucoup (pâtée poulet / lapin, sauce / gelée) gardent chacun leur vignette : ce sont des photos différentes.
+- **À relancer après tout ajout de photos** : `npm run twins`.
+
 ### Base réelle
 - Fiches : étiquettes, blocs de description et descriptions courtes des 68 fiches mis à jour ; 9 fiches disent « retrait à la clinique vétérinaire AURA ».
 - Réglages : `pickup.location` vaut « Clinique vétérinaire AURA, avenue Assad Ibn El Fourat (route touristique, en face du Radisson Blu), Hammamet, 7j/7 de 9h à 20h » ; `vet_range.mention` garde la mention obligatoire.
@@ -433,6 +444,8 @@ Sur l'accueil : la clinique n'apparaît que comme lieu du retrait. Ni mention, n
 - Base : 332 assertions, 0 échec. E-mails : 41 contrôles. Liens et boutons sur tous les appareils : relancés par le contrôle automatique de GitHub à chaque publication.
 - Captures relues sur ordinateur et téléphone : accueil, sélection, rayons, friandises, rayon et fiche de la gamme vétérinaire, guides, contact, retrait, page introuvable, clinique, pied de page.
 - **Défauts trouvés à la relecture, corrigés** : la note manuscrite se coupait mal sur téléphone ; « Julius-K9 » se coupait en deux lignes ; l'e-mail de bienvenue invitait à « répondre à cet e-mail » alors qu'aucune adresse de réponse n'est réglée (phrase retirée) ; le bloc « conseil de la clinique » empêchait la construction du site (un fichier réservé au serveur importé côté navigateur).
+
+- **04/12, après remise du lien « La clinique » et tri des vignettes** : types sans erreur ; 66 parcours sur 66, dont un nouveau, « Fiche produit : une vignette par photo réellement différente » (laisse : six vignettes, une par couleur ; Royal Canin Sterilised : deux ; choisir un format garde la bonne photo et la bonne vignette active ; sur tout le catalogue, aucune vignette répétée). Le parcours « Boutique et clinique » vérifie maintenant que le lien « La clinique » est présent dans le menu et le pied de page de chaque page, et absent du contenu de l'accueil. E-mails : 41 contrôles. Menu relu de 1 024 à 1 440 px de large et sur téléphone : rien ne déborde.
 
 ### Non vérifié
 - Le bouton « Itinéraire » jusqu'à Google Maps (hôte non joignable d'ici).

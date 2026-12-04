@@ -24,11 +24,15 @@ interface Props {
   product: { id: string; slug: string; name: string; brand: string | null; brandSlug: string; isVet: boolean; optionLabel: string | null; alt: string; category: string };
   variants: Variant[];
   gallery: string[];
+  /** Photos qui se répètent d'un format à l'autre : image à afficher (`shown`) et vignette qui la représente (`thumb`). */
+  photos?: { shown: Record<string, string>; thumb: Record<string, string> };
 }
 type Live = Record<string, { price: number; compareAt: number | null; availability: Availability }>;
 const url = (file: string, size: "s" | "l" = "l") => asset(`/media/p/${size === "s" ? "s/" : ""}${file.replace(/\.[^.]+$/, "")}.webp`);
 
-export function BuyBox({ product, variants, gallery }: Props) {
+const NO_PHOTOS = { shown: {}, thumb: {} };
+
+export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props) {
   const hydrated = useHydrated();
   const add = useCart((s) => s.add);
   const isFav = usePrefs((s) => s.favorites.includes(product.id));
@@ -89,7 +93,9 @@ export function BuyBox({ product, variants, gallery }: Props) {
   }, [variants, live]);
   const fav = hydrated && isFav;
 
-  const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); setAlertState({ done: false, error: null }); if (v.image) setPhoto(v.image); if (v.axes) { setAxis({ color: v.axes.color, size: v.axes.size }); setAxisNote(null); } };
+  // Vignette active : celle de la photo affichée, ou celle qui représente sa couleur / son modèle.
+  const isCurrent = (g: string) => photo === g || (photo !== null && photos.thumb[photo] === g);
+  const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); setAlertState({ done: false, error: null }); if (v.image) setPhoto(photos.shown[v.image] ?? v.image); if (v.axes) { setAxis({ color: v.axes.color, size: v.axes.size }); setAxisNote(null); } };
   const askAlert = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selected) return;
@@ -131,7 +137,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
     setAxisNote(lost ? `« ${size} » n'existe pas en ${color} : choisissez une autre taille.` : null);
     setSku(""); setAdded(false); setNeedChoice(false);
     const shown = color ? variants.find((v) => v.axes!.color === color && v.image) : null;
-    if (shown?.image) setPhoto(shown.image);
+    if (shown?.image) setPhoto(photos.shown[shown.image] ?? shown.image);
   };
 
   return (
@@ -149,7 +155,7 @@ export function BuyBox({ product, variants, gallery }: Props) {
           <ul className="scroll-row mt-3 !gap-2" aria-label="Photos du produit">
             {gallery.map((g, i) => (
               <li key={g}>
-                <button type="button" onClick={() => setPhoto(g)} aria-label={`Photo ${i + 1}`} aria-current={photo === g ? "true" : undefined} className={`block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-xl bg-white p-1 transition ${photo === g ? "ring-2 ring-navy-900" : "ring-1 ring-navy-100 hover:ring-navy-300"}`}>
+                <button type="button" onClick={() => setPhoto(g)} aria-label={`Photo ${i + 1}`} aria-current={isCurrent(g) ? "true" : undefined} className={`block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-xl bg-white p-1 transition ${isCurrent(g) ? "ring-2 ring-navy-900" : "ring-1 ring-navy-100 hover:ring-navy-300"}`}>
                   <img src={url(g, "s")} alt="" width={72} height={72} loading="lazy" className="h-full w-full object-contain" />
                 </button>
               </li>

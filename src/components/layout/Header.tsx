@@ -17,6 +17,7 @@ import { SearchBox } from "./SearchBox";
 const EXTRA = [
   { name: "Marques", href: "/marques/" },
   { name: "Guides", href: "/guides/" },
+  { name: "La clinique", href: "/clinique/" },
 ];
 
 export function Header({ nav }: { nav: NavNode[] }) {
@@ -128,7 +129,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
           )}
           <span className="mx-1 h-5 w-px shrink-0 bg-line xl:mx-2" aria-hidden />
           {EXTRA.map((e) => (
-            <Link key={e.href} href={e.href} onMouseEnter={() => setMega(null)} className={`h-12 items-center whitespace-nowrap border-b-[3px] px-2 text-sm font-semibold text-navy-700 hover:text-navy-900 xl:px-3 min-[1400px]:px-3.5 min-[1400px]:text-[0.9375rem] hidden xl:flex ${pathname.startsWith(e.href) ? "border-coral-500" : "border-transparent"}`}>
+            <Link key={e.href} href={e.href} onMouseEnter={() => setMega(null)} className={`h-12 items-center whitespace-nowrap border-b-[3px] px-2 text-sm font-semibold text-navy-700 hover:text-navy-900 xl:px-3 min-[1400px]:px-3.5 min-[1400px]:text-[0.9375rem] ${e.href === "/clinique/" ? "flex" : "hidden xl:flex"} ${pathname.startsWith(e.href) ? "border-coral-500" : "border-transparent"}`}>
               {e.name}
             </Link>
           ))}

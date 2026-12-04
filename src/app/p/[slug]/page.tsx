@@ -10,6 +10,7 @@ import { speciesLabel } from "@/lib/types";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
 import { BuyBox } from "@/components/product/BuyBox";
+import { galleryMaps, galleryThumbs } from "@/lib/twins";
 import { Reveal } from "@/components/motion/Reveal";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import { ProductReviews } from "@/components/product/ProductReviews";
@@ -36,7 +37,9 @@ export default async function ProductPage({ params }: Props) {
   const p = getProduct((await params).slug);
   if (!p) notFound();
   const trail = categoryTrail(p.category);
-  const gallery = p.gallery.filter(hasImage);
+  // Une vignette par image réellement différente : deux formats qui partagent la même photo ne la montrent qu'une fois.
+  const gallery = galleryThumbs(p.gallery);
+  const photos = galleryMaps([...p.gallery, ...p.variants.map((v) => v.image).filter((f): f is string => !!f)]);
   const complements = complementsFor(p);
   const alternatives = alternativesFor(p);
   const linkedGuides = p.guides.map(guideForFile).filter((g) => g != null);
@@ -73,6 +76,7 @@ export default async function ProductPage({ params }: Props) {
         product={{ id: p.id, slug: p.slug, name: p.name, brand: p.brand, brandSlug: p.brandSlug, isVet: p.isVet, optionLabel: p.optionLabel, alt: p.alt, category: p.category }}
         variants={p.variants.map((v) => ({ ...v, image: hasImage(v.image) ? v.image : null }))}
         gallery={gallery}
+        photos={photos}
       />
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[1.6fr_1fr]">

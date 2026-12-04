@@ -6,6 +6,7 @@
   "scripts": {
     "catalog": "python3 scripts/build_catalog.py",
     "images": "node scripts/build_images.mjs",
+    "twins": "python3 scripts/build_image_twins.py",
     "dev": "next dev",
     "build": "next build",
     "preview": "npx serve out -l 4173",

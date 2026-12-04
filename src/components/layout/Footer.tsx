@@ -6,7 +6,7 @@ import { NewsletterForm } from "./NewsletterForm";
 const cols = [
   { title: "Boutique", links: [["Rayon chat", "/chat/"], ["Rayon chien", "/chien/"], ["Nutrition vétérinaire", "/nutrition-veterinaire/"], ["Hygiène & soins", "/hygiene-et-soins/"], ["Toutes les marques", "/marques/"], ["Trouver la bonne alimentation", "/trouver-son-alimentation/"], ["Guides et conseils", "/guides/"]] },
   { title: "Aide", links: [["Livraison", "/livraison/"], ["Retrait à la clinique vétérinaire AURA", "/retrait-hammamet/"], ["Suivre ma commande", "/suivi-commande/"], ["Retours et échanges", "/retours/"], ["Questions fréquentes", "/faq/"], ["Nous contacter", "/contact/"]] },
-  { title: "AURA PET SHOP", links: [["Qui sommes-nous", "/a-propos/"], ["Mon compte", "/compte/"], ["Conseils et offres par e-mail", "/infolettre/"], ["Conditions générales de vente", "/cgv/"], ["Confidentialité", "/confidentialite/"], ["Mentions légales", "/mentions-legales/"]] },
+  { title: "AURA PET SHOP", links: [["Qui sommes-nous", "/a-propos/"], ["La clinique", "/clinique/"], ["Mon compte", "/compte/"], ["Conseils et offres par e-mail", "/infolettre/"], ["Conditions générales de vente", "/cgv/"], ["Confidentialité", "/confidentialite/"], ["Mentions légales", "/mentions-legales/"]] },
 ] as const;
 
 export function Footer() {

@@ -1,6 +1,7 @@
 // Tests de bout en bout sur le site exporté (mode démonstration) : node tests/e2e.mjs
 // Prérequis : `npm run build` puis un serveur statique sur out/ (BASE, défaut http://localhost:4173).
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const BASE = (process.env.BASE || "http://localhost:4173").replace(/\/$/, "");
@@ -9,7 +10,10 @@ const PREFIX = new URL(BASE).pathname.replace(/\/$/, "");
 const bare = (href) => (PREFIX && href && href.startsWith(PREFIX) ? href.slice(PREFIX.length) || "/" : href);
 const results = [];
 let failures = 0;
+// ONLY="mot du titre" ne lance que les parcours dont le titre le contient (ceux qui ouvrent leur propre fenêtre).
+const ONLY = process.env.ONLY;
 async function test(name, fn) {
+  if (ONLY && !name.includes(ONLY)) return;
   try { await fn(); results.push(`  ok   ${name}`); }
   catch (e) { failures++; results.push(`  FAIL ${name}\n       ${String(e.message || e).split("\n")[0]}`); }
 }
@@ -39,7 +43,9 @@ await test("Accueil : titre, H1 unique, sections clés", async () => {
 });
 
 await test("Accueil : la clinique n'y est citée que comme lieu du retrait ; accroche et bandeaux", async () => {
-  const body = await page.locator("body").innerText();
+  // Le menu et le pied de page gardent leur lien « La clinique » ; le contenu de l'accueil, lui, n'en parle que pour le retrait.
+  const body = await page.locator("main").innerText();
+  assert((await page.locator("header").innerText()).includes("Retrait gratuit à la clinique vétérinaire AURA"), "bandeau du haut : retrait à la clinique vétérinaire AURA");
   assert(body.includes("sur recommandation de votre vétérinaire"), "rappel « sur recommandation de votre vétérinaire » absent");
   assert(!/sous (supervision|expertise|l.accompagnement)/i.test(body), "formulation interdite présente");
   assert(body.includes("Retrait gratuit à la clinique vétérinaire AURA") && !/Retrait (gratuit )?à Hammamet/.test(body), "accueil : le retrait se fait « à la clinique vétérinaire AURA »");
@@ -1107,9 +1113,10 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
   } finally { await ctx.close(); }
 });
 
-await test("Boutique et clinique : la clinique n'est citée que pour le retrait, la mention obligatoire et le conseil vétérinaire", async () => {
-  // Hors de sa page, la clinique n'apparaît que de trois façons : comme lieu du retrait (partout), dans la mention obligatoire
-  // de la gamme vétérinaire et dans le conseil de la clinique (là où il est question de cette gamme ou de santé, jamais sur l'accueil).
+await test("Boutique et clinique : lien « La clinique » au menu ; ailleurs, seulement le retrait, la mention obligatoire et le conseil vétérinaire", async () => {
+  // La page de la clinique reste accessible depuis le menu et le pied de page de toutes les pages. Dans le contenu des pages,
+  // la clinique n'apparaît que de trois façons : comme lieu du retrait (partout), dans la mention obligatoire de la gamme
+  // vétérinaire et dans le conseil de la clinique (là où il est question de cette gamme ou de santé, jamais sur l'accueil).
   // Aucune photo d'elle, aucune rubrique à son sujet.
   const RETRAIT = /à la clinique vétérinaire AURA|Clinique vétérinaire AURA|à la clinique avec votre numéro/g;
   const MENTION = /Nutrition vétérinaire – sous l.accompagnement d.AURA Clinique Vétérinaire Hammamet\./g;
@@ -1126,11 +1133,15 @@ await test("Boutique et clinique : la clinique n'est citée que pour le retrait,
     for (const url of pages) {
       const r = await page.goto(BASE + url, { waitUntil: "networkidle" });
       assert(r.status() === 200, `${url} -> ${r.status()}`);
-      const text = sansMention(url, await page.locator("body").innerText());
+      const text = sansMention(url, await page.locator("main").innerText());
+      const menu = page.locator("header nav[aria-label='Rayons'] a[href$='/clinique/']"), pied = page.locator("footer a[href$='/clinique/']");
+      assert((await menu.count()) === 1 && (await menu.isVisible()) && (await menu.innerText()).trim() === "La clinique", `${url} : le lien « La clinique » doit rester dans le menu`);
+      assert((await pied.count()) === 1 && (await pied.innerText()).trim() === "La clinique", `${url} : le lien « La clinique » doit rester dans le pied de page`);
+      assert(!/clini/i.test(sansMention(url, await page.locator("footer").innerText()).replace(/^La clinique$/m, "")), `${url} : le pied de page ne cite la clinique que par son lien et le retrait`);
       assert(!/clini/i.test(text), `${url} : le texte parle encore de la clinique (« ${(text.match(/.{0,40}clini.{0,30}/i) ?? [""])[0]} »)`);
       const fiche = url.startsWith("/p/") ? cards.find((c) => `/p/${c.slug}/` === url) : null;
       const veto = url === "/nutrition-veterinaire/" || !!fiche?.isVet || (url.startsWith("/guides/") && url !== "/guides/");
-      const liens = await page.locator("a[href*='/clinique']").count();
+      const liens = await page.locator("main a[href*='/clinique']").count();
       assert(veto ? liens === 1 : liens === 0, `${url} : ${liens} lien(s) vers la page clinique (attendu : ${veto ? "un seul, dans le conseil de la clinique" : "aucun"})`);
       if (veto) { assert(CONSEIL.test(await page.locator("main").innerText()), `${url} : le conseil de la clinique doit être proposé`); CONSEIL.lastIndex = 0; }
       assert((await page.locator("img[src*='/media/clinique/'], video[src*='/media/clinique/']").count()) === 0, `${url} : image de la clinique`);
@@ -1158,6 +1169,49 @@ await test("Boutique et clinique : la clinique n'est citée que pour le retrait,
     assert(!srcs.some((u) => u.includes("pekinois")) && !/pékinois en salle/i.test(await page.content()), "page clinique : la photo des deux pékinois doit avoir disparu");
     assert((await page.locator("video").count()) === 1, "page clinique : le film doit rester");
     assert((await page.request.get(BASE + "/media/clinique/06-pekinois.webp")).status() === 404, "le fichier de la photo retirée ne doit plus être publié");
+  } finally { await ctx.close(); }
+});
+
+await test("Fiche produit : une vignette par photo réellement différente — une par couleur, une par emballage", async () => {
+  // Le catalogue donne une photo par format ; plusieurs formats partagent la même image. Sous la grande photo, chaque image
+  // n'apparaît qu'une fois : six couleurs pour la laisse (et non une vignette par largeur), deux emballages pour Royal Canin Sterilised.
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  const vignettes = () => page.locator("ul[aria-label='Photos du produit'] img").evaluateAll((l) => l.map((i) => i.getAttribute("src").split("/").pop()));
+  const grande = () => page.locator("button[aria-label='Agrandir la photo'] img").evaluate((i) => ({ src: i.getAttribute("src").split("/").pop(), ok: i.complete && i.naturalWidth > 0 }));
+  const active = () => page.locator("ul[aria-label='Photos du produit'] button[aria-current='true'] img").evaluateAll((l) => l.map((i) => i.getAttribute("src").split("/").pop()));
+  try {
+    await page.goto(BASE + "/p/felican-premium-uni-laisse-pour-chien/", { waitUntil: "networkidle" });
+    const laisse = await vignettes();
+    assert(laisse.length === 6 && new Set(laisse).size === 6, `laisse : six vignettes attendues, une par couleur (${laisse.length})`);
+    for (const c of ["fuchsia", "beige", "bleu", "rouge", "vert", "noir"]) assert(laisse.filter((f) => f.includes(`-${c}-`)).length === 1, `laisse : une seule vignette ${c} attendue`);
+    // Choisir une autre largeur de la même couleur garde la vignette de cette couleur active, et la grande photo reste chargée.
+    for (const format of ["Bleu 2CM", "Bleu 2,5cm", "Rouge 3,8cm"]) {
+      await page.getByRole("radio", { name: new RegExp("^" + format) }).click();
+      const couleur = format.split(" ")[0].toLowerCase();
+      await until(async () => { const g = await grande(); return g.ok && g.src.includes(`-${couleur}-`); }, (v) => `laisse « ${format} » : la grande photo doit montrer la laisse ${couleur}, chargée (${v})`);
+      const a = await active();
+      assert(a.length === 1 && a[0].includes(`-${couleur}-`), `laisse « ${format} » : la vignette ${couleur} doit être active (${a.join(", ")})`);
+    }
+    await page.goto(BASE + "/p/royal-canin-sterilised-croquettes-et-patee-pour-chat-sterilise/", { waitUntil: "networkidle" });
+    const rc = await vignettes();
+    assert(rc.length === 2 && new Set(rc).size === 2, `Royal Canin Sterilised : deux vignettes attendues, une par emballage (${rc.length})`);
+    for (const format of ["Sterilized 2 kg", "Sterilized 4 kg", "Sterilised 10 kg"]) {
+      await page.getByRole("radio", { name: new RegExp("^" + format) }).click();
+      await until(async () => (await grande()).ok, `Royal Canin « ${format} » : la grande photo doit rester affichée`);
+      const a = await active();
+      assert(a.length === 1 && a[0] === rc[0], `Royal Canin « ${format} » : la vignette du sac Sterilised doit être active (${a.join(", ")})`);
+    }
+    await page.getByRole("radio", { name: /^Sterilized 7\+/ }).click();
+    assert((await active())[0] === rc[1], "Royal Canin Sterilised 7+ : sa propre vignette doit être active");
+    // Sur tout le catalogue : aucune fiche ne montre deux fois le même fichier, et chaque vignette existe.
+    const jumelles = JSON.parse(readFileSync("data/image-twins.json", "utf8")), catalogue = JSON.parse(readFileSync("data/catalog.json", "utf8")).products, presentes = new Set(Object.keys(JSON.parse(readFileSync("data/images.json", "utf8"))));
+    for (const p of catalogue) {
+      const montrees = p.gallery.filter((f) => presentes.has(f) && !(f in jumelles.twins) && !(f in jumelles.thumbs));
+      assert(new Set(montrees).size === montrees.length, `${p.slug} : une vignette est répétée`);
+      if (p.gallery.some((f) => presentes.has(f))) assert(montrees.length >= 1, `${p.slug} : plus aucune vignette`);
+      for (const f of p.gallery) for (const cible of [jumelles.twins[f], jumelles.thumbs[f]]) if (cible) assert(p.gallery.includes(cible) && presentes.has(cible), `${p.slug} : ${f} renvoie vers une photo absente de la fiche`);
+    }
   } finally { await ctx.close(); }
 });
 
