@@ -1,0 +1,8 @@
+:HL["/Aurasite/_next/static/chunks/31nys5359eqly.css","style"]
+:HL["/Aurasite/_next/static/media/3679aa72a9b9035f-s.p.0h6ig86gwutp4.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Aurasite/_next/static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Aurasite/_next/static/media/fe68a48bcbeff111-s.p.1jake7ccbq8_p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"d","k":"beaphar-gel-nettoyant-pour-les-yeux-chien-et-chat-50-ml","s":[]},"h":65632,"c":"$Q3"}]]
+1:[["children",{"s":"p","h":131136,"c":"$Q2"}]]
+0:{"b":"sYz5nvFNUNxO5cU9K91_e","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}

@@ -1,0 +1,7 @@
+:HL["/Aurasite/_next/static/chunks/31nys5359eqly.css","style"]
+:HL["/Aurasite/_next/static/media/3679aa72a9b9035f-s.p.0h6ig86gwutp4.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Aurasite/_next/static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Aurasite/_next/static/media/fe68a48bcbeff111-s.p.1jake7ccbq8_p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":{"n":"slug","t":"c","k":"sante/comportement-et-anti-stress","s":["a-propos","admin","cgv","clinique","commande","comparer","compte","confidentialite","connexion","contact","data","desabonnement","faq","favoris","guides","infolettre","livraison","marques","mentions-legales","nutrition-veterinaire","p","panier","promotions","recherche","retours","retrait-hammamet","suivi-commande","trouver-son-alimentation"]},"h":65600,"c":"$Q2"}]]
+0:{"b":"sYz5nvFNUNxO5cU9K91_e","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
