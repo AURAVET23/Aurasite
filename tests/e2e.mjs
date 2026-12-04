@@ -42,14 +42,18 @@ await test("Accueil : titre, H1 unique, sections clés", async () => {
   assert((await page.locator("article").count()) >= 20, "peu de cartes produit");
 });
 
-await test("Accueil : la clinique n'y est citée que comme lieu du retrait ; accroche et bandeaux", async () => {
-  // Le menu et le pied de page gardent leur lien « La clinique » ; le contenu de l'accueil, lui, n'en parle que pour le retrait.
+await test("Accueil : la clinique n'y est citée que pour le retrait et la mention de la gamme vétérinaire ; accroche et bandeaux", async () => {
+  // Le menu et le pied de page gardent leur lien « La clinique ». Le contenu de l'accueil ne nomme la clinique que comme lieu
+  // du retrait et dans la mention obligatoire, placée dans les deux blocs « Nutrition vétérinaire ».
+  const MENTION = "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.";
   const body = await page.locator("main").innerText();
   assert((await page.locator("header").innerText()).includes("Retrait gratuit à la clinique vétérinaire AURA"), "bandeau du haut : retrait à la clinique vétérinaire AURA");
   assert(body.includes("sur recommandation de votre vétérinaire"), "rappel « sur recommandation de votre vétérinaire » absent");
-  assert(!/sous (supervision|expertise|l.accompagnement)/i.test(body), "formulation interdite présente");
+  assert(body.split(MENTION).length - 1 === 2, "accueil : la mention obligatoire doit figurer dans les deux blocs « Nutrition vétérinaire »");
+  assert(body.split("Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s'utilisent sur recommandation de votre vétérinaire.").length - 1 === 2 && !body.includes("Des aliments formulés"), "accueil : texte attendu dans les blocs « Nutrition vétérinaire »");
+  assert(!/sous (la )?(supervision|expertise)/i.test(body), "formulation interdite présente");
   assert(body.includes("Retrait gratuit à la clinique vétérinaire AURA") && !/Retrait (gratuit )?à Hammamet/.test(body), "accueil : le retrait se fait « à la clinique vétérinaire AURA »");
-  assert(!/clini/i.test(body.replace(/à la clinique vétérinaire AURA/g, "")), "accueil : la clinique n'est nommée que comme lieu du retrait");
+  assert(!/clini/i.test(body.replace(/à la clinique vétérinaire AURA/g, "").split(MENTION).join("")), "accueil : la clinique n'est nommée que pour le retrait et la mention obligatoire");
   assert(body.includes("Commandez en quelques clics") && !body.includes("sans compte, et vous payez à la réception"), "accroche manuscrite attendue sous les boutons");
 });
 
@@ -1116,12 +1120,13 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
 await test("Boutique et clinique : lien « La clinique » au menu ; ailleurs, seulement le retrait, la mention obligatoire et le conseil vétérinaire", async () => {
   // La page de la clinique reste accessible depuis le menu et le pied de page de toutes les pages. Dans le contenu des pages,
   // la clinique n'apparaît que de trois façons : comme lieu du retrait (partout), dans la mention obligatoire de la gamme
-  // vétérinaire et dans le conseil de la clinique (là où il est question de cette gamme ou de santé, jamais sur l'accueil).
+  // vétérinaire et dans le conseil de la clinique (là où il est question de cette gamme ou de santé, jamais sur l'accueil, qui porte seulement la mention).
   // Aucune photo d'elle, aucune rubrique à son sujet.
   const RETRAIT = /à la clinique vétérinaire AURA|Clinique vétérinaire AURA|à la clinique avec votre numéro/g;
   const MENTION = /Nutrition vétérinaire – sous l.accompagnement d.AURA Clinique Vétérinaire Hammamet\./g;
   const CONSEIL = /L.équipe d.AURA Clinique Vétérinaire Hammamet est disponible pour vous conseiller au 28 741 717\./g;
-  const sansMention = (url, s) => { const t = s.replace(RETRAIT, ""); return url === "/" ? t : t.replace(MENTION, "").replace(CONSEIL, ""); };
+  // Sur l'accueil : le retrait et la mention obligatoire (blocs « Nutrition vétérinaire »), pas le conseil de la clinique.
+  const sansMention = (url, s) => { const t = s.replace(RETRAIT, ""); return url === "/" ? t.replace(MENTION, "") : t.replace(MENTION, "").replace(CONSEIL, ""); };
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
   const page = await ctx.newPage();
   try {
@@ -1145,7 +1150,7 @@ await test("Boutique et clinique : lien « La clinique » au menu ; ailleurs, se
       assert(veto ? liens === 1 : liens === 0, `${url} : ${liens} lien(s) vers la page clinique (attendu : ${veto ? "un seul, dans le conseil de la clinique" : "aucun"})`);
       if (veto) { assert(CONSEIL.test(await page.locator("main").innerText()), `${url} : le conseil de la clinique doit être proposé`); CONSEIL.lastIndex = 0; }
       assert((await page.locator("img[src*='/media/clinique/'], video[src*='/media/clinique/']").count()) === 0, `${url} : image de la clinique`);
-      assert(!/clini/i.test(sansMention("/", await page.title())), `${url} : le titre de la page ne nomme la clinique que pour le retrait`);
+      assert(!/clini/i.test((await page.title()).replace(RETRAIT, "")), `${url} : le titre de la page ne nomme la clinique que pour le retrait`);
       assert(!/Derrière la boutique|boutique associée/i.test(text), `${url} : plus de rubrique sur la clinique`);
     }
     // La mention obligatoire est bien là où la gamme est vendue : son rayon, ses fiches, les conditions de vente.

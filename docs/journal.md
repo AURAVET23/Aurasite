@@ -393,7 +393,8 @@ Demande de départ du propriétaire : retirer de la boutique tout ce qui concern
 4. pas de prix au kilo sur les friandises ;
 5. « Notre sélection » doit être réfléchie, pas tirée au hasard ;
 6. le lien « **La clinique** » du menu **reste** : la page de la clinique revient dans le menu, mais pas sur l'accueil ;
-7. sous la grande photo d'une fiche, **la même photo ne doit pas se répéter** : une vignette par couleur (laisse Felican : bleu 1,5 cm et bleu 2 cm, c'est la même photo), une par emballage (Royal Canin Sterilised : deux photos, pas cinq) — à vérifier sur tous les produits.
+7. sous la grande photo d'une fiche, **la même photo ne doit pas se répéter** : une vignette par couleur (laisse Felican : bleu 1,5 cm et bleu 2 cm, c'est la même photo), une par emballage (Royal Canin Sterilised : deux photos, pas cinq) — à vérifier sur tous les produits ;
+8. sur l'accueil, dans les blocs « Nutrition vétérinaire », le texte « Des aliments formulés… » est remplacé par : « Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s'utilisent sur recommandation de votre vétérinaire. » suivi de la mention obligatoire.
 
 ### Ce que la boutique dit de la clinique, au final
 La page de la clinique reste accessible par le lien « La clinique » du menu (ordinateur et téléphone) et du pied de page. Dans le contenu de la boutique, la clinique n'a ni rubrique ni photo ; elle y est citée de trois façons seulement :
@@ -401,7 +402,7 @@ La page de la clinique reste accessible par le lien « La clinique » du menu (o
 - **la mention obligatoire** de la gamme vétérinaire, mot pour mot, là où la gamme est vendue : rayon Nutrition vétérinaire, fiches de la gamme, assistant de choix, conditions de vente, réglage `vet_range.mention` ;
 - **le conseil de la clinique** (« L'équipe d'AURA Clinique Vétérinaire Hammamet est disponible pour vous conseiller au 28 741 717 », avec un lien vers la page clinique) : rayon Nutrition vétérinaire, fiches de la gamme, guides santé. Composant `VetAdvice`.
 
-Sur l'accueil : la clinique n'apparaît que comme lieu du retrait. Ni mention, ni conseil, ni rubrique, ni photo.
+Sur l'accueil : la clinique apparaît comme lieu du retrait et dans la mention obligatoire, placée dans les deux blocs « Nutrition vétérinaire » (la tuile des rayons et la bande de la gamme), à la suite de « Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s'utilisent sur recommandation de votre vétérinaire. » (précision 8). Ni conseil, ni rubrique, ni photo.
 
 ### Retiré
 - Accueil : pastille « La boutique associée à AURA Clinique Vétérinaire Hammamet », section « Derrière la boutique » et sa galerie.
@@ -446,6 +447,7 @@ Sur l'accueil : la clinique n'apparaît que comme lieu du retrait. Ni mention, n
 - **Défauts trouvés à la relecture, corrigés** : la note manuscrite se coupait mal sur téléphone ; « Julius-K9 » se coupait en deux lignes ; l'e-mail de bienvenue invitait à « répondre à cet e-mail » alors qu'aucune adresse de réponse n'est réglée (phrase retirée) ; le bloc « conseil de la clinique » empêchait la construction du site (un fichier réservé au serveur importé côté navigateur).
 
 - **04/12, après remise du lien « La clinique » et tri des vignettes** : types sans erreur ; 66 parcours sur 66, dont un nouveau, « Fiche produit : une vignette par photo réellement différente » (laisse : six vignettes, une par couleur ; Royal Canin Sterilised : deux ; choisir un format garde la bonne photo et la bonne vignette active ; sur tout le catalogue, aucune vignette répétée). Le parcours « Boutique et clinique » vérifie maintenant que le lien « La clinique » est présent dans le menu et le pied de page de chaque page, et absent du contenu de l'accueil. E-mails : 41 contrôles. Menu relu de 1 024 à 1 440 px de large et sur téléphone : rien ne déborde.
+- **04/12, après le changement du texte « Nutrition vétérinaire » de l'accueil** : 66 parcours sur 66 (le parcours « Accueil » vérifie que les deux blocs portent la nouvelle phrase et la mention obligatoire, et que « Des aliments formulés » a disparu). Liens et boutons de la version précédente : 23 contrôles de parcours, 13 827 éléments sur 6 appareils, aucun défaut. Blocs relus en captures sur ordinateur et téléphone.
 
 ### Non vérifié
 - Le bouton « Itinéraire » jusqu'à Google Maps (hôte non joignable d'ici).

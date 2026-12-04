@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Banknote, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { homeData } from "@/lib/home";
 import { guideCover, guides } from "@/lib/guides";
-import { asset } from "@/lib/config";
+import { asset, site } from "@/lib/config";
 import { Reveal } from "@/components/motion/Reveal";
 import { Marquee } from "@/components/motion/Marquee";
 import { ProductRow } from "@/components/product/ProductRow";
@@ -115,7 +115,8 @@ export default function HomePage() {
               <div className="relative">
                 <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-coral-500 text-navy-950"><Stethoscope size={23} aria-hidden /></span>
                 <h2 className="text-[1.75rem] font-extrabold leading-[1.02] text-white">Nutrition vétérinaire</h2>
-                <p className="mt-2 text-sm leading-relaxed text-navy-200">Des aliments formulés pour un besoin précis, sur recommandation de votre vétérinaire.</p>
+                <p className="mt-2 text-sm leading-relaxed text-navy-200">Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s&apos;utilisent sur recommandation de votre vétérinaire.</p>
+                <p className="mt-2 text-sm font-semibold leading-relaxed text-white">{site.vetMention}</p>
               </div>
               <span className="link-arrow relative mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-coral-300">Voir la gamme <ArrowRight size={16} aria-hidden /></span>
             </Link>
@@ -188,8 +189,8 @@ export default function HomePage() {
           <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.6fr] lg:items-center">
             <div>
               <h2 id="t-vet" className="title-xl text-white">Nutrition vétérinaire</h2>
-              <p className="mt-3 font-display text-lg font-semibold leading-snug text-coral-300">Royal Canin Veterinary et Virbac Veterinary HPM.</p>
-              <p className="mt-3 text-[0.9375rem] leading-relaxed text-navy-200">Des aliments formulés pour un besoin précis, à utiliser sur recommandation de votre vétérinaire.</p>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-navy-200">Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s&apos;utilisent sur recommandation de votre vétérinaire.</p>
+              <p className="mt-3 font-display text-lg font-semibold leading-snug text-coral-300">{site.vetMention}</p>
               <Link href="/nutrition-veterinaire/" className="btn btn-primary mt-6">Voir la gamme vétérinaire <ArrowRight size={17} aria-hidden /></Link>
             </div>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
