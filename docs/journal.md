@@ -519,3 +519,13 @@ Consigne du propriétaire en cours de route : économiser les points ElevenLabs 
 - **Copies** : 11 fichiers de plus montrant le même cliché reprennent la photo nette (dont la gamelle classique 0,9 L, dont l'original de 376 px était coupé sur le bord). Registre : 36 photos, 21 copies.
 - **Contrôles** : construction sans erreur, vérification des types, parcours des vignettes réussi, 36 fiches ouvertes dans un navigateur sans image cassée.
 - **Points** : 9 × 305 = 2 745 dépensés sur ce lot ; il en reste environ 18 800. Les photos principales d'accessoires sans texte sont toutes faites. Arrêt des dépenses ici, sauf demande du propriétaire.
+
+### Lot 6 — photos d'emballage : photos officielles du fabricant (Virbac, 25 photos)
+Demande du propriétaire : passer aux photos des fabricants pour les emballages (aucun point ElevenLabs).
+- **Accès** : un environnement personnel « Aurasite » a été créé avec l'accord du propriétaire ; il reprend les sites déjà autorisés et ajoute fr.virbac.com et uk.virbac.com.
+- **Constat** : nos photos Virbac de 210 px venaient des vignettes du site français de Virbac (fichiers « …_210.png »). Le site britannique de Virbac publie les mêmes emballages en très haute définition (jusqu'à 3 508 px).
+- **25 photos remplacées** par la photo officielle : Nutri-Plus Gel et 24 emballages Veterinary HPM (croquettes chien et chat, gamme clinique D, G, J, KJ, U, W, sachets). Chaque paire a été comparée à l'écran : même produit, même numéro de gamme, même espèce. Aucune recréation par IA. Sources inscrites dans `data/photos-fabricant.json`.
+- **Écart signalé, fiche laissée telle quelle** : « Virbac Veterinary HPM Weight Loss & Diabetes – Chien 12 kg » porte la photo d'un autre aliment (« Weight Loss & Control », n° 2). Nom ou photo : c'est au propriétaire de dire lequel est vendu.
+- **Effet sur les vignettes** : la photo « Advanced Kidney & Joint » n'est plus confondue avec « Early Kidney & Joint » (les photos floues se ressemblaient trop).
+- **Contrôles** : construction sans erreur, parcours des vignettes réussi, 20 fiches ouvertes dans un navigateur sans image cassée.
+- **Reste** : emballages 8in1 (8), Royal Canin (4), Josera (3), produits Camon sous carte (6) et friandises sans marque (48), pour lesquels il faudra autoriser d'autres sites de fabricants.

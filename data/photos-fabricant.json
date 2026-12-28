@@ -1,0 +1,31 @@
+{
+ "_": "Photos d'emballage reprises du site officiel du fabricant (jamais recréées par IA). Clé : fichier du site ; valeur : adresse de la photo officielle.",
+ "source": "uk.virbac.com",
+ "photos": {
+  "virbac-nutri-plus-gel.png": "https://uk.virbac.com/var/site/storage/images/1/5/8/2/22851-3-eng-GB/475254db7c03-309885_Packshot_Nutri-Plus-Gel_120g_face.png",
+  "virbac-veterinary-hpm-adult-large-et-medium.png": "https://uk.virbac.com/var/site/storage/images/7/5/3/2/22357-1-eng-GB/dc15f9005391-HQ_HPM_Packaging-without-kg_Adult-L-M-Dog_face.png",
+  "virbac-veterinary-hpm-adult-neutered-small-et-toy.png": "https://uk.virbac.com/var/site/storage/images/4/5/3/2/22354-2-eng-GB/86cf58b1d998-HQ_HPM_Packaging-without-kg_Adult-Neutered-Dog-S-T_face.png",
+  "virbac-veterinary-hpm-adult-saumon-neutered-et-entire.png": "https://uk.virbac.com/var/site/storage/images/4/2/3/2/22324-1-eng-GB/e234a80bc01b-HQ_HPM_Packaging-without-kg_Adult-Neutered-Entire-Cat_face.png",
+  "virbac-veterinary-hpm-adult-small-et-toy.png": "https://uk.virbac.com/var/site/storage/images/0/3/3/2/22330-1-eng-GB/9f931557d68f-HQ_HPM_Packaging-without-kg_Adult-S-T-Dog_face.png",
+  "virbac-veterinary-hpm-dermatology-support-2.png": "https://uk.virbac.com/var/site/storage/images/9/2/2/0/20229-1-eng-GB/a91af3c12a45-Bag_HPM-D1_cat_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-dermatology-support.png": "https://uk.virbac.com/var/site/storage/images/6/3/2/0/20236-1-eng-GB/fc5c0998b942-Bag_HPM_D1_dog_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-digestive-support-2.png": "https://uk.virbac.com/var/site/storage/images/2/6/1/1/21162-1-eng-GB/cc97e40e7fb8-Bag_HPM-G1_cat_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-digestive-support.png": "https://uk.virbac.com/var/site/storage/images/0/8/1/1/21180-1-eng-GB/2cfbb0bce7cd-Bag_HPM-G1_dog_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-joint-et-mobility.png": "https://uk.virbac.com/var/site/storage/images/9/4/2/0/20249-1-eng-GB/ea2dd5cb6fd3-Bag_HPM-J-1_dog_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-junior-special-large.png": "https://uk.virbac.com/var/site/storage/images/6/3/3/2/22336-1-eng-GB/38ebee1f3e4e-HQ_HPM_Packaging-without-kg_Junior-L-Dog_face.png",
+  "virbac-veterinary-hpm-kidney-et-joint-advanced-kidney-et-joint-stade-avance-3-kg.png": "https://uk.virbac.com/var/site/storage/images/3/0/3/1/21303-2-eng-GB/57d907ca8feb-Bag_HPM-KJ3_cat_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-kidney-et-joint-early-kidney-et-joint-sachets-12-x-85-g.png": "https://uk.virbac.com/var/site/storage/images/9/1/1/2/22119-1-eng-GB/75f36f676385-363014_packshot_HPM-Wet-Early-KJ1_cat-12x85g_face.png",
+  "virbac-veterinary-hpm-kidney-et-joint-kidney-et-joint-stade-intermediaire-3-kg.png": "https://uk.virbac.com/var/site/storage/images/3/9/2/1/21293-1-eng-GB/97385fbd8108-Bag_HPM_KJ2_cat_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-kidney-et-joint-mousse-stades-intermediaire-et-avance-12-x-85-g.png": "https://uk.virbac.com/var/site/storage/images/0/8/0/2/22080-1-eng-GB/601d3bd572c5-363025_Packshot_HPM-Wet-KJ2_cat-12x85g_face.png",
+  "virbac-veterinary-hpm-kidney-et-joint.png": "https://uk.virbac.com/var/site/storage/images/3/8/2/1/21283-1-eng-GB/c0bfa2bc9241-Bag_HPM-KJ1_cat_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-kitten-pre-neutered.png": "https://uk.virbac.com/var/site/storage/images/2/1/3/2/22312-1-eng-GB/c07791f76ed5-HQ_HPM_Packaging-without-kg_Kitten-Pre-Neutered_face.png",
+  "virbac-veterinary-hpm-puppy-large-et-medium.png": "https://uk.virbac.com/var/site/storage/images/1/5/3/2/22351-1-eng-GB/5a66f288273f-HQ_HPM_Packaging-without-kg_Puppy-L-M-Dog_face.png",
+  "virbac-veterinary-hpm-puppy-small-et-toy.png": "https://uk.virbac.com/var/site/storage/images/8/1/3/2/22318-1-eng-GB/a34c18ec5721-HQ_HPM_Packaging-without-kg_Puppy-S-T-Dog_face.png",
+  "virbac-veterinary-hpm-urology-dissolution-et-prevention-u2-3-kg.png": "https://uk.virbac.com/var/site/storage/images/3/2/6/1/21623-1-eng-GB/b7c84df0dd46-Bag_HPM-U2_cat_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-urology-dissolution-et-prevention.png": "https://uk.virbac.com/var/site/storage/images/3/1/6/1/21613-1-eng-GB/0ad3cab97d1f-Bag_HPM_U1_dog_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-urology-urinary-wib-3-kg.png": "https://uk.virbac.com/var/site/storage/images/3/3/6/1/21633-1-eng-GB/ea5f40984138-Bag_HPM-U3_cat_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-urology-urology-sachets-12-x-85-g.png": "https://uk.virbac.com/var/site/storage/images/4/9/2/3/203294-1-eng-GB/7996c6a18020-363009_Packshot_HPM-Wet-U_cat-85g_face.png",
+  "virbac-veterinary-hpm-urology.png": "https://uk.virbac.com/var/site/storage/images/6/0/6/1/21606-1-eng-GB/dfcec8f78a44-Bag_HPM-U1_cat_face_Packaging-without-kg.jpg",
+  "virbac-veterinary-hpm-weight-loss-et-diabetes-2.png": "https://uk.virbac.com/var/site/storage/images/9/5/2/0/20259-1-eng-GB/98cc2c25173e-Bag_HPM-W1_cat_face_Packaging-without-kg.jpg"
+ }
+}
