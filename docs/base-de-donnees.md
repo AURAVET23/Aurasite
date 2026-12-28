@@ -1,6 +1,6 @@
 # Base de données Supabase
 
-Fichiers : `supabase/migrations/` (18 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
+Fichiers : `supabase/migrations/` (19 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
 
 ## État du projet Supabase AURAVET23 (29/11/2026)
 
@@ -89,6 +89,16 @@ Les migrations et la fonction sont désormais poussées par GitHub (`.github/wor
 les secrets `SUPABASE_ACCESS_TOKEN` et `SUPABASE_DB_PASSWORD` sont saisis. Les données fournisseurs (coûts) ne sont
 pas dans le dépôt public : les tests créent leur propre ligne d'essai.
 
+### Protections contre les abus (ajout du 29/12, appliqué au vrai projet)
+Migration `20261229090000_protections.sql`. Rien n'y modifie une commande existante.
+- **Numéro de commande** : `AP-AAMMJJ-XXXXXX`, six caractères tirés au hasard (alphabet sans 0, 1, I ni O), à la place du compteur. Les commandes antérieures gardent leur numéro.
+- **Suivi « numéro + téléphone »** : dix essais manqués par heure, par téléphone et par connexion ; ensuite refus pendant une heure. Le lien de suivi et le compte client ne sont pas concernés.
+- **Commandes de visiteurs** (déclencheur `orders_guard`) : pas d'adresse de site dans le prénom, le nom, la ville ou l'adresse ; 3 commandes par heure et par adresse e-mail ; 30 par heure et par connexion ; au-delà de 60 commandes par heure, la commande est gardée mais marquée `needs_review` (« À vérifier » dans l'administration) et n'envoie aucun e-mail automatique à la réception. L'équipe n'est pas limitée.
+- **Alertes « retour en stock » des visiteurs** (déclencheur `stock_alerts_guard`) : pas de doublon, 20 alertes en attente par adresse ou numéro, 200 par article, 30 par heure et par connexion.
+- **Contact** : 10 messages par heure et par connexion pour un visiteur ; un client connecté n'est jamais refusé ; l'e-mail à l'équipe s'arrête au-delà de 10 messages en un quart d'heure (les messages restent dans l'administration).
+- **Connexion du visiteur** : seule une empreinte (SHA-256) de l'adresse transmise par l'API est gardée, dans `private.rate_events`, vidée au bout d'un jour.
+- **Réglages** : tous ces plafonds se changent dans `public.settings` (clés `orders.max_per_email_per_hour`, `orders.max_per_ip_per_hour`, `orders.review_above_per_hour`, `tracking.max_failures_per_hour`, `stock_alerts.*`, `contact.max_*`).
+
 ## Appliquer sur un autre projet Supabase
 
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
@@ -145,6 +155,6 @@ Numéro WhatsApp (`contact.whatsapp`), adresse e-mail de l'équipe (`notificatio
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 332 assertions (7 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 411 assertions (8 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

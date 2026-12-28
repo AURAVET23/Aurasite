@@ -53,7 +53,7 @@ await test("Commande invitée en livraison : numéro AP-…, total calculé par 
   await page.waitForURL(/\/commande\/confirmation\//, { timeout: 20000 });
   await page.getByText("Numéro de commande").waitFor({ timeout: 15000 });
   const text = await page.locator("main").innerText();
-  guestNumber = text.match(/AP-\d{6}-\d{4,}/)?.[0] ?? "";
+  guestNumber = text.match(/AP-\d{6}-[0-9A-Z]{4,}/)?.[0] ?? "";
   assert(guestNumber, "numéro AP- absent : " + text.slice(0, 120));
   assert(!text.includes("Commande de test :"), "la mention de démonstration ne doit plus apparaître");
   const expected = (variants[light].p * 2 + 9000) / 1000;
@@ -79,7 +79,7 @@ await test("Commande invitée en retrait : gratuit", async () => {
   await page.waitForURL(/\/commande\/confirmation\//, { timeout: 20000 });
   await page.getByText("Numéro de commande").waitFor({ timeout: 15000 });
   const text = await page.locator("main").innerText();
-  assert(/AP-\d{6}-\d{4,}/.test(text) && text.includes("Gratuit"), "retrait gratuit attendu");
+  assert(/AP-\d{6}-[0-9A-Z]{4,}/.test(text) && text.includes("Gratuit"), "retrait gratuit attendu");
 });
 
 await test("Téléphone invalide refusé par la base elle-même", async () => {

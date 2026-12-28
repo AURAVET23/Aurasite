@@ -34,7 +34,7 @@ export const STATUS_ACTION: Record<OrderStatus, string> = {
 export interface AdminOrderRow {
   id: string; number: string; created_at: string; status: OrderStatus; delivery_method: "delivery" | "pickup";
   customer_first_name: string; customer_last_name: string; phone: string; city: string | null;
-  total_millimes: number; shipping_millimes: number | null; is_test: boolean; governorates: { name: string } | null;
+  total_millimes: number; shipping_millimes: number | null; is_test: boolean; needs_review?: boolean; governorates: { name: string } | null;
 }
 export interface AdminOrder extends AdminOrderRow {
   email: string | null; address: string | null; postal_code: string | null; notes: string | null; user_id: string | null;
@@ -43,7 +43,7 @@ export interface AdminOrder extends AdminOrderRow {
   order_items: { id: string; sku: string; name: string; variant_label: string | null; quantity: number; unit_price_millimes: number; total_millimes: number; position: number }[];
   order_status_history: { status: OrderStatus; note: string | null; created_at: string }[];
 }
-const ROW = "id,number,created_at,status,delivery_method,customer_first_name,customer_last_name,phone,city,total_millimes,shipping_millimes,is_test,governorates(name)";
+const ROW = "id,number,created_at,status,delivery_method,customer_first_name,customer_last_name,phone,city,total_millimes,shipping_millimes,is_test,needs_review,governorates(name)";
 
 export const admin = {
   async isStaff(): Promise<boolean> { const { data } = await db().rpc("is_staff"); return data === true; },

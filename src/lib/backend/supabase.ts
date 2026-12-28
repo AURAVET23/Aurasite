@@ -273,6 +273,8 @@ export const supabaseBackend: Backend = {
     if (!uid && !isEmail && !phone) throw new BackendError("Indiquez un e-mail ou un numéro tunisien à 8 chiffres.", "contact");
     const row: Record<string, string | null> = uid ? { user_id: uid, variant_id: v.id, kind: "back_in_stock" } : { variant_id: v.id, kind: "back_in_stock", email: isEmail ? c.toLowerCase() : null, phone };
     const { error } = await sb().from("stock_alerts").insert(row);
+    // La base explique elle-même un refus (trop d'alertes en attente) ; un doublon n'est pas une erreur.
+    if (error && error.code === "P0001") throw new BackendError(error.message, "alert");
     if (error && error.code !== "23505") throw new BackendError("L'alerte n'a pas pu être enregistrée. Réessayez.", "alert");
   },
 

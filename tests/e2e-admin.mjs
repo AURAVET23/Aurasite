@@ -46,7 +46,7 @@ await test("Client : commande rattachée à son compte", async () => {
   await client.page.getByRole("button", { name: "Confirmer ma commande" }).click();
   await client.page.waitForURL(/\/commande\/confirmation\//, { timeout: 20000 });
   await client.page.getByText("Numéro de commande").waitFor({ timeout: 15000 });
-  orderNumber = (await client.page.locator("main").innerText()).match(/AP-\d{6}-\d{4,}/)?.[0] ?? "";
+  orderNumber = (await client.page.locator("main").innerText()).match(/AP-\d{6}-[0-9A-Z]{4,}/)?.[0] ?? "";
   assert(orderNumber, "numéro de commande absent");
 });
 

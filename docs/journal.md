@@ -529,3 +529,16 @@ Demande du propriétaire : passer aux photos des fabricants pour les emballages 
 - **Effet sur les vignettes** : la photo « Advanced Kidney & Joint » n'est plus confondue avec « Early Kidney & Joint » (les photos floues se ressemblaient trop).
 - **Contrôles** : construction sans erreur, parcours des vignettes réussi, 20 fiches ouvertes dans un navigateur sans image cassée.
 - **Reste** : emballages 8in1 (8), Royal Canin (4), Josera (3), produits Camon sous carte (6) et friandises sans marque (48), pour lesquels il faudra autoriser d'autres sites de fabricants.
+
+### Lot 2 — protections dans la base (appliqué au vrai projet)
+Suite de l'analyse (constats SEC-01, SEC-02, SEC-06, SEC-07) et de l'accord de l'équipe : ne rien retirer au client, retirer la devinette et les envois en masse, sans CAPTCHA.
+- **Numéro de commande non devinable** : six caractères au hasard à la place du compteur (`AP-261229-Q4H687`). L'ancien compteur permettait de retrouver la commande d'un tiers en quelques essais et de compter les commandes du jour. La commande d'essai AP-261202-0001 garde son numéro, sans aucun changement.
+- **Suivi par téléphone** : dix essais manqués par heure, puis refus ; le lien de suivi reste utilisable.
+- **Commandes de visiteurs** : adresses de sites refusées dans le prénom, le nom, la ville et l'adresse (dit aussi sur la page de commande, avant l'envoi) ; plafonds par adresse e-mail et par connexion ; pendant un afflux anormal, la commande est gardée, marquée « À vérifier » dans l'administration, et n'envoie aucun e-mail automatique.
+- **Alertes de retour en stock** : plus de doublon pour un visiteur, plafonds par adresse, par article et par connexion.
+- **Contact** : le plafond commun de 120 messages, qui permettait de verrouiller le formulaire pour tout le monde, est remplacé par une limite par connexion ; un client connecté n'est jamais refusé.
+- **Vie privée** : l'adresse de connexion n'est jamais gardée ; seule son empreinte l'est, un jour au plus.
+- **Choix techniques** : six caractères plutôt que cinq, pour que l'annulation par téléphone n'ait pas besoin d'un compteur d'essais (une erreur annule l'enregistrement de l'essai) ; garde-fous posés en déclencheurs, pour ne pas réécrire la fonction de commande.
+- **Écarté pour l'instant** : la limite de longueur de la recherche (SEC-09) et le second projet Supabase pour les essais (SEC-05), à traiter avec la répétition générale.
+- **Vérifié** : base d'essai, 411 assertions dans 8 fichiers, 0 échec (79 nouvelles) ; migration rejouée deux fois sans effet ; types sans erreur ; 68 parcours sur 68 ; 41 contrôles d'e-mails. Sur le vrai projet : déclencheurs et réglages en place, exemple de numéro conforme, empreinte de connexion bien reçue par l'API, lignes d'essai retirées, commande d'essai et historique inchangés.
+- **Non vérifié** : aucune vraie commande n'a été passée sur le vrai projet avec le nouveau numéro (cela créerait une commande réelle) ; ce sera fait lors de la répétition générale du lot 5.

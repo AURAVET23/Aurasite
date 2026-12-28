@@ -53,12 +53,18 @@ export function Checkout() {
     const e: Errors = {};
     if (f.firstName.trim().length < 2) e.firstName = "Indiquez votre prénom.";
     if (f.lastName.trim().length < 2) e.lastName = "Indiquez votre nom.";
+    // Même règle que la base : ces champs sont repris dans les e-mails, ils ne portent pas d'adresse de site.
+    const link = /https?:|:\/\/|www\./i;
+    if (!e.firstName && link.test(f.firstName)) e.firstName = "Le prénom ne peut pas contenir d'adresse de site internet.";
+    if (!e.lastName && link.test(f.lastName)) e.lastName = "Le nom ne peut pas contenir d'adresse de site internet.";
     if (!normalizeTnPhone(f.phone)) e.phone = "Indiquez un numéro tunisien à 8 chiffres, par exemple 20 123 456.";
     if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = "Cette adresse e-mail semble incomplète.";
     if (method === "delivery") {
       if (!f.governorate) e.governorate = "Choisissez votre gouvernorat.";
       if (f.city.trim().length < 2) e.city = "Indiquez votre ville ou délégation.";
       if (f.address.trim().length < 6) e.address = "Indiquez la rue, le numéro et un repère pour le livreur.";
+      if (!e.city && link.test(f.city)) e.city = "La ville ne peut pas contenir d'adresse de site internet.";
+      if (!e.address && link.test(f.address)) e.address = "L'adresse ne peut pas contenir d'adresse de site internet.";
       if (f.postalCode.trim() && !/^\d{4}$/.test(f.postalCode.trim())) e.postalCode = "Le code postal compte 4 chiffres. Vous pouvez aussi laisser ce champ vide.";
     }
     if (!terms) e.terms = "Acceptez les conditions générales de vente pour continuer.";

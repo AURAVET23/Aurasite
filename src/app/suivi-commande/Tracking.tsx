@@ -32,7 +32,7 @@ export function Tracking() {
       <h1 className="text-3xl font-extrabold">Suivre ma commande</h1>
       <p className="mt-2 text-navy-700">Indiquez le numéro reçu à la confirmation et le téléphone utilisé pour commander.</p>
       <form className="mt-6 grid gap-4 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-6" onSubmit={(e) => { e.preventDefault(); lookup(number, phone); }}>
-        <div><label className="field-label" htmlFor="t-number">Numéro de commande</label><input id="t-number" className="field" required value={number} onChange={(e) => setNumber(e.target.value)} placeholder="AP-261129-0001" autoCapitalize="characters" /></div>
+        <div><label className="field-label" htmlFor="t-number">Numéro de commande</label><input id="t-number" className="field" required value={number} onChange={(e) => setNumber(e.target.value)} placeholder="AP-261129-7KQ4MX" autoCapitalize="characters" /></div>
         <div><label className="field-label" htmlFor="t-phone">Téléphone</label><input id="t-phone" className="field" required type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="20 123 456" /></div>
         <button type="submit" className="btn btn-navy" disabled={state === "busy"}>{state === "busy" ? "Recherche…" : "Voir ma commande"}</button>
       </form>

@@ -1270,6 +1270,16 @@ await test("Saisies et liens abîmés : code postal incomplet expliqué, filtre 
     await page.locator("#f-postalCode").fill("8050");
     await page.locator("main form button[type=submit]").last().click();
     await until(async () => (await page.getByText("Le code postal compte 4 chiffres").count()) === 0, "un code postal de 4 chiffres est accepté");
+    // Un prénom ou une adresse ne porte pas d'adresse de site (ces champs sont repris dans les e-mails) : dit avant l'envoi.
+    await page.locator("#f-firstName").fill("Colis bloque http://x.tn");
+    await page.locator("#f-address").fill("voir www.exemple.tn pour le plan");
+    await page.locator("main form button[type=submit]").last().click();
+    await page.getByText("Le prénom ne peut pas contenir d'adresse de site internet.").waitFor();
+    await page.getByText("L'adresse ne peut pas contenir d'adresse de site internet.").waitFor();
+    await page.locator("#f-firstName").fill("Jean-Marc");
+    await page.locator("#f-address").fill("12, rue de l'Hôtel, apt. 3");
+    await page.locator("main form button[type=submit]").last().click();
+    await until(async () => (await page.getByText("ne peut pas contenir d'adresse de site").count()) === 0, "un vrai prénom et une vraie adresse sont acceptés");
     // Lien de connexion piégé : après la création du compte, on reste sur la boutique.
     for (const piege of ["%2F%5Cexample.org%2Fx", "%2F%09%2Fexample.org%2Fx", "%2F%2Fexample.org%2Fx", "https%3A%2F%2Fexample.org%2Fx"]) {
       const c2 = await browser.newContext({ viewport: { width: 1366, height: 850 } });

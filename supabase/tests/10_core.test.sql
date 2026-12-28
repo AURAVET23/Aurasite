@@ -77,7 +77,7 @@ end $$;
 do $$ declare r jsonb; o public.orders; t jsonb; begin
   perform test.login();
   r := public.create_order('{"first_name":" Sami ","last_name":"Test","phone":"+216 20 123 456","delivery_method":"delivery","governorate_id":16,"city":"Hammamet","address":"12 rue des Jasmins","items":[{"sku":"AURA-0006-01","quantity":2}]}'::jsonb);
-  perform test.ok(r->>'number' ~ '^AP-[0-9]{6}-[0-9]{4,}$', 'format du numéro : ' || (r->>'number'));
+  perform test.ok(r->>'number' ~ '^AP-[0-9]{6}-[2-9A-HJ-NP-Z]{6}$', 'format du numéro : ' || (r->>'number'));
   perform test.ok((r->>'total_millimes')::int = 45000 and (r->>'shipping_millimes')::int = 9000 and r->>'status' = 'new', 'totaux et statut initial');
   -- suivi invité : jeton exact uniquement, ou numéro + téléphone
   t := public.get_order_tracking(r->>'number', (r->>'public_token')::uuid);

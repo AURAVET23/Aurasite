@@ -57,7 +57,7 @@ export function ContactForm() {
         <div><label className="field-label" htmlFor="c-topic">Votre message concerne</label>
           <select id="c-topic" className="field" value={f.topic} onChange={set("topic")}>{TOPICS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         </div>
-        {f.topic === "commande" && <div><label className="field-label" htmlFor="c-order">Numéro de commande <span className="font-normal text-navy-500">(si vous l'avez)</span></label><input id="c-order" className="field" maxLength={24} autoCapitalize="characters" value={f.orderNumber} onChange={set("orderNumber")} placeholder="AP-261129-0001" /></div>}
+        {f.topic === "commande" && <div><label className="field-label" htmlFor="c-order">Numéro de commande <span className="font-normal text-navy-500">(si vous l'avez)</span></label><input id="c-order" className="field" maxLength={24} autoCapitalize="characters" value={f.orderNumber} onChange={set("orderNumber")} placeholder="AP-261129-7KQ4MX" /></div>}
         <div className="sm:col-span-2"><label className="field-label" htmlFor="c-message">Votre message</label><textarea id="c-message" className="field min-h-36 resize-y py-3" required minLength={10} maxLength={2000} value={f.message} onChange={set("message")} /></div>
         {/* Champ piège : invisible pour un visiteur, souvent rempli par les robots. */}
         <div className="hidden" aria-hidden><label htmlFor="c-site">Site web</label><input id="c-site" tabIndex={-1} autoComplete="off" value={f.site} onChange={set("site")} /></div>
