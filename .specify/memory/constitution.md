@@ -60,6 +60,10 @@ projets Supabase étrangers à la boutique.
 - Une photo où une personne est reconnaissable NE DOIT PAS être publiée. Les photos refusées sont inscrites dans
   `data/clinique.json` (`exclues`) et NE DOIVENT PAS être utilisées.
 - Les photos réelles de la clinique DOIVENT rester sur la page `/clinique/`.
+- Une photo produit trop petite peut être recréée par IA à partir de son original (décision du propriétaire, 28/12/2026),
+  à trois conditions : c'est un accessoire sans texte ; l'image recréée est comparée à l'original avant publication ; elle
+  est inscrite dans `data/photos-recreees.json`. Un emballage qui porte du texte NE DOIT PAS être recréé par IA, car les
+  petits textes seraient inventés : sa photo vient du fabricant.
 - Une fiche produit NE DOIT PAS répéter la même photo : une vignette par couleur ou par emballage. Après tout ajout de
   photos, `npm run twins` DOIT être relancé.
 
@@ -99,4 +103,4 @@ projets Supabase étrangers à la boutique.
 - Numérotation : premier chiffre pour un principe supprimé ou changé de sens, deuxième pour un ajout, troisième pour
   une précision de rédaction.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-28
+**Version**: 1.1.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-28

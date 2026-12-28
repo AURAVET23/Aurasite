@@ -1,0 +1,17 @@
+{
+ "_": "Photos produit recréées par IA à partir de l'original trop petit, à la demande du propriétaire (28/12/2026). Chaque image a été comparée à son original avant publication. Réservé aux accessoires sans texte : jamais aux emballages.",
+ "modele": "ElevenLabs, Nano Banana 3, 2048 px",
+ "photos": [
+  "felican-anti-poils-rouleau-adhesif-anti-poils.png",
+  "felican-twin-diner.jpg",
+  "pawgether-2-3-l-serie-200.png",
+  "pawgether-gourde-de-promenade-pour-chien.png",
+  "pawgether-smart-5-5-l-100.png",
+  "pawgether-the-circle-1a.png",
+  "pawgether.png"
+ ],
+ "copies": {
+  "pawgether-anti-sechage-2-3-l-serie-200.png": "pawgether-2-3-l-serie-200.png"
+ },
+ "_copies": "Fichiers dont l'original était la copie exacte d'une photo recréée : ils reprennent la même image."
+}

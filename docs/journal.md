@@ -492,3 +492,12 @@ Demande du propriétaire : avant de compléter le site, une analyse de A à Z pa
 ### Suite prévue, lot par lot
 2. Protections dans la base (numéro de commande non devinable, limites). 3. Frais de livraison, à partir de la grille publique d'Intigo (8,56 DT jusqu'à 5 kg, 10,70 DT de 5 à 20 kg, 16,05 DT de 20 à 50 kg, taxes comprises ; First Delivery ne publie pas ses prix). 4. Catalogue. 5. Alerte de commande et répétition générale en réel. 6. Photos produit.
 
+### Lot 6 — photos produit : analyse et premier lot
+Demande du propriétaire : analyser toutes les photos ; quand l'une n'est pas bonne, chercher celle du fabricant et en générer une de très belle qualité avec ElevenLabs.
+- **Analyse des 2 254 photos** : 355 viennent d'un original de moins de 400 px (Felican 154, Camon 84, sans marque 51, Virbac 26, Pawgether 16), dont 87 photos principales de fiche. 258 sont des accessoires, 97 des emballages qui portent du texte.
+- **Essais avant de choisir** (mêmes trois images) : l'agrandissement fidèle n'apporte presque rien (l'original ne contient pas les détails) ; la recréation par IA est fidèle et nette sur les accessoires, mais invente les petits textes des emballages (« Crispy Rolls in 1 delicious flavours » au lieu de 3, lignes de charabia). Modèle retenu pour les accessoires : Nano Banana 3, en 2 048 px, fond blanc.
+- **Règle inscrite dans la constitution (1.1.0)** : recréation par IA pour les accessoires sans texte seulement, comparée à l'original, tracée dans `data/photos-recreees.json` ; jamais pour un emballage, dont la photo doit venir du fabricant.
+- **Premier lot publié : 7 photos principales** (gamelle double et rouleau anti-poils Felican ; fontaine, gourde, jouet interactif, maison de toilette et distributeur Pawgether), chacune comparée à son original. Une copie exacte de la photo de la fontaine reprend la même image.
+- **Limite** : les crédits ElevenLabs du mois couvrent environ 60 photos de plus à cette qualité, pas les 258. Ordre retenu : les photos principales d'abord.
+- **Reste à faire** : la suite des accessoires ; les 97 emballages, pour lesquels il faut les photos des fabricants (Virbac, 8in1, Royal Canin, Josera) ; les 113 photos à fond non blanc.
+
