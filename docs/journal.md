@@ -501,3 +501,11 @@ Demande du propriétaire : analyser toutes les photos ; quand l'une n'est pas bo
 - **Limite** : les crédits ElevenLabs du mois couvrent environ 60 photos de plus à cette qualité, pas les 258. Ordre retenu : les photos principales d'abord.
 - **Reste à faire** : la suite des accessoires ; les 97 emballages, pour lesquels il faut les photos des fabricants (Virbac, 8in1, Royal Canin, Josera) ; les 113 photos à fond non blanc.
 
+
+### Lot 6 — photos produit : deuxième et troisième lots (20 photos)
+Demande du propriétaire : « Continuer les photos ».
+- **20 photos principales d'accessoires recréées** (les plus petites d'abord, originaux de 170 à 225 px) : jouets en corde, balles distributrices, gourdes Walky, os Denta Fun, balle Toothcleaner, plumeaux, cage Bracco Travel, gamelles (anti-glouton, Bunny, double inox, base détachable, Color Inside, Lifter, support 2 gamelles, Wooden, Yummy), niche Ring, os Extreme, jouets en latex, filtres de fontaine. Chacune comparée à son original sur une planche côte à côte : même produit, mêmes couleurs, même disposition.
+- **Bannière du fournisseur retirée** de la photo des jouets en latex (l'original la portait au-dessus des jouets).
+- **Copies exactes** : 9 autres fichiers montraient exactement la même image (autres tailles de la même gamelle, par exemple) ; ils reprennent la photo recréée, pour qu'une fiche ne montre pas la même photo en net et en flou. Registre : `data/photos-recreees.json` (27 photos, 10 copies).
+- **Crédits** : le tarif réduit de l'offre de lancement est épuisé (50 images) ; une photo en 2 048 px coûte désormais 458 points, 305 en 1 024 px. Le propriétaire demande d'économiser les points (21 249 restants) : les prochaines photos se feront en 1 024 px, les photos principales seulement.
+- **Contrôles** : construction du site sans erreur, parcours « une vignette par photo réellement différente » réussi.
