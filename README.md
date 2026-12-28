@@ -72,7 +72,7 @@ tests/              tests de bout en bout
 
 ## Nouvelles fonctionnalités avec spec-kit
 
-[spec-kit](https://github.com/github/spec-kit) 1.5.1 (GitHub, licence MIT) aide à décrire une fonctionnalité avant de la coder. À écrire dans la conversation avec Claude Code, dans cet ordre : `/speckit-specify` (ce qu'on veut), `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-converge` (ce qui manque encore). Facultatifs : `/speckit-clarify`, `/speckit-analyze`, `/speckit-checklist`. `/speckit-constitution` écrit les règles permanentes du projet (`.specify/memory/constitution.md`, encore à l'état de modèle).
+[spec-kit](https://github.com/github/spec-kit) 1.5.1 (GitHub, licence MIT) aide à décrire une fonctionnalité avant de la coder. À écrire dans la conversation avec Claude Code, dans cet ordre : `/speckit-specify` (ce qu'on veut), `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-converge` (ce qui manque encore). Facultatifs : `/speckit-clarify`, `/speckit-analyze`, `/speckit-checklist`. `/speckit-constitution` modifie les règles permanentes du projet, écrites dans [la constitution](.specify/memory/constitution.md).
 
 Les descriptions sont enregistrées dans `specs/`, donc publiques comme le reste du dépôt : ni prix d'achat, ni condition fournisseur, ni donnée client.
 

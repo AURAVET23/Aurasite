@@ -1,50 +1,102 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitution d'AURA PET SHOP
+
+Règles permanentes de la boutique en ligne AURA PET SHOP. Elles viennent des consignes du propriétaire et
+s'appliquent à toute nouvelle fonctionnalité, tout texte, toute image et toute publication.
+« DOIT » et « NE DOIT PAS » marquent une obligation, sans exception tacite.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. La clinique à sa juste place
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Le retrait DOIT s'écrire « à la clinique vétérinaire AURA », jamais « à Hammamet ».
+- La mention « Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet. » est
+  obligatoire et DOIT être reprise mot pour mot (`site.vetMention`) partout où la gamme vétérinaire est
+  présentée : rayon, fiches, assistant de choix, conditions de vente, blocs de l'accueil.
+- Tout rayon, toute fiche et tout guide vétérinaire ou de santé DOIT proposer le conseil de la clinique (composant
+  `VetAdvice`). L'accueil porte seulement la mention.
+- Le lien « La clinique » DOIT rester dans le menu et le pied de page. L'accueil NE DOIT PAS contenir de rubrique
+  ni de photo de la clinique.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Pourquoi : la clinique cautionne la gamme vétérinaire, mais la boutique reste une boutique.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Aucune donnée inventée
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- Prix, codes-barres, stocks, poids, avis, statistiques, promotions et caractéristiques DOIVENT venir d'une source
+  réelle. Une information absente reste absente, ou s'affiche « à confirmer » ; elle NE DOIT PAS être devinée.
+- Le site NE DOIT PAS afficher de faux avis, de faux compteur ni de faux « best-seller ».
+- Dans un guide, une image créée pour illustrer DOIT être légendée « Photo d'illustration ».
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Pourquoi : un client qui trouve une information fausse ne revient pas, et la clinique y engage son nom.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Prix exacts, disponibilité honnête
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Le prix affiché DOIT être celui de la base, au millime près, sans arrondi.
+- Prix, remises et frais de livraison d'une commande DOIVENT être recalculés par la base, jamais repris du navigateur.
+- Un produit disponible chez le fournisseur DOIT s'afficher « Disponible sur commande », jamais « En stock ».
+- Des frais de livraison inconnus DOIVENT s'afficher « à confirmer ».
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### IV. Rien de confidentiel dans le dépôt
+
+Le dépôt GitHub est public : tout ce qui y entre est visible de tous, y compris les descriptions de `specs/`.
+
+- Aucun mot de passe ni clé secrète NE DOIT figurer dans les fichiers du projet ni être demandé dans une conversation.
+- Prix d'achat, conditions et références fournisseurs, données de clients NE DOIVENT PAS être publiés, ni dans le
+  dépôt, ni sur le site.
+- Les règles d'accès de la base (RLS) DOIVENT protéger toute table exposée.
+
+### V. L'accord du propriétaire d'abord
+
+Ces actions exigent un accord explicite, donné pour l'occasion :
+
+- mettre le site en ligne sur Hostinger, ou le rendre visible des moteurs de recherche ;
+- acheter, s'abonner, lancer une publicité payante, réserver un nom de domaine ;
+- supprimer des données réelles.
+
+Le site, le domaine, le DNS et la base d'AURA Clinique Vétérinaire NE DOIVENT JAMAIS être touchés, non plus que les
+projets Supabase étrangers à la boutique.
+
+### VI. Des photos justes
+
+- Une photo où une personne est reconnaissable NE DOIT PAS être publiée. Les photos refusées sont inscrites dans
+  `data/clinique.json` (`exclues`) et NE DOIVENT PAS être utilisées.
+- Les photos réelles de la clinique DOIVENT rester sur la page `/clinique/`.
+- Une fiche produit NE DOIT PAS répéter la même photo : une vignette par couleur ou par emballage. Après tout ajout de
+  photos, `npm run twins` DOIT être relancé.
+
+### VII. Vérifié avant d'être annoncé
+
+- Aucun changement NE DOIT être publié sur l'adresse de test sans contrôle des types et sans les essais qui le
+  concernent. Tout nouveau comportement visible DOIT avoir son essai.
+- Chaque page DOIT fonctionner sur téléphone comme sur ordinateur, sans débordement, et chaque élément qui a l'air
+  cliquable DOIT l'être.
+- Un compte rendu DOIT dire ce qui a échoué et ce qui n'a pas été vérifié.
+
+## Contraintes du site
+
+- **Langue** : tout texte vu par le client DOIT être en français simple, sans terme technique.
+- **Friandises** : pas de prix au kilo. Les croquettes, pâtées et litières le gardent.
+- **« Notre sélection »** : composée à la main, besoin par besoin (`src/lib/home.ts`), jamais tirée au hasard.
+- **Technique** : site statique Next.js et base Supabase, sans serveur à payer. Changer ce choix demande une
+  modification de cette constitution.
+- **Adresse de test** : elle DOIT rester fermée aux moteurs de recherche (`NEXT_PUBLIC_NOINDEX`).
+
+## Déroulement du travail
+
+1. Une fonctionnalité nouvelle passe par spec-kit : `specify`, `plan`, `tasks`, `implement`, `converge`. Une petite
+   modification (texte, photo, correction) se fait directement, avec les mêmes règles.
+2. Avant publication : `npm run typecheck`, `npm run build`, puis les essais concernés (`test:e2e`, `test:emails`,
+   `test:sql`, `test:cliquable`, `test:parcours`). GitHub les relance tous à chaque envoi.
+3. Chaque session de travail DOIT être notée dans `docs/journal.md` : ce qui change, ce qui est vérifié, ce qui ne
+   l'est pas, ce qui reste au propriétaire.
+4. Une modification de la base DOIT passer par une migration dans `supabase/migrations/`.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Cette constitution prime sur les habitudes et sur les plans. Le contrôle « Constitution Check » de chaque plan DOIT
+  vérifier les sept principes ; un écart DOIT être soumis au propriétaire avant d'être codé.
+- Seul le propriétaire change un principe. Une consigne plus récente de sa part l'emporte : elle s'applique tout de
+  suite, et la constitution est mise à jour dans la même session, avec une ligne au journal.
+- Numérotation : premier chiffre pour un principe supprimé ou changé de sens, deuxième pour un ajout, troisième pour
+  une précision de rédaction.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-28
