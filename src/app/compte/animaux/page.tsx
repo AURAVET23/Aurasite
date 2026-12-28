@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { PawPrint, Pencil, Plus, Trash2 } from "lucide-react";
 import { backend, type Pet } from "@/lib/backend";
+import { LoadError } from "@/components/account/LoadError";
 
 const blank: Omit<Pet, "id"> & { id?: string } = { name: "", species: "chat", breed: "", birthDate: null, weightKg: null, sterilised: null, notes: "" };
 
@@ -19,7 +20,8 @@ export default function PetsPage() {
   const [pets, setPets] = useState<Pet[] | null>(null);
   const [edit, setEdit] = useState<(Omit<Pet, "id"> & { id?: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const load = () => backend.pets().then(setPets).catch(() => setPets([]));
+  const [failed, setFailed] = useState(false);
+  const load = () => { setFailed(false); return backend.pets().then(setPets).catch(() => setFailed(true)); };
   useEffect(() => { load(); }, []);
 
   const saving = useRef(false);
@@ -73,7 +75,7 @@ export default function PetsPage() {
         </form>
       )}
 
-      {pets == null ? <div className="mt-6 h-40 animate-pulse rounded-[var(--radius-card)] bg-white" /> : pets.length === 0 && !edit ? (
+      {failed ? <LoadError onRetry={load} /> : pets == null ? <div className="mt-6 h-40 animate-pulse rounded-[var(--radius-card)] bg-white" /> : pets.length === 0 && !edit ? (
         <div className="mt-6 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
           <p className="font-display font-bold">Aucun animal enregistré</p>
           <p className="mt-1 text-sm text-navy-600">Ajoutez votre chat ou votre chien pour accéder en un geste à son rayon.</p>

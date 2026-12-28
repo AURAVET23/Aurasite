@@ -465,3 +465,30 @@ Sur l'accueil : la clinique apparaît comme lieu du retrait et dans la mention o
 - **spec-kit 1.5.1** ajouté à la demande du propriétaire, depuis l'étiquette officielle `v1.5.1` de github/spec-kit : 9 compétences dans `.claude/skills/`, modèles et scripts dans `.specify/`. Fichiers relus avant l'ajout : aucun accès réseau, aucun déclencheur automatique. Scripts essayés dans une copie. Site reconstruit avec et sans : 670 pages, même feuille de style.
 - **Constitution 1.0.0** (`.specify/memory/constitution.md`) : sept principes tirés des consignes du propriétaire (clinique et mention obligatoire, aucune donnée inventée, prix exacts et « sur commande », rien de confidentiel dans le dépôt, accord du propriétaire, photos, vérifications). Chaque plan spec-kit est contrôlé contre ces règles.
 - **Écart trouvé en l'écrivant, non corrigé** : les rayons `/chat/alimentation-veterinaire/` et `/chien/alimentation-veterinaire/` n'affichent ni la mention obligatoire ni le conseil de la clinique ; l'assistant « Trouver la bonne alimentation » affiche la mention, pas le conseil.
+
+## 28/12/2026 — Session 15 : analyse complète du projet, puis corrections lot par lot
+
+Demande du propriétaire : avant de compléter le site, une analyse de A à Z par une équipe de spécialistes, des décisions prises après discussion, puis des corrections « phase par phase, sans commettre de fautes » ; lui contrôle.
+
+### Analyse (aucune modification du site)
+- Neuf spécialistes en lecture seule : développeur, sécurité et base, UX/UI, parcours client, e-commerçant, commercial, marketing, données du catalogue, Figma ; plus une mesure de vitesse. 220 constats, environ 35 problèmes distincts.
+- Contre-expertise : 39 constats rejoués par un critique (29 confirmés, 9 exagérés, aucun faux). Cinq blocages retenus avant l'ouverture : frais de livraison (77 % des formats sans poids), personne prévenu d'une commande, site réel jamais essayé de bout en bout, « note interne » envoyée au client, fiches dont la photo contredit le nom.
+- Le rapport complet (page privée du propriétaire) n'est pas versionné : il décrit des faiblesses à corriger, et ce dépôt est public.
+- Décisions du propriétaire : avancer sur tout ce qui ne dépend pas de lui ; pour la livraison, partir des tarifs publics des transporteurs tunisiens ; refaire avec ElevenLabs, à partir des originaux, les photos produit de qualité insuffisante.
+
+### Lot 1 — corrections du site, sans toucher à la base
+- **Administration, écran Commande** : le champ « Note interne (visible par l'équipe) » partait en réalité au client (e-mail, compte, page de suivi). Il s'appelle « Message au client », avec une phrase qui le dit.
+- **Compte d'équipe** : « Mon compte », la commande et les favoris lisaient les lignes de tous les clients (les droits de l'équipe ouvrent tout). Chaque lecture, modification et suppression du compte est limitée à la personne connectée (`src/lib/backend/supabase.ts`).
+- **Fiche produit sur téléphone** : « Choisissez une option » s'affichait sous l'écran ou derrière la barre d'achat sur les fiches à nombreux formats. Le message est en tête de la liste, et la page s'y arrête.
+- **Format sans photo** (24 formats dans des fiches à plusieurs formats) : la fiche et le panier affichent « Photo d'un autre modèle de la gamme » ; le texte alternatif n'annonce plus un coloris que la photo ne montre pas.
+- **Saisies** : téléphone envoyé à la base sous la forme qu'elle attend (commande, suivi, annulation) ; code postal contrôlé (4 chiffres ou rien) à la commande et dans les adresses ; en retrait, aucune adresse n'est envoyée ; destinataire exigé dans une adresse.
+- **Pannes** : quand la base ne répond pas, l'espace client dit « Ces informations n'ont pas pu être chargées » avec « Réessayer », au lieu de « Aucune commande pour le moment ». Pages d'erreur en français (`error.tsx`, `global-error.tsx`). Un lien de rayon au filtre inconnu ne casse plus la page.
+- **Connexion** : un lien « retour » piégé ne peut plus conduire hors de la boutique après la connexion.
+- **Gamme vétérinaire** : la mention obligatoire et le conseil de la clinique figurent sur les rayons `/chat/alimentation-veterinaire/` et `/chien/alimentation-veterinaire/` ; l'assistant propose aussi le conseil.
+- **Vérifié** : types sans erreur ; 68 parcours sur 68, dont deux nouveaux (message de choix visible sur téléphone et format sans photo ; saisies et liens abîmés, avec les quatre formes de lien de retour piégé) ; 40 contrôles des e-mails ; 332 contrôles de la base ; 23 contrôles de parcours sur tous les appareils ; 13 839 liens, boutons et champs sur 6 appareils. Captures relues : fiche Julius-K9 sur téléphone, panier, rayon vétérinaire du chat.
+- **Non vérifié** : le compte d'équipe et les saisies refusées ne se rejouent que sur la vraie base ; la correction est contrôlée par lecture du code (essai qui échoue si une lecture du compte n'est plus limitée à la personne connectée). L'écran Commande de l'administration ne s'ouvre pas en démonstration : le nouveau libellé est contrôlé dans le code.
+- **À savoir** : `josera-help-alimentation-dietetique-pour-chat-2-kg` est rangé dans le rayon vétérinaire du chat sans être marqué « gamme vétérinaire » : question posée au propriétaire.
+
+### Suite prévue, lot par lot
+2. Protections dans la base (numéro de commande non devinable, limites). 3. Frais de livraison, à partir de la grille publique d'Intigo (8,56 DT jusqu'à 5 kg, 10,70 DT de 5 à 20 kg, 16,05 DT de 20 à 50 kg, taxes comprises ; First Delivery ne publie pas ses prix). 4. Catalogue. 5. Alerte de commande et répétition générale en réel. 6. Photos produit.
+

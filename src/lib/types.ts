@@ -108,6 +108,7 @@ export interface VariantIndexEntry {
   p: number; // prix millimes
   i: string | null; // image
   w: number | null; // poids en g (null = inconnu)
+  o?: boolean; // la photo montrée est celle d'un autre format de la fiche
   b: string | null; // marque
   v: boolean; // gamme vétérinaire
   c?: number | null; // prix barré (promotion en cours), lu en direct

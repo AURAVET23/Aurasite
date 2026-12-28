@@ -6,16 +6,20 @@ import { ACCOUNT_NAV } from "@/components/account/AccountShell";
 import { backend, type Notice, type Order, type Pet } from "@/lib/backend";
 import { OrderCard, dateFr } from "@/components/account/OrderCard";
 import { ForYourPet } from "@/components/product/ForYourPet";
+import { LoadError } from "@/components/account/LoadError";
 
 export default function Dashboard() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [pets, setPets] = useState<Pet[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
-  useEffect(() => {
-    backend.myOrders().then(setOrders).catch(() => setOrders([]));
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
+    backend.myOrders().then(setOrders).catch(() => setFailed(true));
     backend.pets().then(setPets).catch(() => {});
     backend.notices().then(setNotices).catch(() => {});
-  }, []);
+  };
+  useEffect(load, []);
   const unread = notices.filter((n) => !n.readAt);
   const toReview = (orders ?? []).filter((o) => o.status === "delivered").reduce((n, o) => n + o.lines.filter((l) => l.itemId && !l.review).length, 0);
 
@@ -47,7 +51,7 @@ export default function Dashboard() {
           <h2 id="d-last" className="font-display text-xl font-extrabold">Dernière commande</h2>
           {orders && orders.length > 1 && <Link href="/compte/commandes/" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:text-coral-700">Toutes mes commandes <ArrowRight size={15} aria-hidden /></Link>}
         </div>
-        {orders == null ? <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-white" /> : orders.length ? <OrderCard order={orders[0]} expanded={false} /> : (
+        {failed ? <LoadError onRetry={load} className="" /> : orders == null ? <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-white" /> : orders.length ? <OrderCard order={orders[0]} expanded={false} /> : (
           <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
             <p className="font-display font-bold">Aucune commande pour le moment</p>
             <p className="mt-1 text-sm text-navy-600">Vos commandes apparaîtront ici, avec leur suivi étape par étape.</p>

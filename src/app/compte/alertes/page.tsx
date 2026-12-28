@@ -6,6 +6,7 @@ import { BellRing, Trash2 } from "lucide-react";
 import { asset } from "@/lib/config";
 import { backend, type StockAlertItem } from "@/lib/backend";
 import { dateFr } from "@/components/account/OrderCard";
+import { LoadError } from "@/components/account/LoadError";
 
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
@@ -13,7 +14,8 @@ export default function AlertsPage() {
   const [list, setList] = useState<StockAlertItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const load = () => backend.myAlerts().then(setList).catch(() => setList([]));
+  const [failed, setFailed] = useState(false);
+  const load = () => { setFailed(false); return backend.myAlerts().then(setList).catch(() => setFailed(true)); };
   useEffect(() => { load(); }, []);
 
   async function remove(a: StockAlertItem) {
@@ -47,7 +49,7 @@ export default function AlertsPage() {
       <h1 className="text-3xl font-extrabold">Mes alertes</h1>
       <p className="mt-2 max-w-2xl text-sm text-navy-600">Les produits indisponibles pour lesquels vous avez demandé à être prévenu. Dès leur retour, vous recevez un e-mail et une notification dans votre compte.</p>
       {error && <p className="field-error" role="alert">{error}</p>}
-      {list == null ? <div className="mt-6 h-32 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" /> : list.length === 0 ? (
+      {failed ? <LoadError onRetry={load} /> : list == null ? <div className="mt-6 h-32 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" /> : list.length === 0 ? (
         <div className="mt-6 flex max-w-2xl items-start gap-4 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-peach text-coral-700"><BellRing size={22} aria-hidden /></span>
           <div>

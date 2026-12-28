@@ -21,7 +21,7 @@ const PAGE = 36;
 
 function matches(p: ProductCardData, f: Filters, skip?: keyof Filters): boolean {
   if (skip !== "brand" && f.brand.length && !f.brand.includes(p.brandSlug)) return false;
-  if (skip !== "price" && f.price.length && !f.price.some((k) => { const b = PRICE_BUCKETS.find((x) => x[0] === k)!; return p.priceMin >= b[2] && p.priceMin < b[3]; })) return false;
+  if (skip !== "price" && f.price.length && !f.price.some((k) => { const b = PRICE_BUCKETS.find((x) => x[0] === k); return !!b && p.priceMin >= b[2] && p.priceMin < b[3]; })) return false;
   if (skip !== "species" && f.species.length && !f.species.some((s) => p.species.includes(s as Species))) return false;
   if (skip !== "life" && f.life.length && !f.life.some((s) => p.lifeStage.includes(s))) return false;
   if (skip !== "size" && f.size.length && !f.size.some((s) => p.dogSize.includes(s))) return false;
@@ -51,8 +51,11 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
     const q = new URLSearchParams(window.location.search);
     const next = { ...EMPTY };
     (Object.keys(EMPTY) as (keyof Filters)[]).forEach((k) => { const v = q.get(k); if (v) next[k] = v.split(","); });
+    // Un lien ancien ou abîmé peut porter une tranche de prix ou un tri inconnus : on les ignore au lieu de casser la page.
+    next.price = next.price.filter((k) => PRICE_BUCKETS.some((b) => b[0] === k));
     setF(next);
-    if (q.get("tri")) setSort(q.get("tri")!);
+    const tri = q.get("tri");
+    if (tri && SORTS.some((s) => s[0] === tri)) setSort(tri);
   }, []);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);

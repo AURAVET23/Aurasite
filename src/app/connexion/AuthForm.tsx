@@ -23,7 +23,9 @@ export function AuthForm() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const r = q.get("retour");
-    if (r && r.startsWith("/") && !r.startsWith("//")) setBack(r);
+    // Retour après connexion : seulement une page de la boutique. Un lien piégé (« /\\autre-site », tabulation, « // »)
+    // ne doit jamais conduire hors du site.
+    if (r && /^\/(?!\/)[A-Za-z0-9\-._~\/?=&%]*$/.test(r) && !/%5c|%09|%0a|%0d|%2f%2f/i.test(r)) setBack(r);
     if (q.get("mode") === "inscription") setMode("signup");
     if (q.get("mode") === "nouveau-mot-de-passe") setMode("newpass");
     // Lien de confirmation expiré ou déjà utilisé : on explique, et la connexion proposera un nouveau code.

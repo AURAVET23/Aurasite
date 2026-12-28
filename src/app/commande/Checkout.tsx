@@ -59,6 +59,7 @@ export function Checkout() {
       if (!f.governorate) e.governorate = "Choisissez votre gouvernorat.";
       if (f.city.trim().length < 2) e.city = "Indiquez votre ville ou délégation.";
       if (f.address.trim().length < 6) e.address = "Indiquez la rue, le numéro et un repère pour le livreur.";
+      if (f.postalCode.trim() && !/^\d{4}$/.test(f.postalCode.trim())) e.postalCode = "Le code postal compte 4 chiffres. Vous pouvez aussi laisser ce champ vide.";
     }
     if (!terms) e.terms = "Acceptez les conditions générales de vente pour continuer.";
     if (quote?.promo && !quote.promo.valid) e.promoCode = quote.promo.message ?? "Code promo invalide.";
@@ -171,7 +172,7 @@ export function Checkout() {
                   <input className="field" autoComplete="street-address" placeholder="Rue, numéro, immeuble, repère" value={f.address} onChange={set("address")} {...aria("address")} />
                   {errors.address ? err("address") : <p className="field-hint">Un repère (mosquée, pharmacie, école) aide le livreur à vous trouver.</p>}
                 </div>
-                <div><label className="field-label" htmlFor="f-postalCode">Code postal <span className="font-normal text-navy-500">(facultatif)</span></label><input className="field" inputMode="numeric" autoComplete="postal-code" maxLength={4} value={f.postalCode} onChange={set("postalCode")} id="f-postalCode" /></div>
+                <div><label className="field-label" htmlFor="f-postalCode">Code postal <span className="font-normal text-navy-500">(facultatif)</span></label><input className="field" inputMode="numeric" autoComplete="postal-code" maxLength={4} value={f.postalCode} onChange={set("postalCode")} {...aria("postalCode")} />{err("postalCode")}</div>
               </div>
             ) : (
               <p className="mt-5 rounded-2xl bg-sand p-4 text-sm leading-relaxed text-navy-700">Nous vous prévenons par téléphone dès que votre commande est prête à être retirée à la clinique vétérinaire AURA{site.address ? ` : ${site.address}${site.landmark ? `, ${site.landmark}` : ""}` : ""}. Vous réglez sur place.</p>

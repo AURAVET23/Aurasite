@@ -7,6 +7,7 @@ import { backend, type Pet } from "@/lib/backend";
 import { site } from "@/lib/config";
 import { track } from "@/lib/analytics";
 import { ProductCard } from "@/components/product/ProductCard";
+import { VetAdvice } from "@/components/ui/VetAdvice";
 
 import { FINDER_KEYS as KEYS, NEED_OPTIONS, breedsWithFood, finderQuery as toQuery, matchFoods, petAnswers, type FinderAnswers as Answers } from "@/lib/finder";
 
@@ -123,6 +124,7 @@ export function Finder() {
             <div>
               <p className="font-display text-lg font-bold">Un problème de santé ou un régime particulier ?</p>
               <p className="mt-1 text-sm text-navy-100">Ces suggestions ne remplacent pas un avis vétérinaire. {site.vetMention}</p>
+              <VetAdvice className="mt-2 text-sm text-navy-100" linkClassName="font-semibold text-white underline underline-offset-2" />
               <Link href="/nutrition-veterinaire/" className="mt-3 inline-block font-semibold text-coral-300 underline underline-offset-2">Voir la gamme vétérinaire</Link>
             </div>
           </div>

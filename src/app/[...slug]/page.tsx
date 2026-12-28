@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { asset } from "@/lib/config";
+import { asset, site } from "@/lib/config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +10,7 @@ import { hasImage } from "@/lib/media";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductListing } from "@/components/product/ProductListing";
 import { SitePhoto } from "@/components/ui/SitePhoto";
+import { VetAdvice } from "@/components/ui/VetAdvice";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -40,6 +41,8 @@ export default async function CategoryPage({ params }: Props) {
   const list = productsInCategory(path);
   const items = cards(list);
   const copy = CATEGORY_COPY[path];
+  // Rayon de la gamme vétérinaire : par son adresse, ou parce qu'il ne contient que des aliments de la gamme.
+  const vetRange = path.endsWith("alimentation-veterinaire") || (list.length > 0 && list.every((p) => p.isVet));
   const isRoot = cat.depth === 0;
   const guide = guides.find((g) => g.category === path || (g.category.startsWith(path + "/") && !isRoot));
   const tint = path.startsWith("chien") ? "bg-mist" : path.startsWith("chat") ? "bg-peach" : "bg-sand";
@@ -52,6 +55,13 @@ export default async function CategoryPage({ params }: Props) {
         <div className="max-w-2xl">
           <h1 className="text-3xl font-extrabold sm:text-4xl">{copy?.h1 ?? cat.name}</h1>
           <p className="mt-3 text-[1.0625rem] leading-relaxed text-navy-700">{copy?.intro ?? `${cat.name} pour ${animalOf(path)}, livraison partout en Tunisie et retrait à la clinique vétérinaire AURA.`}</p>
+          {/* Rayon de la gamme vétérinaire : la mention obligatoire, mot pour mot, et le conseil de la clinique. */}
+          {vetRange && (
+            <>
+              <p className="mt-3 font-semibold leading-relaxed text-navy-900">{site.vetMention}</p>
+              <VetAdvice className="mt-2 text-[0.9375rem] leading-relaxed text-navy-700" />
+            </>
+          )}
         </div>
         {(path === "chat" || path === "chien") && (
           <div className="arch absolute bottom-0 right-8 top-5 hidden w-52 !rounded-b-none md:block lg:w-60">

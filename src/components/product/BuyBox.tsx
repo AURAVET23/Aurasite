@@ -93,6 +93,8 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   }, [variants, live]);
   const fav = hydrated && isFav;
 
+  // Le format choisi n'a pas de photo à lui : la grande photo reste celle d'un autre format, et la fiche le dit.
+  const otherPhoto = !!selected && !selected.image && !!photo;
   // Vignette active : celle de la photo affichée, ou celle qui représente sa couleur / son modèle.
   const isCurrent = (g: string) => photo === g || (photo !== null && photos.thumb[photo] === g);
   const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); setAlertState({ done: false, error: null }); if (v.image) setPhoto(photos.shown[v.image] ?? v.image); if (v.axes) { setAxis({ color: v.axes.color, size: v.axes.size }); setAxisNote(null); } };
@@ -113,7 +115,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
     return () => io.disconnect();
   }, []);
   const addToCart = () => {
-    if (!selected) { setNeedChoice(true); document.getElementById("choix-variante")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!selected) { setNeedChoice(true); document.getElementById("choix-variante")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (!avail.orderable) return;
     if (product.isVet && !vetOk) { setNeedVet(true); document.getElementById("confirmation-veterinaire")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     add(selected.sku, qty);
@@ -146,8 +148,9 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
       <div className="min-w-0 lg:sticky lg:top-44 lg:self-start">
         <div className="relative overflow-hidden rounded-[var(--radius-tile)] bg-white shadow-[var(--shadow-card)]">
           <button ref={zoomButton} type="button" onClick={() => photo && setZoom(true)} className="block aspect-square w-full cursor-zoom-in" aria-label="Agrandir la photo" disabled={!photo}>
-            <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" data-fly-source className="h-full w-full object-contain p-6 sm:p-10" />
+            <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={otherPhoto ? product.alt : selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" data-fly-source className="h-full w-full object-contain p-6 sm:p-10" />
           </button>
+          {otherPhoto && <p className="absolute inset-x-4 bottom-4 mr-14 w-fit rounded-full bg-navy-900 px-3 py-1.5 text-xs font-semibold text-white">Photo d'un autre modèle de la gamme</p>}
           {product.isVet && <span className="badge badge-vet absolute left-4 top-4"><Stethoscope size={13} aria-hidden /> Gamme vétérinaire</span>}
           {photo && <span className="pointer-events-none absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-navy-700 shadow ring-1 ring-navy-100"><ZoomIn size={18} aria-hidden /></span>}
         </div>
@@ -178,6 +181,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
 
         {twoAxes ? (
           <div id="choix-variante" className="mt-6 scroll-mt-48 space-y-5">
+            {needChoice && <p className="field-error !mt-0" role="alert">Choisissez une couleur et une taille avant d'ajouter au panier.</p>}
             <fieldset>
               <legend className="mb-2.5 text-sm font-bold">Couleur : <span className={`font-medium ${axis.color ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.color ?? "à choisir"}</span></legend>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Couleur">
@@ -210,13 +214,13 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
               </div>
             </fieldset>
             {axisNote && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{axisNote}</p>}
-            {needChoice && <p className="field-error" role="alert">Choisissez une couleur et une taille avant d'ajouter au panier.</p>}
           </div>
         ) : variants.length > 1 && (
           <fieldset id="choix-variante" className="mt-6 scroll-mt-48">
             <legend className="mb-2.5 text-sm font-bold">
               {optionTitle} : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected ? selected.label : "à choisir"}</span>
             </legend>
+            {needChoice && <p className="field-error !mt-0 mb-2.5" role="alert">Choisissez une option avant d'ajouter au panier.</p>}
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={optionTitle}>
               {variants.map((v) => {
                 const on = v.sku === sku;
@@ -242,7 +246,6 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
                 );
               })}
             </div>
-            {needChoice && <p className="field-error" role="alert">Choisissez une option avant d'ajouter au panier.</p>}
           </fieldset>
         )}
 
@@ -339,7 +342,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
 
       {zoom && photo && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-navy-950/85 p-4" role="dialog" aria-modal="true" aria-label="Photo agrandie" onClick={closeZoom}>
-          <img src={url(photo)} alt={selected?.alt ?? product.alt} className="max-h-full max-w-full rounded-2xl bg-white object-contain p-4" />
+          <img src={url(photo)} alt={otherPhoto ? product.alt : selected?.alt ?? product.alt} className="max-h-full max-w-full rounded-2xl bg-white object-contain p-4" />
           <button className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white text-navy-900" aria-label="Fermer la photo" autoFocus onClick={closeZoom}><X size={22} aria-hidden /></button>
         </div>
       )}

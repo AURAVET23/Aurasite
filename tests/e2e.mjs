@@ -1132,7 +1132,7 @@ await test("Boutique et clinique : lien « La clinique » au menu ; ailleurs, se
   try {
     const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
     const vet = cards.find((c) => c.isVet), std = cards.find((c) => !c.isVet);
-    const pages = ["/", "/chat/", "/chien/", "/nutrition-veterinaire/", "/guides/", "/guides/hygiene-dentaire-du-chien/", "/guides/comprendre-la-nutrition-veterinaire/", "/guides/changer-d-aliment-en-7-jours/",
+    const pages = ["/", "/chat/", "/chien/", "/nutrition-veterinaire/", "/chat/alimentation-veterinaire/", "/chien/alimentation-veterinaire/", "/guides/", "/guides/hygiene-dentaire-du-chien/", "/guides/comprendre-la-nutrition-veterinaire/", "/guides/changer-d-aliment-en-7-jours/",
       "/livraison/", "/retrait-hammamet/", "/faq/", "/a-propos/", "/contact/", "/cgv/", "/mentions-legales/", "/confidentialite/", "/retours/", "/panier/", "/trouver-son-alimentation/", "/marques/",
       `/p/${vet.slug}/`, `/p/${std.slug}/`, "/p/virbac-ostopet-aliment-complementaire-chien-et-chat-150-ml/", "/p/charlotte-celya-matelas-dehoussable-pour-chien-80-cm/"];
     for (const url of pages) {
@@ -1145,7 +1145,7 @@ await test("Boutique et clinique : lien « La clinique » au menu ; ailleurs, se
       assert(!/clini/i.test(sansMention(url, await page.locator("footer").innerText()).replace(/^La clinique$/m, "")), `${url} : le pied de page ne cite la clinique que par son lien et le retrait`);
       assert(!/clini/i.test(text), `${url} : le texte parle encore de la clinique (« ${(text.match(/.{0,40}clini.{0,30}/i) ?? [""])[0]} »)`);
       const fiche = url.startsWith("/p/") ? cards.find((c) => `/p/${c.slug}/` === url) : null;
-      const veto = url === "/nutrition-veterinaire/" || !!fiche?.isVet || (url.startsWith("/guides/") && url !== "/guides/");
+      const veto = url === "/nutrition-veterinaire/" || url.endsWith("/alimentation-veterinaire/") || !!fiche?.isVet || (url.startsWith("/guides/") && url !== "/guides/");
       const liens = await page.locator("main a[href*='/clinique']").count();
       assert(veto ? liens === 1 : liens === 0, `${url} : ${liens} lien(s) vers la page clinique (attendu : ${veto ? "un seul, dans le conseil de la clinique" : "aucun"})`);
       if (veto) { assert(CONSEIL.test(await page.locator("main").innerText()), `${url} : le conseil de la clinique doit être proposé`); CONSEIL.lastIndex = 0; }
@@ -1154,7 +1154,7 @@ await test("Boutique et clinique : lien « La clinique » au menu ; ailleurs, se
       assert(!/Derrière la boutique|boutique associée/i.test(text), `${url} : plus de rubrique sur la clinique`);
     }
     // La mention obligatoire est bien là où la gamme est vendue : son rayon, ses fiches, les conditions de vente.
-    for (const url of ["/nutrition-veterinaire/", `/p/${vet.slug}/`, "/cgv/"]) {
+    for (const url of ["/nutrition-veterinaire/", "/chat/alimentation-veterinaire/", "/chien/alimentation-veterinaire/", `/p/${vet.slug}/`, "/cgv/"]) {
       await page.goto(BASE + url, { waitUntil: "networkidle" });
       assert(MENTION.test(await page.locator("main").innerText()), `${url} : mention obligatoire de la gamme vétérinaire absente`);
       MENTION.lastIndex = 0;
@@ -1217,6 +1217,81 @@ await test("Fiche produit : une vignette par photo réellement différente — u
       if (p.gallery.some((f) => presentes.has(f))) assert(montrees.length >= 1, `${p.slug} : plus aucune vignette`);
       for (const f of p.gallery) for (const cible of [jumelles.twins[f], jumelles.thumbs[f]]) if (cible) assert(p.gallery.includes(cible) && presentes.has(cible), `${p.slug} : ${f} renvoie vers une photo absente de la fiche`);
     }
+  } finally { await ctx.close(); }
+});
+
+await test("Fiche à nombreux formats, sur téléphone : « Choisissez une option » s'affiche à l'écran ; un format sans photo le dit, sur la fiche et dans le panier", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  try {
+    for (const slug of ["julius-k9-harnais-idc-pour-chien", "felican-premium-uni-laisse-pour-chien"]) {
+      await page.goto(`${BASE}/p/${slug}/`, { waitUntil: "networkidle" });
+      await page.locator("main").getByRole("button", { name: /^(Choisir|Ajouter au panier)/ }).first().click();
+      const message = page.locator("#choix-variante [role=alert]").first();
+      await message.waitFor();
+      // Visible : sous l'en-tête fixe, au-dessus de la barre d'achat fixe (elle commence vers 713 px sur cet écran).
+      let place = null;
+      await until(async () => { place = await message.boundingBox(); return !!place && place.y >= 100 && place.y + place.height <= 700; }, () => `${slug} : le message doit rester à l'écran (position : ${JSON.stringify(place)})`);
+      assert((await message.innerText()).startsWith("Choisissez"), `${slug} : message attendu`);
+    }
+    // Harnais « Size 3 bleu » : pas de photo à lui. La fiche garde une photo de la gamme et le dit ; le panier aussi.
+    await page.goto(`${BASE}/p/julius-k9-harnais-idc-pour-chien/`, { waitUntil: "networkidle" });
+    assert((await page.getByText("Photo d'un autre modèle de la gamme").count()) === 0, "aucune mention tant qu'aucun format n'est choisi");
+    await page.getByRole("radio", { name: /^Size 3 bleu/ }).click();
+    await page.getByText("Photo d'un autre modèle de la gamme").waitFor();
+    assert(!(await page.locator("button[aria-label='Agrandir la photo'] img").getAttribute("alt")).includes("bleu"), "le texte alternatif ne doit pas annoncer un harnais bleu sous une photo qui ne l'est pas");
+    await page.getByRole("radio", { name: /^Mini noir/ }).click();
+    await until(async () => (await page.getByText("Photo d'un autre modèle de la gamme").count()) === 0, "un format qui a sa photo ne porte pas la mention");
+    await page.getByRole("radio", { name: /^Size 3 bleu/ }).click();
+    await page.locator("main").getByRole("button", { name: /^Ajouter/ }).first().click();
+    await page.goto(BASE + "/panier/", { waitUntil: "networkidle" });
+    await page.getByText("Photo d'un autre modèle de la gamme").waitFor();
+  } finally { await ctx.close(); }
+});
+
+await test("Saisies et liens abîmés : code postal incomplet expliqué, filtre inconnu ignoré, lien de retour piégé sans effet", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  const erreurs = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  try {
+    // Un lien de rayon dont le filtre de prix ou le tri n'existent pas : la page s'affiche quand même, en français.
+    await page.goto(BASE + "/chat/?price=abc&tri=zzz", { waitUntil: "networkidle" });
+    assert((await page.locator("main article").count()) > 0 && erreurs.length === 0, `un filtre inconnu ne doit pas casser le rayon (${erreurs[0] ?? "aucune carte"})`);
+    assert(!/couldn.t load|Reload/i.test(await page.locator("body").innerText()), "aucun écran d'erreur en anglais");
+    // Code postal : 4 chiffres ou rien. La base refuse le reste : le site le dit sous le champ, avant l'envoi.
+    await page.goto(BASE + "/p/royal-canin-sterilised-croquettes-et-patee-pour-chat-sterilise/", { waitUntil: "networkidle" });
+    await page.getByRole("radio", { name: /^Sterilised 400 g/ }).click();
+    await page.locator("main").getByRole("button", { name: "Ajouter au panier" }).first().click();
+    await page.goto(BASE + "/commande/", { waitUntil: "networkidle" });
+    await page.locator("#f-postalCode").fill("80");
+    await page.locator("main form button[type=submit]").last().click();
+    await page.getByText("Le code postal compte 4 chiffres").waitFor();
+    await page.locator("#f-postalCode").fill("8050");
+    await page.locator("main form button[type=submit]").last().click();
+    await until(async () => (await page.getByText("Le code postal compte 4 chiffres").count()) === 0, "un code postal de 4 chiffres est accepté");
+    // Lien de connexion piégé : après la création du compte, on reste sur la boutique.
+    for (const piege of ["%2F%5Cexample.org%2Fx", "%2F%09%2Fexample.org%2Fx", "%2F%2Fexample.org%2Fx", "https%3A%2F%2Fexample.org%2Fx"]) {
+      const c2 = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+      const p = await c2.newPage();
+      try {
+        await p.goto(`${BASE}/connexion/?mode=inscription&retour=${piege}`, { waitUntil: "networkidle" });
+        await p.locator("#a-first").fill("Sami"); await p.locator("#a-last").fill("Test"); await p.locator("#a-email").fill(`retour-${Date.now()}@exemple.tn`); await p.locator("#a-pass").fill("motdepasse-solide");
+        await p.getByRole("button", { name: "Créer mon compte" }).click();
+        await p.getByRole("heading", { name: "Vérifiez votre adresse e-mail" }).waitFor();
+        await p.locator("#a-code").fill("123 456");
+        await p.getByRole("button", { name: "Confirmer mon adresse" }).click();
+        await p.waitForURL((u) => !u.pathname.includes("/connexion"), { timeout: 8000 });
+        assert(new URL(p.url()).host === new URL(BASE).host && bare(new URL(p.url()).pathname).startsWith("/compte"), `retour=${piege} : le client doit arriver sur son compte, pas sur ${p.url()}`);
+      } finally { await c2.close(); }
+    }
+    // Garde-fous lus dans le code, faute de pouvoir les jouer en démonstration (ils ne concernent que la vraie base).
+    const api = readFileSync("src/lib/backend/supabase.ts", "utf8").split("\n");
+    api.forEach((ligne, i) => {
+      if (/\.from\("(orders|pets|addresses|notifications|carts|favorites)"\)\.(select|delete|update)\(/.test(ligne) || /\.from\("(orders)"\)$/.test(ligne.trim()))
+        assert((ligne + (api[i + 1] ?? "") + (api[i + 2] ?? "")).includes('.eq("user_id"'), `supabase.ts ligne ${i + 1} : une lecture ou une suppression du compte doit être limitée à la personne connectée`);
+    });
+    assert(!readFileSync("src/app/admin/commandes/page.tsx", "utf8").includes("Note interne"), "le champ envoyé au client ne doit plus s'appeler « Note interne »");
   } finally { await ctx.close(); }
 });
 

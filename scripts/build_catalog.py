@@ -769,6 +769,9 @@ def main():
             img = v["image"] if v["image"] in available else (p["image"] if p["image"] in available else None)
             w = v["qty"]["value"] if v.get("qty") and v["qty"]["unit"] == "g" else None
             vindex[v["sku"]] = {"s": p["slug"], "n": p["name"], "l": v["label"], "p": v["price"], "i": img, "w": w, "b": p["brand"], "v": p["isVet"]}
+            # Format sans photo à lui, dans une fiche à plusieurs formats : le panier montre la photo de la fiche et le dit.
+            if img and v["image"] not in available and len(p["variants"]) > 1:
+                vindex[v["sku"]]["o"] = True
     (pub / "variants.json").write_text(json.dumps(vindex, ensure_ascii=False, separators=(",", ":")))
     print("base 1 :", base1, "| base 2 :", base2)
     print("produits", len(products), "variantes", out["counts"]["variants"], "catégories", len(cats), "marques", len(brands), "images", len(files))

@@ -3,17 +3,21 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { backend, type Notice } from "@/lib/backend";
+import { LoadError } from "@/components/account/LoadError";
 
 export default function NoticesPage() {
   const [list, setList] = useState<Notice[] | null>(null);
-  useEffect(() => {
-    backend.notices().then((n) => { setList(n); if (n.some((x) => !x.readAt)) setTimeout(() => backend.markNoticesRead().catch(() => {}), 1500); }).catch(() => setList([]));
-  }, []);
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
+    backend.notices().then((n) => { setList(n); if (n.some((x) => !x.readAt)) setTimeout(() => backend.markNoticesRead().catch(() => {}), 1500); }).catch(() => setFailed(true));
+  };
+  useEffect(load, []);
   return (
     <div>
       <h1 className="text-3xl font-extrabold">Notifications</h1>
       <p className="mt-2 text-sm text-navy-600">Le suivi de vos commandes et les alertes que vous avez demandées.</p>
-      {list == null ? <div className="mt-6 h-32 animate-pulse rounded-[var(--radius-card)] bg-white" /> : list.length === 0 ? (
+      {failed ? <LoadError onRetry={load} /> : list == null ? <div className="mt-6 h-32 animate-pulse rounded-[var(--radius-card)] bg-white" /> : list.length === 0 ? (
         <div className="mt-6 flex items-center gap-4 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-peach text-coral-700"><Bell size={22} aria-hidden /></span>
           <p className="text-navy-700">Rien de nouveau. Nous vous prévenons ici à chaque étape de vos commandes.</p>

@@ -7,6 +7,7 @@ import { asset } from "@/lib/config";
 import { backend, type MyReview, type Order } from "@/lib/backend";
 import { ReviewPrompt } from "@/components/account/ReviewPrompt";
 import { dateFr } from "@/components/account/OrderCard";
+import { LoadError } from "@/components/account/LoadError";
 
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 const STATE: Record<MyReview["status"], { label: string; cls: string; help: string }> = {
@@ -18,9 +19,11 @@ const STATE: Record<MyReview["status"], { label: string; cls: string; help: stri
 export default function MyReviewsPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [reviews, setReviews] = useState<MyReview[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const load = () => {
-    backend.myOrders().then(setOrders).catch(() => setOrders([]));
-    backend.myReviews().then(setReviews).catch(() => setReviews([]));
+    setFailed(false);
+    backend.myOrders().then(setOrders).catch(() => setFailed(true));
+    backend.myReviews().then(setReviews).catch(() => setFailed(true));
   };
   useEffect(load, []);
   // À évaluer : les commandes livrées dont au moins un article n'a pas encore d'avis.
@@ -32,7 +35,7 @@ export default function MyReviewsPage() {
       <h1 className="text-3xl font-extrabold">Mes avis</h1>
       <p className="mt-2 max-w-2xl text-sm text-navy-600">Seuls les articles d'une commande livrée peuvent être notés : chaque avis de la boutique vient d'un achat réel.</p>
 
-      {!ready ? <div className="mt-6 h-40 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" /> : (
+      {failed ? <LoadError onRetry={load} /> : !ready ? <div className="mt-6 h-40 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" /> : (
         <>
           {todo.length > 0 && (
             <section aria-labelledby="rv-todo" className="mt-8">

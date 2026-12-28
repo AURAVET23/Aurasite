@@ -108,8 +108,9 @@ function OrderPanel({ id, onClose, onChanged }: { id: string; onClose: () => voi
               <p className="mt-1 text-sm text-navy-600">{ORDER_STATUS[o.status].help}</p>
               {next.length > 0 ? (
                 <>
-                  <label className="field-label mt-4" htmlFor="o-note">Note interne <span className="font-normal text-navy-500">(facultatif, visible par l'équipe)</span></label>
-                  <input id="o-note" className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : rappeler demain matin" maxLength={200} />
+                  <label className="field-label mt-4" htmlFor="o-note">Message au client <span className="font-normal text-navy-500">(facultatif)</span></label>
+                  <input id="o-note" className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : Votre colis part demain matin." maxLength={200} aria-describedby="o-note-aide" />
+                  <p id="o-note-aide" className="field-hint">Le client lit ce message dans son e-mail, dans son compte et sur sa page de suivi. N'y écrivez rien de réservé à l'équipe.</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {next.map((s) => (
                       <button key={s} type="button" disabled={busy} className={`btn btn-sm ${danger(s) ? "btn-outline !text-coral-700" : "btn-navy"}`}

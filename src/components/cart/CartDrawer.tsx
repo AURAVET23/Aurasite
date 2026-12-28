@@ -90,6 +90,7 @@ export function CartDrawer() {
                   <div className="min-w-0 flex-1">
                     <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 text-sm font-medium leading-snug text-navy-900 hover:underline">{l.entry.n}</Link>
                     {l.entry.l !== "Format unique" && <p className="mt-0.5 text-xs text-navy-500">{l.entry.l}</p>}
+                    {l.entry.o && <p className="mt-0.5 text-xs text-navy-500">Photo d'un autre modèle de la gamme.</p>}
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} />
                       <Price value={l.total} size="sm" />

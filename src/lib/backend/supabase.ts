@@ -160,14 +160,18 @@ export const supabaseBackend: Backend = {
     };
   },
   async placeOrder(input: OrderInput) {
-    const gov = input.deliveryMethod === "delivery" ? (await governorates()).find((g) => g.name === input.governorate)?.id ?? null : null;
+    const delivery = input.deliveryMethod === "delivery";
+    const gov = delivery ? (await governorates()).find((g) => g.name === input.governorate)?.id ?? null : null;
     const key = sessionStorage.getItem("aura-order-key") ?? crypto.randomUUID();
     sessionStorage.setItem("aura-order-key", key); // un double clic ou un nouvel essai ne crée pas deux commandes
     const { data, error } = await sb().rpc("create_order", {
       p_payload: {
         idempotency_key: key, items: input.items.map((i) => ({ sku: i.sku, quantity: i.qty })),
-        delivery_method: input.deliveryMethod, first_name: input.firstName, last_name: input.lastName, phone: input.phone, email: input.email || null,
-        governorate_id: gov, city: input.city || null, postal_code: input.postalCode || null, address: input.address || null, notes: input.notes || null,
+        // Le téléphone part sous la forme que la base attend (8 chiffres). En retrait, l'adresse n'est pas envoyée :
+        // un code postal commencé puis laissé dans un champ masqué ne doit pas faire refuser la commande.
+        delivery_method: input.deliveryMethod, first_name: input.firstName.trim(), last_name: input.lastName.trim(), phone: normalizeTnPhone(input.phone) ?? input.phone, email: input.email.trim() || null,
+        governorate_id: gov, city: delivery ? input.city.trim() || null : null, postal_code: delivery && /^\d{4}$/.test(input.postalCode.trim()) ? input.postalCode.trim() : null,
+        address: delivery ? input.address.trim() || null : null, notes: input.notes || null,
         promo_code: input.promoCode.trim() || null,
       },
     });
@@ -188,7 +192,7 @@ export const supabaseBackend: Backend = {
     const isToken = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tokenOrPhone.trim());
     const { data, error } = isToken
       ? await sb().rpc("get_order_tracking", { p_number: number.trim(), p_token: tokenOrPhone.trim() })
-      : await sb().rpc("get_order_tracking_by_phone", { p_number: number.trim(), p_phone: tokenOrPhone });
+      : await sb().rpc("get_order_tracking_by_phone", { p_number: number.trim(), p_phone: normalizeTnPhone(tokenOrPhone) ?? tokenOrPhone });
     if (error) fail(error);
     if (!data) return null;
     return toOrder({ ...(data as OrderRow), public_token: isToken ? tokenOrPhone.trim() : null });
@@ -198,18 +202,20 @@ export const supabaseBackend: Backend = {
     if (error) fail(error);
   },
   async cancelOrder(number, key) {
-    const { data, error } = await sb().rpc("cancel_my_order", { p_number: number.trim(), p_key: key });
+    // La clé est le lien secret de la commande, ou le téléphone : ce dernier part sous la forme que la base attend.
+    const { data, error } = await sb().rpc("cancel_my_order", { p_number: number.trim(), p_key: key && normalizeTnPhone(key) ? normalizeTnPhone(key) : key });
     if (error) fail(error);
     const isToken = !!key && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key.trim());
     return toOrder({ ...(data as OrderRow), public_token: isToken ? key!.trim() : null });
   },
+  // Chaque lecture du compte est limitée à la personne connectée : les droits d'un compte d'équipe lui ouvrent
+  // toutes les lignes, et « Mon compte » ne doit jamais montrer ni modifier celles d'un client.
   async myOrders() {
-    await userId();
+    const uid = await userId();
     const { data, error } = await sb().from("orders")
       .select("number,public_token,created_at,status,delivery_method,subtotal_millimes,discount_millimes,shipping_millimes,total_millimes,customer_first_name,customer_last_name,phone,city,address,governorates(name),order_items(id,sku,name,variant_label,quantity,unit_price_millimes,total_millimes,position),order_status_history(status,note,created_at)")
-      .order("created_at", { ascending: false }).limit(50);
+      .eq("user_id", uid).order("created_at", { ascending: false }).limit(50);
     if (error) fail(error);
-    const uid = await userId();
     const { data: mine } = await sb().from("reviews").select("order_item_id,status").eq("user_id", uid);
     const reviews = new Map((mine ?? []).map((r) => [r.order_item_id as string, r.status as "pending" | "approved" | "rejected"]));
     return Promise.all(((data ?? []) as unknown as OrderRow[]).map((o) => toOrder(o, reviews)));
@@ -253,7 +259,7 @@ export const supabaseBackend: Backend = {
   },
   async deleteAlert(id) {
     await userId();
-    const { error } = await sb().from("stock_alerts").delete().eq("id", id);
+    const { error } = await sb().from("stock_alerts").delete().eq("id", id).eq("user_id", await userId());
     if (error) fail(error);
   },
   async stockAlert(sku, contact) {
@@ -271,21 +277,21 @@ export const supabaseBackend: Backend = {
   },
 
   async pets() {
-    await userId();
-    const { data, error } = await sb().from("pets").select("id,name,species,breed,birth_date,weight_kg,sterilised,special_needs").order("created_at");
+    const uid = await userId();
+    const { data, error } = await sb().from("pets").select("id,name,species,breed,birth_date,weight_kg,sterilised,special_needs").eq("user_id", uid).order("created_at");
     if (error) fail(error);
     return (data ?? []).map((p): Pet => ({ id: p.id, name: p.name, species: p.species, breed: p.breed ?? "", birthDate: p.birth_date, weightKg: p.weight_kg == null ? null : Number(p.weight_kg), sterilised: p.sterilised, notes: p.special_needs ?? "" }));
   },
   async savePet(p) {
-    await userId();
+    const uid = await userId();
     const row = { name: p.name, species: p.species, breed: p.breed || null, birth_date: p.birthDate, weight_kg: p.weightKg, sterilised: p.sterilised, special_needs: p.notes || null, consent_at: new Date().toISOString() };
-    const { error } = p.id ? await sb().from("pets").update(row).eq("id", p.id) : await sb().from("pets").insert(row);
+    const { error } = p.id ? await sb().from("pets").update(row).eq("id", p.id).eq("user_id", uid) : await sb().from("pets").insert(row);
     if (error) fail(error);
   },
-  async deletePet(id) { const { error } = await sb().from("pets").delete().eq("id", id); if (error) fail(error); },
+  async deletePet(id) { const { error } = await sb().from("pets").delete().eq("id", id).eq("user_id", await userId()); if (error) fail(error); },
   async addresses() {
-    await userId();
-    const { data, error } = await sb().from("addresses").select("id,label,full_name,phone,city,postal_code,street,is_default,governorates(name)").order("is_default", { ascending: false }).order("created_at");
+    const uid = await userId();
+    const { data, error } = await sb().from("addresses").select("id,label,full_name,phone,city,postal_code,street,is_default,governorates(name)").eq("user_id", uid).order("is_default", { ascending: false }).order("created_at");
     if (error) fail(error);
     return ((data ?? []) as unknown as { id: string; label: string | null; full_name: string; phone: string; city: string; postal_code: string | null; street: string; is_default: boolean; governorates: { name: string } | null }[])
       .map((a): Address => ({ id: a.id, label: a.label ?? "Adresse", fullName: a.full_name, phone: a.phone, governorate: a.governorates?.name ?? "", city: a.city, postalCode: a.postal_code ?? "", street: a.street, isDefault: a.is_default }));
@@ -296,13 +302,13 @@ export const supabaseBackend: Backend = {
     if (!gov) throw new BackendError("Gouvernorat inconnu.", "governorate");
     if (a.isDefault) { const { error } = await sb().from("addresses").update({ is_default: false }).eq("user_id", uid).eq("is_default", true); if (error) fail(error); }
     const row = { label: a.label || null, full_name: a.fullName, phone: a.phone, governorate_id: gov, city: a.city, postal_code: a.postalCode || null, street: a.street, is_default: a.isDefault };
-    const { error } = a.id ? await sb().from("addresses").update(row).eq("id", a.id) : await sb().from("addresses").insert(row);
+    const { error } = a.id ? await sb().from("addresses").update(row).eq("id", a.id).eq("user_id", uid) : await sb().from("addresses").insert(row);
     if (error) fail(error);
   },
-  async deleteAddress(id) { const { error } = await sb().from("addresses").delete().eq("id", id); if (error) fail(error); },
+  async deleteAddress(id) { const { error } = await sb().from("addresses").delete().eq("id", id).eq("user_id", await userId()); if (error) fail(error); },
   async notices() {
-    await userId();
-    const { data, error } = await sb().from("notifications").select("id,title,body,url,created_at,read_at").order("created_at", { ascending: false }).limit(50);
+    const uid = await userId();
+    const { data, error } = await sb().from("notifications").select("id,title,body,url,created_at,read_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(50);
     if (error) fail(error);
     return (data ?? []).map((n): Notice => ({ id: n.id, title: n.title, body: n.body ?? "", url: n.url, createdAt: n.created_at, readAt: n.read_at }));
   },
@@ -321,7 +327,7 @@ export const supabaseBackend: Backend = {
   async loadCart() {
     const { data: s } = await sb().auth.getSession();
     if (!s.session) return [];
-    const { data } = await sb().from("carts").select("items").maybeSingle();
+    const { data } = await sb().from("carts").select("items").eq("user_id", s.session.user.id).maybeSingle();
     const items = Array.isArray(data?.items) ? (data.items as { sku?: unknown; qty?: unknown }[]) : [];
     return items.filter((i) => typeof i?.sku === "string" && Number.isInteger(i.qty) && (i.qty as number) > 0).map((i) => ({ sku: i.sku as string, qty: Math.min(i.qty as number, 20) }));
   },
@@ -335,7 +341,7 @@ export const supabaseBackend: Backend = {
     if (!s.session) return local;
     const ids = await productIds();
     const refs = new Map([...ids].map(([ref, id]) => [id, ref]));
-    const { data, error } = await sb().from("favorites").select("product_id");
+    const { data, error } = await sb().from("favorites").select("product_id").eq("user_id", s.session.user.id);
     if (error) fail(error);
     const remote = (data ?? []).map((f) => refs.get(f.product_id)).filter(Boolean) as string[];
     const missing = local.filter((ref) => !remote.includes(ref) && ids.has(ref));
@@ -347,7 +353,7 @@ export const supabaseBackend: Backend = {
     if (!s.session) return;
     const id = (await productIds()).get(productRef);
     if (!id) return;
-    const { error } = on ? await sb().from("favorites").upsert({ product_id: id }, { onConflict: "user_id,product_id", ignoreDuplicates: true }) : await sb().from("favorites").delete().eq("product_id", id);
+    const { error } = on ? await sb().from("favorites").upsert({ product_id: id }, { onConflict: "user_id,product_id", ignoreDuplicates: true }) : await sb().from("favorites").delete().eq("product_id", id).eq("user_id", await userId());
     if (error) fail(error);
   },
 };

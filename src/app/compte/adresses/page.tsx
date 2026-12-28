@@ -5,6 +5,7 @@ import { backend, type Address } from "@/lib/backend";
 import { GOVERNORATES } from "@/lib/config";
 import { normalizeTnPhone } from "@/lib/format";
 import { useMe } from "@/components/account/AccountShell";
+import { LoadError } from "@/components/account/LoadError";
 
 type Draft = Omit<Address, "id"> & { id?: string };
 
@@ -14,7 +15,8 @@ export default function AddressesPage() {
   const [list, setList] = useState<Address[] | null>(null);
   const [edit, setEdit] = useState<Draft | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const load = () => backend.addresses().then(setList).catch(() => setList([]));
+  const [failed, setFailed] = useState(false);
+  const load = () => { setFailed(false); return backend.addresses().then(setList).catch(() => setFailed(true)); };
   useEffect(() => { load(); }, []);
 
   const saving = useRef(false);
@@ -22,7 +24,9 @@ export default function AddressesPage() {
     e.preventDefault();
     if (!edit || saving.current) return;   // un double appui ne crée pas deux lignes
     if (!edit.governorate || edit.city.trim().length < 2 || edit.street.trim().length < 6) return setError("Complétez le gouvernorat, la ville et l'adresse.");
+    if (edit.fullName.trim().length < 2) return setError("Indiquez le nom de la personne qui recevra le colis.");
     if (!normalizeTnPhone(edit.phone)) return setError("Indiquez un numéro tunisien à 8 chiffres.");
+    if (edit.postalCode.trim() && !/^\d{4}$/.test(edit.postalCode.trim())) return setError("Le code postal compte 4 chiffres. Vous pouvez aussi laisser ce champ vide.");
     saving.current = true;
     try { await backend.saveAddress({ ...edit, phone: normalizeTnPhone(edit.phone)! }); setEdit(null); setError(null); load(); }
     catch { setError("L'enregistrement n'a pas abouti. Réessayez."); }
@@ -55,7 +59,7 @@ export default function AddressesPage() {
           <div className="mt-5 flex gap-3"><button type="submit" className="btn btn-primary">Enregistrer</button><button type="button" className="btn btn-ghost" onClick={() => { setEdit(null); setError(null); }}>Annuler</button></div>
         </form>
       )}
-      {list == null ? <div className="mt-6 h-32 animate-pulse rounded-[var(--radius-card)] bg-white" /> : list.length === 0 && !edit ? (
+      {failed ? <LoadError onRetry={load} /> : list == null ? <div className="mt-6 h-32 animate-pulse rounded-[var(--radius-card)] bg-white" /> : list.length === 0 && !edit ? (
         <div className="mt-6 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]"><p className="font-display font-bold">Aucune adresse enregistrée</p><p className="mt-1 text-sm text-navy-600">Enregistrez votre adresse pour ne plus la saisir à chaque commande.</p></div>
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
