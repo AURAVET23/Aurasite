@@ -66,6 +66,16 @@ supabase/           migrations, seed, tests SQL, fonction d'envoi d'e-mails
 .github/workflows/   contrôle qualité, base Supabase, site de test (automatiques), mise en ligne Hostinger (à la demande)
 docs/               audit des données, architecture, base de données, mise en route, stratégie e-mails, journal
 tests/              tests de bout en bout
+.claude/skills/     compétences de Claude Code : spec-kit (/speckit-…)
+.specify/           modèles, scripts et règles de spec-kit
 ```
+
+## Nouvelles fonctionnalités avec spec-kit
+
+[spec-kit](https://github.com/github/spec-kit) 1.5.1 (GitHub, licence MIT) aide à décrire une fonctionnalité avant de la coder. À écrire dans la conversation avec Claude Code, dans cet ordre : `/speckit-specify` (ce qu'on veut), `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-converge` (ce qui manque encore). Facultatifs : `/speckit-clarify`, `/speckit-analyze`, `/speckit-checklist`. `/speckit-constitution` écrit les règles permanentes du projet (`.specify/memory/constitution.md`, encore à l'état de modèle).
+
+Les descriptions sont enregistrées dans `specs/`, donc publiques comme le reste du dépôt : ni prix d'achat, ni condition fournisseur, ni donnée client.
+
+Mise à jour : `uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git@vX.Y.Z`, puis `specify integration upgrade claude`.
 
 Documentation : [architecture](docs/architecture.md) · [base de données](docs/base-de-donnees.md) · [audit des données](docs/audit-donnees.md) · [journal de travail](docs/journal.md)

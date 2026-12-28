@@ -458,3 +458,9 @@ Sur l'accueil : la clinique apparaît comme lieu du retrait et dans la mention o
 
 ### Reste côté propriétaire
 - Inchangé : numéro WhatsApp, adresse e-mail qui reçoit les commandes, protection contre les mots de passe compromis, identité légale, seuil de livraison offerte, tarifs au-delà de 5 kg.
+
+## 28/12/2026 — Session 14 : copie sur Drive, spec-kit
+
+- **Copie de sécurité** du site (version d18fab6e, 4 801 fichiers) dans le Drive du propriétaire, dossier « AURA PET SHOP – sauvegarde du site » : 26 archives et une notice. Elle ne se met pas à jour seule ; la référence reste ce dépôt.
+- **spec-kit 1.5.1** ajouté à la demande du propriétaire, depuis l'étiquette officielle `v1.5.1` de github/spec-kit : 9 compétences dans `.claude/skills/`, modèles et scripts dans `.specify/`. Fichiers relus avant l'ajout : aucun accès réseau, aucun déclencheur automatique. Scripts essayés dans une copie. Site reconstruit avec et sans : 670 pages, même feuille de style.
+- **À faire si on s'en sert** : remplir la constitution (`/speckit-constitution`) avec les règles du projet ; c'est encore le modèle d'origine.
