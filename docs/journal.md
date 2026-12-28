@@ -509,3 +509,13 @@ Demande du propriétaire : « Continuer les photos ».
 - **Copies exactes** : 9 autres fichiers montraient exactement la même image (autres tailles de la même gamelle, par exemple) ; ils reprennent la photo recréée, pour qu'une fiche ne montre pas la même photo en net et en flou. Registre : `data/photos-recreees.json` (27 photos, 10 copies).
 - **Crédits** : le tarif réduit de l'offre de lancement est épuisé (50 images) ; une photo en 2 048 px coûte désormais 458 points, 305 en 1 024 px. Le propriétaire demande d'économiser les points (21 249 restants) : les prochaines photos se feront en 1 024 px, les photos principales seulement.
 - **Contrôles** : construction du site sans erreur, parcours « une vignette par photo réellement différente » réussi.
+
+### Lot 6 — photos produit : quatrième lot (9 photos, réglage économe)
+Consigne du propriétaire en cours de route : économiser les points ElevenLabs (environ 20 000 restants).
+- **Devis avant de dépenser** (gratuit) : le même modèle en 1 024 px coûte 305 points au lieu de 458 ; les autres modèles ne sont pas moins chers. Un essai sur une photo a confirmé que 1 024 px reste net à l'écran : c'est le réglage retenu.
+- **Tri des 20 photos principales restantes** avant toute dépense : 8 sont des produits sous carte ou emballage imprimé (Camon, Record, PetSafe), donc jamais recréés par IA ; la poussette (vrai chien et logo) et un collier (logo sur la boucle) sont écartés aussi ; la peluche cochon (320 px, plein cadre) passe déjà correctement. Restaient 9 accessoires sans texte.
+- **9 photos recréées** : gamelle anti-fourmis, gamelle décorée, conteneur Crocky (le mot « SLURP » et le dessin figurent bien sur l'original), gamelles à nervures et classiques, trois harnais Camon, sac de transport. Toutes comparées à l'original. Réserve notée : sur la gamelle décorée, les silhouettes roses sont redessinées plus nettement que sur l'original de 250 px (même décor, même emplacement).
+- **Incident sans frais** : la session a redémarré pendant le lancement ; trois générations étaient incertaines. Le compteur de points et l'état du projet ElevenLabs ont été vérifiés avant de les relancer : rien n'a été payé deux fois.
+- **Copies** : 11 fichiers de plus montrant le même cliché reprennent la photo nette (dont la gamelle classique 0,9 L, dont l'original de 376 px était coupé sur le bord). Registre : 36 photos, 21 copies.
+- **Contrôles** : construction sans erreur, vérification des types, parcours des vignettes réussi, 36 fiches ouvertes dans un navigateur sans image cassée.
+- **Points** : 9 × 305 = 2 745 dépensés sur ce lot ; il en reste environ 18 800. Les photos principales d'accessoires sans texte sont toutes faites. Arrêt des dépenses ici, sauf demande du propriétaire.
