@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
+import { BadgePercent, Bell, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
 import { admin } from "@/lib/admin";
@@ -25,6 +25,25 @@ const NAV = [
   { href: "/admin/reglages/", label: "Réglages", icon: Settings },
 ];
 
+/** Deux notes brèves, produites par le navigateur (aucun fichier son). Sans effet si le son est bloqué. */
+function chime() {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    [[880, 0], [1175, 0.18]].forEach(([freq, at]) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + at);
+      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + at + 0.32);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(ctx.currentTime + at); osc.stop(ctx.currentTime + at + 0.34);
+    });
+    window.setTimeout(() => ctx.close().catch(() => {}), 900);
+  } catch { /* son indisponible : le compteur reste affiché */ }
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { account, loading } = useAccount();
   const pathname = usePathname();
@@ -37,6 +56,32 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   // Messages de contact en attente : pastille dans le menu, relue à chaque changement de page.
   const [unread, setUnread] = useState(0);
   useEffect(() => { if (staff) admin.newMessages().then(setUnread).catch(() => {}); }, [staff, pathname]);
+
+  // Nouvelles commandes : compteur relu chaque minute, même onglet en arrière-plan. Quand il augmente,
+  // un signal sonore retentit et le titre de l'onglet affiche le nombre, pour ne pas laisser attendre un client.
+  const [toHandle, setToHandle] = useState(0);
+  const [sound, setSound] = useState(true);
+  const known = useRef<number | null>(null);
+  useEffect(() => { try { setSound(localStorage.getItem("aura-admin-son") !== "non"); } catch { /* stockage indisponible */ } }, []);
+  useEffect(() => {
+    if (!staff) return;
+    let alive = true;
+    const check = () => admin.newOrders().then((n) => {
+      if (!alive) return;
+      if (known.current !== null && n > known.current && sound) chime();
+      known.current = n;
+      setToHandle(n);
+    }).catch(() => {});
+    check();
+    const timer = window.setInterval(check, 60_000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [staff, pathname, sound]);
+  useEffect(() => {
+    if (!staff) return;
+    const base = document.title.replace(/^\(\d+\) /, "");
+    document.title = toHandle > 0 ? `(${toHandle}) ${base}` : base;
+  }, [staff, toHandle, pathname]);
+  const toggleSound = () => setSound((on) => { try { localStorage.setItem("aura-admin-son", on ? "non" : "oui"); } catch { /* idem */ } if (!on) chime(); return !on; });
 
   const center = (node: React.ReactNode) => <div className="grid min-h-dvh place-items-center bg-cream p-6"><div className="w-full max-w-md rounded-[var(--radius-tile)] bg-white p-8 text-center shadow-[var(--shadow-card)]"><Logo className="mx-auto mb-6 h-12 w-auto" />{node}</div></div>;
   if (isDemo) return center(<><h1 className="text-xl font-extrabold">Administration indisponible</h1><p className="mt-2 text-navy-600">Cette version du site n'est pas reliée à la base de données.</p></>);
@@ -57,6 +102,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             return (
               <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${on ? "bg-white text-navy-900" : "text-navy-100 hover:bg-white/10"}`}>
                 <n.icon size={18} aria-hidden /> {n.label}
+                {n.href === "/admin/commandes/" && toHandle > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[0.6875rem] font-extrabold text-navy-950" aria-label={`${toHandle} commande(s) à traiter`}>{toHandle}</span>}
                 {n.href === "/admin/messages/" && unread > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[0.6875rem] font-extrabold text-navy-950" aria-label={`${unread} message(s) à lire`}>{unread}</span>}
               </Link>
             );
@@ -65,6 +111,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="hidden border-t border-white/10 px-3 py-3 lg:block">
           <Link href="/" className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><ExternalLink size={18} aria-hidden /> Voir la boutique</Link>
           <button type="button" onClick={() => backend.signOut().finally(() => window.location.assign(asset("/")))} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><LogOut size={18} aria-hidden /> Me déconnecter</button>
+          <button type="button" onClick={toggleSound} aria-pressed={sound} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10">{sound ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden />} Son des commandes : {sound ? "activé" : "coupé"}</button>
           <p className="mt-2 truncate px-3.5 text-xs text-navy-300">{account.email}</p>
         </div>
       </aside>

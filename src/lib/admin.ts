@@ -128,6 +128,12 @@ export const admin = {
   async messages(status: ContactMessage["status"]): Promise<ContactMessage[]> {
     return ok(await db().from("contact_messages").select("id,created_at,name,phone,email,topic,order_number,message,status,staff_note,handled_at").eq("status", status).order("created_at", { ascending: false }).limit(100)) as ContactMessage[];
   },
+  /** Commandes reçues qui attendent d'être prises en charge (hors commandes d'essai). */
+  async newOrders(): Promise<number> {
+    const { count, error } = await db().from("orders").select("id", { count: "exact", head: true }).eq("status", "new").eq("is_test", false);
+    if (error) throw new Error(error.message);
+    return count ?? 0;
+  },
   async newMessages(): Promise<number> {
     const { count, error } = await db().from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new");
     if (error) throw new Error(error.message);
