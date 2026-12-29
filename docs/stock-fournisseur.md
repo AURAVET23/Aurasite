@@ -15,7 +15,9 @@ Un produit disponible chez le fournisseur n'est jamais présenté « en stock »
 
 ## Rythme
 
-Toutes les 5 minutes, 40 articles sont relevés, avec une pause entre deux lectures. Les 2 256 articles rattachés à une fiche du fournisseur sont ainsi relus en 5 heures environ, sans charger son site. Les 45 articles de l'autre fournisseur (sans site de commande) ne sont pas suivis.
+Toutes les 5 minutes, 90 articles sont relevés, avec une pause entre deux lectures (un passage dure un peu plus d'une minute). Les 2 218 articles suivis sont ainsi relus en 2 heures environ. Les 45 articles de l'autre fournisseur (sans site de commande) ne sont pas suivis.
+
+Le nombre d'articles par passage se règle dans la base (`supplier_stock.batch_size`). Il était de 40 à la mise en service (un tour en 5 heures) ; le propriétaire a demandé d'accélérer le 29/12. Au-delà de 100 articles par passage, il faudrait aussi rapprocher les passages : c'est plus de visites sur le site du fournisseur.
 
 ## Règles de prudence
 

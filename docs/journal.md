@@ -651,3 +651,9 @@ Contrôle de suivi programmé pendant la nuit, sans autre changement.
 - **Résultat sur la boutique** : 1 327 formats « Disponible sur commande », 891 « En rupture » (soit 40 % des formats du fournisseur suivi), 39 bloqués par l'équipe (fiches à trancher), 44 « Sur commande » non suivis (second fournisseur, sans site de commande).
 - **À savoir** : 40 % de ruptures est le stock réel lu chez le fournisseur ce jour-là, pas un défaut du relevé (lectures recoupées une à une pendant la mise en service). Le chiffre évoluera tout seul à chaque réapprovisionnement.
 - **Contrôles GitHub** : réussis sur le dernier envoi (contrôle qualité et site de test).
+
+### Relevé du stock accéléré à la demande du propriétaire (29/12, 11 h 42 UTC)
+- **Demande** : « Accélère le rythme du relevé », après avoir appris qu'un changement chez le fournisseur pouvait mettre jusqu'à 5 heures à apparaître.
+- **Réglage** : 90 articles par passage au lieu de 40 (`supplier_stock.batch_size`), toujours toutes les 5 minutes. Un tour complet des 2 218 articles suivis prend environ 2 heures au lieu de 5.
+- **Vérifié** : le premier passage à 90 articles a duré 68 secondes, 90 lus, aucun échec (la fonction s'arrête d'elle-même à 100 secondes et reporte le reste).
+- **Non changé** : l'intervalle de 5 minutes entre deux passages et la pause entre deux lectures. Aller plus vite demanderait de rapprocher les passages, donc plus de visites sur le site du fournisseur, qui n'a pas encore été prévenu.

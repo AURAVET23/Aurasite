@@ -8,7 +8,7 @@ Liste tenue à jour le 29/12, après la nuit de travail en autonomie. Rien de ce
 |---|---|---|---|
 | 1 | Donner l'adresse e-mail qui doit recevoir les commandes | L'e-mail « Nouvelle commande » existe mais ne part pas tant que l'adresse est vide | Administration, page E-mails |
 | 2 | Saisir les deux accès Supabase dans GitHub (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`) | Sans eux, la base et les fonctions ne se mettent pas à jour toutes seules : chaque changement est installé à la main | GitHub, Settings, Secrets and variables, Actions |
-| 3 | Prévenir le fournisseur que la boutique consulte son site (40 articles toutes les 5 minutes) | C'est son site ; il peut préférer envoyer un fichier de stock | Par téléphone ou e-mail |
+| 3 | Prévenir le fournisseur que la boutique consulte son site (90 articles toutes les 5 minutes) | C'est son site ; il peut préférer envoyer un fichier de stock | Par téléphone ou e-mail |
 
 ## À décider
 
