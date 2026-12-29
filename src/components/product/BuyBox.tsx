@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/format";
 import { site, whatsappLink, asset, shipping } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 import { backend, BackendError, useAccount } from "@/lib/backend";
-import { useCart } from "@/store/cart";
+import { MAX_QTY, useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useEscape, useHydrated, useLockBody } from "@/lib/hooks";
 import { ShareButton } from "./ShareButton";
@@ -27,7 +27,7 @@ interface Props {
   /** Photos qui se répètent d'un format à l'autre : image à afficher (`shown`) et vignette qui la représente (`thumb`). */
   photos?: { shown: Record<string, string>; thumb: Record<string, string> };
 }
-type Live = Record<string, { price: number; compareAt: number | null; availability: Availability }>;
+type Live = Record<string, { price: number; compareAt: number | null; availability: Availability; maxQty: number | null }>;
 const url = (file: string, size: "s" | "l" = "l") => asset(`/media/p/${size === "s" ? "s/" : ""}${file.replace(/\.[^.]+$/, "")}.webp`);
 
 const NO_PHOTOS = { shown: {}, thumb: {} };
@@ -63,10 +63,10 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   useEffect(() => {
     const sb = getSupabase();
     if (!sb) return;
-    sb.from("product_variants").select("sku,price_millimes,compare_at_price_millimes,availability").in("sku", variants.map((v) => v.sku)).then(({ data }) => {
+    sb.from("product_variants").select("sku,price_millimes,compare_at_price_millimes,availability,max_order_qty").in("sku", variants.map((v) => v.sku)).then(({ data }) => {
       if (!data) return;
       setLiveLoaded(true);
-      setLive(Object.fromEntries(data.map((r) => [r.sku, { price: r.price_millimes, compareAt: r.compare_at_price_millimes, availability: r.availability }])));
+      setLive(Object.fromEntries(data.map((r) => [r.sku, { price: r.price_millimes, compareAt: r.compare_at_price_millimes, availability: r.availability, maxQty: r.availability === "supplier" ? r.max_order_qty : null }])));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id]);
@@ -77,6 +77,10 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   // une variante absente de la réponse de la base a été retirée de la vente
   const availabilityOf = (v: Variant | null): Availability => (v && live[v.sku]?.availability) || (v && liveLoaded ? "discontinued" : "on_order");
   const avail = AVAILABILITY[availabilityOf(selected)];
+  // Article « chez le fournisseur » : pas plus que la quantité relevée chez lui.
+  const maxQtyOf = (v: Variant | null) => (v ? live[v.sku]?.maxQty ?? null : null);
+  const maxQty = maxQtyOf(selected);
+  const wanted = maxQty != null ? Math.min(qty, maxQty) : qty;
   const prices = variants.map(priceOf);
   const minPrice = Math.min(...prices);
   const price = selected ? priceOf(selected) : minPrice;
@@ -118,10 +122,10 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
     if (!selected) { setNeedChoice(true); document.getElementById("choix-variante")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (!avail.orderable) return;
     if (product.isVet && !vetOk) { setNeedVet(true); document.getElementById("confirmation-veterinaire")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    add(selected.sku, qty);
+    add(selected.sku, wanted);
     setAdded(true);
     flyToCart(document.querySelector("[data-fly-source]"), selected.sku);
-    track("add_to_cart", { item_id: selected.sku, item_name: product.name, quantity: qty, value: (price * qty) / 1000, currency: "TND" });
+    track("add_to_cart", { item_id: selected.sku, item_name: product.name, quantity: wanted, value: (price * wanted) / 1000, currency: "TND" });
   };
   const wa = whatsappLink(`Bonjour, je souhaite commander : ${product.name}${selected && selected.label !== "Format unique" ? ` – ${selected.label}` : ""} (réf. ${selected?.sku ?? product.id}).`);
   const optionTitle = product.optionLabel ?? "Format";
@@ -283,7 +287,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
         )}
 
         <div ref={ctaRef} className="mt-6 flex flex-wrap items-center gap-3">
-          <QtyStepper value={qty} onChange={setQty} label={product.name} />
+          <QtyStepper value={wanted} onChange={setQty} label={product.name} max={maxQty} />
           <button type="button" onClick={addToCart} disabled={!!selected && !avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1 px-4 max-[409px]:order-last max-[409px]:basis-full sm:px-7">
             <ShoppingBag size={20} aria-hidden /> {added ? "Ajouté au panier" : "Ajouter au panier"}
           </button>
@@ -291,6 +295,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
             <Heart size={22} aria-hidden className={fav ? "animate-pop fill-coral-500 text-coral-500" : "text-navy-800"} />
           </button>
         </div>
+        {maxQty != null && maxQty < MAX_QTY && wanted >= maxQty && <p className="mt-2 text-xs text-navy-600" role="status">Quantité maximale disponible pour le moment : {maxQty}.</p>}
         {added && (
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-leaf-600" role="status">
             <span className="flex items-center gap-1.5"><Check size={16} aria-hidden /> Ajouté au panier.</span>
@@ -332,10 +337,11 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
             const v = variants.find((x) => x.sku === pickedSku);
             if (!v) return;
             choose(v);
-            add(v.sku, qty);
+            const n = Math.min(qty, maxQtyOf(v) ?? qty);
+            add(v.sku, n);
             setAdded(true);
             flyToCart(document.querySelector("[data-fly-source]"), v.sku);
-            track("add_to_cart", { item_id: v.sku, item_name: product.name, quantity: qty, value: (priceOf(v) * qty) / 1000, currency: "TND" });
+            track("add_to_cart", { item_id: v.sku, item_name: product.name, quantity: n, value: (priceOf(v) * n) / 1000, currency: "TND" });
           }}
         />
       )}

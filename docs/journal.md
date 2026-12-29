@@ -596,3 +596,18 @@ Demande du 29/12 : que la disponibilité de nos produits suive automatiquement l
 - **Déjà en place chez nous** : le lien entre chacun de nos 2 301 formats et la fiche du fournisseur (fichier privé, hors dépôt), l'état « disponible chez le fournisseur » et l'historique des changements de disponibilité dans la base.
 - **À décider par le propriétaire avant de construire** : le libellé montré au client (la règle du projet interdit « en stock » pour du stock fournisseur), le rythme des relevés, et prévenir le fournisseur.
 - **Rien n'est construit à ce stade.**
+
+### Lot 7 — disponibilité liée au stock du fournisseur (construction)
+Le propriétaire a choisi ce lot et validé les règles proposées.
+- **Lecture** : la quantité est lue sur le site du fournisseur comme le fait sa propre page, sans compte, sans mot de passe, sans panier. Vérifié sur 30 fiches : 22 avec du stock, 8 à zéro. Découverte utile : une requête mal comprise répond « zéro partout, prix zéro » ; elle est refusée au lieu d'être lue comme une rupture (une vraie rupture garde son prix).
+- **Règle** : quantité > 0 → « Disponible sur commande », plafonnée à cette quantité ; zéro → « En rupture », non commandable. Jamais « en stock ».
+- **Ce qui n'est jamais touché** : le stock AURA et les articles mis « Temporairement indisponible » ou « N'est plus commercialisé » par l'équipe.
+- **Prudence** : une lecture ratée ne change rien ; site injoignable = lot reporté ; plus de 60 % d'un lot à zéro d'un coup = lot mis de côté, signalé dans l'administration.
+- **Rythme** : 40 articles toutes les 5 minutes, soit les 2 256 articles suivis relus en 5 heures environ. Le rythme est imposé par la base : appeler la fonction plus souvent ne lit rien de plus.
+- **Panier** : impossible de commander plus que la quantité relevée (message clair, bouton « + » bloqué).
+- **Alerte « prévenez-moi »** : défaut corrigé au passage. Elle ne partait que pour un retour « en stock » AURA ; elle part maintenant aussi quand une rupture prend fin, avec le titre « De nouveau disponible ».
+- **Administration** : rubrique « Stock du fournisseur » dans Réglages (chiffres, dernier relevé, lectures en échec, mise en pause).
+- **Confidentialité** : ni le nom ni l'adresse du fournisseur dans le dépôt public ; quantités relevées dans une table privée.
+- **Tests** : 52 assertions SQL nouvelles (490 au total, 10 fichiers), 12 essais de la lecture sur un faux site (pannes, session expirée, page modifiée), 1 modèle d'e-mail de plus (42).
+- **Livré en pause** : le relevé ne démarre qu'après activation et un premier essai surveillé sur la vraie base.
+- **Point soulevé par le propriétaire, tranché** : il pensait que la vraie limite de quantité ne se voyait qu'une fois connecté à son compte. Six articles lui ont été soumis (quantités lues sans compte : 2, 6, 7, 10, 0 et 343) ; il a comparé avec son compte et confirme les mêmes quantités. Le compte n'est donc pas nécessaire.

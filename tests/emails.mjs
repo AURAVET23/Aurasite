@@ -36,14 +36,15 @@ const cases = {
   staff_notice: [{ title: "Nouveau message reçu", intro: "Un client a écrit depuis la page « Nous contacter ».", rows: [["Nom", "Rym Gharbi"], ["Réponse", "+21620111222"], ["Sujet", "Un produit"], ["Commande", "—"]], message: "Avez-vous ce produit en 2 kg ?\n\n<b>Merci</b>", site_url: "https://www.exemple.tn", admin_path: "/admin/messages/" },
     ["Nouveau message reçu", "Rym Gharbi", "+21620111222", "Avez-vous ce produit en 2 kg ?", "&lt;b&gt;Merci&lt;/b&gt;", "https://www.exemple.tn/admin/messages/"]],
   back_in_stock: [{ product_name: "Croquettes Adulte", variant_label: "Sac 2 kg", price: 45500, product_path: "/p/croquettes-adulte/", site_url: "https://www.exemple.tn" }, ["De retour en stock", "Croquettes Adulte – Sac 2 kg", "45,500 DT", "https://www.exemple.tn/p/croquettes-adulte/"]],
+  back_in_stock_sur_commande: [{ title: "De nouveau disponible", product_name: "Croquettes Adulte", variant_label: "Sac 2 kg", price: 45500, product_path: "/p/croquettes-adulte/", site_url: "https://www.exemple.tn" }, ["De nouveau disponible", "Croquettes Adulte – Sac 2 kg", "45,500 DT", "https://www.exemple.tn/p/croquettes-adulte/"]],
   test: [{}, ["L'envoi des e-mails fonctionne"]],
 };
-const absent = { order_received_retrait_sans_site: ["Suivre ma commande", "Réduction"], order_delivered_retrait_invite: ["Donner mon avis"], order_ready: ["Transporteur"] };
+const absent = { back_in_stock_sur_commande: ["De retour en stock", "en stock"], order_received_retrait_sans_site: ["Suivre ma commande", "Réduction"], order_delivered_retrait_invite: ["Donner mon avis"], order_ready: ["Transporteur"] };
 
 let failures = 0;
 if (out) mkdirSync(out, { recursive: true });
 for (const [name, [data, expected]] of Object.entries(cases)) {
-  const kind = name.replace(/_(frais_a_confirmer|retrait_sans_site|retrait_invite)$/, "");
+  const kind = name.replace(/_(frais_a_confirmer|retrait_sans_site|retrait_invite|sur_commande)$/, "");
   const problems = [];
   let mail;
   try { mail = render(kind, data); } catch (e) { problems.push(`erreur : ${e.message}`); }

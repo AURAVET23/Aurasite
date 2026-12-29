@@ -34,7 +34,7 @@ export function useVariants(enabled = true) {
     const out: Record<string, VariantIndexEntry> = {};
     for (const [sku, e] of Object.entries(index)) {
       const l = live.bySku[sku];
-      out[sku] = l ? { ...e, p: l.p, c: l.c, off: !AVAILABILITY[l.a]?.orderable } : { ...e, off: true };
+      out[sku] = l ? { ...e, p: l.p, c: l.c, q: l.q, off: !AVAILABILITY[l.a]?.orderable } : { ...e, off: true };
     }
     return out;
   }, [index, live]);

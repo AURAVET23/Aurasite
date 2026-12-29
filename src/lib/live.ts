@@ -7,18 +7,19 @@ import { getSupabase } from "./supabase";
 import { AVAILABILITY, type Availability } from "./availability";
 import { shipping } from "./config";
 
-export interface LiveVariant { p: number; c: number | null; a: Availability; ref: string }
+/** q : quantité maximale par commande quand l'article est « chez le fournisseur » (relevé automatique), sinon null. */
+export interface LiveVariant { p: number; c: number | null; a: Availability; ref: string; q: number | null }
 export interface LiveProduct { min: number; max: number; compareAt: number | null; discount: number; orderable: boolean }
 export interface Live { bySku: Record<string, LiveVariant>; byRef: Record<string, LiveProduct>; promoRefs: string[] }
 
 const TTL = 90_000;
 let cache: { at: number; promise: Promise<Live | null> } | null = null;
 
-function build(raw: Record<string, [number, number | null, Availability, string]>): Live {
+function build(raw: Record<string, [number, number | null, Availability, string, (number | null)?]>): Live {
   const bySku: Live["bySku"] = {};
   const groups: Record<string, LiveVariant[]> = {};
-  for (const [sku, [p, c, a, ref]] of Object.entries(raw)) {
-    const v = { p, c: c != null && c > p ? c : null, a, ref };
+  for (const [sku, [p, c, a, ref, q]] of Object.entries(raw)) {
+    const v = { p, c: c != null && c > p ? c : null, a, ref, q: a === "supplier" && typeof q === "number" && q > 0 ? q : null };
     bySku[sku] = v;
     (groups[ref] ??= []).push(v);
   }

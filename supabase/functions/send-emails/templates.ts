@@ -111,7 +111,8 @@ export function render(kind: string, d: Data): Mail {
     }
     case "back_in_stock": {
       const name = [s(d.product_name), s(d.variant_label)].filter(Boolean).join(" – ");
-      return layout("De retour en stock", [
+      // « En stock » ne se dit que du stock AURA : la base fournit le bon titre (sinon « De nouveau disponible »).
+      return layout(s(d.title) || "De retour en stock", [
         p("Bonjour,"), p(`Bonne nouvelle : ${name} est de nouveau disponible.`),
         ...(n(d.price) !== null ? [box([["Prix", dt(d.price)]])] : []),
         ...(link(d, d.product_path) ? [button("Voir le produit", link(d, d.product_path))] : []),

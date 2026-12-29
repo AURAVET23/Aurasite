@@ -1,6 +1,6 @@
 # Base de données Supabase
 
-Fichiers : `supabase/migrations/` (20 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
+Fichiers : `supabase/migrations/` (21 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
 
 ## État du projet Supabase AURAVET23 (29/11/2026)
 
@@ -107,6 +107,16 @@ Migration `20261229100000_livraison.sql` et seed `003_classes_expedition.sql` (g
 - **Livraison offerte** : seulement quand un tarif de la grille s'applique (règle identique dans la base, le panier et l'écran Réglages).
 - Le classement est une proposition à valider par le propriétaire : `docs/livraison-classement.md`.
 
+### Stock du fournisseur (ajout du 29/12)
+Migration `20261229110000_stock_fournisseur.sql`, fonction Edge `sync-supplier-stock`. Mode d'emploi : `docs/stock-fournisseur.md`.
+- **Colonnes** : `suppliers.stock_sync` (fournisseur suivi), `variant_suppliers.stock_seen_qty / stock_checked_at / stock_tried_at / stock_error / stock_fail_count` (privées), `product_variants.max_order_qty` (plafond par commande).
+- **Relevé** : `pg_cron` réveille la fonction Edge toutes les 5 minutes ; elle demande un lot (`supplier_stock_claim`), lit les quantités sur le site du fournisseur, rend son compte rendu (`supplier_stock_report`). Ces deux fonctions sont réservées à `service_role`. Le rythme est imposé par la base (`supplier_stock.min_interval_seconds`).
+- **Règle** : quantité > 0 → `supplier` (« Disponible sur commande ») avec plafond ; 0 → `out_of_stock` (« En rupture »). Seuls `on_order`, `supplier` et `out_of_stock` sont suivis : le stock AURA et les décisions de l'équipe (`unavailable`, `discontinued`) ne sont jamais modifiés.
+- **Prudence** : une lecture en erreur ne change rien ; un lot où plus de 60 % des articles passeraient à zéro d'un coup est mis de côté (`suspect`) ; journal dans `private.supplier_stock_runs`.
+- **Panier** : `compute_cart` refuse une quantité supérieure au plafond (`insufficient_stock`) ; `catalog_live` publie le plafond en 5e position.
+- **Alerte « prévenez-moi »** : elle part aussi quand une rupture prend fin (titre « De nouveau disponible » ; « De retour en stock » reste réservé au stock AURA).
+- **Réglages** : `supplier_stock.enabled` (false par défaut), `batch_size`, `min_interval_seconds`, `max_off_share_percent`, `endpoint`.
+
 ## Appliquer sur un autre projet Supabase
 
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
@@ -164,6 +174,6 @@ Numéro WhatsApp (`contact.whatsapp`), adresse e-mail de l'équipe (`notificatio
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 438 assertions (9 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 490 assertions (10 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

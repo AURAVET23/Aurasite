@@ -45,6 +45,15 @@ export interface AdminOrder extends AdminOrderRow {
 }
 const ROW = "id,number,created_at,status,delivery_method,customer_first_name,customer_last_name,phone,city,total_millimes,shipping_millimes,is_test,needs_review,governorates(name)";
 
+/** État du relevé automatique du stock fournisseur (RPC admin_supplier_stock). Ni nom ni adresse de fournisseur. */
+export interface SupplierStock {
+  enabled: boolean; ready: boolean; followed: number; not_followed: number; available: number; out: number; never_read: number;
+  oldest_read: string | null; last_read: string | null; changes_24h: { available: number; out: number }; suspect_24h: number;
+  last_suspect: { at: string; note: string | null } | null;
+  last_run: { at: string; status: "claimed" | "applied" | "suspect"; claimed: number; read_ok: number; read_failed: number; note: string | null } | null;
+  failing: { sku: string; name: string; label: string; error: string | null; fails: number }[]; failing_count: number;
+}
+
 export const admin = {
   async isStaff(): Promise<boolean> { const { data } = await db().rpc("is_staff"); return data === true; },
   async dashboard() { return ok(await db().rpc("admin_dashboard")) as Dashboard; },
@@ -87,6 +96,7 @@ export const admin = {
     const rows = ok(await db().from("settings").select("key,value")) as { key: string; value: unknown }[];
     return Object.fromEntries(rows.map((r) => [r.key, r.value]));
   },
+  async supplierStock() { return ok(await db().rpc("admin_supplier_stock")) as SupplierStock; },
   async setSetting(key: string, value: unknown) { ok(await db().rpc("set_setting", { p_key: key, p_value: value ?? null })); },
   async shippingRates(): Promise<ShippingRate[]> { return ok(await db().from("shipping_rates").select("id,name,governorate_id,min_weight_g,max_weight_g,min_order_millimes,price_millimes,is_active,governorates(name)").order("min_weight_g")) as unknown as ShippingRate[]; },
   async saveRate(r: Partial<ShippingRate> & { name: string; price_millimes: number }) {

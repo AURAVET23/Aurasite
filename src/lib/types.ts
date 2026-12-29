@@ -114,4 +114,5 @@ export interface VariantIndexEntry {
   v: boolean; // gamme vétérinaire
   c?: number | null; // prix barré (promotion en cours), lu en direct
   off?: boolean; // variante non commandable actuellement, lu en direct
+  q?: number | null; // quantité maximale par commande (stock lu chez le fournisseur), lu en direct
 }

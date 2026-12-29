@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { admin, parsePrice, priceInput, type ShippingRate, type StockAlert } from "@/lib/admin";
 import { formatPrice } from "@/lib/format";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { SupplierStock } from "./SupplierStock";
 
 const kg = (g: number | null) => (g == null ? "" : String(g / 1000).replace(".", ","));
 const parseKg = (s: string): number | null => { const t = s.trim().replace(",", "."); return /^\d+(\.\d{1,3})?$/.test(t) ? Math.round(Number(t) * 1000) : null; };
@@ -100,6 +101,8 @@ export default function AdminSettings() {
           </ul>
         )}
       </section>
+
+      <SupplierStock onError={setError} onSaved={(m) => { setSaved(m); setTimeout(() => setSaved(null), 6000); }} />
 
       <section className="mt-6 rounded-[var(--radius-card)] bg-sand p-5" aria-labelledby="r-info">
         <h2 id="r-info" className="font-display text-lg font-extrabold">Réglés à la mise en ligne</h2>

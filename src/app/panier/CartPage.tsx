@@ -89,9 +89,10 @@ export function CartPage() {
                 {l.entry.o && <p className="mt-0.5 text-xs text-navy-500">Photo d'un autre modèle de la gamme.</p>}
                 {l.entry.v && <p className="mt-1 text-xs font-semibold text-navy-700">Gamme vétérinaire : sur recommandation de votre vétérinaire.</p>}
                 {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
+                {!l.entry.off && l.entry.q != null && l.qty > l.entry.q && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">{l.entry.q} disponible{l.entry.q > 1 ? "s" : ""} pour le moment : réduisez la quantité pour pouvoir commander.</p>}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
                   <div className="flex items-center gap-2">
-                    <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} />
+                    <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} max={l.entry.q} />
                     <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-500 hover:bg-coral-50 hover:text-coral-700" onClick={() => { remove(l.sku); track("remove_from_cart", { item_id: l.sku }); }} aria-label={`Retirer ${l.entry.n} du panier`}><Trash2 size={17} aria-hidden /></button>
                   </div>
                   <div className="text-right">
