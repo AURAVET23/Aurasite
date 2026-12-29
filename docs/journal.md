@@ -568,3 +568,11 @@ Règle donnée par le propriétaire : si la photo du fabricant fait au moins 1 0
 - **À signaler au propriétaire (lot 4)** : la marque Camon manque sur ces 48 fiches ; neuf d'entre elles sont des friandises pour chat (un chat figure sur l'emballage, « per gatti ») rangées dans des fiches « pour chien » ; « Cubes de cheval » montre désormais le nouvel emballage du même produit.
 - **Écartés** : le site du fournisseur n'a pas d'images plus grandes que les nôtres ; le site de Royal Canin refuse les accès automatiques (4 photos non faites).
 - **Contrôles** : construction sans erreur, parcours des vignettes réussi, fiches concernées ouvertes dans un navigateur sans image cassée.
+
+### Lot 6 — accessoires : 12 recréations de plus (24 fichiers)
+- **Choix économe** : il reste 118 images d'accessoires différentes à refaire (environ 36 000 points en 1 024 px), bien plus que les points disponibles. Ont été faites d'abord celles qui servent plusieurs formats et trois photos d'articles de promenade très petites (128 à 224 px) : gamelles inox (lot de trois, à accrocher, décorées, soucoupe pour chiots), conteneur Crocky, fontaine Pawgether à piles, distributeur et sacs Walky, distributeur Record gris.
+- **12 recréations, 24 fichiers**, chacune comparée à l'original (3 660 points). Sur la fontaine, la petite marque imprimée de l'original n'a pas été reproduite plutôt que d'être inventée.
+- **Écartés** : le bac à litière « 3 en 1 » (image en schéma, avec flèches), la laisse Flexi (logo de marque), les produits sous carte.
+- **Reste** : environ 106 images d'accessoires Felican et Pawgether de 150 à 320 px, à programmer quand les points seront renouvelés.
+- **Points ElevenLabs** : environ 12 100 restants.
+- **Contrôles** : construction sans erreur, parcours des vignettes réussi, les 85 fiches dont une photo a été refaite ouvertes dans un navigateur sans image cassée. Registres : 111 photos officielles, 57 recréations et 45 copies.
