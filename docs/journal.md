@@ -552,3 +552,11 @@ Règle donnée par le propriétaire : si la photo du fabricant fait au moins 1 0
 - **Écarts relevés, laissés tels quels** : « JosiDog Junior 900 g » montre un carton de Junior Sensitive, et Josera ne publie pas de photo du sachet Junior 900 g ; le format « Sac à dos - Bleu 38x25x35 » (Camon) montre un chariot vert. À trancher avec le propriétaire (lot 4).
 - **Reste chez Camon** : 47 photos dont le cliché officiel est différent du nôtre (autres couleurs de harnais, laisses, câble d'attache, colliers) : correspondance à faire à la main, couleur par couleur.
 - **Contrôles** : construction sans erreur, parcours des vignettes réussi, 32 fiches ouvertes dans un navigateur sans image cassée. Registre `data/photos-fabricant.json` : 63 photos.
+
+### Lot 6 — Camon, seconde passe : 17 photos officielles et 9 recréations (38 fichiers)
+- **17 photos officielles de plus**, associées à la main puis vérifiées à l'écran : laisses de la ligne Bicolor (3 couleurs, 6 fichiers, 1 360 px), câble d'attache (3 fichiers), deux sacs de transport, six lots de colliers pour chat (élastique réfléchissant, Glow in the dark, Fishbone, Cuori, décorés A et B).
+- **9 recréations ElevenLabs** (1 024 px, 305 points chacune, soit 2 745 points) pour les couleurs que Camon ne publie pas : colliers DoublePremium orange/bleu et rouge/bleu, harnais DoublePremium orange/bleu et rose/gris, harnais à nœud bleu, harnais avec laisse en corde, trois laisses DoublePremium. Elles servent 21 fichiers (les formats d'une même couleur partageaient la même photo). Chacune comparée à l'original ; le logo de la boucle des colliers a été relu en pleine résolution (« CAMON We love pets », correct).
+- **Laissées telles quelles** (9 fichiers) : produits sous carte imprimée sans photo officielle correspondante (harnais à double réglage noir, ensemble harnais et laisse rose, laisse réglable imprimée, deux lots de colliers pour chat).
+- **Écart relevé** : le format « Bondi foncé 15x1200 » de la laisse montre une laisse crème (la photo officielle crème a été reprise à l'identique ; libellé à vérifier avec le propriétaire).
+- **Points ElevenLabs** : il en reste environ 15 750.
+- **Contrôles** : construction sans erreur, parcours des vignettes réussi, les 25 fiches Camon ouvertes dans un navigateur sans image cassée. Registres : 80 photos officielles, 45 recréations et 33 copies.
