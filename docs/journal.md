@@ -638,3 +638,8 @@ Règle suivie : ne corriger que ce qui est prouvé par le projet ; tout le reste
 - **Alerte dans l'administration** : le nombre de commandes à traiter est relu chaque minute, même quand l'onglet est en arrière-plan. Il s'affiche en pastille sur « Commandes » et dans le titre de l'onglet ; quand il augmente, deux notes brèves retentissent (produites par le navigateur, aucun fichier son). Un bouton du menu coupe ou rétablit le son.
 - **E-mail à l'équipe** : il existe déjà (modèle « Nouvelle commande ») mais ne part pas, car l'adresse de l'équipe n'est pas renseignée. C'est au propriétaire de la donner.
 - **Reste, en attente du propriétaire** : la répétition générale en mode réel sur une base séparée (il faut un second projet Supabase), les accès Supabase à saisir dans GitHub pour que la base et les fonctions se mettent à jour toutes seules, le redéploiement de la fonction d'envoi des e-mails, la mise en ligne à blanc sur Hostinger.
+
+### Vérification en conditions réelles et clôture de la nuit
+- **Site relié à la vraie base, en lecture seule** (aucune commande passée) : sur un article limité à 5 chez le fournisseur, le bouton « + » s'arrête à 5 et le message « Quantité maximale disponible pour le moment : 5 » s'affiche ; un article à zéro est « En rupture », non commandable, avec « prévenez-moi » ; un article bloqué par l'équipe est « Temporairement indisponible » ; le panier refuse 9 pour 5 avec un message clair. Aucune erreur dans le navigateur.
+- **Relevé du stock** : au moment de ce contrôle, 11 passages, 405 articles lus, aucun échec, aucun lot mis de côté.
+- **Laissé au propriétaire** : tout ce qui demande son avis est réuni dans `docs/decisions-proprietaire.md`.
