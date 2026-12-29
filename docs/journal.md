@@ -643,3 +643,11 @@ Règle suivie : ne corriger que ce qui est prouvé par le projet ; tout le reste
 - **Site relié à la vraie base, en lecture seule** (aucune commande passée) : sur un article limité à 5 chez le fournisseur, le bouton « + » s'arrête à 5 et le message « Quantité maximale disponible pour le moment : 5 » s'affiche ; un article à zéro est « En rupture », non commandable, avec « prévenez-moi » ; un article bloqué par l'équipe est « Temporairement indisponible » ; le panier refuse 9 pour 5 avec un message clair. Aucune erreur dans le navigateur.
 - **Relevé du stock** : au moment de ce contrôle, 11 passages, 405 articles lus, aucun échec, aucun lot mis de côté.
 - **Laissé au propriétaire** : tout ce qui demande son avis est réuni dans `docs/decisions-proprietaire.md`.
+
+### Relevé du stock : constat après le premier tour complet (29/12, 11 h 28 UTC)
+Contrôle de suivi programmé pendant la nuit, sans autre changement.
+- **Fonctionnement** : 110 passages depuis la mise en service, 4 365 lectures (presque deux tours complets), aucun échec de lecture, aucun lot mis de côté, aucun passage resté sans compte rendu. Le passage le plus long a duré 32 secondes.
+- **Tous les articles suivis ont été lus** au moins une fois.
+- **Résultat sur la boutique** : 1 327 formats « Disponible sur commande », 891 « En rupture » (soit 40 % des formats du fournisseur suivi), 39 bloqués par l'équipe (fiches à trancher), 44 « Sur commande » non suivis (second fournisseur, sans site de commande).
+- **À savoir** : 40 % de ruptures est le stock réel lu chez le fournisseur ce jour-là, pas un défaut du relevé (lectures recoupées une à une pendant la mise en service). Le chiffre évoluera tout seul à chaque réapprovisionnement.
+- **Contrôles GitHub** : réussis sur le dernier envoi (contrôle qualité et site de test).
