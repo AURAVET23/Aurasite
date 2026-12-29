@@ -27,11 +27,7 @@ Liste tenue à jour le 29/12, après la nuit de travail en autonomie. Rien de ce
 
 | # | Question | Ce que cela débloque |
 |---|---|---|
-| 12 | Corriger le journal des modifications, que le relevé du stock remplit inutilement (environ 20 Mo par jour) ? La correction est prête. | La place dans la base ; elle est aussi nécessaire avant de passer à un tour par heure |
-| 13 | Passer le relevé à un tour par heure (80 articles toutes les 2 minutes) ? | Un stock plus frais, au prix de 2,5 fois plus de visites chez le fournisseur |
 | 14 | Nouveaux articles du fournisseur : les ajouter tous seuls, ou vous les proposer pour un oui ou un non ? Et faut-il un rayon poissons ? | 350 articles absents de la boutique (liste envoyée) |
-| 15 | Le second prix lisible sur la page du fournisseur est-il votre prix d'achat ? | Connaître la marge de chaque article, en privé |
-| 16 | Relier GitHub à Supabase depuis le tableau de bord Supabase (Project Settings, Integrations, GitHub) | Les mises à jour de la base et des fonctions sans intervention |
 
 ## Toujours ouvertes depuis le rapport d'analyse
 

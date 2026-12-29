@@ -1,6 +1,6 @@
 # Base de données Supabase
 
-Fichiers : `supabase/migrations/` (21 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
+Fichiers : `supabase/migrations/` (22 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
 
 ## État du projet Supabase AURAVET23 (29/11/2026)
 
@@ -117,6 +117,12 @@ Migration `20261229110000_stock_fournisseur.sql`, fonction Edge `sync-supplier-s
 - **Alerte « prévenez-moi »** : elle part aussi quand une rupture prend fin (titre « De nouveau disponible » ; « De retour en stock » reste réservé au stock AURA).
 - **Réglages** : `supplier_stock.enabled` (false par défaut), `batch_size`, `min_interval_seconds`, `max_off_share_percent`, `endpoint`.
 
+### Base légère (ajout du 29/12)
+Migration `20261229120000_base_legere_releve_une_heure.sql`.
+- `private.audit_row()` ignore les colonnes de mesure du relevé (`stock_*`, `max_order_qty`) : elles ajoutaient près de 20 000 lignes par jour au journal.
+- `private.housekeeping()`, chaque nuit à 3 h 17 (tâche `aura-menage`) : lignes de mesure restantes, journal de plus d'un an, passages du relevé de plus de 14 jours, historique `cron.job_run_details` de plus de 2 jours.
+- Relevé : 80 articles toutes les 2 minutes (tâche `aura-supplier-stock`).
+
 ## Appliquer sur un autre projet Supabase
 
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
@@ -174,6 +180,6 @@ Numéro WhatsApp (`contact.whatsapp`), adresse e-mail de l'équipe (`notificatio
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 492 assertions (10 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 500 assertions (10 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

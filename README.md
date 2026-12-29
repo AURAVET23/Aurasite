@@ -41,7 +41,7 @@ python3 tests/serve.py 4173 &         # sert out/ (ajouter « /aurasite » pour 
 npm run test:e2e                      # 68 parcours client complets (démonstration)
 npm run test:cliquable                # tout ce qui a l'air cliquable l'est : rien de recouvert, aucun faux bouton, aucun bouton sans effet
 npm run test:parcours                 # tous les liens, tous les boutons, 10 appareils, retour arrière (5 minutes)
-npm run test:sql                      # 492 assertions : schéma, sécurité, commandes, e-mails, scénarios, fusion du catalogue, contact, annulation, équipe (PostgreSQL 16 local)
+npm run test:sql                      # 500 assertions : schéma, sécurité, commandes, e-mails, scénarios, fusion du catalogue, contact, annulation, équipe (PostgreSQL 16 local)
 npm run test:emails                   # 41 vérifications des modèles d'e-mail (ajouter un dossier pour obtenir les aperçus HTML)
 AURA_SLOW_MS=900 python3 tests/serve.py 4175 &   # même site sur une connexion lente : BASE=http://localhost:4175 npm run test:e2e
 

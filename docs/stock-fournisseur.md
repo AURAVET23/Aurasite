@@ -15,9 +15,17 @@ La boutique n'a pas de stock propre : le stock affiché au client est celui du f
 
 ## Rythme
 
-Toutes les 5 minutes, 90 articles sont relevés, avec une pause entre deux lectures (un passage dure un peu plus d'une minute). Les 2 218 articles suivis sont ainsi relus en 2 heures environ. Les 45 articles de l'autre fournisseur (sans site de commande) ne sont pas suivis.
+Toutes les 2 minutes, 80 articles sont relevés, avec une pause entre deux lectures (un passage dure environ une minute). Les 2 218 articles suivis sont ainsi relus en une heure environ. Les 45 articles de l'autre fournisseur (sans site de commande) ne sont pas suivis.
 
-Le nombre d'articles par passage se règle dans la base (`supplier_stock.batch_size`). Il était de 40 à la mise en service (un tour en 5 heures) ; le propriétaire a demandé d'accélérer le 29/12. Au-delà de 100 articles par passage, il faudrait aussi rapprocher les passages : c'est plus de visites sur le site du fournisseur.
+Historique : 40 articles toutes les 5 minutes à la mise en service (un tour en 5 heures), puis 90 (2 heures), puis ce rythme, à la demande du propriétaire le 29/12. Réglages : `supplier_stock.batch_size`, `supplier_stock.min_interval_seconds` et la tâche planifiée `aura-supplier-stock`.
+
+## Une base qui reste légère
+
+La boutique utilise l'offre gratuite de Supabase (500 Mo). Le relevé n'écrit donc rien qui s'accumule :
+
+- ses mesures (heure de lecture, quantité) remplacent la valeur précédente et n'entrent pas dans le journal des modifications ;
+- seuls les vrais changements de disponibilité sont journalisés ;
+- un ménage tourne chaque nuit (`private.housekeeping`) : historique des tâches planifiées de plus de 2 jours, passages du relevé de plus de 14 jours, journal de plus d'un an.
 
 ## Règles de prudence
 

@@ -219,5 +219,44 @@ do $$ declare a jsonb; begin
   reset role;
 end $$;
 
-\echo '  9 groupes de tests du stock fournisseur réussis'
+-- 10. Journal d'audit : les mesures du relevé n'y entrent pas, les vrais changements si ---------------
+do $$ declare c jsonb; n0 integer; vid uuid; begin
+  reset role;
+  perform test.ok((select value from public.settings where key = 'supplier_stock.min_interval_seconds') = '100'::jsonb, 'délai entre deux passages : moins de 2 minutes');
+  update public.settings set value = 'true'::jsonb where key = 'supplier_stock.enabled';
+  perform pg_temp.plus_tard();
+  delete from public.audit_log;
+  set local role service_role;
+  c := public.supplier_stock_claim();
+  perform public.supplier_stock_report((c ->> 'run')::bigint, pg_temp.lus(1, 4, 9) || pg_temp.lus(6, 6, 0));
+  reset role;
+  perform test.ok((select count(*) from public.audit_log where entity = 'variant_suppliers') = 0, 'un passage du relevé n''ajoute aucune ligne de mesure au journal');
+  select variant_id into vid from t_links where n = 6;
+  perform test.ok((select count(*) from public.audit_log where entity = 'product_variants' and entity_id = vid::text and diff -> 'availability' ->> 'new' = 'out_of_stock' and not diff ? 'max_order_qty') = 1, 'un passage en rupture reste journalisé');
+  update public.variant_suppliers set cost_millimes = 1234 where id = (select link_id from t_links where n = 1);
+  perform test.ok((select count(*) from public.audit_log where entity = 'variant_suppliers' and diff ? 'cost_millimes') = 1, 'un changement de coût reste journalisé');
+end $$;
+
+-- 11. Ménage nocturne : il retire les lignes techniques, pas les vrais changements -------------------
+do $$ declare r jsonb; begin
+  reset role;
+  delete from public.audit_log;
+  insert into public.audit_log (action, entity, entity_id, diff, created_at) values
+    ('UPDATE', 'variant_suppliers', 'a', '{"stock_tried_at":{"old":null,"new":"2026-12-29"}}', now()),
+    ('UPDATE', 'product_variants', 'b', '{"max_order_qty":{"old":5,"new":4}}', now()),
+    ('UPDATE', 'product_variants', 'c', '{"availability":{"old":"supplier","new":"out_of_stock"},"max_order_qty":{"old":5,"new":null}}', now()),
+    ('UPDATE', 'product_variants', 'd', '{"price_millimes":{"old":1000,"new":1200}}', now()),
+    ('UPDATE', 'product_variants', 'e', '{"price_millimes":{"old":1000,"new":1200}}', now() - interval '400 days'),
+    ('DELETE', 'promo_codes', 'f', '{"code":"X"}', now());
+  insert into private.supplier_stock_runs (started_at, status) values (now() - interval '20 days', 'applied');
+  r := private.housekeeping();
+  perform test.ok((r ->> 'mesures')::int = 2 and (r ->> 'journal_ancien')::int = 1 and (r ->> 'passages')::int = 1, 'ménage : 2 lignes de mesure, 1 ligne de plus d''un an, 1 vieux passage');
+  perform test.ok((select array_agg(entity_id order by entity_id) from public.audit_log) = array['c', 'd', 'f'], 'changement de disponibilité, de prix et suppression : conservés');
+  perform test.ok((private.housekeeping() ->> 'mesures')::int = 0, 'un second ménage ne trouve plus rien');
+  perform test.login();
+  perform test.expect_error('select private.housekeeping()', '42501');
+  reset role;
+end $$;
+
+\echo '  11 groupes de tests du stock fournisseur réussis'
 rollback;
