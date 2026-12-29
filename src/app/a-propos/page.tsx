@@ -14,10 +14,10 @@ export default function Page() {
       <ul>
         <li>{products.length} produits de {brands.filter((b) => !b.generic).length} marques, dont Royal Canin, Virbac, Josera, Beaphar et Inaba.</li>
         <li>Des fiches claires : formats, prix au kilo, conseils d'utilisation.</li>
-        <li>Une disponibilité annoncée honnêtement : nous distinguons ce qui est en stock de ce qui est commandé pour vous.</li>
+        <li>Une disponibilité tenue à jour : chaque fiche indique si l'article est en stock ou en rupture.</li>
       </ul>
       <h2>Comment nous travaillons</h2>
-      <p>Nous nous approvisionnons auprès de distributeurs établis en Tunisie. Chaque commande est confirmée par téléphone avant d'être préparée, et vous payez à la réception. Consultez nos pages <Link href="/livraison/">Livraison</Link> et <Link href="/retrait-hammamet/">Retrait à la clinique vétérinaire AURA</Link>.</p>
+      <p>Chaque commande est confirmée par téléphone avant d'être préparée, et vous payez à la réception. Consultez nos pages <Link href="/livraison/">Livraison</Link> et <Link href="/retrait-hammamet/">Retrait à la clinique vétérinaire AURA</Link>.</p>
     </InfoPage>
   );
 }

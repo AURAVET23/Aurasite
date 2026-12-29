@@ -25,7 +25,7 @@ Le site de la clinique n'est jamais touché : AURA PET SHOP est un dossier de fi
 
 ## Règles métier codées
 
-- Disponibilité par défaut : « disponible sur commande ». Un produit disponible chez le fournisseur n'est jamais affiché « en stock ».
+- Disponibilité : la boutique n'a pas de stock propre. Le stock du fournisseur est relevé automatiquement ; le client voit « En stock » ou « En rupture », jamais « sur commande » ni le mot « fournisseur » (décision du propriétaire, 29/12/2026).
 - Livraison : 9 DT jusqu'à 5 kg ; au-delà, ou si un poids est inconnu, frais « à confirmer » (jamais devinés). Retrait à Hammamet gratuit.
 - Nutrition vétérinaire : formulation imposée, à l'identique.
 - Aucun faux avis, faux compteur, faux « best-seller » : les sélections s'appellent « Notre sélection ».

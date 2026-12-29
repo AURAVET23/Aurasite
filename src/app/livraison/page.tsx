@@ -24,7 +24,7 @@ export default function Page() {
         <li>Vous réglez en espèces au livreur, à la réception.</li>
       </ul>
       <h2>Délais</h2>
-      <p>Une grande partie du catalogue est proposée sur commande auprès de nos fournisseurs. Le délai dépend donc de la disponibilité de chaque article : nous vous l'indiquons lors de l'appel de confirmation, avant que vous ne vous engagiez.</p>
+      <p>Nous vous indiquons le délai de livraison lors de l'appel de confirmation, avant que vous ne vous engagiez.</p>
       <h2>À la réception</h2>
       <p>Vérifiez l'état du colis devant le livreur. En cas de problème, consultez notre page <Link href="/retours/">Retours et échanges</Link> ou <Link href="/contact/">contactez-nous</Link>.</p>
     </InfoPage>

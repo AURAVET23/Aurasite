@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/format";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
 const AVAIL_LABEL: Record<Availability, string> = {
-  in_stock: "En stock (AURA)", consignment: "En stock (consignation)", supplier: "Chez le fournisseur", on_order: "Sur commande",
+  in_stock: "En stock (AURA)", consignment: "En stock (consignation)", supplier: "En stock (fournisseur)", on_order: "Disponible (stock non suivi)",
   unavailable: "Temporairement indisponible", out_of_stock: "En rupture", discontinued: "N'est plus commercialisé",
 };
 const STATUS_LABEL = { published: "En vente", draft: "Brouillon (masqué)", archived: "Archivé (masqué)" } as const;

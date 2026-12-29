@@ -9,15 +9,18 @@ const STEPS = ["Reçue", "Confirmée", "Préparée", "Expédiée", "Livrée"];
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 export const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
+/** Ce que voit le client : l'attente d'un article chez le fournisseur est une étape interne, montrée « En préparation ». */
+const clientStatus = (status: Order["status"]) => ORDER_STATUS[status === "awaiting_supplier" ? "preparing" : status];
+
 export function StatusBadge({ status }: { status: Order["status"] }) {
-  const s = ORDER_STATUS[status];
+  const s = clientStatus(status);
   const tone = s.tone === "ok" ? "badge-ok" : s.tone === "wait" ? "badge-wait" : s.tone === "bad" ? "bg-coral-50 text-coral-800" : "badge-mute";
   return <span className={`badge ${tone}`}>{s.label}</span>;
 }
 
 /** Récapitulatif d'une commande : statut, étapes, lignes, totaux. */
 export function OrderCard({ order, expanded = true }: { order: Order; expanded?: boolean }) {
-  const s = ORDER_STATUS[order.status];
+  const s = clientStatus(order.status);
   const steps = order.deliveryMethod === "pickup" ? ["Reçue", "Confirmée", "Préparée", "Prête au retrait", "Retirée"] : STEPS;
   return (
     <article className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">

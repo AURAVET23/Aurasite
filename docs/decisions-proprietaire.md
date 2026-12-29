@@ -23,6 +23,16 @@ Liste tenue à jour le 29/12, après la nuit de travail en autonomie. Rien de ce
 | 10 | Photos restantes : environ 106 images d'accessoires demanderaient 32 000 points ElevenLabs, il en reste 12 099. Renouveler, en faire une partie, ou s'arrêter là ? | La qualité des photos d'accessoires Felican et Pawgether | — |
 | 11 | Avez-vous les photos officielles des 4 emballages Royal Canin manquants ? (le site du fabricant refuse les lectures automatiques) | 4 photos d'emballage | — |
 
+## Ajouté le 29/12 après-midi
+
+| # | Question | Ce que cela débloque |
+|---|---|---|
+| 12 | Corriger le journal des modifications, que le relevé du stock remplit inutilement (environ 20 Mo par jour) ? La correction est prête. | La place dans la base ; elle est aussi nécessaire avant de passer à un tour par heure |
+| 13 | Passer le relevé à un tour par heure (80 articles toutes les 2 minutes) ? | Un stock plus frais, au prix de 2,5 fois plus de visites chez le fournisseur |
+| 14 | Nouveaux articles du fournisseur : les ajouter tous seuls, ou vous les proposer pour un oui ou un non ? Et faut-il un rayon poissons ? | 350 articles absents de la boutique (liste envoyée) |
+| 15 | Le second prix lisible sur la page du fournisseur est-il votre prix d'achat ? | Connaître la marge de chaque article, en privé |
+| 16 | Relier GitHub à Supabase depuis le tableau de bord Supabase (Project Settings, Integrations, GitHub) | Les mises à jour de la base et des fonctions sans intervention |
+
 ## Toujours ouvertes depuis le rapport d'analyse
 
 Qui traite les commandes et sur quel téléphone ; colis refusés et remboursements ; vente en ligne des antiparasitaires ; droit d'utiliser les photos du fournisseur ; offre Supabase ; adresse du site ; identité légale à afficher ; protection contre les mots de passe compromis ; quel produit Virbac « Weight Loss » est réellement vendu.

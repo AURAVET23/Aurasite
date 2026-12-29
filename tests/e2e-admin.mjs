@@ -224,7 +224,7 @@ await test("E-mails : préparés à chaque étape, rien n'est envoyé tant que l
   await staff.page.locator("tr", { hasText: "AURA PET SHOP : e-mail d'essai" }).getByText("Non envoyé").waitFor({ timeout: 15000 });
 });
 
-await test("Remise en état : prix d'origine, « sur commande », code promo supprimé — visible sur la boutique", async () => {
+await test("Remise en état : prix d'origine, « disponible », code promo supprimé — visible sur la boutique", async () => {
   await staff.go("/admin/emails/");
   for (const [id, msg] of [["#e-staff", "L'équipe ne recevra plus d'e-mail à chaque commande."], ["#e-site", "Les e-mails ne contiendront plus de lien vers le site."]]) {
     await staff.page.locator(id).fill("");
@@ -245,7 +245,7 @@ await test("Remise en état : prix d'origine, « sur commande », code promo sup
   await staff.page.getByRole("cell", { name: "TESTADMIN10", exact: true }).waitFor({ state: "detached", timeout: 15000 });
   const v = await session();
   await v.go(`/p/${slug}/`);
-  await v.page.getByText("Disponible sur commande").first().waitFor({ timeout: 15000 });
+  await v.page.getByText(/^\s*(En stock|Disponible)\s*$/).first().waitFor({ timeout: 15000 });
   const text = await v.page.locator("main").innerText();
   assert(text.includes("18,000 DT") && !text.includes("15,000 DT"), "le prix d'origine n'est pas revenu sur la fiche");
   assert(!(await v.page.getByRole("navigation", { name: "Rayons" }).getByRole("link", { name: "Promotions" }).isVisible()), "le lien Promotions devrait avoir disparu");

@@ -8,10 +8,10 @@ Le site de commande du fournisseur indique, pour chaque article, la quantité qu
 
 | Chez le fournisseur | Sur la boutique | Commandable |
 |---|---|---|
-| Quantité supérieure à zéro | « Disponible sur commande », quantité plafonnée à ce nombre | Oui |
+| Quantité supérieure à zéro | « En stock », quantité plafonnée à ce nombre | Oui |
 | Zéro | « En rupture » | Non (le client peut demander à être prévenu) |
 
-Un produit disponible chez le fournisseur n'est jamais présenté « en stock » : ce mot reste réservé au stock AURA.
+La boutique n'a pas de stock propre : le stock affiché au client est celui du fournisseur. Le client ne lit jamais « sur commande » ni le mot « fournisseur » (décision du propriétaire, 29/12/2026).
 
 ## Rythme
 
@@ -21,7 +21,7 @@ Le nombre d'articles par passage se règle dans la base (`supplier_stock.batch_s
 
 ## Règles de prudence
 
-- **Ce que le relevé ne touche jamais** : un article « En stock » (stock AURA) et un article que l'équipe a mis « Temporairement indisponible » ou « N'est plus commercialisé ». Pour bloquer un article quel que soit le stock du fournisseur : « Temporairement indisponible ».
+- **Ce que le relevé ne touche jamais** : un article que l'équipe a mis à la main « En stock (AURA) », et un article qu'elle a mis « Temporairement indisponible » ou « N'est plus commercialisé ». Pour bloquer un article quel que soit le stock du fournisseur : « Temporairement indisponible ».
 - **Une lecture ratée ne change rien** : site en panne, page modifiée, réponse vide ou incohérente. Un article n'est jamais mis en rupture sur un doute.
 - **Garde-fou** : si plus de 90 % d'un lot passe à zéro d'un coup, le lot est mis de côté et rien n'est changé. L'administration l'affiche.
 - **Quantité** : le client ne peut pas commander plus que la quantité relevée. Le relevé a au plus quelques heures : la disponibilité reste confirmée par téléphone avant l'envoi.
@@ -29,6 +29,8 @@ Le nombre d'articles par passage se règle dans la base (`supplier_stock.batch_s
 ## Dans l'administration
 
 Page **Réglages**, rubrique « Stock du fournisseur » : articles suivis, disponibles, en rupture, date du dernier relevé, lectures en échec, lot mis de côté, et le bouton **Mettre le relevé en pause / Activer le relevé**.
+
+La même rubrique liste le stock **article par article** : recherche par nom ou par référence AURA, filtre « En stock » / « En rupture », quantité et heure du dernier relevé, et un lien vers la fiche du fournisseur pour le chiffre de l'instant.
 
 ## Côté technique
 

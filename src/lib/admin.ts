@@ -54,6 +54,11 @@ export interface SupplierStock {
   failing: { sku: string; name: string; label: string; error: string | null; fails: number }[]; failing_count: number;
 }
 
+export interface SupplierStockRow {
+  id: string; stock_seen_qty: number; stock_checked_at: string; supplier_url: string | null;
+  product_variants: { sku: string; label: string; availability: string; products: { name: string } };
+}
+
 export const admin = {
   async isStaff(): Promise<boolean> { const { data } = await db().rpc("is_staff"); return data === true; },
   async dashboard() { return ok(await db().rpc("admin_dashboard")) as Dashboard; },
@@ -97,6 +102,18 @@ export const admin = {
     return Object.fromEntries(rows.map((r) => [r.key, r.value]));
   },
   async supplierStock() { return ok(await db().rpc("admin_supplier_stock")) as SupplierStock; },
+  /** Stock relevé chez le fournisseur, article par article (50 au plus : la recherche affine). */
+  async supplierStockList(search: string, only: "all" | "in" | "out"): Promise<SupplierStockRow[]> {
+    let q = db().from("variant_suppliers")
+      .select("id,stock_seen_qty,stock_checked_at,supplier_url,product_variants!inner(sku,label,availability,products!inner(name))")
+      .not("stock_checked_at", "is", null).order("stock_checked_at", { ascending: false }).limit(50);
+    if (only === "in") q = q.gt("stock_seen_qty", 0);
+    if (only === "out") q = q.eq("stock_seen_qty", 0);
+    const s = search.trim().replace(/[%,()]/g, "");
+    if (/^AURA-/i.test(s)) q = q.ilike("product_variants.sku", `${s}%`);
+    else for (const word of s.split(/\s+/).filter(Boolean)) q = q.ilike("product_variants.products.name", `%${word}%`);
+    return ok(await q) as unknown as SupplierStockRow[];
+  },
   async setSetting(key: string, value: unknown) { ok(await db().rpc("set_setting", { p_key: key, p_value: value ?? null })); },
   async shippingRates(): Promise<ShippingRate[]> { return ok(await db().from("shipping_rates").select("id,name,governorate_id,min_weight_g,max_weight_g,min_order_millimes,price_millimes,is_active,governorates(name)").order("min_weight_g")) as unknown as ShippingRate[]; },
   async saveRate(r: Partial<ShippingRate> & { name: string; price_millimes: number }) {

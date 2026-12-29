@@ -12,7 +12,7 @@ export default function Page() {
       <h2>2. Produits et prix</h2>
       <p>Les produits proposés sont ceux décrits sur le site au jour de la commande. Les prix sont indiqués en dinars tunisiens, toutes taxes comprises, hors frais de livraison. Les frais de livraison sont indiqués ou confirmés avant la validation définitive de la commande.</p>
       <h2>3. Disponibilité</h2>
-      <p>Chaque fiche indique le statut de l'article. Un article « disponible sur commande » est commandé auprès du fournisseur après votre commande : sa disponibilité et son délai vous sont confirmés par téléphone. Si un article se révèle indisponible, la ligne correspondante est annulée sans frais.</p>
+      <p>Chaque fiche indique si l'article est en stock ou en rupture. Cette information est mise à jour plusieurs fois par jour ; la disponibilité et le délai vous sont confirmés par téléphone avant que la commande ne soit définitive. Si un article se révèle indisponible, la ligne correspondante est annulée sans frais.</p>
       <h2>4. Commande</h2>
       <p>La commande est enregistrée lorsque vous validez le formulaire. Elle devient définitive après la confirmation téléphonique par notre équipe (articles, adresse, délai, frais de livraison).</p>
       <h2>5. Paiement</h2>

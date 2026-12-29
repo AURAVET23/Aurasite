@@ -39,7 +39,7 @@ await test("Fiche produit : prix et disponibilités relus dans la base", async (
   ]);
   const rows = await resp.json();
   assert(rows.length >= 1 && rows.every((r) => r.availability === "on_order" && r.price_millimes > 0), "réponse inattendue de la base");
-  await page.getByText("Disponible sur commande").first().waitFor();
+  await page.getByText(/^\s*(En stock|Disponible)\s*$/).first().waitFor();
 });
 
 let guestNumber = "";

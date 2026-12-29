@@ -657,3 +657,18 @@ Contrôle de suivi programmé pendant la nuit, sans autre changement.
 - **Réglage** : 90 articles par passage au lieu de 40 (`supplier_stock.batch_size`), toujours toutes les 5 minutes. Un tour complet des 2 218 articles suivis prend environ 2 heures au lieu de 5.
 - **Vérifié** : le premier passage à 90 articles a duré 68 secondes, 90 lus, aucun échec (la fonction s'arrête d'elle-même à 100 secondes et reporte le reste).
 - **Non changé** : l'intervalle de 5 minutes entre deux passages et la pause entre deux lectures. Aller plus vite demanderait de rapprocher les passages, donc plus de visites sur le site du fournisseur, qui n'a pas encore été prévenu.
+
+### Décision du propriétaire : le client voit « En stock », jamais « sur commande » (29/12, après-midi)
+Le propriétaire précise son fonctionnement : la boutique n'a aucun stock propre ; quand un client commande, il commande à son tour chez le fournisseur. Le client n'a pas à le savoir.
+- **Règle changée** (constitution, version 2.0.0) : un article que le fournisseur a s'affiche « En stock » ; un article qu'il n'a plus, « En rupture ». La boutique ne parle plus de fournisseur ni de vente « sur commande ». L'ancienne règle (« jamais en stock pour du stock fournisseur ») est remplacée, à la demande du propriétaire.
+- **Site** : pastille de la fiche produit et texte d'aide, FAQ, conditions de vente, pages Livraison, Qui sommes-nous et Promotions. Le statut de commande « En attente du fournisseur » reste dans l'administration ; le client lit « En préparation ».
+- **Article dont le stock n'est relevé nulle part** (44 formats du second fournisseur, qui n'a pas de site) : « Disponible », pas « En stock », pour ne rien affirmer sans relevé.
+- **Données structurées de la fiche** : la mention de disponibilité figée dans la page est retirée (elle disait « sur commande » pour tous les articles et ne pouvait pas suivre le stock).
+- **Administration** : la rubrique « Stock du fournisseur » liste maintenant le stock article par article (recherche, filtre, quantité et heure du dernier relevé, lien vers la fiche du fournisseur).
+- **Réglage de fonctions** : une fonction déclarée mais inexistante (`auth-email`) est retirée de `supabase/config.toml` ; elle aurait pu faire échouer un déploiement automatique.
+
+### Constats de l'après-midi, sans changement
+- **Une seule base Supabase** existe pour le projet. Son historique compte 21 migrations, les mêmes que le dépôt. Le « second projet » évoqué la veille était une proposition pour une répétition générale, pas une base existante.
+- **Articles du fournisseur absents de la boutique** : 350, dont 79 nouveaux (presque tous d'une même marque d'accessoires de dressage) et 271 plus anciens jamais repris (aliments pour poissons, présentoirs de magasin, lots pour revendeurs…). 238 sont en stock chez lui ; 6 seulement ont une description, 312 une photo. Un ajout automatique sans tri mettrait donc en vente des présentoirs et des lots professionnels : à décider avec le propriétaire.
+- **Prix** : sur 16 articles comparés, le prix public du fournisseur est exactement le prix de la boutique. Sa page contient aussi un second prix, plus bas, lisible sans compte ; le propriétaire doit dire si c'est son prix d'achat.
+- **Défaut relevé sur le travail de la veille, non corrigé** : chaque lecture du relevé ajoute une ligne au journal des modifications (17 610 lignes de mesures en un jour, 8,5 Mo). Sans correction, ce journal grossit d'environ 20 Mo par jour au rythme actuel. La correction est prête et testée, mais le propriétaire a arrêté son application en même temps que le passage à un tour par heure : elle attend son accord.

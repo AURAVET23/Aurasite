@@ -61,7 +61,7 @@ export default async function ProductPage({ params }: Props) {
       ...(v.ean ? { gtin13: v.ean } : {}),
       price: (v.price / 1000).toFixed(3),
       priceCurrency: "TND",
-      availability: "https://schema.org/BackOrder",
+      // Pas d'« availability » ici : la page est statique, le stock change plusieurs fois par jour et se lit en direct.
       itemCondition: "https://schema.org/NewCondition",
       url: `${site.url}/p/${p.slug}/`,
       seller: { "@type": "Organization", name: "AURA PET SHOP" },

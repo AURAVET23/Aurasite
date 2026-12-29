@@ -28,7 +28,7 @@ export function Promotions() {
         ) : state.items.length === 0 ? (
           <div className="max-w-xl rounded-[var(--radius-card)] bg-white p-8 shadow-[var(--shadow-card)]">
             <p className="font-display text-lg font-bold">Aucune promotion en ce moment</p>
-            <p className="mt-2 text-navy-600">Les offres changent selon nos fournisseurs. Inscrivez-vous à nos e-mails en bas de page pour être prévenu des prochaines.</p>
+            <p className="mt-2 text-navy-600">Les offres changent régulièrement. Inscrivez-vous à nos e-mails en bas de page pour être prévenu des prochaines.</p>
             <div className="mt-5 flex flex-wrap gap-3"><Link href="/chat/" className="btn btn-primary">Rayon chat</Link><Link href="/chien/" className="btn btn-outline">Rayon chien</Link></div>
           </div>
         ) : (

@@ -32,7 +32,10 @@ Pourquoi : un client qui trouve une information fausse ne revient pas, et la cli
 
 - Le prix affiché DOIT être celui de la base, au millime près, sans arrondi.
 - Prix, remises et frais de livraison d'une commande DOIVENT être recalculés par la base, jamais repris du navigateur.
-- Un produit disponible chez le fournisseur DOIT s'afficher « Disponible sur commande », jamais « En stock ».
+- La boutique n'a pas de stock propre : le stock affiché est celui du fournisseur, relevé automatiquement. Un article
+  qu'il a DOIT s'afficher « En stock », un article qu'il n'a plus « En rupture » (décision du propriétaire, 29/12/2026).
+- La boutique NE DOIT PAS parler au client de fournisseur ni de vente « sur commande ». Un article dont le stock n'est
+  relevé nulle part NE DOIT PAS s'afficher « En stock » : il s'affiche « Disponible ».
 - Des frais de livraison inconnus DOIVENT s'afficher « à confirmer ».
 
 ### IV. Rien de confidentiel dans le dépôt
@@ -103,4 +106,4 @@ projets Supabase étrangers à la boutique.
 - Numérotation : premier chiffre pour un principe supprimé ou changé de sens, deuxième pour un ajout, troisième pour
   une précision de rédaction.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-28
+**Version**: 2.0.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-29

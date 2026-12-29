@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { admin, type SupplierStock as State } from "@/lib/admin";
+import { admin, type SupplierStock as State, type SupplierStockRow } from "@/lib/admin";
 import { plural } from "@/lib/format";
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "jamais");
@@ -29,7 +29,7 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
         <div>
           <h2 id="r-stock" className="font-display text-lg font-extrabold">Stock du fournisseur</h2>
           <p className="mt-1 max-w-2xl text-sm text-navy-600">
-            La boutique relève toute seule, par petits lots, la quantité que le fournisseur peut livrer. Un article qu'il a devient « Disponible sur commande », avec sa quantité comme plafond ; un article à zéro passe « En rupture » et ne peut plus être commandé.
+            La boutique relève toute seule, par petits lots, la quantité que le fournisseur peut livrer. Un article qu'il a s'affiche « En stock », avec sa quantité comme plafond ; un article à zéro passe « En rupture » et ne peut plus être commandé.
           </p>
         </div>
         {s && <span className={`badge ${s.enabled ? "badge-ok" : "badge-wait"}`}>{s.enabled ? "Actif" : "En pause"}</span>}
@@ -40,8 +40,8 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
           <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Articles suivis", String(s.followed)],
-              ["Disponibles sur commande", String(s.available)],
-              ["En rupture chez le fournisseur", String(s.out)],
+              ["En stock", String(s.available)],
+              ["En rupture", String(s.out)],
               ["Pas encore relevés", String(s.never_read)],
             ].map(([k, v]) => (
               <div key={k} className="rounded-xl bg-sand p-3"><dt className="text-xs font-semibold text-navy-600">{k}</dt><dd className="mt-0.5 font-display text-2xl font-extrabold tabular-nums">{v}</dd></div>
@@ -52,7 +52,7 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
             <li>Dernière lecture réussie : {when(s.last_read)}. Lecture la plus ancienne : {when(s.oldest_read)}.</li>
             <li>Depuis 24 heures : {s.changes_24h.available} {plural(s.changes_24h.available, "article redevenu disponible", "articles redevenus disponibles")}, {s.changes_24h.out} {plural(s.changes_24h.out, "passé en rupture", "passés en rupture")}.</li>
             {s.last_run?.note && <li>Remarque du dernier passage ({when(s.last_run.at)}) : {s.last_run.note}.</li>}
-            {s.not_followed > 0 && <li>{s.not_followed} {plural(s.not_followed, "article n'est pas suivi", "articles ne sont pas suivis")} : stock AURA, ou article que vous avez mis « Temporairement indisponible » ou « N'est plus commercialisé ».</li>}
+            {s.not_followed > 0 && <li>{s.not_followed} {plural(s.not_followed, "article n'est pas suivi", "articles ne sont pas suivis")} : articles que vous avez mis « En stock (AURA) », « Temporairement indisponible » ou « N'est plus commercialisé ».</li>}
           </ul>
 
           {!s.ready && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-600">Le relevé n'est pas encore relié : aucun fournisseur suivi, ou adresse de la fonction non réglée.</p>}
@@ -70,12 +70,62 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
             </details>
           )}
 
+          <StockList onError={onError} />
+
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button type="button" className={`btn ${s.enabled ? "btn-outline" : "btn-navy"}`} onClick={toggle} disabled={busy}>{s.enabled ? "Mettre le relevé en pause" : "Activer le relevé"}</button>
-            <p className="max-w-xl text-xs text-navy-600">Pour bloquer un article quel que soit le stock du fournisseur, mettez-le « Temporairement indisponible » dans Produits : le relevé n'y touche jamais, pas plus qu'au stock AURA.</p>
+            <p className="max-w-xl text-xs text-navy-600">Pour bloquer un article quel que soit le stock du fournisseur, mettez-le « Temporairement indisponible » dans Produits : le relevé n'y touche jamais.</p>
           </div>
         </>
       )}
     </section>
+  );
+}
+
+const FILTERS: ["all" | "in" | "out", string][] = [["all", "Tous"], ["in", "En stock"], ["out", "En rupture"]];
+
+/** Quantité relevée chez le fournisseur, article par article, avec un lien vers sa fiche pour le chiffre du moment. */
+function StockList({ onError }: { onError: (m: string | null) => void }) {
+  const [search, setSearch] = useState("");
+  const [only, setOnly] = useState<"all" | "in" | "out">("all");
+  const [rows, setRows] = useState<SupplierStockRow[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const t = window.setTimeout(() => admin.supplierStockList(search, only).then((r) => alive && setRows(r)).catch((e) => alive && onError(e.message)), 300);
+    return () => { alive = false; window.clearTimeout(t); };
+  }, [search, only, onError]);
+
+  return (
+    <div className="mt-6 border-t border-line pt-5">
+      <h3 className="font-display font-extrabold">Stock article par article</h3>
+      <p className="mt-1 max-w-2xl text-sm text-navy-600">Quantité au dernier relevé. Pour le chiffre de l'instant, ouvrez la fiche du fournisseur.</p>
+      <div className="mt-3 flex flex-wrap items-end gap-3">
+        <div className="min-w-60 flex-1"><label className="field-label" htmlFor="r-stock-q">Nom du produit ou référence AURA</label><input id="r-stock-q" className="field" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Royal Canin mini, AURA-0230…" /></div>
+        <div className="flex gap-2" role="group" aria-label="Filtrer par stock">
+          {FILTERS.map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={only === k} onClick={() => setOnly(k)}>{l}</button>)}
+        </div>
+      </div>
+      {rows == null ? <p className="mt-4 text-sm text-navy-500">Chargement…</p> : rows.length === 0 ? <p className="mt-4 text-sm text-navy-600">Aucun article ne correspond.</p> : (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead><tr className="border-b border-line text-xs text-navy-600"><th className="py-2 pr-3 font-semibold">Article</th><th className="px-3 py-2 text-right font-semibold">Quantité</th><th className="px-3 py-2 font-semibold">Relevé</th><th className="py-2 pl-3 font-semibold"><span className="sr-only">Fiche</span></th></tr></thead>
+            <tbody>
+              {rows.map((r) => {
+                const v = r.product_variants;
+                return (
+                  <tr key={r.id} className="border-b border-line align-top">
+                    <td className="py-2 pr-3"><span className="font-medium">{v.products.name}</span>{v.label !== "Format unique" && <span className="text-navy-600"> · {v.label}</span>}<span className="block text-xs text-navy-500">{v.sku}</span></td>
+                    <td className="px-3 py-2 text-right font-bold tabular-nums">{r.stock_seen_qty > 0 ? r.stock_seen_qty : <span className="badge badge-mute">Rupture</span>}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-navy-600">{when(r.stock_checked_at)}</td>
+                    <td className="py-2 pl-3">{r.supplier_url && <a href={r.supplier_url} target="_blank" rel="noreferrer noopener" className="whitespace-nowrap font-semibold underline underline-offset-2">Voir sa fiche</a>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {rows.length === 50 && <p className="mt-2 text-xs text-navy-600">50 articles affichés, les plus récemment relevés. Précisez la recherche pour en voir d'autres.</p>}
+        </div>
+      )}
+    </div>
   );
 }
