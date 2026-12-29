@@ -154,7 +154,7 @@ export function Checkout() {
             <div className="clear-both grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Mode de réception">
               <label className={radio(method === "delivery")}>
                 <input type="radio" name="method" className="mt-1 h-4 w-4 accent-navy-900" checked={method === "delivery"} onChange={() => setMethod("delivery")} />
-                <span><span className="flex items-center gap-2 font-display font-bold"><Truck size={18} aria-hidden className="text-coral-600" /> Livraison à domicile</span><span className="mt-1 block text-sm text-navy-600">Partout en Tunisie. 9 DT pour les colis de moins de 5 kg.</span></span>
+                <span><span className="flex items-center gap-2 font-display font-bold"><Truck size={18} aria-hidden className="text-coral-600" /> Livraison à domicile</span><span className="mt-1 block text-sm text-navy-600">Partout en Tunisie, à partir de 9 DT.</span></span>
               </label>
               <label className={radio(method === "pickup")}>
                 <input type="radio" name="method" className="mt-1 h-4 w-4 accent-navy-900" checked={method === "pickup"} onChange={() => setMethod("pickup")} />
@@ -245,7 +245,7 @@ export function Checkout() {
             </dl>
             {toConfirm && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-600">
-                {quote!.shippingReason === "heavy" ? `Colis de plus de 5 kg${totals.weight ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Poids d'un article à vérifier : "}nous vous confirmons les frais de livraison lors de l'appel de confirmation, avant tout envoi.
+                {quote!.shippingReason === "heavy" ? `Colis de plus de 50 kg${totals.weight && totals.weightExact ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Article volumineux, ou poids à vérifier : "}nous vous confirmons les frais de livraison lors de l'appel de confirmation, avant tout envoi.
               </p>
             )}
             {unavailable.length > 0 && (

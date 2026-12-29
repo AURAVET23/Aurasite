@@ -109,6 +109,7 @@ export interface VariantIndexEntry {
   i: string | null; // image
   w: number | null; // poids en g (null = inconnu)
   o?: boolean; // la photo montrée est celle d'un autre format de la fiche
+  st?: boolean; // poids inconnu, mais petit colis ordinaire : les frais de livraison se calculent quand même
   b: string | null; // marque
   v: boolean; // gamme vétérinaire
   c?: number | null; // prix barré (promotion en cours), lu en direct

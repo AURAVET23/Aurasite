@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Banknote, Check, Clock, Heart, MapPin, MessageCircle, ShoppingBag, Stethoscope, Truck, X, ZoomIn } from "lucide-react";
 import type { Variant } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
-import { site, whatsappLink, asset } from "@/lib/config";
+import { site, whatsappLink, asset, shipping } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 import { backend, BackendError, useAccount } from "@/lib/backend";
 import { useCart } from "@/store/cart";
@@ -305,7 +305,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
         <div className="mt-2"><ShareButton title={product.name} /></div>
 
         <ul className="mt-5 divide-y divide-line rounded-[var(--radius-card)] bg-white px-5 shadow-[var(--shadow-card)]">
-          <li className="flex gap-3.5 py-4"><Truck size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Livraison partout en Tunisie.</strong> <span className="text-navy-600">9 DT pour les colis de moins de 5 kg. Pour les colis plus lourds, nous confirmons les frais avec vous avant l'envoi.</span></p></li>
+          <li className="flex gap-3.5 py-4"><Truck size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Livraison partout en Tunisie.</strong> <span className="text-navy-600">{shipping.summary}. Pour un article volumineux, nous confirmons les frais avec vous avant l'envoi.</span></p></li>
           <li className="flex gap-3.5 py-4"><MapPin size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Retrait gratuit à la clinique vétérinaire AURA.</strong> <span className="text-navy-600">À notre point de retrait, dès que votre commande est prête.</span></p></li>
           <li className="flex gap-3.5 py-4"><Banknote size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /><p className="text-sm"><strong className="font-semibold">Paiement à la livraison.</strong> <span className="text-navy-600">Vous réglez en espèces à la réception ou au retrait.</span></p></li>
         </ul>

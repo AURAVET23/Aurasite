@@ -34,6 +34,17 @@ ROOT = Path(__file__).resolve().parent.parent
 # Photos que la base ne référence pas mais que la fiche du fournisseur affiche : relevées format par format et
 # contrôlées à l'œil (data/photos_complement.json : SKU -> fichier ; les adresses d'origine restent dans data/private).
 PHOTO_COMPLEMENT = json.loads((ROOT / "data/photos_complement.json").read_text()) if (ROOT / "data/photos_complement.json").exists() else {}
+# Classe d'expédition des articles sans poids connu (proposition à valider par le propriétaire) : voir le fichier.
+SHIPPING = json.loads((ROOT / "data/shipping-classes.json").read_text())
+
+
+def ship_class(p):
+    """« standard » : petit colis ordinaire ; « bulky » : exception dans un rayon standard ; None : frais à confirmer."""
+    if p["slug"] in SHIPPING["fiches_encombrantes"]:
+        return "bulky"
+    if p["slug"] in SHIPPING["fiches_standard"] or p["category"] in SHIPPING["rayons_standard"]:
+        return "standard"
+    return None
 SRC = ROOT / "data/source/AURA_Base_Produits_COMPLETE.xlsx"
 SRC2_GLOB = "AURA_Base2_*.xlsx"   # base 2 : le nom exact du fichier reste hors du dépôt public
 PLACEHOLDER = "aura-photo-a-venir.png"
@@ -746,6 +757,12 @@ def main():
         "categories": list(cats.values()), "brands": sorted(brands.values(), key=lambda b: -b["count"]),
         "products": products, "imageFiles": files,
     }
+    for p in products:
+        cls = ship_class(p)
+        if cls:
+            p["shipClass"] = cls
+        else:
+            p.pop("shipClass", None)
     (ROOT / "data/private").mkdir(parents=True, exist_ok=True)
     (ROOT / "data/catalog.json").write_text(json.dumps(out, ensure_ascii=False))
     (ROOT / "data/private/supplier.json").write_text(json.dumps(private, ensure_ascii=False, indent=0))
@@ -769,6 +786,9 @@ def main():
             img = v["image"] if v["image"] in available else (p["image"] if p["image"] in available else None)
             w = v["qty"]["value"] if v.get("qty") and v["qty"]["unit"] == "g" else None
             vindex[v["sku"]] = {"s": p["slug"], "n": p["name"], "l": v["label"], "p": v["price"], "i": img, "w": w, "b": p["brand"], "v": p["isVet"]}
+            # Sans poids connu mais rangé « colis ordinaire » : les frais se calculent quand même (l'article compte pour 0 g).
+            if w is None and p.get("shipClass") == "standard":
+                vindex[v["sku"]]["st"] = True
             # Format sans photo à lui, dans une fiche à plusieurs formats : le panier montre la photo de la fiche et le dit.
             if img and v["image"] not in available and len(p["variants"]) > 1:
                 vindex[v["sku"]]["o"] = True

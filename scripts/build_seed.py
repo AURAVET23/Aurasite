@@ -498,6 +498,37 @@ def main():
         sql = head.rstrip() + closing
     args.output.write_text(sql, encoding="utf-8", newline="\n")
 
+    # Classes d'expédition (data/shipping-classes.json) : petit fichier à part, rejouable, appliqué après le catalogue.
+    ship = json.loads((ROOT / "data" / "shipping-classes.json").read_text(encoding="utf-8"))
+    rayons = [(r, "standard") for r in ship["rayons_standard"]]
+    fiches = [(f, "bulky") for f in ship["fiches_encombrantes"]] + [(f, "standard") for f in ship["fiches_standard"]]
+    known = {p["category"] for p in catalog["products"]} | {p["slug"] for p in catalog["products"]}
+    missing = [k for k, _ in rayons + fiches if k not in known]
+    if missing:
+        fail(f"shipping-classes.json : rayon ou fiche inconnu(e) : {missing}")
+
+    def pairs(rows):
+        return ",\n".join(f"  ({q(k)}, {q(c)})" for k, c in rows)
+
+    def names(rows):
+        return ", ".join(q(k) for k, _ in rows)
+
+    ship_sql = (
+        "-- AURA PET SHOP — Seed 003 : classes d'expédition des articles sans poids\n"
+        "-- FICHIER GÉNÉRÉ par scripts/build_seed.py depuis data/shipping-classes.json. Ne pas modifier à la main.\n"
+        "-- standard = petit colis ordinaire (frais calculés) ; bulky = exception dans un rayon standard ;\n"
+        "-- tout le reste reste NULL (frais à confirmer). Proposition de l'équipe, à valider par le propriétaire.\n\n"
+        "set client_encoding = 'UTF8';\nset standard_conforming_strings = on;\n\nbegin;\n\n"
+        "update public.categories c set shipping_class = v.cls\nfrom (values\n" + pairs(rayons) + "\n) as v(path, cls)\n"
+        "where c.path = v.path and c.shipping_class is distinct from v.cls;\n\n"
+        "update public.categories set shipping_class = null\n"
+        "where shipping_class is not null and path not in (" + names(rayons) + ");\n\n"
+        "update public.products p set shipping_class = v.cls\nfrom (values\n" + pairs(fiches) + "\n) as v(slug, cls)\n"
+        "where p.slug = v.slug and p.shipping_class is distinct from v.cls;\n\n"
+        "update public.products set shipping_class = null\n"
+        "where shipping_class is not null and slug not in (" + names(fiches) + ");\n\ncommit;\n")
+    args.output.with_name("003_classes_expedition.sql").write_text(ship_sql, encoding="utf-8", newline="\n")
+
     print(f"build_seed: {args.output} écrit ({len(sql.encode('utf-8')) / 1024:.0f} Ko)")
     for label, n in stats.items():
         print(f"  {label:<28} {n}")

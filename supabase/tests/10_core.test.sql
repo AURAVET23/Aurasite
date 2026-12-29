@@ -61,12 +61,12 @@ do $$ declare q jsonb; begin
   perform test.ok((q->>'shipping_millimes')::int = 9000, '9 DT pour un colis de moins de 5 kg');
   perform test.ok((q->>'total_millimes')::int = 45000, 'total = sous-total + livraison');
   perform test.ok((q->>'total_weight_g')::int = 170, 'poids total');
-  -- plus de 5 kg : à confirmer
+  -- plus de 5 kg (sac de 11 kg) : tranche provisoire de 5 à 20 kg
   q := public.quote_cart('[{"sku":"AURA-0042-01","quantity":1}]'::jsonb, 'delivery', 16::smallint, null);
-  perform test.ok(q->>'shipping_millimes' is null and (q->>'shipping_to_confirm')::boolean and q->>'shipping_to_confirm_reason' = 'over_weight' or q->>'shipping_to_confirm_reason' is not null, 'colis lourd : frais à confirmer');
-  -- poids inconnu : à confirmer
-  q := public.quote_cart('[{"sku":"AURA-0001-01","quantity":1}]'::jsonb, 'delivery', 16::smallint, null);
-  perform test.ok(q->>'shipping_millimes' is null and q->>'shipping_to_confirm_reason' = 'unknown_weight', 'poids inconnu : frais à confirmer');
+  perform test.ok((q->>'shipping_millimes')::int = 10700 and not (q->>'shipping_to_confirm')::boolean, 'colis de 11 kg : 10,700 DT');
+  -- poids inconnu dans un rayon non classé (sac de croquettes sans poids lisible) : à confirmer
+  q := public.quote_cart('[{"sku":"AURA-0015-01","quantity":1}]'::jsonb, 'delivery', 16::smallint, null);
+  perform test.ok(q->>'shipping_millimes' is null and q->>'shipping_to_confirm_reason' = 'unknown_weight', 'poids inconnu hors petit colis : frais à confirmer');
   -- retrait : gratuit
   q := public.quote_cart('[{"sku":"AURA-0042-01","quantity":1}]'::jsonb, 'pickup', null, null);
   perform test.ok((q->>'shipping_millimes')::int = 0 and not (q->>'shipping_to_confirm')::boolean, 'retrait gratuit');

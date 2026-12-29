@@ -107,7 +107,8 @@ export function CartPage() {
         <aside className="lg:sticky lg:top-44 lg:self-start" aria-label="Récapitulatif">
           <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
             <h2 className="font-display text-lg font-extrabold">Récapitulatif</h2>
-            {threshold != null && (() => {
+            {/* La livraison n'est offerte que si un tarif s'applique : pas de promesse quand les frais sont à confirmer. */}
+            {threshold != null && !(quote != null && quote.shipping == null) && (() => {
               const sub = quote?.subtotal ?? totals.subtotal, left = threshold - sub;
               return (
                 <div className="mt-4 rounded-xl bg-sand p-3" role="status">
@@ -126,7 +127,7 @@ export function CartPage() {
             </dl>
             {quote != null && quote.shipping == null && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-600">
-                {quote.shippingReason === "heavy" ? `Votre colis dépasse 5 kg${totals.weight ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Le poids d'un article reste à vérifier : "}
+                {quote.shippingReason === "heavy" ? `Votre colis dépasse 50 kg${totals.weight && totals.weightExact ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Un article de votre panier est volumineux, ou son poids reste à vérifier : "}
                 nous vous confirmons les frais de livraison par téléphone avant l'envoi. Rien n'est facturé sans votre accord.
               </p>
             )}

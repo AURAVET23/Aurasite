@@ -50,7 +50,15 @@ export const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/,
 export const asset = (path: string): string => basePath + path;
 
 export const shipping = {
-  /** Tarif de référence : 9 DT pour les colis de moins de 5 kg (à confirmer avant publication). */
+  /** Grille de livraison, la même que dans la base (shipping_rates). Au-dessus de 5 kg : tarif provisoire,
+   *  repris du tarif public d'un transporteur tunisien en attendant le contrat du propriétaire. */
+  tiers: [
+    { maxGrams: 5000, millimes: 9000 },
+    { maxGrams: 20000, millimes: 10700 },
+    { maxGrams: 50000, millimes: 16050 },
+  ],
+  /** La grille en une phrase, pour les textes du site (mêmes montants que `tiers`). */
+  summary: "9 DT jusqu'à 5 kg, 10,700 DT de 5 à 20 kg, 16,050 DT de 20 à 50 kg",
   standardMillimes: 9000,
   standardMaxGrams: 5000,
   /** Seuil de livraison offerte : non défini tant que la rentabilité n'est pas validée. */

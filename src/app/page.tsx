@@ -249,7 +249,7 @@ export default function HomePage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: Banknote, title: "Paiement à la livraison", text: "Vous réglez en espèces à la réception de votre colis.", tone: "bg-peach text-coral-700" },
-            { icon: Truck, title: "Livraison partout en Tunisie", text: "9 DT pour les colis de moins de 5 kg. Frais confirmés avant envoi pour les colis lourds.", tone: "bg-mist text-navy-800" },
+            { icon: Truck, title: "Livraison partout en Tunisie", text: "À partir de 9 DT. Frais confirmés avant envoi pour les articles volumineux.", tone: "bg-mist text-navy-800" },
             { icon: MapPin, title: "Retrait gratuit à la clinique vétérinaire AURA", text: "Récupérez votre commande à notre point de retrait, 7j/7.", tone: "bg-lagoon-100 text-lagoon-800" },
             { icon: MessageCircle, title: "Une équipe qui répond", text: "Une question sur un produit ? Nous vous aidons à choisir avant de commander.", tone: "bg-saffron-100 text-saffron-700" },
           ].map((r, i) => (

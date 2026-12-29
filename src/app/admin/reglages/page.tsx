@@ -49,7 +49,7 @@ export default function AdminSettings() {
 
       <section className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="r-seuil">
         <h2 id="r-seuil" className="font-display text-lg font-extrabold">Livraison offerte</h2>
-        <p className="mt-1 max-w-2xl text-sm text-navy-600">À partir de ce montant d'achat, la livraison est gratuite pour le client, quel que soit le poids. Vérifiez la rentabilité avant de l'activer : laissez vide pour ne pas offrir la livraison.</p>
+        <p className="mt-1 max-w-2xl text-sm text-navy-600">À partir de ce montant d'achat, la livraison est gratuite pour le client dès qu'un tarif de la grille s'applique. Les articles volumineux, dont les frais sont confirmés par téléphone, ne sont pas concernés. Vérifiez la rentabilité avant de l'activer : laissez vide pour ne pas offrir la livraison.</p>
         <form onSubmit={saveThreshold} className="mt-4 flex flex-wrap items-end gap-2">
           <div><label className="field-label" htmlFor="r-th">Seuil (DT)</label><input id="r-th" className="field w-40" inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} placeholder="Aucun seuil" /></div>
           <button type="submit" className="btn btn-navy">Enregistrer</button>

@@ -576,3 +576,23 @@ Règle donnée par le propriétaire : si la photo du fabricant fait au moins 1 0
 - **Reste** : environ 106 images d'accessoires Felican et Pawgether de 150 à 320 px, à programmer quand les points seront renouvelés.
 - **Points ElevenLabs** : environ 12 100 restants.
 - **Contrôles** : construction sans erreur, parcours des vignettes réussi, les 85 fiches dont une photo a été refaite ouvertes dans un navigateur sans image cassée. Registres : 111 photos officielles, 57 recréations et 45 copies.
+
+### Lot 3 — frais de livraison
+Consigne du propriétaire : prendre pour l'instant les prix existants en Tunisie (Intigo, First…). Accord de l'équipe : ne jamais inventer un poids ; classer les rayons en « petit colis ordinaire » ou « à confirmer ».
+- **Avant** : un seul tarif (9 DT jusqu'à 5 kg) et des frais « à confirmer » dès qu'un article n'avait pas de poids : 418 formats sur 2 301 seulement avaient des frais calculés.
+- **Classe d'expédition** : 31 rayons sur 47 sont déclarés « petit colis ordinaire » (colliers, jouets, friandises, gamelles, hygiène, santé…), avec 8 fiches volumineuses qui en sortent (conteneurs à croquettes, parc, tunnel d'agility…) et 2 petites fiches ajoutées. Un article sans poids de ces rayons compte pour 0 g : le poids reste inconnu en base. Source : `data/shipping-classes.json` ; liste lisible : `docs/livraison-classement.md`.
+- **Grille provisoire au-dessus de 5 kg** : 10,700 DT de 5 à 20 kg, 16,050 DT de 20 à 50 kg (tarif public d'un transporteur tunisien, taxes comprises). Le 9 DT jusqu'à 5 kg ne change pas. Au-delà de 50 kg, ou pour un article volumineux : à confirmer par téléphone, comme avant.
+- **Résultat** : 1 709 formats sur 2 301 (74 %) ont maintenant des frais annoncés dès le panier ; 592 restent à confirmer (arbres à chat, cages, couchages, bacs et litières, sacs de transport, sacs de croquettes sans poids lisible).
+- **Livraison offerte** : la même règle partout (seulement quand un tarif s'applique) ; le panier ne promet plus la gratuité quand les frais sont à confirmer, et l'écran Réglages ne dit plus « quel que soit le poids ».
+- **Textes du site** mis en accord : fiche produit, panier, commande, page Livraison, FAQ, accueil.
+- **Poids de la commande** : il n'est enregistré que si tous les articles sont pesés.
+- **Non fait, faute de données** : délai de livraison annoncé, tarifs par gouvernorat, règle pour les colis refusés. Ce sont des décisions du propriétaire.
+- **À valider par le propriétaire** : le classement des rayons, et les deux tarifs provisoires dès que le contrat du transporteur est connu.
+- **Appliqué au vrai projet et contrôlé** : fonction de calcul identique à celle des tests (même empreinte), 31 rayons classés, 10 fiches en exception, grille 9 / 10,700 / 16,050 DT ; dix devis demandés comme un visiteur donnent les montants attendus ; la commande d'essai AP-261202-0001 est inchangée.
+
+### Nouvelle phase demandée par le propriétaire : disponibilité liée au stock du fournisseur (lot 7)
+Demande du 29/12 : que la disponibilité de nos produits suive automatiquement le stock du fournisseur, lu sur son site de commande.
+- **Constat** (lecture seule, deux fiches consultées) : le site du fournisseur donne la quantité disponible sans connexion ni mise au panier. C'est le nombre qui bloque le bouton « + » de son panier. Aucun compte, aucun mot de passe et aucun panier d'essai ne sont donc nécessaires.
+- **Déjà en place chez nous** : le lien entre chacun de nos 2 301 formats et la fiche du fournisseur (fichier privé, hors dépôt), l'état « disponible chez le fournisseur » et l'historique des changements de disponibilité dans la base.
+- **À décider par le propriétaire avant de construire** : le libellé montré au client (la règle du projet interdit « en stock » pour du stock fournisseur), le rythme des relevés, et prévenir le fournisseur.
+- **Rien n'est construit à ce stade.**

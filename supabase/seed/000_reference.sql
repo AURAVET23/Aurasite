@@ -41,8 +41,9 @@ on conflict (id) do update
   where (public.governorates.name, public.governorates.slug) is distinct from (excluded.name, excluded.slug);
 
 -- ---------------------------------------------------------------------------
--- Livraison : UNE seule règle. Au-delà de 5 kg, ou si le poids d'un article est
--- inconnu, aucun tarif ne s'applique : les frais sont « à confirmer »
+-- Livraison : 9 DT jusqu'à 5 kg. Les tranches au-dessus de 5 kg (provisoires) sont
+-- ajoutées par la migration 20261229100000_livraison.sql. Au-delà de 50 kg, ou si un
+-- article sans poids n'est pas rangé « colis ordinaire », les frais sont « à confirmer »
 -- (orders.shipping_millimes NULL).
 -- ---------------------------------------------------------------------------
 insert into public.shipping_rates
@@ -56,7 +57,7 @@ on conflict (id) do nothing;
 -- ---------------------------------------------------------------------------
 insert into public.settings (key, value, is_public, description) values
   ('shipping.reference_note',
-   '"9 DT pour les colis de moins de 5 kg — à confirmer avant publication"'::jsonb, true,
+   '"9 DT jusqu''à 5 kg, 10,700 DT de 5 à 20 kg, 16,050 DT de 20 à 50 kg. Articles volumineux : frais confirmés par téléphone."'::jsonb, true,
    'Mention affichée à côté des frais de livraison.'),
   ('shipping.free_threshold_millimes', 'null'::jsonb, true,
    'Seuil de livraison offerte en millimes. À CONFIRMER (null = pas de livraison offerte).'),

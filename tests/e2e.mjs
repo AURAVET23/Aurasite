@@ -254,13 +254,14 @@ await test("Suivi de commande : numéro + téléphone", async () => {
   await page.getByText("Aucune commande ne correspond").waitFor();
 });
 
-await test("Frais de livraison : 9 DT sous 5 kg, « à confirmer » au-delà, retrait gratuit", async () => {
+await test("Frais de livraison : grille au poids, petit colis sans poids à 9 DT, volumineux « à confirmer », retrait gratuit", async () => {
   // article léger au poids connu
   await page.evaluate(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [] }, version: 0 })));
   const variants = await (await page.request.get(BASE + "/data/variants.json")).json();
   const light = Object.entries(variants).find(([, v]) => v.w && v.w <= 1000)[0];
   const heavy = Object.entries(variants).find(([, v]) => v.w && v.w >= 10000)[0];
-  const unknown = Object.entries(variants).find(([, v]) => v.w == null)[0];
+  const unknown = Object.entries(variants).find(([, v]) => v.w == null && !v.st)[0];
+  const ordinary = Object.entries(variants).find(([, v]) => v.w == null && v.st)[0];
   const setCart = async (lines) => { await page.evaluate((l) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: l }, version: 0 })), lines); await go("/commande/"); await page.locator("aside dl").waitFor(); };
   const aside = async () => page.locator("aside").innerText();
   await setCart([{ sku: light, qty: 1 }]);
@@ -270,10 +271,24 @@ await test("Frais de livraison : 9 DT sous 5 kg, « à confirmer » au-delà, re
   await page.getByText("Retrait à la clinique vétérinaire AURA").first().click();
   await until(async () => (await page.locator("aside dl").innerText()).includes("Gratuit"), "retrait gratuit attendu");
   await until(async () => Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - sub) < 0.001, "en retrait, total = sous-total attendu");
+  // Au-dessus de 5 kg, la grille continue : 10,700 DT jusqu'à 20 kg, 16,050 DT jusqu'à 50 kg, puis à confirmer.
+  const kg = variants[heavy].w / 1000;
   await setCart([{ sku: heavy, qty: 1 }]);
-  await until(async () => (await aside()).includes("À confirmer"), "colis lourd : frais à confirmer attendus");
+  await until(async () => (await page.locator("aside dl").innerText()).includes(kg <= 20 ? "10,700 DT" : "16,050 DT"), `colis de ${kg} kg : tarif de la grille attendu`);
+  await setCart([{ sku: heavy, qty: Math.ceil(51 / kg) }]);
+  await until(async () => (await aside()).includes("À confirmer") && (await aside()).includes("plus de 50 kg"), "plus de 50 kg : frais à confirmer attendus");
+  // Article sans poids d'un rayon « petit colis ordinaire » : 9 DT, et le total le compte.
+  await setCart([{ sku: ordinary, qty: 1 }]);
+  await until(async () => (await page.locator("aside dl").innerText()).includes("9,000 DT"), "petit colis sans poids : 9 DT attendus");
+  await until(async () => Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - (variants[ordinary].p / 1000 + 9)) < 0.001, "petit colis : total = sous-total + 9 DT attendu");
+  // Article volumineux ou non classé, sans poids : à confirmer, comme avant.
   await setCart([{ sku: unknown, qty: 1 }]);
-  await until(async () => (await aside()).includes("À confirmer"), "poids inconnu : frais à confirmer attendus");
+  await until(async () => (await aside()).includes("À confirmer") && (await aside()).includes("volumineux"), "article volumineux : frais à confirmer attendus");
+  await setCart([{ sku: ordinary, qty: 1 }, { sku: unknown, qty: 1 }]);
+  await until(async () => (await aside()).includes("À confirmer"), "un article volumineux dans le panier : tout est à confirmer");
+  // La grille écrite sur le site est celle de la base.
+  const conf = readFileSync(new URL("../src/lib/config.ts", import.meta.url), "utf8"), mig = readFileSync(new URL("../supabase/migrations/20261229100000_livraison.sql", import.meta.url), "utf8");
+  for (const [g, m] of [[20000, 10700], [50000, 16050]]) assert(conf.includes(`{ maxGrams: ${g}, millimes: ${m} }`) && new RegExp(`${g}, 0, ${m}, true`).test(mig), `la tranche ${g} g à ${m} millimes doit être la même sur le site et dans la base`);
 });
 
 await test("Favoris : ajout depuis une carte, retrouvé sur /favoris/", async () => {
