@@ -560,3 +560,11 @@ Règle donnée par le propriétaire : si la photo du fabricant fait au moins 1 0
 - **Écart relevé** : le format « Bondi foncé 15x1200 » de la laisse montre une laisse crème (la photo officielle crème a été reprise à l'identique ; libellé à vérifier avec le propriétaire).
 - **Points ElevenLabs** : il en reste environ 15 750.
 - **Contrôles** : construction sans erreur, parcours des vignettes réussi, les 25 fiches Camon ouvertes dans un navigateur sans image cassée. Registres : 80 photos officielles, 45 recréations et 33 copies.
+
+### Lot 6 — friandises « sans marque » : ce sont des produits Camon (31 photos officielles)
+- **Constat** : les 48 friandises classées sans marque dans le catalogue portent toutes le logo Camon sur leur emballage. Leurs photos officielles se trouvent donc sur camon.it.
+- **31 photos remplacées** par l'emballage officiel (896 à 1 700 px) : la comparaison automatique a proposé des candidates, puis chaque paire a été vérifiée à l'écran avec le nom italien de la page Camon en regard de notre libellé (par exemple « stick di coniglio e anatra » pour « Lapin & canard »). Registre : 111 photos officielles.
+- **16 laissées telles quelles**, faute de correspondance certaine : seaux Snack Box 500 g (une seule photo officielle pour cinq saveurs), os noués et rolls à l'unité, saucisses, filets et strips de poulet, lot de 100 bâtonnets, « petits triangles à l'agneau ».
+- **À signaler au propriétaire (lot 4)** : la marque Camon manque sur ces 48 fiches ; neuf d'entre elles sont des friandises pour chat (un chat figure sur l'emballage, « per gatti ») rangées dans des fiches « pour chien » ; « Cubes de cheval » montre désormais le nouvel emballage du même produit.
+- **Écartés** : le site du fournisseur n'a pas d'images plus grandes que les nôtres ; le site de Royal Canin refuse les accès automatiques (4 photos non faites).
+- **Contrôles** : construction sans erreur, parcours des vignettes réussi, fiches concernées ouvertes dans un navigateur sans image cassée.
