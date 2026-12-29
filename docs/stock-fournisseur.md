@@ -21,7 +21,7 @@ Toutes les 5 minutes, 40 articles sont relevés, avec une pause entre deux lectu
 
 - **Ce que le relevé ne touche jamais** : un article « En stock » (stock AURA) et un article que l'équipe a mis « Temporairement indisponible » ou « N'est plus commercialisé ». Pour bloquer un article quel que soit le stock du fournisseur : « Temporairement indisponible ».
 - **Une lecture ratée ne change rien** : site en panne, page modifiée, réponse vide ou incohérente. Un article n'est jamais mis en rupture sur un doute.
-- **Garde-fou** : si plus de 60 % d'un lot passe à zéro d'un coup, le lot est mis de côté et rien n'est changé. L'administration l'affiche.
+- **Garde-fou** : si plus de 90 % d'un lot passe à zéro d'un coup, le lot est mis de côté et rien n'est changé. L'administration l'affiche.
 - **Quantité** : le client ne peut pas commander plus que la quantité relevée. Le relevé a au plus quelques heures : la disponibilité reste confirmée par téléphone avant l'envoi.
 
 ## Dans l'administration

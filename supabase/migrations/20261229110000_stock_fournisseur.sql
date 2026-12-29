@@ -12,7 +12,7 @@
 --     « in_stock », « consignment » (stock AURA), « unavailable » et « discontinued »
 --     (décisions de l'équipe) ne sont jamais modifiés ;
 --   - une lecture en erreur ou illisible ne change rien ;
---   - un lot où trop d'articles passeraient à zéro d'un coup est mis de côté
+--   - un lot où presque tous les articles (plus de 90 %) passeraient à zéro d'un coup est mis de côté
 --     (« suspect ») : rien n'est appliqué, l'équipe le voit dans l'administration ;
 --   - rien ne tourne tant que le réglage supplier_stock.enabled n'est pas à true
 --     et qu'aucun fournisseur n'a stock_sync = true.
@@ -90,7 +90,7 @@ insert into public.settings (key, value, is_public, description) values
    'Nombre d''articles relevés à chaque passage.'),
   ('supplier_stock.min_interval_seconds', '240'::jsonb, false,
    'Délai minimal entre deux passages, en secondes (protège le site du fournisseur).'),
-  ('supplier_stock.max_off_share_percent', '60'::jsonb, false,
+  ('supplier_stock.max_off_share_percent', '90'::jsonb, false,
    'Garde-fou : si plus de ce pourcentage d''un lot passe à zéro d''un coup, le lot est mis de côté sans rien changer.'),
   ('supplier_stock.endpoint', 'null'::jsonb, false,
    'Adresse de la fonction Edge sync-supplier-stock (https://<projet>.supabase.co/functions/v1/sync-supplier-stock).')

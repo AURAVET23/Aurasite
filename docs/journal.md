@@ -602,7 +602,7 @@ Le propriétaire a choisi ce lot et validé les règles proposées.
 - **Lecture** : la quantité est lue sur le site du fournisseur comme le fait sa propre page, sans compte, sans mot de passe, sans panier. Vérifié sur 30 fiches : 22 avec du stock, 8 à zéro. Découverte utile : une requête mal comprise répond « zéro partout, prix zéro » ; elle est refusée au lieu d'être lue comme une rupture (une vraie rupture garde son prix).
 - **Règle** : quantité > 0 → « Disponible sur commande », plafonnée à cette quantité ; zéro → « En rupture », non commandable. Jamais « en stock ».
 - **Ce qui n'est jamais touché** : le stock AURA et les articles mis « Temporairement indisponible » ou « N'est plus commercialisé » par l'équipe.
-- **Prudence** : une lecture ratée ne change rien ; site injoignable = lot reporté ; plus de 60 % d'un lot à zéro d'un coup = lot mis de côté, signalé dans l'administration.
+- **Prudence** : une lecture ratée ne change rien ; site injoignable = lot reporté ; un lot presque entièrement à zéro d'un coup = lot mis de côté, signalé dans l'administration.
 - **Rythme** : 40 articles toutes les 5 minutes, soit les 2 256 articles suivis relus en 5 heures environ. Le rythme est imposé par la base : appeler la fonction plus souvent ne lit rien de plus.
 - **Panier** : impossible de commander plus que la quantité relevée (message clair, bouton « + » bloqué).
 - **Alerte « prévenez-moi »** : défaut corrigé au passage. Elle ne partait que pour un retour « en stock » AURA ; elle part maintenant aussi quand une rupture prend fin, avec le titre « De nouveau disponible ».
@@ -611,3 +611,12 @@ Le propriétaire a choisi ce lot et validé les règles proposées.
 - **Tests** : 52 assertions SQL nouvelles (490 au total, 10 fichiers), 12 essais de la lecture sur un faux site (pannes, session expirée, page modifiée), 1 modèle d'e-mail de plus (42).
 - **Livré en pause** : le relevé ne démarre qu'après activation et un premier essai surveillé sur la vraie base.
 - **Point soulevé par le propriétaire, tranché** : il pensait que la vraie limite de quantité ne se voyait qu'une fois connecté à son compte. Six articles lui ont été soumis (quantités lues sans compte : 2, 6, 7, 10, 0 et 343) ; il a comparé avec son compte et confirme les mêmes quantités. Le compte n'est donc pas nécessaire.
+
+### Lot 7 — mise en service du relevé (nuit du 29/12, avec l'accord du propriétaire)
+Le propriétaire a donné toutes les autorisations pour terminer seul, en laissant pour le lendemain ce qui demande une décision de sa part.
+- **Mise à jour automatique par GitHub inactive** : les deux accès Supabase ne sont pas saisis dans GitHub, l'étape « Base Supabase » se termine sans rien faire. La migration et la fonction ont donc été installées à la main sur la vraie base ; chaque fonction a la même empreinte que le fichier testé.
+- **Fonction déployée** (`sync-supplier-stock`, version 1) : sans clé, refus ; en pause, elle répond « en pause » sans rien lire.
+- **Premier relevé surveillé** : 5 articles, puis un lot automatique de 40 en 30 secondes, sans aucun échec. Onze lectures recoupées une à une avec une lecture directe du site : toutes exactes.
+- **Constat** : près d'un article sur deux est réellement à zéro chez le fournisseur (23 sur 45). Le garde-fou réglé à 60 % se serait déclenché à tort sur un lot ordinaire : il est relevé à 90 % (réglage `supplier_stock.max_off_share_percent`), ce qui continue d'arrêter une panne du site (tout à zéro).
+- **Relevé actif** : 40 articles toutes les 5 minutes. Le premier tour complet des 2 256 articles prend environ 5 heures.
+- **Reste à faire** : la fonction d'envoi des e-mails n'a pas été redéployée. Tant qu'elle ne l'est pas, l'e-mail « prévenez-moi » d'un article revenu chez le fournisseur garde l'en-tête « De retour en stock » (l'objet, lui, dit déjà « De nouveau disponible »). Sans effet aujourd'hui (aucune alerte en attente, boutique non lancée) ; à faire avec les e-mails du lot 5.

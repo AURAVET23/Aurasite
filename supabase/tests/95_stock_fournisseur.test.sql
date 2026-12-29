@@ -116,6 +116,8 @@ end $$;
 -- 5. Garde-fou : trop de passages à zéro d'un coup, rien n'est appliqué -----------------------------
 do $$ declare c jsonb; r jsonb; begin
   reset role;
+  perform test.ok((select value from public.settings where key = 'supplier_stock.max_off_share_percent') = '90'::jsonb, 'seuil du garde-fou par défaut : 90 % (une vraie rupture touche souvent la moitié d''un lot)');
+  update public.settings set value = '60'::jsonb where key = 'supplier_stock.max_off_share_percent';   -- seuil abaissé pour l'essai
   perform pg_temp.plus_tard();
   set local role service_role;
   c := public.supplier_stock_claim();
