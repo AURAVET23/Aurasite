@@ -695,7 +695,9 @@ await test("Mobile : sur une carte, les pastilles ne passent pas sous le cœur e
 });
 await test("Mobile : ajout rapide au panier depuis une carte", async () => {
   const cards = await (await m.request.get(BASE + "/data/cards.json")).json();
-  const single = cards.find((c) => c.singleSku && c.image);
+  // Une fiche à format unique affichée dès la première page de son rayon (36 cartes, triées par rang).
+  const onFirstPage = (c) => cards.filter((x) => x.category === c.category && x.rank >= c.rank).length <= 30;
+  const single = cards.find((c) => c.singleSku && c.image && onFirstPage(c));
   await m.goto(BASE + `/${single.category}/`, { waitUntil: "networkidle" });
   await m.getByRole("button", { name: `Ajouter ${single.name} au panier` }).click();
   await m.getByRole("dialog", { name: "Votre panier" }).waitFor();

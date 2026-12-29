@@ -36,6 +36,42 @@ ROOT = Path(__file__).resolve().parent.parent
 PHOTO_COMPLEMENT = json.loads((ROOT / "data/photos_complement.json").read_text()) if (ROOT / "data/photos_complement.json").exists() else {}
 # Classe d'expédition des articles sans poids connu (proposition à valider par le propriétaire) : voir le fichier.
 SHIPPING = json.loads((ROOT / "data/shipping-classes.json").read_text())
+# Corrections établies par une preuve présente dans le projet (marques, indicateur vétérinaire) : voir le fichier.
+CORRECTIONS = json.loads((ROOT / "data/corrections.json").read_text())
+LABEL_FIXES = json.loads((ROOT / "data/label-fixes.json").read_text())
+ALNUM = "A-Za-zÀ-ÿ0-9"
+
+
+def fix_label(label):
+    """Fautes de frappe sûres et espaces manquants (data/label-fixes.json). Même règle que dans la base."""
+    for wrong, right in LABEL_FIXES["mots"].items():
+        label = re.sub(rf"(^|[^{ALNUM}]){re.escape(wrong)}(?![{ALNUM}])", lambda m: m.group(1) + right, label)
+    for pattern, repl in LABEL_FIXES["collages"]:
+        label = re.sub(pattern, repl, label)
+    return re.sub(r"\s+", " ", label).strip()
+SUPPLIER_LINE = re.compile(r"^\s*(Référence fournisseur|EAN)\s*:", re.I)
+SUPPLIER_TAIL = re.compile(r"\s*—\s*Réf\.\s*\S+(\s*—\s*EAN\s*\d+)?|\s*—\s*EAN\s*\d+")
+
+
+def scrub_supplier(blocks):
+    """Retire des descriptions publiques les références d'achat et codes-barres recopiés du fournisseur."""
+    out = []
+    for b in blocks:
+        b = dict(b)
+        if b["type"] == "ul":
+            items = [re.sub(r"\s+indiquée? par le fournisseur", "", SUPPLIER_TAIL.sub("", it)).strip() for it in b["items"] if not SUPPLIER_LINE.match(it)]
+            if not items:
+                # liste vidée : son intertitre (« Caractéristiques ») part avec elle
+                if out and (out[-1]["type"] == "h" or out[-1].get("text", "").rstrip().endswith(":")):
+                    out.pop()
+                continue
+            b["items"] = items
+        else:
+            if SUPPLIER_LINE.match(b.get("text", "")):
+                continue
+            b["text"] = SUPPLIER_TAIL.sub("", b["text"]).strip()
+        out.append(b)
+    return out
 
 
 def ship_class(p):
@@ -105,6 +141,10 @@ def parse_quantity(label):
     if m:
         n = int(m.group(1)); q = float(m.group(2).replace(",", ".")); u, k = UNIT[m.group(3)]
         return round(n * q * k), u, n
+    # Sac bonus écrit en entier : « 12,5 kg + 2,5 kg gratuit » : le client reçoit la somme des deux.
+    m = re.search(rf"{NUM}\s*kg\s*\+\s*{NUM}\s*kg\s*gratuit", t)
+    if m:
+        return round((float(m.group(1).replace(",", ".")) + float(m.group(2).replace(",", "."))) * 1000), "g", 1
     # Sac bonus : « 10+2 kg », « 15 +3 kg ». Avec une espace après le « + », c'est une tranche d'âge
     # (« Sterilized 7+ 1,5 kg », « Mini Adult 8+ 2 kg ») : le poids est alors le seul nombre suivi d'une unité.
     m = re.search(rf"{NUM}\s*\+{NUM}\s*(kg|g)\b", t)
@@ -340,13 +380,13 @@ def build_variant(sku, pid, v, name, alone, food, audit, private, extra=None):
         audit["photo_manquante"].append({"sku": sku, "produit": name, "variante": v["Variante"]})
     elif (v["Qualité photo"] or "").startswith("Basse"):
         audit["photo_basse_resolution"].append({"sku": sku, "fichier": photo})
-    label = re.sub(r"\s+", " ", v["Variante"] or "Format unique").strip()
+    label = fix_label(re.sub(r"\s+", " ", v["Variante"] or "Format unique").strip())
     qty = parse_quantity(label) or (parse_quantity(name) if alone else None)
     color = next((c for c in COLORS if re.search(rf"\b{c}\b", label.lower())), None)
     var = {
         "sku": sku, "label": label, "ean": ean if ean and ean_valid(ean) else None,
         "price": rounded, "image": photo if has_photo else None,
-        "alt": v["Texte alternatif (alt)"],
+        "alt": fix_label(v["Texte alternatif (alt)"]) if v["Texte alternatif (alt)"] else v["Texte alternatif (alt)"],
     }
     if qty:
         var["qty"] = {"value": qty[0], "unit": qty[1], "count": qty[2]}
@@ -676,6 +716,28 @@ def main():
         print(f"ATTENTION : aucun fichier {SRC2_GLOB} dans data/source/, catalogue construit avec la base 1 seule")
 
     print("fiches à deux axes couleur × taille :", add_axes(products))
+    # corrections prouvées (data/corrections.json) et nettoyage des descriptions, avant de recompter les marques
+    known = {p_["id"] for p_ in products}
+    for pid in list(CORRECTIONS["marques"]) + CORRECTIONS["gamme_veterinaire"]:
+        if pid not in known:
+            sys.exit(f"corrections.json : fiche inconnue {pid}")
+    for p_ in products:
+        fixed = CORRECTIONS["marques"].get(p_["id"])
+        if fixed and not p_["brand"]:
+            p_["brand"], p_["brandSlug"] = fixed, slugify(fixed)
+            brands.setdefault(p_["brandSlug"], {"slug": p_["brandSlug"], "name": fixed, "count": 0, "generic": False})
+        if p_["id"] in CORRECTIONS["gamme_veterinaire"]:
+            p_["isVet"] = True
+        # filtre « Chat stérilisé » : une fiche pour chat qui vend au moins un format « Sterilised » y figure
+        if p_["category"].startswith("chat/") and any(re.search(r"st[eé]rili[sz]", v_["label"], re.I) for v_ in p_["variants"]):
+            p_["attrs"]["sterilised"] = True
+        if p_.get("choices"):
+            # la liste « choix » recopie les libellés : elle reçoit les mêmes corrections qu'eux
+            p_["choices"] = " · ".join(fix_label(x) for x in p_["choices"].split(" · "))
+        p_["blocks"] = scrub_supplier(p_["blocks"])
+        public_text = json.dumps(p_["blocks"], ensure_ascii=False) + " " + (p_.get("metaDescription") or "")
+        if re.search(r"fournisseur|\bRéf\.\s*[A-Z]{1,3}\d", public_text, re.I):
+            sys.exit(f"{p_['id']} : une mention du fournisseur reste dans un texte public")
     # compteurs des rubriques et des marques recalculés après scission et fusion
     for c_ in cats.values(): c_["count"] = 0
     for b_ in brands.values(): b_["count"] = 0

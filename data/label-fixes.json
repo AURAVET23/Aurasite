@@ -1,0 +1,87 @@
+{
+ "_": "Fautes de frappe sûres dans les libellés des formats, corrigées par scripts/build_catalog.py (et par la même règle dans la base). « mots » : mot entier, casse respectée. « collages » : espaces manquants (expression régulière, remplacement). Les mots étrangers à traduire et les libellés douteux ne sont PAS ici : ils attendent l'avis du propriétaire.",
+ "mots": {
+  "Agilty": "Agility",
+  "Ajsutable": "Ajustable",
+  "Ajuistable": "Ajustable",
+  "Ajusable": "Ajustable",
+  "Ajusteble": "Ajustable",
+  "Aleo Vera": "Aloe Vera",
+  "Bierre": "Bière",
+  "Coeurs": "Cœurs",
+  "coeurs": "cœurs",
+  "Electromagnetique": "Électromagnétique",
+  "Elephant": "Éléphant",
+  "Fonce": "Foncé",
+  "Frisbe": "Frisbee",
+  "Fuchia": "Fuchsia",
+  "Fushia": "Fuchsia",
+  "Fuschia": "Fuchsia",
+  "fuschia": "Fuchsia",
+  "Haltere": "Haltère",
+  "Haltére": "Haltère",
+  "Hygiènique": "Hygiénique",
+  "Hérission": "Hérisson",
+  "Instense": "Intense",
+  "Litiére": "Litière",
+  "litiére": "litière",
+  "Makadamia": "Macadamia",
+  "Metal": "Métal",
+  "Migliorcane": "Miglior Cane",
+  "Migliore Cane": "Miglior Cane",
+  "NÔuds": "Nœuds",
+  "nÔuds": "nœuds",
+  "noeud": "nœud",
+  "Oeuf": "Œuf",
+  "Patè": "Pâté",
+  "Paté": "Pâté",
+  "Protèine": "Protéine",
+  "Rechargable": "Rechargeable",
+  "Reglable": "Réglable",
+  "Retriver": "Retriever",
+  "Rubusto": "Robusto",
+  "Sliker": "Slicker",
+  "Sprirale": "Spirale",
+  "Sterilisé": "Stérilisé",
+  "Sterilzed": "Sterilised",
+  "Touthcleaner": "Toothcleaner",
+  "OsTouthcleaner": "Os Toothcleaner",
+  "Vilolet": "Violet",
+  "Xxxxs": "XXXXS",
+  "au saveur": "à la saveur",
+  "coleurs": "couleurs",
+  "dechets": "déchets",
+  "macher": "mâcher",
+  "pieces": "pièces",
+  "serie": "série",
+  "Execise": "Exercise",
+  "BarquettePâtée": "Barquette Pâtée",
+  "Bruch": "Brush"
+ },
+ "collages": [
+  [
+   "kgGRATUIT",
+   "kg gratuit"
+  ],
+  [
+   "([a-zé])T ([0-9])",
+   "\\1 T \\2"
+  ],
+  [
+   "Pâtée([A-Z])",
+   "Pâtée \\1"
+  ],
+  [
+   "([A-Za-zÀ-ÿ0-9])&([A-Za-zÀ-ÿ0-9])",
+   "\\1 & \\2"
+  ],
+  [
+   "([A-Za-zÀ-ÿ0-9])& ",
+   "\\1 & "
+  ],
+  [
+   "\\*(T [0-9]+)\\*",
+   " \\1 "
+  ]
+ ]
+}

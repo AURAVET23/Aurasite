@@ -1,0 +1,25 @@
+{
+ "_": "Corrections appliquées par scripts/build_catalog.py après lecture des fichiers d'origine, quand la preuve est dans le projet. « marques » : fiche sans marque dont la marque est établie (photo officielle du fabricant pour tous ses formats, ou marque écrite en tête du nom). « gamme_veterinaire » : fiche du rayon Alimentation vétérinaire à laquelle l'indicateur manquait. Tout ce qui demande l'avis du propriétaire n'est PAS ici (voir docs/catalogue-a-trancher.md).",
+ "marques": {
+  "AURA-0011": "Camon",
+  "AURA-0012": "Camon",
+  "AURA-0013": "Camon",
+  "AURA-N0109": "Camon",
+  "AURA-N0162": "Camon",
+  "AURA-N0119": "Best Friends",
+  "AURA-N0120": "Best Friends",
+  "AURA-N0121": "Best Friends",
+  "AURA-N0198": "Happy Cat",
+  "AURA-N0199": "Happy Cat",
+  "AURA-N0200": "Happy Dog",
+  "AURA-N0201": "Happy Dog",
+  "AURA-N0202": "Happy Dog",
+  "AURA-N0215": "Oster",
+  "AURA-N0237": "PetSafe",
+  "AURA-N0238": "Unica Classe",
+  "AURA-N0239": "Unica Classe"
+ },
+ "gamme_veterinaire": [
+  "AURA-0237"
+ ]
+}
