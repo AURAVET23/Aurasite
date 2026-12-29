@@ -1,6 +1,7 @@
 // Essai du relevé de stock fournisseur, sans toucher au vrai site : node --experimental-strip-types tests/stock-fournisseur.mjs
 // Un faux site répond comme le vrai (page avec jeton, puis quantité) et joue les pannes possibles.
 import { CookieJar, csrfToken, endpointOf, readBatch, readQuantity } from "../supabase/functions/sync-supplier-stock/core.ts";
+import { listingIds, millimes, readCandidate, scanCatalog } from "../supabase/functions/sync-supplier-stock/catalog.ts";
 
 let passed = 0, failed = 0;
 const check = async (name, fn) => { try { await fn(); passed++; console.log("  ok  " + name); } catch (e) { failed++; console.log("  ÉCHEC " + name + "\n       " + (e?.message ?? e)); } };
@@ -129,6 +130,76 @@ await check("adresse non reconnue : erreur pour cet article, aucun appel vers el
   const { results } = await readBatch([{ id: "x", url: "https://autre.exemple/home/produit/croquettes" }, ...items(10)], fetcher, fast);
   eq(results, [{ id: "x", error: "adresse de fiche non reconnue" }, { id: "id-10", qty: 6 }], "résultats");
   assert(calls.every((c) => c.url.startsWith(SITE)), "aucun appel hors du site connu");
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+console.log("\nNouveaux articles du fournisseur");
+
+const fiche = (id, { nom = `Article ${id}`, ean = "4022853242778", achat = "50.000 TND", photo = true } = {}) => `<html><head>
+<meta name="csrf-token" content="JETON-C"><meta property="og:title" content="${nom}" />
+<meta property="og:image" content="https://fournisseur.exemple/admin/viewimage.php?modulepart=product&amp;entity=1&amp;file=${photo ? "REF%2FREF.jpg" : ""}" />
+<meta property="product:price:amount" content="${achat}"></head><body>
+<div class="row"><div class="col-sm-2"><div class="text-secondary">EAN:</div> </div> <div class="col-sm-10"> <div class="fs-14">${ean}</div></div></div></body></html>`;
+const liste = (ids) => `<html><body>${ids.map((i) => `<a href="${SITE}/product/${i}">x</a><a href="${SITE}/product/${i}">photo</a>`).join("")}<a href="${SITE}/product/variant-price">y</a></body></html>`;
+/** Faux catalogue : `pages` = numéro de page -> numéros de fiches ; `stocks` = fiche -> quantité. */
+function fakeCatalog(pages, stocks = {}, { down = false } = {}) {
+  const calls = [];
+  const fetcher = async (url, init = {}) => {
+    calls.push({ url, method: init.method ?? "GET" });
+    if (down) return new Response("panne", { status: 503 });
+    const page = /[?&]page=(\d+)/.exec(url);
+    if (page) return new Response(liste(pages[page[1]] ?? []), { status: 200 });
+    if ((init.method ?? "GET") === "POST") { const id = new URLSearchParams(init.body).get("id"); return new Response(JSON.stringify({ price: "65  TND", quantity: stocks[id] ?? 0, max_limit: stocks[id] ?? 0, in_stock: (stocks[id] ?? 0) > 0 ? 1 : 0, variant: "" }), { status: 200 }); }
+    const id = /\/product\/(\d+)$/.exec(url)[1];
+    return new Response(fiche(id), { status: 200 });
+  };
+  return { fetcher, calls };
+}
+
+await check("liste : numéros des fiches, dans l'ordre, sans doublon", () => {
+  eq(listingIds(liste([3231, 3230, 15])), [3231, 3230, 15], "numéros");
+  eq(listingIds("<html>aucune fiche</html>"), [], "page vide");
+});
+
+await check("prix : lus en millimes, jamais inventés", () => {
+  eq([millimes("76.800 TND"), millimes("96  TND"), millimes("2393.013  TND"), millimes("1,250.500 TND")], [76800, 96000, 2393013, 1250500], "montants");
+  eq([millimes(""), millimes(null), millimes("gratuit"), millimes("0 TND")], [null, null, null, null], "illisible ou nul : vide");
+});
+
+await check("fiche d'un article : nom, code-barres, photo, prix public, prix d'achat, quantité", () => {
+  eq(readCandidate(3206, fiche(3206, { nom: "Collier ajustable 45 cm noir" }), 200, JSON.stringify({ price: "65  TND", quantity: 7, max_limit: 7, in_stock: 1 })),
+    { pid: "3206", name: "Collier ajustable 45 cm noir", ean: "4022853242778", price: 65000, cost: 50000, qty: 7, image: "https://fournisseur.exemple/admin/viewimage.php?modulepart=product&entity=1&file=REF%2FREF.jpg" }, "fiche complète");
+  const sansRien = readCandidate(9, fiche(9, { ean: "", photo: false }), 500, "erreur");
+  eq([sansRien.ean, sansRien.image, sansRien.price, sansRien.qty], [null, null, null, null], "donnée absente : laissée vide");
+  assert(readCandidate(9, "<html>page sans titre</html>", 200, "{}") === null, "page illisible : article ignoré");
+});
+
+await check("parcours : seuls les articles inconnus sont lus, la tranche suivante est annoncée", async () => {
+  const { fetcher, calls } = fakeCatalog({ 1: [50, 49, 48], 2: [47, 46] }, { 50: 7, 47: 0 });
+  const r = await scanCatalog({ base: SITE, page: 1, pages: 2, known: [49, 48, 46] }, fetcher, fast);
+  eq(r.items.map((i) => [i.pid, i.qty, i.price, i.cost]), [["50", 7, 65000, 50000], ["47", 0, 65000, 50000]], "articles nouveaux");
+  eq([r.nextPage, r.done, r.note], [3, false, null], "suite");
+  eq(calls.filter((c) => /\/product\/\d+$/.test(c.url)).map((c) => c.url.split("/").pop()), ["50", "47"], "aucune fiche connue n'est relue");
+  assert(!calls.some((c) => /cart|panier|login/i.test(c.url)), "aucun panier, aucune connexion");
+});
+
+await check("fin de liste : parcours terminé, on repartira de la première page", async () => {
+  const { fetcher } = fakeCatalog({ 7: [12] });
+  const r = await scanCatalog({ base: SITE, page: 7, pages: 6, known: [12] }, fetcher, fast);
+  eq([r.items.length, r.nextPage, r.done], [0, 1, true], "terminé");
+});
+
+await check("beaucoup de nouveautés d'un coup : on s'arrête au plafond et on reprendra la même page", async () => {
+  const { fetcher } = fakeCatalog({ 1: [9, 8, 7, 6, 5] });
+  const r = await scanCatalog({ base: SITE, page: 1, pages: 6, known: [] }, fetcher, { ...fast, maxDetails: 2 });
+  eq([r.items.map((i) => i.pid), r.nextPage, r.done], [["9", "8"], 1, false], "deux lus, page à reprendre");
+});
+
+await check("site en panne : rien de trouvé, rien de perdu, même page au prochain passage", async () => {
+  const { fetcher, calls } = fakeCatalog({ 1: [9] }, {}, { down: true });
+  const r = await scanCatalog({ base: SITE, page: 4, pages: 6, known: [] }, fetcher, fast);
+  eq([r.items.length, r.nextPage, r.done], [0, 4, false], "reporté");
+  assert(/réponse 503/.test(r.note ?? "") && calls.length === 1, "une seule tentative, raison notée");
 });
 
 console.log(`\n${passed}/${passed + failed} vérifications du relevé réussies`);

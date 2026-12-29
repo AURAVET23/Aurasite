@@ -27,7 +27,7 @@ Liste tenue à jour le 29/12, après la nuit de travail en autonomie. Rien de ce
 
 | # | Question | Ce que cela débloque |
 |---|---|---|
-| 14 | Nouveaux articles du fournisseur : les ajouter tous seuls, ou vous les proposer pour un oui ou un non ? Et faut-il un rayon poissons ? | 350 articles absents de la boutique (liste envoyée) |
+| 14 | Trier les articles proposés par le fournisseur (administration, page « Nouveautés fournisseur ») ; faut-il un rayon poissons ? | Les fiches des articles retenus |
 
 ## Toujours ouvertes depuis le rapport d'analyse
 

@@ -34,6 +34,15 @@ La boutique utilise l'offre gratuite de Supabase (500 Mo). Le relevé n'écrit d
 - **Garde-fou** : si plus de 90 % d'un lot passe à zéro d'un coup, le lot est mis de côté et rien n'est changé. L'administration l'affiche.
 - **Quantité** : le client ne peut pas commander plus que la quantité relevée. Le relevé a au plus quelques heures : la disponibilité reste confirmée par téléphone avant l'envoi.
 
+## Nouveaux articles du fournisseur
+
+Une fois par jour, la boutique parcourt aussi le catalogue du fournisseur, du plus récent au plus ancien, et range les articles qu'elle n'a pas dans une liste privée. **Rien n'entre dans la boutique sans l'accord du propriétaire** : son catalogue contient aussi des présentoirs de magasin et des lots pour revendeurs.
+
+- Administration, page **Nouveautés fournisseur** : photo, nom, code-barres, prix public, prix d'achat, marge, quantité chez lui. Boutons « Je le veux » et « Écarter » ; une recherche (« présentoir ») permet d'écarter tout un groupe d'un coup.
+- Un article retenu n'apparaît pas tout de suite sur le site : sa fiche (rayon, photo, description) est créée à la mise à jour suivante du catalogue.
+- Le **prix d'achat** reste dans une table privée, lisible par l'équipe seulement. Il n'est jamais publié.
+- Le parcours avance par tranches de 6 pages toutes les 10 minutes ; il lit au plus 25 fiches nouvelles par tranche.
+
 ## Dans l'administration
 
 Page **Réglages**, rubrique « Stock du fournisseur » : articles suivis, disponibles, en rupture, date du dernier relevé, lectures en échec, lot mis de côté, et le bouton **Mettre le relevé en pause / Activer le relevé**.

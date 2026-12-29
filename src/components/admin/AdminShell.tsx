@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, Bell, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
+import { BadgePercent, Bell, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
 import { admin } from "@/lib/admin";
@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/preparation/", label: "À préparer", icon: PackageCheck },
   { href: "/admin/messages/", label: "Messages", icon: Inbox },
   { href: "/admin/produits/", label: "Produits et prix", icon: Package },
+  { href: "/admin/nouveautes/", label: "Nouveautés fournisseur", icon: PackagePlus },
   { href: "/admin/codes-promo/", label: "Codes promo", icon: BadgePercent },
   { href: "/admin/clients/", label: "Clients", icon: Users },
   { href: "/admin/avis/", label: "Avis", icon: MessageSquareText },

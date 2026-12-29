@@ -5,9 +5,11 @@
 //   2. lit la quantité de chaque article sur le site du fournisseur (core.ts) ;
 //   3. rend son compte rendu (supplier_stock_report) : la base seule décide de ce qui change.
 // Aucun secret propre à cette fonction, aucun compte chez le fournisseur.
+// Avec ?catalogue=1 : recherche des nouveaux articles du fournisseur (catalog.ts), une fois par jour.
 // Essai à la main : ajouter ?attendre=1 pour recevoir le bilan du passage au lieu d'un simple accusé.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { type Item, readBatch } from "./core.ts";
+import { type Claim, scanCatalog } from "./catalog.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
 
@@ -42,12 +44,25 @@ async function pass(): Promise<Record<string, unknown>> {
   return { checked: items.length, note, ...report.data };
 }
 
+/** Recherche quotidienne des nouveaux articles (?catalogue=1) : la base dit quelles pages lire et range les trouvailles. */
+async function catalogue(): Promise<Record<string, unknown>> {
+  const sb = createClient(env("SUPABASE_URL"), secretKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+  const claim = await sb.rpc("supplier_catalog_claim");
+  if (claim.error) return { error: claim.error.message };
+  if (!claim.data?.base) return { scanned: 0, reason: claim.data?.reason ?? "nothing" };
+  const r = await scanCatalog(claim.data as Claim, (url, init) => fetch(url, init));
+  const report = await sb.rpc("supplier_catalog_report", { p_supplier: claim.data.supplier, p_items: r.items, p_next_page: r.nextPage, p_done: r.done, p_note: r.note });
+  if (report.error) return { error: report.error.message };
+  return { from_page: claim.data.page, next_page: r.nextPage, found: r.items.length, note: r.note, ...report.data };
+}
+
 Deno.serve(async (req) => {
   const key = req.headers.get("apikey") ?? "";
   if (!key || !publicKeys().includes(key)) return json({ error: "Clé du projet absente ou inconnue." }, 401);
 
-  const job = pass().catch((e) => ({ error: reason(e) }));
-  if (new URL(req.url).searchParams.get("attendre") === "1") return json(await job);
+  const params = new URL(req.url).searchParams;
+  const job = (params.get("catalogue") === "1" ? catalogue() : pass()).catch((e) => ({ error: reason(e) }));
+  if (params.get("attendre") === "1") return json(await job);
   // La base n'attend pas la fin du passage : le travail continue après l'accusé de réception.
   if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(job); else await job;
   return json({ started: true }, 202);

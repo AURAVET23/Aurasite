@@ -54,6 +54,14 @@ export interface SupplierStock {
   failing: { sku: string; name: string; label: string; error: string | null; fails: number }[]; failing_count: number;
 }
 
+/** Article vu chez le fournisseur et absent de la boutique (table privée : elle porte le prix d'achat). */
+export interface SupplierCandidate {
+  id: string; name: string; ean: string | null; price_millimes: number | null; cost_millimes: number | null; stock_qty: number | null;
+  image_url: string | null; supplier_url: string; status: CandidateStatus; first_seen_at: string; last_seen_at: string;
+}
+export type CandidateStatus = "new" | "wanted" | "ignored" | "added";
+export interface SupplierCatalog { enabled: boolean; counts: Partial<Record<CandidateStatus, number>>; last_full_scan: string | null; scanning_page: number | null; note: string | null }
+
 export interface SupplierStockRow {
   id: string; stock_seen_qty: number; stock_checked_at: string; supplier_url: string | null;
   product_variants: { sku: string; label: string; availability: string; products: { name: string } };
@@ -102,6 +110,14 @@ export const admin = {
     return Object.fromEntries(rows.map((r) => [r.key, r.value]));
   },
   async supplierStock() { return ok(await db().rpc("admin_supplier_stock")) as SupplierStock; },
+  async supplierCatalog() { return ok(await db().rpc("admin_supplier_catalog")) as SupplierCatalog; },
+  async supplierCandidates(status: CandidateStatus, search: string): Promise<SupplierCandidate[]> {
+    let q = db().from("supplier_candidates").select("id,name,ean,price_millimes,cost_millimes,stock_qty,image_url,supplier_url,status,first_seen_at,last_seen_at")
+      .eq("status", status).order("first_seen_at", { ascending: false }).order("supplier_product_id", { ascending: false }).limit(100);
+    for (const word of search.trim().replace(/[%,()]/g, "").split(/\s+/).filter(Boolean)) q = q.ilike("name", `%${word}%`);
+    return ok(await q) as unknown as SupplierCandidate[];
+  },
+  async decideCandidate(id: string, status: "new" | "wanted" | "ignored") { ok(await db().rpc("admin_decide_candidate", { p_id: id, p_status: status })); },
   /** Stock relevé chez le fournisseur, article par article (50 au plus : la recherche affine). */
   async supplierStockList(search: string, only: "all" | "in" | "out"): Promise<SupplierStockRow[]> {
     let q = db().from("variant_suppliers")

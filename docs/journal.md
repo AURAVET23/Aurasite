@@ -680,3 +680,13 @@ Le propriétaire précise son fonctionnement : la boutique n'a aucun stock propr
 - **Base qui grossit** : le propriétaire, qui utilise l'offre gratuite, demande que la base ne se remplisse pas. Corrigé : les mesures du relevé n'entrent plus dans le journal des modifications, les 19 000 lignes déjà enregistrées sont retirées, et un ménage tourne chaque nuit (historique des tâches planifiées, vieux passages du relevé, journal de plus d'un an). Rien de ce qui sert à la boutique n'est effacé.
 - **Relevé à un tour par heure** : 80 articles toutes les 2 minutes. Le propriétaire l'avait demandé, puis a laissé le choix à l'équipe.
 - **Tests** : 500 assertions (8 nouvelles : journal sans mesures, changement de disponibilité toujours journalisé, ménage).
+
+### Lot 8, première étape : nouveaux articles du fournisseur (29/12, soir)
+Décision du propriétaire : détection automatique, puis un oui ou un non de sa part pour chaque article.
+- **Recherche quotidienne** : la fonction du relevé parcourt la liste du fournisseur par tranches et ne lit que les fiches inconnues de la boutique. Vérifié sur son site : la page qui suit la dernière est vide, ce qui marque la fin du parcours.
+- **Liste privée** (`supplier_candidates`) : nom, code-barres, photo, prix public, prix d'achat, quantité. Lecture réservée à l'équipe ; toute écriture passe par des fonctions. Le prix d'achat n'est publié nulle part.
+- **Administration** : page « Nouveautés fournisseur » (à trier, retenus, écartés), avec la marge de chaque article et un bouton pour écarter d'un coup tout un groupe trouvé par la recherche.
+- **Ce que cette étape ne fait pas** : créer la fiche d'un article retenu. Une fiche demande un rayon, une photo retravaillée et une description ; elle sera créée à la mise à jour suivante du catalogue.
+- **Tests** : 30 assertions SQL nouvelles (530 au total, 11 fichiers), 7 essais de lecture sur un faux catalogue (19 au total).
+- **Liaison GitHub–Supabase** : faite par le propriétaire, mais elle ne déploie pas encore (aucune migration appliquée, aucune fonction redéployée après deux envois). Les changements de la base sont donc toujours installés à la main et vérifiés par empreinte. À revoir avec lui : l'option « Deploy to production » et la branche `main`.
+- **Fichiers d'origine du catalogue** : le dossier `data/source` (Excel) n'est plus sur la machine de travail, remplacée dans l'après-midi ; il n'est pas dans le dépôt (privé). Le site se construit sans lui, mais le catalogue ne peut pas être régénéré tant qu'il n'est pas repris depuis le Drive.
