@@ -13,3 +13,9 @@ export const AVAILABILITY: Record<Availability, { label: string; help: string; t
   out_of_stock: { label: "En rupture", help: "Cet article est en rupture pour le moment.", tone: "mute", orderable: false },
   discontinued: { label: "N'est plus commercialisé", help: "Ce produit n'est plus proposé à la vente.", tone: "mute", orderable: false },
 };
+
+/** Les mêmes états, avec les mots de l'équipe (administration seulement). */
+export const STAFF_AVAILABILITY: Record<Availability, string> = {
+  in_stock: "En stock (AURA)", consignment: "En stock (consignation)", supplier: "En stock (fournisseur)", on_order: "Disponible (stock non suivi)",
+  unavailable: "Temporairement indisponible", out_of_stock: "En rupture", discontinued: "N'est plus commercialisé",
+};

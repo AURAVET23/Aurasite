@@ -71,3 +71,29 @@ jobs:
         run: npm run test:cliquable
       - name: Tous les liens, tous les boutons, dix appareils, retour arrière
         run: npm run test:parcours
+
+  repetition:
+    name: Répétition générale (boutique et administration, base locale)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Navigateur, PostgreSQL 16 et PostgREST
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          test -x /usr/lib/postgresql/16/bin/initdb || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-16; }
+          mkdir -p "$RUNNER_TEMP/pgrst"
+          curl -fsSL https://github.com/PostgREST/postgrest/releases/download/v13.0.4/postgrest-v13.0.4-linux-static-x86-64.tar.xz | tar xJ -C "$RUNNER_TEMP/pgrst"
+      - name: Construire le site pour la plateforme locale
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321"
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "cle-locale"
+      - name: Vraie commande, administration connectée, 15 pages sur ordinateur et téléphone
+        run: POSTGREST="$RUNNER_TEMP/pgrst/postgrest" npm run test:repetition

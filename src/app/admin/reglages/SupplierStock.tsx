@@ -50,9 +50,9 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
 
           <ul className="mt-4 space-y-1 text-sm text-navy-700">
             <li>Dernière lecture réussie : {when(s.last_read)}. Lecture la plus ancienne : {when(s.oldest_read)}.</li>
-            <li>Depuis 24 heures : {s.changes_24h.available} {plural(s.changes_24h.available, "article redevenu disponible", "articles redevenus disponibles")}, {s.changes_24h.out} {plural(s.changes_24h.out, "passé en rupture", "passés en rupture")}.</li>
+            <li>Depuis 24 heures : {plural(s.changes_24h.available, "article redevenu disponible", "articles redevenus disponibles")}, {plural(s.changes_24h.out, "passé en rupture", "passés en rupture")}.</li>
             {s.last_run?.note && <li>Remarque du dernier passage ({when(s.last_run.at)}) : {s.last_run.note}.</li>}
-            {s.not_followed > 0 && <li>{s.not_followed} {plural(s.not_followed, "article n'est pas suivi", "articles ne sont pas suivis")} : articles que vous avez mis « En stock (AURA) », « Temporairement indisponible » ou « N'est plus commercialisé ».</li>}
+            {s.not_followed > 0 && <li>{plural(s.not_followed, "article n'est pas suivi", "articles ne sont pas suivis")} : articles que vous avez mis « En stock (AURA) », « Temporairement indisponible » ou « N'est plus commercialisé ».</li>}
           </ul>
 
           {!s.ready && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-600">Le relevé n'est pas encore relié : aucun fournisseur suivi, ou adresse de la fonction non réglée.</p>}
@@ -63,7 +63,7 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
           )}
           {s.failing_count > 0 && (
             <details className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-600">
-              <summary className="cursor-pointer font-semibold">{s.failing_count} {plural(s.failing_count, "article illisible chez le fournisseur", "articles illisibles chez le fournisseur")} (leur disponibilité n'a pas été modifiée)</summary>
+              <summary className="cursor-pointer font-semibold">{plural(s.failing_count, "article illisible chez le fournisseur", "articles illisibles chez le fournisseur")} (leur disponibilité n'a pas été modifiée)</summary>
               <ul className="mt-2 space-y-1 text-navy-800">
                 {s.failing.map((f) => <li key={f.sku}><span className="font-semibold">{f.sku}</span> · {f.name}{f.label !== "Format unique" ? ` (${f.label})` : ""} : {f.error ?? "erreur"}, {f.fails} fois de suite</li>)}
               </ul>
@@ -106,7 +106,7 @@ function StockList({ onError }: { onError: (m: string | null) => void }) {
         </div>
       </div>
       {rows == null ? <p className="mt-4 text-sm text-navy-500">Chargement…</p> : rows.length === 0 ? <p className="mt-4 text-sm text-navy-600">Aucun article ne correspond.</p> : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="relative mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-line text-xs text-navy-600"><th className="py-2 pr-3 font-semibold">Article</th><th className="px-3 py-2 text-right font-semibold">Quantité</th><th className="px-3 py-2 font-semibold">Relevé</th><th className="py-2 pl-3 font-semibold"><span className="sr-only">Fiche</span></th></tr></thead>
             <tbody>

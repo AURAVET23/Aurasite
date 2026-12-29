@@ -5,6 +5,7 @@ import { Bell, Heart, MailCheck, PawPrint, RotateCcw } from "lucide-react";
 import { backend, BackendError, useAccount } from "@/lib/backend";
 import { normalizeTnPhone } from "@/lib/format";
 import { track } from "@/lib/analytics";
+import { isStaffAccount } from "@/lib/staff";
 
 type Mode = "signin" | "signup" | "reset" | "newpass" | "verify";
 const RESEND_DELAY = 60; // secondes entre deux envois du code
@@ -18,7 +19,7 @@ export function AuthForm() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [back, setBack] = useState("/compte/");
+  const [back, setBack] = useState<string | null>(null); // page demandée avant la connexion ; null = accueil du compte
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -33,7 +34,14 @@ export function AuthForm() {
   }, []);
   useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait((w) => w - 1), 1000); return () => clearTimeout(t); }, [wait]);
   // Arrivée par un lien de réinitialisation : le client est connecté, mais doit d'abord choisir son mot de passe.
-  useEffect(() => { if (!loading && account && mode !== "newpass") router.replace(back); }, [account, loading, back, router, mode]);
+  // Sans page demandée, un membre de l'équipe arrive dans l'administration, un client dans son espace.
+  useEffect(() => {
+    if (loading || !account || mode === "newpass") return;
+    if (back) { router.replace(back); return; }
+    let alive = true;
+    isStaffAccount().then((staff) => alive && router.replace(staff ? "/admin/" : "/compte/"));
+    return () => { alive = false; };
+  }, [account, loading, back, router, mode]);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => { setF((s) => ({ ...s, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value })); setError(null); };
 

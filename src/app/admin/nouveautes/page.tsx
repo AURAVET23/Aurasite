@@ -84,7 +84,7 @@ export default function AdminNewItems() {
                       <div><dt className="inline text-navy-600">Prix public : </dt><dd className="inline font-semibold tabular-nums">{c.price_millimes ? formatPrice(c.price_millimes) : "inconnu"}</dd></div>
                       <div><dt className="inline text-navy-600">Prix d'achat : </dt><dd className="inline font-semibold tabular-nums">{c.cost_millimes ? formatPrice(c.cost_millimes) : "inconnu"}</dd></div>
                       {margin != null && <div><dt className="inline text-navy-600">Marge : </dt><dd className="inline font-semibold tabular-nums">{formatPrice(margin)} ({Math.round((margin / c.price_millimes!) * 100)} %)</dd></div>}
-                      <div><dt className="inline text-navy-600">Chez lui : </dt><dd className="inline font-semibold tabular-nums">{c.stock_qty == null ? "inconnu" : c.stock_qty === 0 ? "rupture" : `${c.stock_qty} ${plural(c.stock_qty, "pièce", "pièces")}`}</dd></div>
+                      <div><dt className="inline text-navy-600">Chez lui : </dt><dd className="inline font-semibold tabular-nums">{c.stock_qty == null ? "inconnu" : c.stock_qty === 0 ? "rupture" : `${plural(c.stock_qty, "pièce", "pièces")}`}</dd></div>
                     </dl>
                     <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
                       {tab === "new" && <><button type="button" className="btn btn-navy" disabled={busy} onClick={() => decide([c.id], "wanted")}>Je le veux</button><button type="button" className="btn btn-outline" disabled={busy} onClick={() => decide([c.id], "ignored")}>Écarter</button></>}

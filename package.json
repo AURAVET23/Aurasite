@@ -18,6 +18,7 @@
     "test:emails": "node --experimental-strip-types --no-warnings tests/emails.mjs",
     "test:stock": "node --experimental-strip-types --no-warnings tests/stock-fournisseur.mjs",
     "test:parcours": "node tests/parcours.mjs",
+    "test:repetition": "bash tests/repetition.sh",
     "test:cliquable": "node tests/cliquable.mjs"
   },
   "dependencies": {

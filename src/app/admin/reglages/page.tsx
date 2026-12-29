@@ -60,7 +60,7 @@ export default function AdminSettings() {
       <section className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="r-tarifs">
         <h2 id="r-tarifs" className="font-display text-lg font-extrabold">Tarifs de livraison</h2>
         <p className="mt-1 max-w-2xl text-sm text-navy-600">Le tarif appliqué dépend du poids du colis et, si vous le précisez, du gouvernorat. Sans tarif correspondant, la commande indique « frais à confirmer » et vous les fixez lors de l'appel.</p>
-        <div className="mt-4 overflow-x-auto">
+        <div className="relative mt-4 overflow-x-auto">
           <table className="w-full min-w-[36rem] text-sm">
             <thead><tr className="border-b border-line text-left text-xs font-semibold text-navy-500"><th className="py-2 pr-3" scope="col">Tarif</th><th className="py-2 pr-3" scope="col">Poids</th><th className="py-2 pr-3" scope="col">Zone</th><th className="py-2 pr-3" scope="col">Prix</th><th className="py-2 pr-3" scope="col">Actif</th><th className="py-2" scope="col"><span className="sr-only">Supprimer</span></th></tr></thead>
             <tbody>

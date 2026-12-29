@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { admin, type AuditEntry } from "@/lib/admin";
 import { ORDER_STATUS, type OrderStatus } from "@/lib/backend/types";
 import { formatPrice } from "@/lib/format";
+import { STAFF_AVAILABILITY } from "@/lib/availability";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
 const FILTERS: [string | null, string][] = [[null, "Tout"], ["product_variants", "Prix et stock"], ["products", "Produits"], ["orders", "Commandes"], ["promo_codes", "Codes promo"], ["shipping_rates", "Livraison"], ["settings", "Réglages"], ["staff", "Équipe"]];
@@ -15,12 +16,20 @@ const FIELD: Record<string, string> = {
   role: "Rôle", value: "Valeur", code: "Code", kind: "Type", usage_limit: "Nombre d'utilisations", used_count: "Utilisations", min_order_millimes: "Minimum de commande",
   starts_at: "Début", ends_at: "Fin", name: "Nom", cost_millimes: "Prix d'achat", supplier_ref: "Référence fournisseur",
 };
+const SETTING: Record<string, string> = {
+  "site.url": "adresse du site", "notifications.staff_email": "e-mail de l'équipe", "pickup.location": "lieu de retrait", "contact.phone": "téléphone", "contact.whatsapp": "WhatsApp", "contact.address": "adresse de la boutique",
+  "shipping.free_threshold_millimes": "seuil de livraison offerte", "shipping.reference_note": "texte des tarifs de livraison",
+  "supplier_stock.enabled": "relevé du stock fournisseur", "supplier_stock.batch_size": "articles relevés par passage", "supplier_stock.min_interval_seconds": "délai entre deux relevés", "supplier_catalog.enabled": "recherche des nouveautés du fournisseur",
+};
+/** Colonnes calculées par la base : sans intérêt pour l'équipe, elles suivent un autre changement déjà affiché. */
+const HIDDEN = new Set(["unit_price_millimes", "decided_by", "id"]);
 const when = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function show(key: string, v: unknown): string {
   if (v == null || v === "") return "vide";
   if (typeof v === "boolean") return v ? "oui" : "non";
   if (typeof v === "number" && key.endsWith("_millimes")) return formatPrice(v);
+  if (key === "availability" && typeof v === "string") return STAFF_AVAILABILITY[v as keyof typeof STAFF_AVAILABILITY] ?? v;
   if (key === "status" && typeof v === "string" && v in ORDER_STATUS) return ORDER_STATUS[v as OrderStatus].label;
   if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) return when(v);
   const s = typeof v === "object" ? JSON.stringify(v) : String(v);
@@ -29,7 +38,7 @@ function show(key: string, v: unknown): string {
 /** Champs modifiés d'une ligne « UPDATE » : {colonne: {old, new}}. Les colonnes techniques inconnues gardent leur nom. */
 function changes(e: AuditEntry): [string, string, string][] {
   if (e.action !== "UPDATE" || !e.diff) return [];
-  return Object.entries(e.diff).filter(([, v]) => v && typeof v === "object" && "new" in (v as object))
+  return Object.entries(e.diff).filter(([k, v]) => !HIDDEN.has(k) && v && typeof v === "object" && "new" in (v as object))
     .map(([k, v]) => [FIELD[k] ?? k, show(k, (v as { old: unknown }).old), show(k, (v as { new: unknown }).new)] as [string, string, string]);
 }
 
@@ -58,7 +67,7 @@ export default function AdminJournal() {
               <li key={e.id} className="grid gap-x-4 gap-y-1 py-3.5 text-sm sm:grid-cols-[8.5rem_1fr]">
                 <time className="text-xs text-navy-500 sm:pt-0.5" dateTime={e.created_at}>{when(e.created_at)}</time>
                 <div className="min-w-0">
-                  <p><span className="font-semibold">{e.actor_name ?? "Automatique"}</span>{e.actor_name && !e.actor_is_staff && <span className="badge badge-mute ml-1.5 align-middle">Client</span>} {VERB[e.action]} {ENTITY[e.entity] ?? e.entity} <span className="break-words font-semibold">{e.label ?? ""}</span></p>
+                  <p><span className="font-semibold">{e.actor_name ?? "Automatique"}</span>{e.actor_name && !e.actor_is_staff && <span className="badge badge-mute ml-1.5 align-middle">Client</span>} {VERB[e.action]} {ENTITY[e.entity] ?? e.entity} <span className="break-words font-semibold">{e.entity === "settings" ? SETTING[e.label ?? ""] ?? e.label : e.label ?? ""}</span></p>
                   {ch.length > 0 && (
                     <ul className="mt-1 space-y-0.5 text-navy-700">
                       {ch.slice(0, 8).map(([f, a, b]) => <li key={f} className="break-words"><span className="text-navy-500">{f} :</span> {a} <span aria-hidden>→</span><span className="sr-only"> devient </span> <span className="font-medium text-navy-900">{b}</span></li>)}

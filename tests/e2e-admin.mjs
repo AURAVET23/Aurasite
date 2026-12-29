@@ -28,8 +28,9 @@ async function login(s, email, password, back = "/compte/") {
   await s.go("/connexion/");
   await s.page.locator("#a-email").fill(email); await s.page.locator("#a-pass").fill(password);
   await s.page.getByRole("button", { name: "Me connecter" }).click();
-  await s.page.waitForURL(/\/compte\/$/, { timeout: 20000 });
-  if (back !== "/compte/") await s.go(back);
+  // Un membre de l'équipe arrive dans l'administration, un client dans son espace.
+  await s.page.waitForURL(email === STAFF_EMAIL ? /\/admin\/$/ : /\/compte\/$/, { timeout: 20000 });
+  if (back !== "/compte/" && back !== "/admin/") await s.go(back);
 }
 const client = await session(), staff = await session();
 const variants = await (await client.page.request.get(BASE + "/data/variants.json")).json();
@@ -40,7 +41,7 @@ let orderNumber = "";
 await test("Client : commande rattachée à son compte", async () => {
   await login(client, CLIENT_EMAIL, CLIENT_PASSWORD);
   await setCart(client, [{ sku: SKU, qty: 2 }]); await client.go("/commande/");
-  await client.page.getByText("Retrait à Hammamet").first().click();
+  await client.page.getByText("Retrait à la clinique vétérinaire AURA").first().click();
   await client.page.locator("#f-lastName").fill("AUTOMATIQUE");
   await client.page.locator("#f-terms").check();
   await client.page.getByRole("button", { name: "Confirmer ma commande" }).click();
@@ -201,7 +202,7 @@ await test("Administration : fiche client avec son activité", async () => {
 await test("E-mails : préparés à chaque étape, rien n'est envoyé tant que la messagerie n'est pas configurée", async () => {
   await staff.go("/admin/emails/");
   await staff.page.getByRole("heading", { name: "E-mails automatiques" }).waitFor({ timeout: 15000 });
-  const table = staff.page.locator("table");
+  const table = staff.page.locator("table").last();   // la première table est celle des résultats d'envoi
   await table.waitFor({ timeout: 15000 });
   const text = await table.innerText();
   for (const t of ["Commande reçue", "Commande confirmée", "Prête à retirer", "Livrée / retirée", "Retour en stock", CLIENT_EMAIL, orderNumber]) assert(text.includes(t), `e-mail attendu absent de la liste : ${t}`);
@@ -258,5 +259,5 @@ await test("Aucune erreur JavaScript pendant le scénario", async () => {
 
 await browser.close();
 console.log(results.join("\n"));
-console.log(`\n${results.length - failures}/${results.length} étapes réussies (boutique + administration, vraie base)`);
+console.log(`\n${results.length - failures}/${results.length} étapes réussies (boutique + administration)`);
 process.exit(failures ? 1 : 0);

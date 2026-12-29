@@ -3,8 +3,9 @@ import { asset } from "@/lib/config";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, BellRing, Heart, LayoutDashboard, LifeBuoy, LogOut, MapPin, Package, PawPrint, ShieldCheck, Star, UserRound } from "lucide-react";
+import { Bell, BellRing, Heart, LayoutDashboard, LifeBuoy, LogOut, MapPin, Package, PawPrint, ShieldCheck, Star, Store, UserRound } from "lucide-react";
 import { backend, useAccount, type Account } from "@/lib/backend";
+import { useIsStaff } from "@/lib/staff";
 
 const Ctx = createContext<{ account: Account; refresh: () => void } | null>(null);
 export const useMe = () => useContext(Ctx)!;
@@ -29,6 +30,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [unread, setUnread] = useState(0);
+  const staff = useIsStaff(account?.id);
   const leaving = useRef(false);
   const navRef = useRef<HTMLElement>(null);
 
@@ -54,6 +56,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
       <aside className="min-w-0">
         <p className="font-display text-xl font-extrabold">Bonjour {account.firstName || "à vous"}</p>
         <p className="truncate text-sm text-navy-600">{account.email}</p>
+        {staff && <Link href="/admin/" className="btn btn-primary mt-4 w-full"><Store size={18} aria-hidden /> Ouvrir l'administration</Link>}
         <nav ref={navRef} aria-label="Mon compte" className="scroll-row mt-5 !gap-2 lg:flex-col lg:overflow-visible">
           {NAV.map((n) => {
             const on = n.href === "/compte/" ? pathname === "/compte/" || pathname === "/compte" : pathname.startsWith(n.href);

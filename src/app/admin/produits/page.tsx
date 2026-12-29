@@ -3,14 +3,10 @@ import { asset } from "@/lib/config";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ExternalLink, Search } from "lucide-react";
 import { admin, parsePrice, priceInput, type AdminProduct, type AdminVariant } from "@/lib/admin";
-import { AVAILABILITY, type Availability } from "@/lib/availability";
+import { AVAILABILITY, STAFF_AVAILABILITY, type Availability } from "@/lib/availability";
 import { formatPrice } from "@/lib/format";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
-const AVAIL_LABEL: Record<Availability, string> = {
-  in_stock: "En stock (AURA)", consignment: "En stock (consignation)", supplier: "En stock (fournisseur)", on_order: "Disponible (stock non suivi)",
-  unavailable: "Temporairement indisponible", out_of_stock: "En rupture", discontinued: "N'est plus commercialisé",
-};
 const STATUS_LABEL = { published: "En vente", draft: "Brouillon (masqué)", archived: "Archivé (masqué)" } as const;
 const PAGE = 40;
 
@@ -133,7 +129,7 @@ function VariantRow({ v, onSaved, onError }: { v: AdminVariant; onSaved: () => v
         <label className="mt-1 flex items-center gap-1.5 text-xs text-navy-600"><input type="checkbox" checked={f.active} onChange={(e) => { setF({ ...f, active: e.target.checked }); setState("idle"); }} className="accent-navy-900" /> En vente</label></td>
       <td className="py-2 pr-3"><input aria-label={`Prix de vente ${v.sku}`} className="field !min-h-9 w-28 !py-1 tabular-nums" inputMode="decimal" value={f.price} onChange={(e) => { setF({ ...f, price: e.target.value }); setState("idle"); }} /></td>
       <td className="py-2 pr-3"><input aria-label={`Prix barré ${v.sku}`} className="field !min-h-9 w-28 !py-1 tabular-nums" inputMode="decimal" value={f.compare} placeholder="—" onChange={(e) => { setF({ ...f, compare: e.target.value }); setState("idle"); }} /></td>
-      <td className="py-2 pr-3"><select aria-label={`Disponibilité ${v.sku}`} className="field !min-h-9 !py-1" value={f.availability} onChange={(e) => { setF({ ...f, availability: e.target.value as Availability }); setState("idle"); }}>{Object.entries(AVAIL_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+      <td className="py-2 pr-3"><select aria-label={`Disponibilité ${v.sku}`} className="field !min-h-9 !py-1" value={f.availability} onChange={(e) => { setF({ ...f, availability: e.target.value as Availability }); setState("idle"); }}>{Object.entries(STAFF_AVAILABILITY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
       <td className="py-2 pr-3"><input aria-label={`Stock ${v.sku}`} className="field !min-h-9 w-20 !py-1 tabular-nums" inputMode="numeric" value={f.stock} onChange={(e) => { setF({ ...f, stock: e.target.value }); setState("idle"); }} /></td>
       <td className="py-2 text-right">{state === "saved" && !dirty ? <span className="text-xs font-semibold text-leaf-600" role="status">Enregistré</span> : <button type="button" className="btn btn-navy btn-sm" disabled={!dirty || state === "busy"} onClick={save}>Enregistrer</button>}</td>
     </tr>

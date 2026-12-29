@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, Bell, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
+import { BadgePercent, Bell, Menu, X, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
 import { admin } from "@/lib/admin";
@@ -60,6 +60,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   // Nouvelles commandes : compteur relu chaque minute, même onglet en arrière-plan. Quand il augmente,
   // un signal sonore retentit et le titre de l'onglet affiche le nombre, pour ne pas laisser attendre un client.
+  const [menu, setMenu] = useState(false); // téléphone : menu déplié
+  useEffect(() => setMenu(false), [pathname]);
   const [toHandle, setToHandle] = useState(0);
   const [sound, setSound] = useState(true);
   const known = useRef<number | null>(null);
@@ -95,9 +97,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <aside className="bg-navy-900 text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto print:hidden">
         <div className="flex items-center justify-between px-5 py-4 lg:block">
           <p className="font-display text-lg font-extrabold tracking-tight"><span className="text-coral-400">AURA</span> PET SHOP</p>
-          <p className="text-xs font-medium text-navy-200 lg:mt-0.5">Administration</p>
+          <p className="hidden text-xs font-medium text-navy-200 lg:mt-0.5 lg:block">Administration</p>
+          <button type="button" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-controls="menu-admin" className="flex h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold lg:hidden">
+            {menu ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />} Menu
+            {!menu && toHandle + unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[0.6875rem] font-extrabold text-navy-950" aria-label={`${toHandle + unread} élément(s) à traiter`}>{toHandle + unread}</span>}
+          </button>
         </div>
-        <nav aria-label="Administration" className="scroll-row !gap-1 px-3 pb-3 lg:flex-col lg:overflow-visible">
+        <nav id="menu-admin" aria-label="Administration" className={`${menu ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3 min-[420px]:grid-cols-2 lg:flex lg:flex-col`}>
           {NAV.map((n) => {
             const on = n.href === "/admin/" ? pathname === "/admin/" || pathname === "/admin" : pathname.startsWith(n.href);
             return (
@@ -109,10 +115,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="hidden border-t border-white/10 px-3 py-3 lg:block">
+        <div className={`${menu ? "block" : "hidden"} border-t border-white/10 px-3 py-3 lg:block`}>
           <Link href="/" className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><ExternalLink size={18} aria-hidden /> Voir la boutique</Link>
           <button type="button" onClick={() => backend.signOut().finally(() => window.location.assign(asset("/")))} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><LogOut size={18} aria-hidden /> Me déconnecter</button>
-          <button type="button" onClick={toggleSound} aria-pressed={sound} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10">{sound ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden />} Son des commandes : {sound ? "activé" : "coupé"}</button>
+          <button type="button" onClick={toggleSound} aria-pressed={sound} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-navy-100 hover:bg-white/10">{sound ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden />} Son des commandes : {sound ? "activé" : "coupé"}</button>
           <p className="mt-2 truncate px-3.5 text-xs text-navy-300">{account.email}</p>
         </div>
       </aside>
