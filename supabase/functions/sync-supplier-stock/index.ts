@@ -1,6 +1,6 @@
 // AURA PET SHOP — fonction Edge du relevé de stock fournisseur.
 //
-// Réveillée toutes les 5 minutes par la base (pg_cron, en-tête « apikey » = clé publique du projet).
+// Réveillée toutes les 2 minutes par la base (pg_cron, en-tête « apikey » = clé publique du projet).
 //   1. demande un lot à la base (supplier_stock_claim) : c'est la base qui fixe le rythme et peut répondre « rien » ;
 //   2. lit la quantité de chaque article sur le site du fournisseur (core.ts) ;
 //   3. rend son compte rendu (supplier_stock_report) : la base seule décide de ce qui change.
