@@ -2,6 +2,8 @@
 Options -Indexes
 ErrorDocument 404 /404.html
 DirectorySlash On
+# Dossiers techniques (dépôt Git du déploiement) : jamais servis.
+RedirectMatch 404 /\.git(/|$)
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
