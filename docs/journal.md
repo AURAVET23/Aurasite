@@ -723,3 +723,12 @@ Le propriétaire a délégué le tri (« je vends tout sauf les grands trucs : l
 - **Photos** : 50 photos du fournisseur ; les fonds gris ou bleutés sont passés en blanc, les produits ne sont pas retouchés. Descriptions limitées à ce que disent le nom et la photo.
 - **Prix d'achat** : enregistré avec le lien fournisseur (table privée, administrateurs seulement).
 - **Méthode** : `data/ajouts.json` décrit les ajouts, `scripts/add_items.py` les intègre sans les fichiers Excel d'origine. Installation essayée sur une copie, puis comparée par empreintes à la vraie base.
+
+### Compte Hostinger vérifié par le connecteur, en lecture seule (30/12)
+Le propriétaire a relié Hostinger et demandé de tout vérifier. Rien n'a été modifié ni acheté.
+- **Formule** : Business Web Hosting, active, renouvelée automatiquement chaque année (prochaine échéance le 4 janvier 2027).
+- **Domaine de la boutique** : `aura-petshop.com` appartient déjà au compte, DNS chez Hostinger, aucun réglage e-mail. Inutile d'acheter un domaine.
+- **Découverte** : ce domaine porte déjà une autre version de la boutique, sous WordPress et WooCommerce, créée le 26 novembre 2026 (extension sur mesure « AURA PET SHOP — Boutique », photos chargées en novembre, rien depuis). Mettre notre site à cette adresse la remplacerait : décision du propriétaire.
+- **Site de la clinique** : présent sur le même compte, non consulté au-delà de la liste des sites, non touché.
+- **E-mail** : aucune boîte sur le compte. À vérifier dans Hostinger si la formule en inclut une ; sinon la formule d'entrée coûte quelques dollars la première année.
+- **Proposition** : essayer notre boutique sur un sous-domaine fermé aux moteurs de recherche, puis remplacer l'ancienne version après validation.
