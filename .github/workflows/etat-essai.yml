@@ -33,3 +33,23 @@ jobs:
           echo "== certificat"; echo | timeout 15 openssl s_client -connect "$HOTE:443" -servername "$HOTE" 2>/dev/null | openssl x509 -noout -issuer -subject -dates || true
           for u in "https://$RACINE/" "https://www.$RACINE/"; do echo "== page publique $u"; curl -sSL -m 25 -o /tmp/page -w "%{http_code} -> %{url_effective}\n" "$u" || true; grep -o -i -m1 "<title>[^<]*</title>" /tmp/page | head -1; grep -o -i -m3 'generator" content="[^"]*"\|converty[a-z./-]*\|woocommerce\|wp-content' /tmp/page | sort -u | head -5; done
           echo "== https"; curl -sS -m 20 -o /dev/null -w "%{http_code} %{ssl_verify_result}\n" "https://$HOTE/robots.txt" || true
+
+  controler:
+    name: Contrôle complet du site en ligne (sans rien écrire dans la base)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Navigateur de test
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pages, fichiers, sécurité, affichage, panier
+        env:
+          HOTE: ${{ inputs.hote }}
+        run: |
+          case "$HOTE" in *[!a-z0-9.-]*|"") echo "hôte refusé"; exit 1;; esac
+          BASE="https://$HOTE" node tests/essai-en-ligne.mjs
