@@ -713,3 +713,13 @@ Question du propriétaire : un membre ajouté peut-il tout modifier ? « Si oui 
 - **Appliqué par la base** (`20261230090000_roles_equipe.sql`), pas seulement par le menu. La préparation lit le nom et la référence du fournisseur par une fonction qui ne donne jamais le prix d'achat.
 - **Page Équipe** : les trois rôles y sont expliqués ; nommer un administrateur demande une confirmation.
 - **Vérifié** : 570 assertions SQL (12 fichiers) ; un vrai compte de chaque rôle ouvre ses pages et se voit refuser les autres (41 contrôles d'administration sur 41).
+
+### Nouveautés du fournisseur triées et mises en vente (30/12)
+Le propriétaire a délégué le tri (« je vends tout sauf les grands trucs : les rayons… ») ; les poissons attendent, comme convenu.
+- **Tri des 351 articles** : 88 retenus ; 62 écartés (présentoirs, lots pour revendeurs, kits, échantillons, objets publicitaires sans prix, pièces détachées de tondeuse) ; 201 laissés à trier (183 pour poissons, 17 tondeuses, lames et accessoires et 1 coupe-ongles, tous les 18 en rupture chez lui). Tout est réversible depuis la page « Nouveautés fournisseur ».
+- **87 formats mis en vente** : 21 fiches nouvelles (`AURA-N0244` à `AURA-N0264`) et 21 formats ajoutés à 4 fiches existantes. Le catalogue passe à 546 fiches et 2 388 formats. Aucune fiche existante n'a changé d'adresse, de référence ni de prix.
+- **1 article retenu mais non créé** : la « barre à lancer » à 110 DT, dont la photo montre un disque. Nom ou photo faux chez le fournisseur : à vérifier avec lui.
+- **Collier L/XL marron** : sa photo montrait le noir ; celle du même modèle marron la remplace.
+- **Photos** : 50 photos du fournisseur ; les fonds gris ou bleutés sont passés en blanc, les produits ne sont pas retouchés. Descriptions limitées à ce que disent le nom et la photo.
+- **Prix d'achat** : enregistré avec le lien fournisseur (table privée, administrateurs seulement).
+- **Méthode** : `data/ajouts.json` décrit les ajouts, `scripts/add_items.py` les intègre sans les fichiers Excel d'origine. Installation essayée sur une copie, puis comparée par empreintes à la vraie base.

@@ -58,7 +58,7 @@ do $$ declare r jsonb; begin
   perform test.ok((select ean is null and price_millimes is null and cost_millimes is null and stock_qty is null and image_url is null from public.supplier_candidates where supplier_product_id = '202'), 'code-barres, prix, quantité et photo douteux : laissés vides');
   perform test.ok((select count(*) from public.supplier_candidates) = 2, 'article déjà en boutique, numéro invalide, nom vide : ignorés');
   perform test.ok((select next_page = 7 and completed_at is null from private.supplier_catalog_state), 'le parcours reprendra à la page annoncée');
-  perform test.ok((select count(*) from public.products where name ilike '%Collier ajustable 45%') = 0 and (select count(*) from public.product_variants) = 2301, 'rien n''entre dans la boutique sans décision');
+  perform test.ok((select count(*) from public.products where name ilike '%Collier ajustable 45%') = 0 and (select count(*) from public.product_variants) = 2388, 'rien n''entre dans la boutique sans décision');
 end $$;
 
 -- 4. Suite et fin du parcours : un seul par jour ---------------------------------------------------

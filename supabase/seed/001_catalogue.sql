@@ -3,7 +3,7 @@
 -- ----------------------------------------------------------------------------
 -- FICHIER GÉNÉRÉ par scripts/build_seed.py — NE PAS MODIFIER À LA MAIN.
 -- Source : data/catalog.json (AURA_Base_Produits_COMPLETE.xlsx + base 2 (compléments et nouveautés)) + data/private/supplier.json
--- Contenu : 39 marques, 55 catégories, 525 produits, 2301 variantes.
+-- Contenu : 39 marques, 55 catégories, 546 produits, 2388 variantes.
 --
 -- Ré-exécutable (upserts). Rejouer ce fichier réaligne le contenu sur la source
 -- mais ne modifie jamais : status, merch_rank, availability, stock_qty, is_active,
@@ -582,7 +582,7 @@ select v.ref, v.slug, v.name, b.id, c.id, v.species, v.is_vet, v.option_label::t
        v.tags, v.attrs, v.guides, 'published'
 from (values
   ('AURA-0235', 'josera-adult-poulet-et-riz-croquettes-pour-chien-adulte', 'Josera Adult Poulet & Riz – Croquettes pour chien adulte', 'josera', 'chien/alimentation/croquettes', array['chien']::text[], false, 'Taille de chien / Poids', '[{"type":"p","text":"Les croquettes Josera Poulet & Riz offrent une nutrition complète et digeste pour le chien adulte, en version All Sizes, Medium/Maxi ou Large. Fabriquées en Allemagne avec des ingrédients sélectionnés."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Poulet & riz très digestes.","Versions selon la taille du chien.","Qualité allemande."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Respectez les rations selon le poids. Eau fraîche à volonté."}]'::jsonb, 'ALL Sizes 900 g · ALL Sizes 3 kg · Large 3 kg · ALL Sizes 12,5 kg · Medium Maxi 12,5 kg · Josera Mini Adult Poulet & Riz 900 g', NULL, 'Les croquettes Josera Poulet & Riz offrent une nutrition complète et digeste pour le chien adulte, en version All Sizes, Medium/Maxi ou Large.…', array['Alimentation', 'Chien', 'Croquettes', 'Josera']::text[], '{"lifeStage":["adulte"],"dogSize":[],"sterilised":false}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
-  ('AURA-0236', 'josera-croquettes-pour-chat-adulte', 'Josera Croquettes pour chat adulte', 'josera', 'chat/alimentation/croquettes', array['chat']::text[], false, 'Recette / Poids', '[{"type":"p","text":"La gamme Josera pour chat, fabriquée en Allemagne : Catelux (canard, anti-boules de poils), Culinesse (saumon), Marinesse (hypoallergénique), DailyCat (sans céréales), Senior, Nature et Naturelle Sterilised. Une recette pour chaque chat."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Recettes premium allemandes.","Formules sans céréales disponibles.","Du 400 g au 10 kg."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Respectez les rations selon le poids. Eau fraîche à volonté."}]'::jsonb, 'Culinesse 400 g · Catelux 400 g · DailyCat 400 g · Marinesse 400 g · Grain Free Nature Cat 400 g · Culinesse 2 kg · Senior Katze 2 kg · DailyCat 2 kg · Catelux 2 kg · Marinesse 2 kg · Culinesse 4,25 kg · Grain Free Naturelle Sterilise 4,25 kg · Culinesse 10 kg · Grain Free Naturelle Sterilise 10 kg · Indoor 400 g · Grain Free Nature Cat 2 kg · Indoor 2 kg', NULL, 'La gamme Josera pour chat, fabriquée en Allemagne : Catelux (canard, anti-boules de poils), Culinesse (saumon), Marinesse (hypoallergénique), DailyCat…', array['Alimentation', 'Chat', 'Croquettes', 'Josera']::text[], '{"lifeStage":["adulte"],"dogSize":[],"sterilised":true}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
+  ('AURA-0236', 'josera-croquettes-pour-chat-adulte', 'Josera Croquettes pour chat adulte', 'josera', 'chat/alimentation/croquettes', array['chat']::text[], false, 'Recette / Poids', '[{"type":"p","text":"La gamme Josera pour chat, fabriquée en Allemagne : Catelux (canard, anti-boules de poils), Culinesse (saumon), Marinesse (hypoallergénique), DailyCat (sans céréales), Senior, Nature et Naturelle Sterilised. Une recette pour chaque chat."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Recettes premium allemandes.","Formules sans céréales disponibles.","Du 400 g au 10 kg."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Respectez les rations selon le poids. Eau fraîche à volonté."}]'::jsonb, 'Culinesse 400 g · Catelux 400 g · DailyCat 400 g · Marinesse 400 g · Grain Free Nature Cat 400 g · Culinesse 2 kg · Senior Katze 2 kg · DailyCat 2 kg · Catelux 2 kg · Marinesse 2 kg · Culinesse 4,25 kg · Grain Free Naturelle Sterilise 4,25 kg · Culinesse 10 kg · Grain Free Naturelle Sterilise 10 kg · Indoor 400 g · Grain Free Nature Cat 2 kg · Indoor 2 kg · Léger 400 g', NULL, 'La gamme Josera pour chat, fabriquée en Allemagne : Catelux (canard, anti-boules de poils), Culinesse (saumon), Marinesse (hypoallergénique), DailyCat…', array['Alimentation', 'Chat', 'Croquettes', 'Josera']::text[], '{"lifeStage":["adulte"],"dogSize":[],"sterilised":true}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
   ('AURA-0237', 'josera-help-alimentation-dietetique-pour-chat-2-kg', 'Josera Help – Alimentation diététique pour chat 2 kg', 'josera', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Formule', '[{"type":"p","text":"Josera Help Renal et Urinary sont des aliments diététiques pour chat, conçus pour soutenir la fonction rénale (Renal) ou dissoudre et prévenir les calculs de struvite (Urinary)."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Formules diététiques ciblées.","Haute appétence.","Qualité Josera."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur avis vétérinaire. Eau fraîche à volonté."}]'::jsonb, 'Renal · Urinary', NULL, 'Josera Help Renal et Urinary sont des aliments diététiques pour chat, conçus pour soutenir la fonction rénale (Renal) ou dissoudre et prévenir les…', array['Alimentation vétérinaire', 'Chat', 'Josera']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
   ('AURA-0238', 'josera-kids-croquettes-pour-chiot-de-taille-moyenne-a-grande', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande', 'josera', 'chien/alimentation/croquettes', array['chien']::text[], false, 'Poids', '[{"type":"p","text":"Josera Kids accompagne la croissance des chiots de races moyennes et grandes : protéines de qualité, sans blé et calcium équilibré pour des os solides. Format promo 12,5 + 2,5 kg offerts."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Croissance harmonieuse.","Sans blé.","Qualité allemande."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Respectez les rations selon l''âge et le poids adulte attendu."}]'::jsonb, '900 g · 3 kg · 12,5 kg · 12,5 kg + 2,5 kg gratuit · 15 kg', NULL, 'Josera Kids accompagne la croissance des chiots de races moyennes et grandes : protéines de qualité, sans blé et calcium équilibré pour des os solides.…', array['Alimentation', 'Chien', 'Croquettes', 'Josera']::text[], '{"lifeStage":["chiot"],"dogSize":[],"sterilised":false}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
   ('AURA-0239', 'josera-kitten-croquettes-pour-chaton', 'Josera Kitten – Croquettes pour chaton', 'josera', 'chat/alimentation/croquettes', array['chat']::text[], false, 'Poids', '[{"type":"p","text":"Josera Kitten, sans céréales, accompagne le chaton jusqu''à 1 an ainsi que la chatte gestante ou allaitante : petites croquettes riches en protéines."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Sans céréales.","Petites croquettes.","Riche en protéines."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Laissez à disposition. Eau fraîche à volonté."}]'::jsonb, '400 g · 2 kg · 10 kg', NULL, 'Josera Kitten, sans céréales, accompagne le chaton jusqu''à 1 an ainsi que la chatte gestante ou allaitante : petites croquettes riches en protéines.', array['Alimentation', 'Chat', 'Croquettes', 'Josera']::text[], '{"lifeStage":["chaton"],"dogSize":[],"sterilised":false}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
@@ -733,7 +733,7 @@ from (values
   ('AURA-0323', 'royal-canin-veterinary-gastrointestinal-chat-adulte', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Croquettes', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Format', '[{"type":"p","text":"Royal Canin Veterinary Gastrointestinal est un aliment diététique pour chats adultes présentant des troubles digestifs aigus ou chroniques. Il favorise une digestion optimale et une bonne qualité des selles. Disponible en croquettes et en sachets (dont Moderate Calorie)."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Haute digestibilité.","Prébiotiques pour la flore.","Version Moderate Calorie."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation vétérinaire."}]'::jsonb, NULL, 'Croquettes 2 kg', 'Royal Canin Veterinary Gastrointestinal est un aliment diététique pour chats adultes présentant des troubles digestifs aigus ou chroniques. Il favorise…', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":["adulte"],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
   ('AURA-0323H', 'royal-canin-veterinary-gastrointestinal-chat-adulte-patee', 'Royal Canin Veterinary Gastrointestinal – Chat adulte – Pâtée', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Format', '[{"type":"p","text":"Royal Canin Veterinary Gastrointestinal est un aliment diététique pour chats adultes présentant des troubles digestifs aigus ou chroniques. Il favorise une digestion optimale et une bonne qualité des selles. Disponible en croquettes et en sachets (dont Moderate Calorie)."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Haute digestibilité.","Prébiotiques pour la flore.","Version Moderate Calorie."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation vétérinaire."}]'::jsonb, 'Moderate Calorie – sachets 12 x 85 g · Sachets 12 x 85 g', NULL, 'Royal Canin Veterinary Gastrointestinal est un aliment diététique pour chats adultes présentant des troubles digestifs aigus ou chroniques. Il favorise…', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":["adulte"],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
   ('AURA-0324', 'royal-canin-veterinary-hypoallergenic-chat-2-5-kg', 'Royal Canin Veterinary Hypoallergenic – Chat 2,5 kg', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, NULL, '[{"type":"p","text":"Royal Canin Veterinary Hypoallergenic est formulé pour les chats présentant des réactions alimentaires indésirables, grâce à des protéines hydrolysées de faible poids moléculaire."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Protéines hydrolysées.","Soutien de la barrière cutanée.","Haute digestibilité."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation vétérinaire."}]'::jsonb, NULL, '2,5 kg', 'Royal Canin Veterinary Hypoallergenic est formulé pour les chats présentant des réactions alimentaires indésirables, grâce à des protéines hydrolysées…', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
-  ('AURA-0325', 'royal-canin-veterinary-renal-chat', 'Royal Canin Veterinary Renal – Chat – Croquettes', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Formule / Format', '[{"type":"p","text":"Royal Canin Veterinary Renal soutient la fonction rénale du chat en cas d''insuffisance rénale chronique, grâce à une teneur réduite en phosphore. Early Renal est destiné aux premiers stades. Croquettes et sachets bœuf, poisson ou poulet pour varier les goûts."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Teneur réduite en phosphore.","Formule Early Renal.","Plusieurs saveurs pour les chats difficiles."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation et sous suivi vétérinaire."}]'::jsonb, 'Early 1,5 kg · 2 kg', NULL, 'Royal Canin Veterinary Renal soutient la fonction rénale du chat en cas d''insuffisance rénale chronique, grâce à une teneur réduite en phosphore. Early…', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
+  ('AURA-0325', 'royal-canin-veterinary-renal-chat', 'Royal Canin Veterinary Renal – Chat – Croquettes', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Formule / Format', '[{"type":"p","text":"Royal Canin Veterinary Renal soutient la fonction rénale du chat en cas d''insuffisance rénale chronique, grâce à une teneur réduite en phosphore. Early Renal est destiné aux premiers stades. Croquettes et sachets bœuf, poisson ou poulet pour varier les goûts."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Teneur réduite en phosphore.","Formule Early Renal.","Plusieurs saveurs pour les chats difficiles."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation et sous suivi vétérinaire."}]'::jsonb, 'Early 1,5 kg · 2 kg · 4 kg', NULL, 'Royal Canin Veterinary Renal soutient la fonction rénale du chat en cas d''insuffisance rénale chronique, grâce à une teneur réduite en phosphore. Early…', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
   ('AURA-0325H', 'royal-canin-veterinary-renal-chat-patee', 'Royal Canin Veterinary Renal – Chat – Pâtée', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Formule / Format', '[{"type":"p","text":"Royal Canin Veterinary Renal soutient la fonction rénale du chat en cas d''insuffisance rénale chronique, grâce à une teneur réduite en phosphore. Early Renal est destiné aux premiers stades. Croquettes et sachets bœuf, poisson ou poulet pour varier les goûts."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Teneur réduite en phosphore.","Formule Early Renal.","Plusieurs saveurs pour les chats difficiles."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation et sous suivi vétérinaire."}]'::jsonb, 'Bœuf 12x 85 g · Poisson 12x 85 g · Poulet 12x 85 g', NULL, 'Royal Canin Veterinary Renal soutient la fonction rénale du chat en cas d''insuffisance rénale chronique, grâce à une teneur réduite en phosphore. Early…', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
   ('AURA-0326', 'royal-canin-veterinary-fibre-response-chat', 'Royal Canin Veterinary Fibre Response – Chat – Croquettes', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Format', '[{"type":"p","text":"Royal Canin Veterinary Fibre Response est un aliment riche en fibres pour les chats souffrant de constipation ou ayant besoin d''un apport accru en fibres."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Riche en fibres.","Favorise le transit.","Croquettes et sachets."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation vétérinaire. Eau fraîche à volonté."}]'::jsonb, '2 kg · 4 kg', NULL, 'Royal Canin Veterinary Fibre Response est un aliment riche en fibres pour les chats souffrant de constipation ou ayant besoin d''un apport accru en fibres.', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
   ('AURA-0326H', 'royal-canin-veterinary-fibre-response-chat-patee', 'Royal Canin Veterinary Fibre Response – Chat – Pâtée', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Format', '[{"type":"p","text":"Royal Canin Veterinary Fibre Response est un aliment riche en fibres pour les chats souffrant de constipation ou ayant besoin d''un apport accru en fibres."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Riche en fibres.","Favorise le transit.","Croquettes et sachets."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation vétérinaire. Eau fraîche à volonté."}]'::jsonb, NULL, '12x 85 g', 'Royal Canin Veterinary Fibre Response est un aliment riche en fibres pour les chats souffrant de constipation ou ayant besoin d''un apport accru en fibres.', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
@@ -924,7 +924,7 @@ from (values
   ('AURA-N0160', 'ciuffi-junior-poulet-croquettes-pour-chiot-1-5-kg', 'Ciuffi Junior Poulet – Croquettes pour chiot 1,5 kg', 'ciuffi', 'chien/alimentation/croquettes', array['chien']::text[], false, NULL, '[{"type":"p","text":"Croquettes Ciuffi Junior au poulet pour les chiots, fabriquées en Italie, pour bien grandir."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Spécial chiot.","Au poulet.","Format 1,5 kg."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Fractionnez la ration en 3 repas par jour."}]'::jsonb, NULL, '1,5 kg', 'Croquettes Ciuffi Junior au poulet pour les chiots, fabriquées en Italie, pour bien grandir.', array['Alimentation', 'Chien', 'Ciuffi', 'Croquettes']::text[], '{"lifeStage":["chiot"],"dogSize":[],"sterilised":false}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
   ('AURA-N0161', 'clicker-de-dressage-pour-chien-lot-de-24', 'Clicker de dressage pour chien (lot de 24)', 'generique', 'chien/education-et-sport', array['chien']::text[], false, NULL, '[{"type":"p","text":"Clickers de dressage pour l''éducation positive : un son précis pour marquer le bon comportement. Lot de 24, idéal pour clubs et éducateurs."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Son clair et constant.","Lot de 24.","Compact."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Associez chaque clic à une récompense."}]'::jsonb, NULL, '24 x 1pcs', 'Clickers de dressage pour l''éducation positive : un son précis pour marquer le bon comportement. Lot de 24, idéal pour clubs et éducateurs.', array['Chien', 'Générique', 'Éducation & sport']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
   ('AURA-N0162', 'biscuits-et-bouchees-moelleuses-pour-chien', 'Biscuits & bouchées moelleuses pour chien', 'camon', 'chien/friandises-et-os-a-macher', array['chien']::text[], false, 'Recette', '[{"type":"p","text":"Petits biscuits et bouchées moelleuses en formes amusantes (cœurs, étoiles, disques, os, feuilles) à la volaille, au bœuf, au cerf ou au saumon. Parfaits pour récompenser au quotidien."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Formes ludiques.","Recettes variées.","Idéal pour l''éducation."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À donner avec modération. Eau fraîche à volonté."}]'::jsonb, 'Cœurs de poulet à la saveur de malt -60 g · Cœurs moelleux de saumon & de poulet -50 g · Disques avec volaille -140 g · Etoiles avec cerf -140 g · Feuilles avec l''huile de chanvre -140 g · Mini bon bone avec volaille & Bœuf -140 g · Petites cœurs avec volaille & Bœuf -140 g · Petites os avec saumon -140 g', NULL, 'Petits biscuits et bouchées moelleuses en formes amusantes (cœurs, étoiles, disques, os, feuilles) à la volaille, au bœuf, au cerf ou au saumon.…', array['Chien', 'Friandises & os à mâcher', 'Générique']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
-  ('AURA-N0163', 'hs-sprenger-chaine-etrangleur', 'HS Sprenger Chaîne étrangleur', 'hs-sprenger', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Modèle / Taille', '[{"type":"p","text":"Colliers chaîne HS Sprenger en acier de qualité allemande, utilisés en éducation canine par les professionnels."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Qualité allemande.","Plusieurs épaisseurs et longueurs.","Finition chromée."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser avec l''accompagnement d''un éducateur canin. Ne jamais laisser porter sans surveillance."}]'::jsonb, 'Collier 3mm/50cm/50 kg · Collier 3mm/58cm/50 kg · Collier 3mm/62cm/50 kg · Collier 3mm/80cm · Laisse 2mm/33cm · Collier 4mm/76cm/85 kg · Laisse 3mm/48cm · Collier 4mm/80cm/85 kg · Collier 4mm/84cm/85 kg · Laisse 3mm/75cm · Collier 5mm/80cm/100 kg · Collier Chromé Triple 65cm', NULL, 'Colliers chaîne HS Sprenger en acier de qualité allemande, utilisés en éducation canine par les professionnels.', array['Chien', 'Colliers', 'HS Sprenger', 'harnais & laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-tailles-collier-harnais.png']::text[]),
+  ('AURA-N0163', 'hs-sprenger-chaine-etrangleur', 'HS Sprenger Chaîne étrangleur', 'hs-sprenger', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Modèle / Taille', '[{"type":"p","text":"Colliers chaîne HS Sprenger en acier de qualité allemande, utilisés en éducation canine par les professionnels."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Qualité allemande.","Plusieurs épaisseurs et longueurs.","Finition chromée."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser avec l''accompagnement d''un éducateur canin. Ne jamais laisser porter sans surveillance."}]'::jsonb, 'Collier 3mm/50cm/50 kg · Collier 3mm/58cm/50 kg · Collier 3mm/62cm/50 kg · Collier 3mm/80cm · Laisse 2mm/33cm · Collier 4mm/76cm/85 kg · Laisse 3mm/48cm · Collier 4mm/80cm/85 kg · Collier 4mm/84cm/85 kg · Laisse 3mm/75cm · Collier 5mm/80cm/100 kg · Collier Chromé Triple 65cm · Collier 2mm/40cm/25 kg · Collier 2mm/49cm/25 kg · Collier 3mm/54cm/50 kg · Collier 3mm/60cm/45 kg · Collier 4mm/60cm/90 kg · Collier 4mm/70cm/75 kg · Collier 4mm/72cm/85 kg · Collier 55 cm · Collier à barrette 30 cm · Collier à barrette 40 cm · Collier à barrette 60 cm · Collier à arceau 56 cm · Collier à arceau 64 cm · Collier à arceau 72 cm', NULL, 'Colliers chaîne HS Sprenger en acier de qualité allemande, utilisés en éducation canine par les professionnels.', array['Chien', 'Colliers', 'HS Sprenger', 'harnais & laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-tailles-collier-harnais.png']::text[]),
   ('AURA-N0164', 'filtres-de-rechange-pour-fontaine-a-eau', 'Filtres de rechange pour fontaine à eau', 'generique', 'chat/gamelles-et-fontaines', array['chien', 'chat']::text[], false, 'Modèle', '[{"type":"p","text":"Filtres de rechange au charbon pour fontaines Drinkwell et Felican Malaga/Tulipe : une eau toujours fraîche et sans mauvais goût."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Eau filtrée et fraîche.","Compatibles fontaines indiquées.","Remplacement simple."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Changez le filtre environ toutes les 2 à 4 semaines."}]'::jsonb, 'PAC 19-14088 Drinkwell Filtre au charbon de rechange · Box 4 Filtres Fontaine Malaga/Tulipe', NULL, 'Filtres de rechange au charbon pour fontaines Drinkwell et Felican Malaga/Tulipe : une eau toujours fraîche et sans mauvais goût.', array['Chat', 'Chien', 'Gamelles & fontaines', 'Générique']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
   ('AURA-N0165', 'royal-canin-hairball-care-croquettes-anti-boules-de-poils', 'Royal Canin Hairball Care – Croquettes anti-boules de poils', 'royal-canin', 'chat/alimentation/croquettes', array['chat']::text[], false, 'Poids', '[{"type":"p","text":"Royal Canin Hairball Care aide à limiter la formation des boules de poils grâce à un mélange de fibres qui favorise leur élimination naturelle."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Anti-boules de poils.","Transit facilité.","400 g ou 2 kg."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Respectez les rations. Eau fraîche à volonté."}]'::jsonb, '400 g · 2 kg', NULL, 'Royal Canin Hairball Care aide à limiter la formation des boules de poils grâce à un mélange de fibres qui favorise leur élimination naturelle.', array['Alimentation', 'Chat', 'Croquettes', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
   ('AURA-N0166', 'felican-abreuvoir-et-mangeoire-pour-oiseaux-et-rongeurs', 'Felican Abreuvoir & mangeoire pour oiseaux et rongeurs', 'felican', 'oiseaux-et-rongeurs/accessoires', array['oiseau']::text[], false, 'Modèle', '[{"type":"p","text":"Abreuvoirs et mangeoires Felican à fixer sur la cage : eau et graines restent propres et à disposition."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Fixation sur cage.","Plusieurs contenances.","Faciles à nettoyer."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Changez l''eau chaque jour."}]'::jsonb, '110 ml Bleu · 110 ml transparente · Mangeoire Sprint · Mangeoire Sprint Bleu · 200 ml Bleu · 200 ml transparente · 400 ml Bleu · 400 ml', NULL, 'Abreuvoirs et mangeoires Felican à fixer sur la cage : eau et graines restent propres et à disposition.', array['Accessoires', 'Felican', 'Oiseaux', 'Oiseaux & rongeurs']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
@@ -960,7 +960,7 @@ from (values
   ('AURA-N0196', 'harnais-pour-lapin', 'Harnais pour lapin', 'generique', 'oiseaux-et-rongeurs/accessoires', array['rongeur']::text[], false, 'Modèle', '[{"type":"p","text":"Harnais pour lapin, confortable et ajustable, pour des promenades en sécurité dans le jardin."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Ajustable.","Confortable.","Plusieurs tailles."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Habituez votre lapin progressivement, à l''intérieur d''abord."}]'::jsonb, 'Nylon · Comfort Large · Comfort X Large', NULL, 'Harnais pour lapin, confortable et ajustable, pour des promenades en sécurité dans le jardin.', array['Accessoires', 'Générique', 'Oiseaux & rongeurs', 'Rongeurs']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
   ('AURA-N0197', 'harnais-nylon-et-premium-parinca-pour-chien', 'Harnais nylon & Premium Parinca pour chien', 'generique', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Modèle / Taille / Couleur', '[{"type":"p","text":"Harnais en nylon résistant : modèles classiques, Sport, et Premium Parinca en H ou en Y pour une liberté de mouvement maximale."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Nylon solide.","Forme en Y ergonomique.","Nombreuses tailles."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Choisissez la taille selon le tour de poitrail."}]'::jsonb, 'Nylon Noir 50-75 x 2,5cm · Rouge Nylon 50-75 x 25mm · Nylon Noir 75-100 x 2,5cm · Bleu 32-42x 20mm · Nylon Sport Noir 25x 58-70 · Noir 52-62x 25mm · Rouge 52-62x 25mm · Bleu 52-62x 25mm · Nylon Sport Noir 25x 64-80 · Nylon Sport Noir 25x 70-90 · Nylon Sport Noir 25x 74-100 · Noir 72-90x 30mm · Rouge 72-90x 30mm · Bleu 72-90x 30mm · Y Parinca Rouge 53-65x 25mm · Y Parinca Bleu 53-65x 25mm · Y Parinca Noir 73-65x 25mm · Y Parinca Rouge 73-65x 25mm · Y Parinca Bleu 73-65x 25mm', NULL, 'Harnais en nylon résistant : modèles classiques, Sport, et Premium Parinca en H ou en Y pour une liberté de mouvement maximale.', array['Chien', 'Colliers', 'Générique', 'harnais & laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-tailles-collier-harnais.png']::text[]),
   ('AURA-N0198', 'happy-cat-croquettes-premium-pour-chat', 'Happy Cat – Croquettes premium pour chat', 'happy-cat', 'chat/alimentation/croquettes', array['chat']::text[], false, 'Recette / Poids', '[{"type":"p","text":"Croquettes Happy Cat, fabriquées en Allemagne : Kitten et Junior à la volaille, Sterilised au saumon, bœuf ou agneau, et Sensitive Kidney. Des recettes premium pour chaque étape de vie."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Qualité allemande.","Recettes riches en viande.","Versions stérilisé et sensible."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Respectez les rations. Eau fraîche à volonté."}]'::jsonb, 'Junior farm poultry 1,3 kg · Kitten farm poultry 1,3 kg · Sterilised atlantic salmon 1,3 kg · Sterilised bavarian Bœuf 1,3 kg · Sterilised farm Agneau 1,3 kg · Sensitive kidney 1,3 kg · Sterilised atlantic salmon 4 kg', NULL, 'Croquettes Happy Cat, fabriquées en Allemagne : Kitten et Junior à la volaille, Sterilised au saumon, bœuf ou agneau, et Sensitive Kidney. Des recettes…', array['Alimentation', 'Chat', 'Croquettes', 'Générique']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":true}'::jsonb, array['guide-transition-alimentaire.png']::text[]),
-  ('AURA-N0199', 'happy-cat-minkas-croquettes-pour-chat', 'Happy Cat Minkas – Croquettes pour chat', 'happy-cat', 'chat/alimentation/croquettes', array['chat']::text[], false, 'Recette / Poids', '[{"type":"p","text":"La gamme Happy Cat Minkas offre une alimentation de qualité à prix doux : Kitten, Junior, Perfect Mix, Sterilised, Hairball Control et Urinary Care."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Bon rapport qualité-prix.","Formules ciblées.","Du 500 g au 10 kg."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Respectez les rations. Eau fraîche à volonté."}]'::jsonb, 'Perfect Mix 500 g · Sterilised 500 g · Junior Care 500 g · Kitten Care 500 g · HairballControl 1,5 kg · Perfect Mix 1,5 kg · Sterilised 1,5 kg · UrinaryCare 1,5 kg · Kitten Care 1,5 kg · HairballControl 4 kg · Perfect Mix 4 kg · Perfect Mix 10 kg · Sterilised 10 kg · UrinaryCare 10 kg · UrinaryCare 20 kg', NULL, 'La gamme Happy Cat Minkas offre une alimentation de qualité à prix doux : Kitten, Junior, Perfect Mix, Sterilised, Hairball Control et Urinary Care.', array['Alimentation', 'Chat', 'Croquettes', 'Générique']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":true}'::jsonb, array['guide-transition-alimentaire.png']::text[])
+  ('AURA-N0199', 'happy-cat-minkas-croquettes-pour-chat', 'Happy Cat Minkas – Croquettes pour chat', 'happy-cat', 'chat/alimentation/croquettes', array['chat']::text[], false, 'Recette / Poids', '[{"type":"p","text":"La gamme Happy Cat Minkas offre une alimentation de qualité à prix doux : Kitten, Junior, Perfect Mix, Sterilised, Hairball Control et Urinary Care."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Bon rapport qualité-prix.","Formules ciblées.","Du 500 g au 10 kg."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Respectez les rations. Eau fraîche à volonté."}]'::jsonb, 'Perfect Mix 500 g · Sterilised 500 g · Junior Care 500 g · Kitten Care 500 g · HairballControl 1,5 kg · Perfect Mix 1,5 kg · Sterilised 1,5 kg · UrinaryCare 1,5 kg · Kitten Care 1,5 kg · HairballControl 4 kg · Perfect Mix 4 kg · Perfect Mix 10 kg · Sterilised 10 kg · UrinaryCare 10 kg · UrinaryCare 20 kg · Kitten Care 10 kg · Sterilised Saumon 1,5 kg · Sterilised Saumon 4 kg · Sterilised Saumon 10 kg · Sterilised Poulet 4 kg', NULL, 'La gamme Happy Cat Minkas offre une alimentation de qualité à prix doux : Kitten, Junior, Perfect Mix, Sterilised, Hairball Control et Urinary Care.', array['Alimentation', 'Chat', 'Croquettes', 'Générique']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":true}'::jsonb, array['guide-transition-alimentaire.png']::text[])
 ) as v(ref, slug, name, brand_slug, category_path, species, is_vet, option_label,
        description_blocks, choices, format, meta_description, tags, attrs, guides)
 left join public.brands b on b.slug = v.brand_slug
@@ -1061,7 +1061,28 @@ from (values
   ('AURA-N0241', 'royal-canin-veterinary-diabetic-chat', 'Royal Canin Veterinary Diabetic – Chat – Croquettes', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Format', '[{"type":"p","text":"Royal Canin Veterinary Diabetic aide à réguler la glycémie du chat diabétique grâce à une formule riche en protéines et pauvre en amidon. Croquettes et sachets."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Faible teneur en amidon.","Aide au contrôle de la glycémie.","Croquettes et sachets."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sous suivi vétérinaire."}]'::jsonb, NULL, '1,5 kg', 'Royal Canin Veterinary Diabetic aide à réguler la glycémie du chat diabétique grâce à une formule riche en protéines et pauvre en amidon. Croquettes et…', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
   ('AURA-N0241H', 'royal-canin-veterinary-diabetic-chat-patee', 'Royal Canin Veterinary Diabetic – Chat – Pâtée', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, 'Format', '[{"type":"p","text":"Royal Canin Veterinary Diabetic aide à réguler la glycémie du chat diabétique grâce à une formule riche en protéines et pauvre en amidon. Croquettes et sachets."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Faible teneur en amidon.","Aide au contrôle de la glycémie.","Croquettes et sachets."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sous suivi vétérinaire."}]'::jsonb, NULL, '12x 85 g', 'Royal Canin Veterinary Diabetic aide à réguler la glycémie du chat diabétique grâce à une formule riche en protéines et pauvre en amidon. Croquettes et…', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
   ('AURA-N0242', 'royal-canin-veterinary-hepatic-chien-et-chat', 'Royal Canin Veterinary Hepatic – Chien & chat', 'royal-canin', 'chien/alimentation-veterinaire', array['chien', 'chat']::text[], true, 'Espèce', '[{"type":"p","text":"Royal Canin Veterinary Hepatic soutient la fonction hépatique en cas de maladie du foie, grâce à une teneur en cuivre réduite et des protéines de haute qualité."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Soutien hépatique.","Teneur réduite en cuivre.","Haute appétence."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sous suivi vétérinaire."}]'::jsonb, 'Chien 1,5 kg · Chat 2 kg', NULL, 'Royal Canin Veterinary Hepatic soutient la fonction hépatique en cas de maladie du foie, grâce à une teneur en cuivre réduite et des protéines de haute…', array['Alimentation vétérinaire', 'Chat', 'Chien', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
-  ('AURA-N0243', 'royal-canin-veterinary-mobility-chat-2-kg', 'Royal Canin Veterinary Mobility – Chat 2 kg', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, NULL, '[{"type":"p","text":"Royal Canin Veterinary Mobility soutient le métabolisme articulaire du chat souffrant d''arthrose."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Soutien articulaire.","Oméga 3.","Contrôle du poids."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation vétérinaire."}]'::jsonb, NULL, '2 kg', 'Royal Canin Veterinary Mobility soutient le métabolisme articulaire du chat souffrant d''arthrose.', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[])
+  ('AURA-N0243', 'royal-canin-veterinary-mobility-chat-2-kg', 'Royal Canin Veterinary Mobility – Chat 2 kg', 'royal-canin', 'chat/alimentation-veterinaire', array['chat']::text[], true, NULL, '[{"type":"p","text":"Royal Canin Veterinary Mobility soutient le métabolisme articulaire du chat souffrant d''arthrose."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Soutien articulaire.","Oméga 3.","Contrôle du poids."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sur recommandation vétérinaire."}]'::jsonb, NULL, '2 kg', 'Royal Canin Veterinary Mobility soutient le métabolisme articulaire du chat souffrant d''arthrose.', array['Alimentation vétérinaire', 'Chat', 'Gamme vétérinaire', 'Royal Canin']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-gamme-veterinaire-aura.png', 'guide-transition-alimentaire.png']::text[]),
+  ('AURA-N0244', 'hs-sprenger-dummy-boudin-d-apport-pour-chien', 'HS Sprenger Dummy – Boudin d''apport pour chien', 'hs-sprenger', 'chien/education-et-sport', array['chien']::text[], false, 'Couleur / Taille', '[{"type":"p","text":"Boudin d''apport HS Sprenger avec poignée souple, pour les jeux de lancer et les exercices de rapport."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Poignée souple pour lancer et reprendre l''objet.","Trois modèles, en taille S ou M."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"À utiliser sous votre surveillance, pour le jeu et l''éducation. Rangez-le après la séance."}]'::jsonb, 'Bleu M · Orange M · Vert S', NULL, 'Boudin d''apport HS Sprenger avec poignée souple, pour les jeux de lancer et les exercices de rapport.', array['Chien', 'HS Sprenger', 'sport', 'Éducation']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0245', 'hs-sprenger-boudin-en-cuir-pour-chien', 'HS Sprenger Boudin en cuir pour chien', 'hs-sprenger', 'chien/education-et-sport', array['chien']::text[], false, 'Taille', '[{"type":"p","text":"Boudin en cuir HS Sprenger avec poignée, pour le jeu de tir et l''éducation."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Boudin en cuir.","Une poignée souple.","Cinq tailles, de 20 x 4 cm à 30 x 9 cm."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s''il est abîmé."}]'::jsonb, '20 x 4 cm · 30 x 4 cm · 21 x 6 cm · 24 x 8 cm · 30 x 9 cm', NULL, 'Boudin en cuir HS Sprenger avec poignée, pour le jeu de tir et l''éducation.', array['Chien', 'HS Sprenger', 'sport', 'Éducation']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0246', 'hs-sprenger-fire-hose-boudin-pour-chien', 'HS Sprenger Fire Hose – Boudin pour chien', 'hs-sprenger', 'chien/education-et-sport', array['chien']::text[], false, 'Taille', '[{"type":"p","text":"Boudin Fire Hose HS Sprenger avec poignée, pour le jeu de tir et l''éducation."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Une poignée souple.","Trois tailles, de 30 x 3,5 cm à 40 x 8 cm."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s''il est abîmé."}]'::jsonb, '30 x 3,5 cm · 30 x 4 cm · 40 x 8 cm', NULL, 'Boudin Fire Hose HS Sprenger avec poignée, pour le jeu de tir et l''éducation.', array['Chien', 'HS Sprenger', 'sport', 'Éducation']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0247', 'hs-sprenger-bite-tug-boudin-a-deux-poignees-pour-chien', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien', 'hs-sprenger', 'chien/education-et-sport', array['chien']::text[], false, 'Modèle / Taille', '[{"type":"p","text":"Boudin Bite Tug HS Sprenger à deux poignées, pour le jeu de tir et l''éducation. Il existe en version classique et en version coton."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Deux poignées pour bien le tenir.","Version classique ou coton.","Plusieurs tailles, de 6,5 x 15 cm à 10 x 38 cm."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s''il est abîmé."}]'::jsonb, 'Classique 6,5 x 15 cm · Classique S 6,5 x 30 cm · Classique M 8,5 x 30 cm · Classique L 10 x 38 cm · Coton S 6,5 x 30 cm · Coton M 8,5 x 30 cm · Coton L 10 x 38 cm', NULL, 'Boudin Bite Tug HS Sprenger à deux poignées, pour le jeu de tir et l''éducation. Il existe en version classique et en version coton.', array['Chien', 'HS Sprenger', 'sport', 'Éducation']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0248', 'hs-sprenger-balle-en-caoutchouc-avec-corde-pour-chien', 'HS Sprenger Balle en caoutchouc avec corde pour chien', 'hs-sprenger', 'chien/jouets', array['chien']::text[], false, 'Diamètre', '[{"type":"p","text":"Balle en caoutchouc HS Sprenger montée sur une corde, facile à lancer et à reprendre."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Balle en caoutchouc.","Corde pour lancer et tirer.","Trois diamètres : 50, 60 et 75 mm."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Choisissez une balle assez grande pour que votre chien ne puisse pas l''avaler. À utiliser sous votre surveillance."}]'::jsonb, '50 mm · 60 mm · 75 mm', NULL, 'Balle en caoutchouc HS Sprenger montée sur une corde, facile à lancer et à reprendre.', array['Chien', 'HS Sprenger', 'Jouets']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0249', 'hs-sprenger-fun-ball-balle-avec-corde-pour-chien', 'HS Sprenger Fun Ball – Balle avec corde pour chien', 'hs-sprenger', 'chien/jouets', array['chien']::text[], false, 'Diamètre', '[{"type":"p","text":"La Fun Ball HS Sprenger est une balle montée sur une corde, pour lancer, rapporter et tirer."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Corde pour lancer et tirer.","Trois diamètres : 5, 7 et 9 cm."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Choisissez une balle assez grande pour que votre chien ne puisse pas l''avaler. À utiliser sous votre surveillance."}]'::jsonb, '5 cm · 7 cm · 9 cm', NULL, 'La Fun Ball HS Sprenger est une balle montée sur une corde, pour lancer, rapporter et tirer.', array['Chien', 'HS Sprenger', 'Jouets']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0250', 'hs-sprenger-balle-en-cuir-vegan-pour-chien', 'HS Sprenger Balle en cuir vegan pour chien', 'hs-sprenger', 'chien/jouets', array['chien']::text[], false, 'Diamètre', '[{"type":"p","text":"Balle HS Sprenger en cuir vegan avec une poignée, pour lancer et tirer."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Cuir vegan.","Poignée souple.","Deux diamètres : 12 et 16 cm."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s''il est abîmé."}]'::jsonb, '12 cm · 16 cm', NULL, 'Balle HS Sprenger en cuir vegan avec une poignée, pour lancer et tirer.', array['Chien', 'HS Sprenger', 'Jouets']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0251', 'hs-sprenger-mango-jouet-pour-chien', 'HS Sprenger Mango – Jouet pour chien', 'hs-sprenger', 'chien/jouets', array['chien']::text[], false, 'Taille', '[{"type":"p","text":"Jouet HS Sprenger en forme de mangue, avec une attache."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Forme de mangue à relief.","Trois tailles : S, M et L."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s''il est abîmé."}]'::jsonb, 'S · M · L', NULL, 'Jouet HS Sprenger en forme de mangue, avec une attache.', array['Chien', 'HS Sprenger', 'Jouets']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0252', 'hs-sprenger-tortue-jouet-pour-chien', 'HS Sprenger Tortue – Jouet pour chien', 'hs-sprenger', 'chien/jouets', array['chien']::text[], false, NULL, '[{"type":"p","text":"Jouet HS Sprenger en forme de tortue, avec une lanière pour le lancer et le reprendre."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Forme de tortue.","Lanière souple.","Taille S."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s''il est abîmé."}]'::jsonb, NULL, NULL, 'Jouet HS Sprenger en forme de tortue, avec une lanière pour le lancer et le reprendre.', array['Chien', 'HS Sprenger', 'Jouets']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0253', 'hs-sprenger-barre-a-lancer-pour-chien', 'HS Sprenger Barre à lancer pour chien', 'hs-sprenger', 'chien/jouets', array['chien']::text[], false, NULL, '[{"type":"p","text":"Barre à lancer orange pour les jeux de rapport avec votre chien."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Couleur vive, facile à retrouver.","Forme élargie aux deux bouts, facile à saisir."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s''il est abîmé."}]'::jsonb, NULL, NULL, 'Barre à lancer orange pour les jeux de rapport avec votre chien.', array['Chien', 'HS Sprenger', 'Jouets']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0254', 'hs-sprenger-laisse-biothane-football-grip-pour-chien', 'HS Sprenger Laisse BioThane Football Grip pour chien', 'hs-sprenger', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Longueur / Couleur', '[{"type":"p","text":"Laisse HS Sprenger en BioThane, surface Football Grip, avec poignée et mousqueton."},{"type":"h","text":"Points forts"},{"type":"ul","items":["BioThane, surface Football Grip.","Poignée et mousqueton."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Vérifiez régulièrement l''état du mousqueton et des coutures."}]'::jsonb, 'Marron 120 cm · Noir 150 cm', NULL, 'Laisse HS Sprenger en BioThane, surface Football Grip, avec poignée et mousqueton.', array['Chien', 'Colliers', 'HS Sprenger', 'harnais', 'laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0255', 'hs-sprenger-laisse-caoutchoutee-avec-poignee-pour-chien', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien', 'hs-sprenger', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Couleur / Longueur', '[{"type":"p","text":"Laisse caoutchoutée HS Sprenger avec poignée et mousqueton."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Laisse caoutchoutée.","Poignée et mousqueton.","Plusieurs coloris."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Vérifiez régulièrement l''état du mousqueton et des coutures."}]'::jsonb, 'Noir 120 cm · Rouge 120 cm · Bleu 120 cm · Marron 120 cm · Vert 120 cm · Noir 100 cm', NULL, 'Laisse caoutchoutée HS Sprenger avec poignée et mousqueton.', array['Chien', 'Colliers', 'HS Sprenger', 'harnais', 'laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0256', 'hs-sprenger-laisse-caoutchoutee-reglable-230-cm-pour-chien', 'HS Sprenger Laisse caoutchoutée réglable 230 cm pour chien', 'hs-sprenger', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Couleur', '[{"type":"p","text":"Laisse caoutchoutée HS Sprenger réglable, longueur 230 cm, avec deux mousquetons."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Longueur réglable, 230 cm au maximum.","Deux mousquetons.","Trois coloris."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Vérifiez régulièrement l''état des mousquetons et des coutures."}]'::jsonb, 'Noir · Rouge · Bleu', NULL, 'Laisse caoutchoutée HS Sprenger réglable, longueur 230 cm, avec deux mousquetons.', array['Chien', 'Colliers', 'HS Sprenger', 'harnais', 'laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0257', 'hs-sprenger-collier-reglable-pour-chien', 'HS Sprenger Collier réglable pour chien', 'hs-sprenger', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Couleur / Taille', '[{"type":"p","text":"Collier réglable HS Sprenger avec boucle à clip et anneau pour la laisse."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Longueur réglable.","Boucle à clip.","Deux tailles et trois coloris."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Mesurez le tour de cou de votre chien avant de choisir. En cas de doute, nous vous conseillons lors de l''appel de confirmation."}]'::jsonb, 'Noir 45 cm · Bleu 45 cm · Rouge 45 cm · Noir 55 cm · Bleu 55 cm · Rouge 55 cm', NULL, 'Collier réglable HS Sprenger avec boucle à clip et anneau pour la laisse.', array['Chien', 'Colliers', 'HS Sprenger', 'harnais', 'laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-tailles-collier-harnais.png']::text[]),
+  ('AURA-N0258', 'hs-sprenger-collier-rembourre-pour-chien', 'HS Sprenger Collier rembourré pour chien', 'hs-sprenger', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Taille / Couleur', '[{"type":"p","text":"Collier large et rembourré HS Sprenger, avec boucle à clip et anneau pour la laisse."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Intérieur rembourré.","Boucle à clip.","Tailles XS, S/M et L/XL."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Mesurez le tour de cou de votre chien avant de choisir. En cas de doute, nous vous conseillons lors de l''appel de confirmation."}]'::jsonb, 'XS Marron · S/M Marron · L/XL Marron · L/XL Noir', NULL, 'Collier large et rembourré HS Sprenger, avec boucle à clip et anneau pour la laisse.', array['Chien', 'Colliers', 'HS Sprenger', 'harnais', 'laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-tailles-collier-harnais.png']::text[]),
+  ('AURA-N0259', 'hs-sprenger-harnais-rembourre-marron-pour-chien', 'HS Sprenger Harnais rembourré marron pour chien', 'hs-sprenger', 'chien/colliers-harnais-et-laisses', array['chien']::text[], false, 'Taille', '[{"type":"p","text":"Harnais réglable HS Sprenger, avec sangles rembourrées et boucles à clip."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Sangles rembourrées et réglables.","Boucles à clip.","Six tailles, de XXS à XL."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Mesurez le tour de poitrail de votre chien avant de choisir. En cas de doute, nous vous conseillons lors de l''appel de confirmation."}]'::jsonb, 'XXS · XS · S · M · L · XL', NULL, 'Harnais réglable HS Sprenger, avec sangles rembourrées et boucles à clip.', array['Chien', 'Colliers', 'HS Sprenger', 'harnais', 'laisses']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, array['guide-tailles-collier-harnais.png']::text[]),
+  ('AURA-N0260', 'hs-sprenger-rateau-de-toilettage-pour-chien', 'HS Sprenger Râteau de toilettage pour chien', 'hs-sprenger', 'hygiene-et-soins/brosses-et-toilettage', array['chien']::text[], false, 'Modèle', '[{"type":"p","text":"Râteau de toilettage HS Sprenger pour retirer les poils morts du chien."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Deux modèles : chromé ou noir à manche."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Brossez doucement, dans le sens du poil, sans appuyer sur la peau."}]'::jsonb, 'Chromé · Noir à manche', NULL, 'Râteau de toilettage HS Sprenger pour retirer les poils morts du chien.', array['Brosses', 'Chien', 'HS Sprenger', 'toilettage']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0261', 'hs-sprenger-brosse-double-face-pour-chien', 'HS Sprenger Brosse double face pour chien', 'hs-sprenger', 'hygiene-et-soins/brosses-et-toilettage', array['chien']::text[], false, NULL, '[{"type":"p","text":"Brosse de toilettage double face HS Sprenger, avec manche."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Deux faces de travail.","Manche facile à tenir."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Brossez doucement, dans le sens du poil, sans appuyer sur la peau."}]'::jsonb, NULL, NULL, 'Brosse de toilettage double face HS Sprenger, avec manche.', array['Brosses', 'Chien', 'HS Sprenger', 'toilettage']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0262', 'royal-canin-conteneur-a-croquettes', 'Royal Canin Conteneur à croquettes', 'royal-canin', 'chien/gamelles-et-distributeurs', array['chien', 'chat']::text[], false, 'Contenance', '[{"type":"p","text":"Conteneur Royal Canin avec couvercle, pour ranger les croquettes à la maison."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Couvercle.","Deux contenances : 4 kg ou 51 L."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Conservez les croquettes au sec, à l''abri de la chaleur, et gardez l''étiquette du sac."}]'::jsonb, '4 kg · 51 L', NULL, 'Conteneur Royal Canin avec couvercle, pour ranger les croquettes à la maison.', array['Chat', 'Chien', 'Gamelles', 'Royal Canin', 'distributeurs']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0263', 'royal-canin-verre-doseur', 'Royal Canin Verre doseur', 'royal-canin', 'chien/gamelles-et-distributeurs', array['chien', 'chat']::text[], false, 'Modèle', '[{"type":"p","text":"Verre doseur Royal Canin gradué, pour mesurer la ration de croquettes."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Verre gradué.","Un modèle pour chien et un modèle pour chat."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Suivez la ration indiquée sur le sac de croquettes."}]'::jsonb, 'Chien · Chat', NULL, 'Verre doseur Royal Canin gradué, pour mesurer la ration de croquettes.', array['Chat', 'Chien', 'Gamelles', 'Royal Canin', 'distributeurs']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[]),
+  ('AURA-N0264', 'royal-canin-gamelle-pour-chat', 'Royal Canin Gamelle pour chat', 'royal-canin', 'chat/gamelles-et-fontaines', array['chat']::text[], false, NULL, '[{"type":"p","text":"Gamelle Royal Canin pour chat, en métal."},{"type":"h","text":"Points forts"},{"type":"ul","items":["Gamelle en métal, facile à laver."]},{"type":"h","text":"Conseils d''utilisation"},{"type":"p","text":"Lavez la gamelle chaque jour et changez l''eau."}]'::jsonb, NULL, NULL, 'Gamelle Royal Canin pour chat, en métal.', array['Chat', 'Gamelles', 'Royal Canin', 'fontaines']::text[], '{"lifeStage":[],"dogSize":[],"sterilised":false}'::jsonb, '{}'::text[])
 ) as v(ref, slug, name, brand_slug, category_path, species, is_vet, option_label,
        description_blocks, choices, format, meta_description, tags, attrs, guides)
 left join public.brands b on b.slug = v.brand_slug
@@ -2134,6 +2155,7 @@ from (values
   ('AURA-0236', 'AURA-0236-15', 'Indoor 400 g', '4032254793922', 20002, 400, 'g', 1, 400, NULL, 15),
   ('AURA-0236', 'AURA-0236-16', 'Grain Free Nature Cat 2 kg', '4032254749301', 65000, 2000, 'g', 1, 2000, NULL, 16),
   ('AURA-0236', 'AURA-0236-17', 'Indoor 2 kg', '4032254793946', 65000, 2000, 'g', 1, 2000, NULL, 17),
+  ('AURA-0236', 'AURA-0236-18', 'Léger 400 g', '4032254749509', 18000, 400, 'g', 1, 400, NULL, 18),
   ('AURA-0237', 'AURA-0237-01', 'Renal', '4032254768401', 90000, NULL, NULL, NULL, NULL, NULL, 1),
   ('AURA-0237', 'AURA-0237-02', 'Urinary', '4032254768487', 90000, NULL, NULL, NULL, NULL, NULL, 2),
   ('AURA-0238', 'AURA-0238-01', '900 g', '4032254786344', 23000, 900, 'g', 1, 900, NULL, 1),
@@ -2159,8 +2181,7 @@ from (values
   ('AURA-0242', 'AURA-0242-03', 'Mini Junior Canard & Saumon 900 g', '4032254785149', 28001, 900, 'g', 1, 900, NULL, 3),
   ('AURA-0242', 'AURA-0242-04', 'Junior Grain Free 3 kg', '4032254787860', 85001, 3000, 'g', 1, 3000, NULL, 4),
   ('AURA-0242', 'AURA-0242-05', 'Junior Grain Free 12,5 kg', '4032254785835', 270000, 12500, 'g', 1, 12500, NULL, 5),
-  ('AURA-0243', 'AURA-0243-01', 'Sterilised Classic 650 g', '4032254753438', 16000, 650, 'g', 1, 650, NULL, 1),
-  ('AURA-0243', 'AURA-0243-02', 'Tasty Bœuf 650 g', '4032254753346', 16000, 650, 'g', 1, 650, NULL, 2)
+  ('AURA-0243', 'AURA-0243-01', 'Sterilised Classic 650 g', '4032254753438', 16000, 650, 'g', 1, 650, NULL, 1)
 ) as v(product_ref, sku, label, ean, price_millimes, qty_value, qty_unit, qty_count,
        weight_g, color_hex, position)
 left join public.products p on p.ref = v.product_ref
@@ -2183,6 +2204,7 @@ select p.id, v.sku, v.label, v.ean::text, v.price_millimes::integer, v.qty_value
        v.qty_unit::text, v.qty_count::integer, v.weight_g::integer, v.color_hex::text,
        v.position::integer, 'on_order'
 from (values
+  ('AURA-0243', 'AURA-0243-02', 'Tasty Bœuf 650 g', '4032254753346', 16000, 650, 'g', 1, 650, NULL, 2),
   ('AURA-0243', 'AURA-0243-03', 'Crispy Canard 650 g', '4032254753377', 17000, 650, 'g', 1, 650, NULL, 3),
   ('AURA-0243', 'AURA-0243-04', 'Tasty Bœuf 1,9 kg', '4032254774860', 32001, 1900, 'g', 1, 1900, NULL, 4),
   ('AURA-0243', 'AURA-0243-05', 'Crispy Canard 1,9 kg', '4032254774907', 34000, 1900, 'g', 1, 1900, NULL, 5),
@@ -2431,8 +2453,7 @@ from (values
   ('AURA-0285', 'AURA-0285-03', 'Veau', '8007520014342', 4000, NULL, NULL, NULL, NULL, NULL, 3),
   ('AURA-0286', 'AURA-0286-01', '4 kg', '8007520096010', 58000, 4000, 'g', 1, 4000, NULL, 1),
   ('AURA-0286', 'AURA-0286-02', 'Morando Professionnel Cane Puppy 15 kg', '8007520099950', 170000, 15000, 'g', 1, 15000, NULL, 2),
-  ('AURA-0287', 'AURA-0287-01', '1,5 kg', '8007520098137', 32000, 1500, 'g', 1, 1500, NULL, 1),
-  ('AURA-0287', 'AURA-0287-02', 'Poulet/Veau 1,5 kg', '8007520098113', 32000, 1500, 'g', 1, 1500, NULL, 2)
+  ('AURA-0287', 'AURA-0287-01', '1,5 kg', '8007520098137', 32000, 1500, 'g', 1, 1500, NULL, 1)
 ) as v(product_ref, sku, label, ean, price_millimes, qty_value, qty_unit, qty_count,
        weight_g, color_hex, position)
 left join public.products p on p.ref = v.product_ref
@@ -2455,6 +2476,7 @@ select p.id, v.sku, v.label, v.ean::text, v.price_millimes::integer, v.qty_value
        v.qty_unit::text, v.qty_count::integer, v.weight_g::integer, v.color_hex::text,
        v.position::integer, 'on_order'
 from (values
+  ('AURA-0287', 'AURA-0287-02', 'Poulet/Veau 1,5 kg', '8007520098113', 32000, 1500, 'g', 1, 1500, NULL, 2),
   ('AURA-0287', 'AURA-0287-03', 'Saumon 1,5 kg', '8007520098175', 32000, 1500, 'g', 1, 1500, NULL, 3),
   ('AURA-0287', 'AURA-0287-04', 'Poulet/Veau 7 kg', '8007520098670', 120000, 7000, 'g', 1, 7000, NULL, 4),
   ('AURA-0287', 'AURA-0287-05', 'Saumon 7 kg', '8007520098687', 120000, 7000, 'g', 1, 7000, NULL, 5),
@@ -2648,6 +2670,7 @@ from (values
   ('AURA-0324', 'AURA-0324-01', '2,5 kg', '3182550939478', 180000, 2500, 'g', 1, 2500, NULL, 1),
   ('AURA-0325', 'AURA-0325-04', 'Early 1,5 kg', '3182550914642', 120000, 1500, 'g', 1, 1500, NULL, 1),
   ('AURA-0325', 'AURA-0325-05', '2 kg', '3182550711142', 130000, 2000, 'g', 1, 2000, NULL, 2),
+  ('AURA-0325', 'AURA-0325-06', '4 kg', NULL, 270000, 4000, 'g', 1, 4000, NULL, 3),
   ('AURA-0325H', 'AURA-0325-01', 'Bœuf 12x 85 g', '9003579000489', 96000, 1020, 'g', 12, 1020, NULL, 1),
   ('AURA-0325H', 'AURA-0325-02', 'Poisson 12x 85 g', '9003579000519', 96000, 1020, 'g', 12, 1020, NULL, 2),
   ('AURA-0325H', 'AURA-0325-03', 'Poulet 12x 85 g', '9003579000458', 96000, 1020, 'g', 12, 1020, NULL, 3),
@@ -2702,9 +2725,7 @@ from (values
   ('AURA-0349', 'AURA-0349-01', '12 kg', NULL, 300000, 12000, 'g', 1, 12000, NULL, 1),
   ('AURA-0350', 'AURA-0350-01', '3 kg', NULL, 110000, 3000, 'g', 1, 3000, NULL, 1),
   ('AURA-0350', 'AURA-0350-02', '16 kg', NULL, 340000, 16000, 'g', 1, 16000, NULL, 2),
-  ('AURA-0351', 'AURA-0351-01', '3 kg', NULL, 160000, 3000, 'g', 1, 3000, NULL, 1),
-  ('AURA-0351', 'AURA-0351-02', '12 kg', NULL, 395000, 12000, 'g', 1, 12000, NULL, 2),
-  ('AURA-0352', 'AURA-0352-01', '3 kg', NULL, 150000, 3000, 'g', 1, 3000, NULL, 1)
+  ('AURA-0351', 'AURA-0351-01', '3 kg', NULL, 160000, 3000, 'g', 1, 3000, NULL, 1)
 ) as v(product_ref, sku, label, ean, price_millimes, qty_value, qty_unit, qty_count,
        weight_g, color_hex, position)
 left join public.products p on p.ref = v.product_ref
@@ -2727,6 +2748,8 @@ select p.id, v.sku, v.label, v.ean::text, v.price_millimes::integer, v.qty_value
        v.qty_unit::text, v.qty_count::integer, v.weight_g::integer, v.color_hex::text,
        v.position::integer, 'on_order'
 from (values
+  ('AURA-0351', 'AURA-0351-02', '12 kg', NULL, 395000, 12000, 'g', 1, 12000, NULL, 2),
+  ('AURA-0352', 'AURA-0352-01', '3 kg', NULL, 150000, 3000, 'g', 1, 3000, NULL, 1),
   ('AURA-0352', 'AURA-0352-02', '12 kg', NULL, 395000, 12000, 'g', 1, 12000, NULL, 2),
   ('AURA-0353', 'AURA-0353-01', '3 kg', NULL, 150000, 3000, 'g', 1, 3000, NULL, 1),
   ('AURA-0354', 'AURA-0354-01', '12 kg', NULL, 395000, 12000, 'g', 1, 12000, NULL, 1),
@@ -2974,9 +2997,7 @@ from (values
   ('AURA-N0148', 'AURA-N0148-12', 'Corbeille 60cm jaune', '6191740001175', 70000, NULL, NULL, NULL, NULL, '#F4C83F', 12),
   ('AURA-N0148', 'AURA-N0148-13', 'Coussin 40cm jaune', '6191740001137', 79999, NULL, NULL, NULL, NULL, '#F4C83F', 13),
   ('AURA-N0148', 'AURA-N0148-14', 'Coussin 40cm bleu', '6191740001144', 79999, NULL, NULL, NULL, NULL, '#3B74C4', 14),
-  ('AURA-N0148', 'AURA-N0148-15', 'Coussin 40cm marron', '6191740001151', 79999, NULL, NULL, NULL, NULL, '#7A5238', 15),
-  ('AURA-N0148', 'AURA-N0148-16', 'Corbeille 70cm bleu', '6191740001236', 90000, NULL, NULL, NULL, NULL, '#3B74C4', 16),
-  ('AURA-N0148', 'AURA-N0148-17', 'Corbeille 70cm marron', '6191740001281', 90000, NULL, NULL, NULL, NULL, '#7A5238', 17)
+  ('AURA-N0148', 'AURA-N0148-15', 'Coussin 40cm marron', '6191740001151', 79999, NULL, NULL, NULL, NULL, '#7A5238', 15)
 ) as v(product_ref, sku, label, ean, price_millimes, qty_value, qty_unit, qty_count,
        weight_g, color_hex, position)
 left join public.products p on p.ref = v.product_ref
@@ -2999,6 +3020,8 @@ select p.id, v.sku, v.label, v.ean::text, v.price_millimes::integer, v.qty_value
        v.qty_unit::text, v.qty_count::integer, v.weight_g::integer, v.color_hex::text,
        v.position::integer, 'on_order'
 from (values
+  ('AURA-N0148', 'AURA-N0148-16', 'Corbeille 70cm bleu', '6191740001236', 90000, NULL, NULL, NULL, NULL, '#3B74C4', 16),
+  ('AURA-N0148', 'AURA-N0148-17', 'Corbeille 70cm marron', '6191740001281', 90000, NULL, NULL, NULL, NULL, '#7A5238', 17),
   ('AURA-N0148', 'AURA-N0148-18', 'Corbeille 70cm jaune', '6191740001182', 90000, NULL, NULL, NULL, NULL, '#F4C83F', 18),
   ('AURA-N0148', 'AURA-N0148-19', 'Matelas 100cm jaune', '6191740001045', 90000, NULL, NULL, NULL, NULL, '#F4C83F', 19),
   ('AURA-N0148', 'AURA-N0148-20', 'Matelas 100cm bleu', '6191740001052', 90000, NULL, NULL, NULL, NULL, '#3B74C4', 20),
@@ -3112,6 +3135,20 @@ from (values
   ('AURA-N0163', 'AURA-N0163-10', 'Laisse 3mm/75cm', '4022853081223', 90000, NULL, NULL, NULL, NULL, NULL, 10),
   ('AURA-N0163', 'AURA-N0163-11', 'Collier 5mm/80cm/100 kg', '4022853075987', 100001, NULL, NULL, NULL, NULL, NULL, 11),
   ('AURA-N0163', 'AURA-N0163-12', 'Collier Chromé Triple 65cm', '4022853068613', 160000, NULL, NULL, NULL, NULL, NULL, 12),
+  ('AURA-N0163', 'AURA-N0163-13', 'Collier 2mm/40cm/25 kg', '4022853147127', 40000, NULL, NULL, NULL, NULL, NULL, 13),
+  ('AURA-N0163', 'AURA-N0163-14', 'Collier 2mm/49cm/25 kg', '4022853146878', 40000, NULL, NULL, NULL, NULL, NULL, 14),
+  ('AURA-N0163', 'AURA-N0163-15', 'Collier 3mm/54cm/50 kg', '4022853076472', 40000, NULL, NULL, NULL, NULL, NULL, 15),
+  ('AURA-N0163', 'AURA-N0163-16', 'Collier 3mm/60cm/45 kg', '4022853072870', 45001, NULL, NULL, NULL, NULL, NULL, 16),
+  ('AURA-N0163', 'AURA-N0163-17', 'Collier 4mm/60cm/90 kg', '4022853075260', 60000, NULL, NULL, NULL, NULL, NULL, 17),
+  ('AURA-N0163', 'AURA-N0163-18', 'Collier 4mm/70cm/75 kg', '4022853075338', 70000, NULL, NULL, NULL, NULL, NULL, 18),
+  ('AURA-N0163', 'AURA-N0163-19', 'Collier 4mm/72cm/85 kg', '4022853078032', 60000, NULL, NULL, NULL, NULL, NULL, 19),
+  ('AURA-N0163', 'AURA-N0163-20', 'Collier 55 cm', '4022853069863', 40000, NULL, NULL, NULL, NULL, NULL, 20),
+  ('AURA-N0163', 'AURA-N0163-21', 'Collier à barrette 30 cm', '4022853064806', 29999, NULL, NULL, NULL, NULL, NULL, 21),
+  ('AURA-N0163', 'AURA-N0163-22', 'Collier à barrette 40 cm', '4022853066992', 35000, NULL, NULL, NULL, NULL, NULL, 22),
+  ('AURA-N0163', 'AURA-N0163-23', 'Collier à barrette 60 cm', '4022853069283', 40000, NULL, NULL, NULL, NULL, NULL, 23),
+  ('AURA-N0163', 'AURA-N0163-24', 'Collier à arceau 56 cm', '4022853076922', 140001, NULL, NULL, NULL, NULL, NULL, 24),
+  ('AURA-N0163', 'AURA-N0163-25', 'Collier à arceau 64 cm', '4022853076946', 150001, NULL, NULL, NULL, NULL, NULL, 25),
+  ('AURA-N0163', 'AURA-N0163-26', 'Collier à arceau 72 cm', '4022853076960', 160000, NULL, NULL, NULL, NULL, NULL, 26),
   ('AURA-N0164', 'AURA-N0164-01', 'PAC 19-14088 Drinkwell Filtre au charbon de rechange', '0729849140882', 35001, NULL, NULL, NULL, NULL, NULL, 1),
   ('AURA-N0164', 'AURA-N0164-02', 'Box 4 Filtres Fontaine Malaga/Tulipe', '8058093276415', 50001, NULL, NULL, NULL, NULL, NULL, 2),
   ('AURA-N0165', 'AURA-N0165-01', '400 g', '3182550721394', 30000, 400, 'g', 1, 400, NULL, 1),
@@ -3232,23 +3269,7 @@ from (values
   ('AURA-N0189', 'AURA-N0189-03', 'Friandise Soft Poulet Strips (80 g)', '8019808145747', 18000, 80, 'g', 1, 80, NULL, 3),
   ('AURA-N0189', 'AURA-N0189-04', 'Friandise Sushi au poulet (100 g)', '8019808141282', 18000, 100, 'g', 1, 100, NULL, 4),
   ('AURA-N0189', 'AURA-N0189-05', 'Jerky au poulet, cabillaud & peau de Bœuf -100 g', '8019808218564', 18000, 100, 'g', 1, 100, NULL, 5),
-  ('AURA-N0189', 'AURA-N0189-06', 'Filet de poulet (80 g)', '8019808159027', 19999, 80, 'g', 1, 80, NULL, 6),
-  ('AURA-N0190', 'AURA-N0190-01', 'Format unique', '4000498023723', 32400, NULL, NULL, NULL, NULL, NULL, 1),
-  ('AURA-N0191', 'AURA-N0191-01', 'XS 3m Bleu', '4000498042731', 45000, NULL, NULL, NULL, NULL, '#3B74C4', 1),
-  ('AURA-N0191', 'AURA-N0191-02', 'XS 3m fuchsia', '4000498042700', 45000, NULL, NULL, NULL, NULL, '#D6307E', 2),
-  ('AURA-N0191', 'AURA-N0191-03', 'XS 3m Rouge', '4000498042724', 45000, NULL, NULL, NULL, NULL, '#D43F3A', 3),
-  ('AURA-N0191', 'AURA-N0191-04', 'XS 3m Light Bleu', '4000498042717', 45000, NULL, NULL, NULL, NULL, '#3B74C4', 4),
-  ('AURA-N0191', 'AURA-N0191-05', 'S 5m Bleu', '4000498042830', 50001, NULL, NULL, NULL, NULL, '#3B74C4', 5),
-  ('AURA-N0191', 'AURA-N0191-06', 'S 5m Rouge', '4000498042823', 59400, NULL, NULL, NULL, NULL, '#D43F3A', 6),
-  ('AURA-N0191', 'AURA-N0191-07', 'S 5m Light Bleu', '4000498042816', 59400, NULL, NULL, NULL, NULL, '#3B74C4', 7),
-  ('AURA-N0192', 'AURA-N0192-01', '2 L', '8016040101104', 200000, 2000, 'ml', 1, NULL, NULL, 1),
-  ('AURA-N0193', 'AURA-N0193-01', '(60 g)', NULL, 29999, 60, 'g', 1, 60, NULL, 1),
-  ('AURA-N0193', 'AURA-N0193-02', 'M (100 g)', '8019808200071', 45001, 100, 'g', 1, 100, NULL, 2),
-  ('AURA-N0193', 'AURA-N0193-03', 'L (100 g)', '8019808200088', 45001, 100, 'g', 1, 100, NULL, 3),
-  ('AURA-N0194', 'AURA-N0194-01', 'Format unique', '4048422141228', 150000, NULL, NULL, NULL, NULL, NULL, 1),
-  ('AURA-N0195', 'AURA-N0195-01', 'Jixy 47x 24x 4,5cm', '8712695165910', 50000, NULL, NULL, NULL, NULL, NULL, 1),
-  ('AURA-N0195', 'AURA-N0195-02', 'En bois Globes Elio', '8712695193326', 280001, NULL, NULL, NULL, NULL, NULL, 2),
-  ('AURA-N0196', 'AURA-N0196-01', 'Nylon', '8712695077343', 23000, NULL, NULL, NULL, NULL, NULL, 1)
+  ('AURA-N0189', 'AURA-N0189-06', 'Filet de poulet (80 g)', '8019808159027', 19999, 80, 'g', 1, 80, NULL, 6)
 ) as v(product_ref, sku, label, ean, price_millimes, qty_value, qty_unit, qty_count,
        weight_g, color_hex, position)
 left join public.products p on p.ref = v.product_ref
@@ -3271,6 +3292,22 @@ select p.id, v.sku, v.label, v.ean::text, v.price_millimes::integer, v.qty_value
        v.qty_unit::text, v.qty_count::integer, v.weight_g::integer, v.color_hex::text,
        v.position::integer, 'on_order'
 from (values
+  ('AURA-N0190', 'AURA-N0190-01', 'Format unique', '4000498023723', 32400, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0191', 'AURA-N0191-01', 'XS 3m Bleu', '4000498042731', 45000, NULL, NULL, NULL, NULL, '#3B74C4', 1),
+  ('AURA-N0191', 'AURA-N0191-02', 'XS 3m fuchsia', '4000498042700', 45000, NULL, NULL, NULL, NULL, '#D6307E', 2),
+  ('AURA-N0191', 'AURA-N0191-03', 'XS 3m Rouge', '4000498042724', 45000, NULL, NULL, NULL, NULL, '#D43F3A', 3),
+  ('AURA-N0191', 'AURA-N0191-04', 'XS 3m Light Bleu', '4000498042717', 45000, NULL, NULL, NULL, NULL, '#3B74C4', 4),
+  ('AURA-N0191', 'AURA-N0191-05', 'S 5m Bleu', '4000498042830', 50001, NULL, NULL, NULL, NULL, '#3B74C4', 5),
+  ('AURA-N0191', 'AURA-N0191-06', 'S 5m Rouge', '4000498042823', 59400, NULL, NULL, NULL, NULL, '#D43F3A', 6),
+  ('AURA-N0191', 'AURA-N0191-07', 'S 5m Light Bleu', '4000498042816', 59400, NULL, NULL, NULL, NULL, '#3B74C4', 7),
+  ('AURA-N0192', 'AURA-N0192-01', '2 L', '8016040101104', 200000, 2000, 'ml', 1, NULL, NULL, 1),
+  ('AURA-N0193', 'AURA-N0193-01', '(60 g)', NULL, 29999, 60, 'g', 1, 60, NULL, 1),
+  ('AURA-N0193', 'AURA-N0193-02', 'M (100 g)', '8019808200071', 45001, 100, 'g', 1, 100, NULL, 2),
+  ('AURA-N0193', 'AURA-N0193-03', 'L (100 g)', '8019808200088', 45001, 100, 'g', 1, 100, NULL, 3),
+  ('AURA-N0194', 'AURA-N0194-01', 'Format unique', '4048422141228', 150000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0195', 'AURA-N0195-01', 'Jixy 47x 24x 4,5cm', '8712695165910', 50000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0195', 'AURA-N0195-02', 'En bois Globes Elio', '8712695193326', 280001, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0196', 'AURA-N0196-01', 'Nylon', '8712695077343', 23000, NULL, NULL, NULL, NULL, NULL, 1),
   ('AURA-N0196', 'AURA-N0196-02', 'Comfort Large', '8712695144205', 38001, NULL, NULL, NULL, NULL, NULL, 2),
   ('AURA-N0196', 'AURA-N0196-03', 'Comfort X Large', '8712695144212', 40000, NULL, NULL, NULL, NULL, NULL, 3),
   ('AURA-N0197', 'AURA-N0197-01', 'Nylon Noir 50-75 x 2,5cm', '8712695044826', 34001, NULL, NULL, NULL, NULL, '#1F2430', 1),
@@ -3314,6 +3351,11 @@ from (values
   ('AURA-N0199', 'AURA-N0199-13', 'Sterilised 10 kg', '4001967074222', 220000, 10000, 'g', 1, 10000, NULL, 13),
   ('AURA-N0199', 'AURA-N0199-14', 'UrinaryCare 10 kg', '4001967114430', 230000, 10000, 'g', 1, 10000, NULL, 14),
   ('AURA-N0199', 'AURA-N0199-15', 'UrinaryCare 20 kg', NULL, 380000, 20000, 'g', 1, 20000, NULL, 15),
+  ('AURA-N0199', 'AURA-N0199-16', 'Kitten Care 10 kg', '4001967116670', 230000, 10000, 'g', 1, 10000, NULL, 16),
+  ('AURA-N0199', 'AURA-N0199-17', 'Sterilised Saumon 1,5 kg', '4001967186963', 38000, 1500, 'g', 1, 1500, NULL, 17),
+  ('AURA-N0199', 'AURA-N0199-18', 'Sterilised Saumon 4 kg', '4001967182570', 95000, 4000, 'g', 1, 4000, NULL, 18),
+  ('AURA-N0199', 'AURA-N0199-19', 'Sterilised Saumon 10 kg', '4001967186970', 220000, 10000, 'g', 1, 10000, NULL, 19),
+  ('AURA-N0199', 'AURA-N0199-20', 'Sterilised Poulet 4 kg', '4001967188264', 95000, 4000, 'g', 1, 4000, NULL, 20),
   ('AURA-N0200', 'AURA-N0200-01', 'Mini Adult 800 g', '4001967165920', 40000, 800, 'g', 1, 800, NULL, 1),
   ('AURA-N0200', 'AURA-N0200-02', 'Junior 4 kg', '4001967152036', 100000, 4000, 'g', 1, 4000, NULL, 2),
   ('AURA-N0200', 'AURA-N0200-03', 'Mini Adult 4 kg', '4001967165913', 110000, 4000, 'g', 1, 4000, NULL, 3),
@@ -3499,28 +3541,7 @@ from (values
   ('AURA-N0229', 'AURA-N0229-09', 'Maxi Muschio Bianco', '8011391970416', 15001, NULL, NULL, NULL, NULL, NULL, 9),
   ('AURA-N0229', 'AURA-N0229-10', 'Maxi Talco', '8011391709986', 15001, NULL, NULL, NULL, NULL, NULL, 10),
   ('AURA-N0229', 'AURA-N0229-11', 'Maxi Thé Vert', '8011391709979', 15001, NULL, NULL, NULL, NULL, '#4E9A6A', 11),
-  ('AURA-N0229', 'AURA-N0229-12', 'Menthe', '8011391707548', 15001, NULL, NULL, NULL, NULL, NULL, 12),
-  ('AURA-N0229', 'AURA-N0229-13', 'Pomme Douce', '8011391707111', 15001, NULL, NULL, NULL, NULL, NULL, 13),
-  ('AURA-N0229', 'AURA-N0229-14', 'Sucre Glace', '8011391709962', 15001, NULL, NULL, NULL, NULL, NULL, 14),
-  ('AURA-N0230', 'AURA-N0230-01', 'SPORTDOG,34-40/24-27cm', '8011391219515', 40000, NULL, NULL, NULL, NULL, NULL, 1),
-  ('AURA-N0230', 'AURA-N0230-02', 'SPORTDOG,46-54/29-33cm', '8011391219522', 50001, NULL, NULL, NULL, NULL, NULL, 2),
-  ('AURA-N0230', 'AURA-N0230-03', 'ICE Cream Rose XXXS 35X 21-24cm', '8011391217221', 55000, NULL, NULL, NULL, NULL, '#F2A7B8', 3),
-  ('AURA-N0230', 'AURA-N0230-04', 'ICE Cream Jaune XXXS 35X 21-24cm', '8011391207222', 55000, NULL, NULL, NULL, NULL, '#F4C83F', 4),
-  ('AURA-N0230', 'AURA-N0230-05', 'SPORTDOG,60-68/35-39cm', '8011391219539', 58608, NULL, NULL, NULL, NULL, NULL, 5),
-  ('AURA-N0230', 'AURA-N0230-06', 'Diana XXXXS 21-23/25-27cm', '8011391210154', 60000, NULL, NULL, NULL, NULL, NULL, 6),
-  ('AURA-N0230', 'AURA-N0230-07', 'Diana XXXS 23-25/28-30cm', '8011391210161', 65000, NULL, NULL, NULL, NULL, NULL, 7),
-  ('AURA-N0230', 'AURA-N0230-08', 'Foxy XXXS 23 25/28 30cm', '8011391210284', 65000, NULL, NULL, NULL, NULL, NULL, 8),
-  ('AURA-N0230', 'AURA-N0230-09', 'ICE Cream Rose XXS 42X 24-27cm', '8011391212257', 65000, NULL, NULL, NULL, NULL, '#F2A7B8', 9),
-  ('AURA-N0230', 'AURA-N0230-10', 'ICE Cream Jaune XXS 42X 24-27cm', '8011391257227', 65000, NULL, NULL, NULL, NULL, '#F4C83F', 10),
-  ('AURA-N0230', 'AURA-N0230-11', 'Woods XXXS 10-15cm', '8011391014820', 65000, NULL, NULL, NULL, NULL, NULL, 11),
-  ('AURA-N0230', 'AURA-N0230-12', 'ICE Cream Rose XS 48X 27-30cm', '8011391217238', 70000, NULL, NULL, NULL, NULL, '#F2A7B8', 12),
-  ('AURA-N0230', 'AURA-N0230-13', 'ICE Cream Jaune XS 48X 27-30cm', '8011391372203', 70000, NULL, NULL, NULL, NULL, '#F4C83F', 13),
-  ('AURA-N0230', 'AURA-N0230-14', 'Diana XXS 23-25/30-33cm', '8011391210178', 75000, NULL, NULL, NULL, NULL, NULL, 14),
-  ('AURA-N0230', 'AURA-N0230-15', 'Woods XXS 12-17cm', '8011391014837', 75000, NULL, NULL, NULL, NULL, NULL, 15),
-  ('AURA-N0230', 'AURA-N0230-16', 'Diana XS 25-27/32-35cm', '8011391210185', 79999, NULL, NULL, NULL, NULL, NULL, 16),
-  ('AURA-N0230', 'AURA-N0230-17', 'ICE Cream Rose M 60X 33-36cm', '8011391217245', 79999, NULL, NULL, NULL, NULL, '#F2A7B8', 17),
-  ('AURA-N0230', 'AURA-N0230-18', 'ICE Cream Jaune M 60X 33-36cm', '8011391402177', 79999, NULL, NULL, NULL, NULL, '#F4C83F', 18),
-  ('AURA-N0230', 'AURA-N0230-19', 'SPORTDOG,65-73/39-45cm', '8011391219546', 79999, NULL, NULL, NULL, NULL, NULL, 19)
+  ('AURA-N0229', 'AURA-N0229-12', 'Menthe', '8011391707548', 15001, NULL, NULL, NULL, NULL, NULL, 12)
 ) as v(product_ref, sku, label, ean, price_millimes, qty_value, qty_unit, qty_count,
        weight_g, color_hex, position)
 left join public.products p on p.ref = v.product_ref
@@ -3543,6 +3564,27 @@ select p.id, v.sku, v.label, v.ean::text, v.price_millimes::integer, v.qty_value
        v.qty_unit::text, v.qty_count::integer, v.weight_g::integer, v.color_hex::text,
        v.position::integer, 'on_order'
 from (values
+  ('AURA-N0229', 'AURA-N0229-13', 'Pomme Douce', '8011391707111', 15001, NULL, NULL, NULL, NULL, NULL, 13),
+  ('AURA-N0229', 'AURA-N0229-14', 'Sucre Glace', '8011391709962', 15001, NULL, NULL, NULL, NULL, NULL, 14),
+  ('AURA-N0230', 'AURA-N0230-01', 'SPORTDOG,34-40/24-27cm', '8011391219515', 40000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0230', 'AURA-N0230-02', 'SPORTDOG,46-54/29-33cm', '8011391219522', 50001, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0230', 'AURA-N0230-03', 'ICE Cream Rose XXXS 35X 21-24cm', '8011391217221', 55000, NULL, NULL, NULL, NULL, '#F2A7B8', 3),
+  ('AURA-N0230', 'AURA-N0230-04', 'ICE Cream Jaune XXXS 35X 21-24cm', '8011391207222', 55000, NULL, NULL, NULL, NULL, '#F4C83F', 4),
+  ('AURA-N0230', 'AURA-N0230-05', 'SPORTDOG,60-68/35-39cm', '8011391219539', 58608, NULL, NULL, NULL, NULL, NULL, 5),
+  ('AURA-N0230', 'AURA-N0230-06', 'Diana XXXXS 21-23/25-27cm', '8011391210154', 60000, NULL, NULL, NULL, NULL, NULL, 6),
+  ('AURA-N0230', 'AURA-N0230-07', 'Diana XXXS 23-25/28-30cm', '8011391210161', 65000, NULL, NULL, NULL, NULL, NULL, 7),
+  ('AURA-N0230', 'AURA-N0230-08', 'Foxy XXXS 23 25/28 30cm', '8011391210284', 65000, NULL, NULL, NULL, NULL, NULL, 8),
+  ('AURA-N0230', 'AURA-N0230-09', 'ICE Cream Rose XXS 42X 24-27cm', '8011391212257', 65000, NULL, NULL, NULL, NULL, '#F2A7B8', 9),
+  ('AURA-N0230', 'AURA-N0230-10', 'ICE Cream Jaune XXS 42X 24-27cm', '8011391257227', 65000, NULL, NULL, NULL, NULL, '#F4C83F', 10),
+  ('AURA-N0230', 'AURA-N0230-11', 'Woods XXXS 10-15cm', '8011391014820', 65000, NULL, NULL, NULL, NULL, NULL, 11),
+  ('AURA-N0230', 'AURA-N0230-12', 'ICE Cream Rose XS 48X 27-30cm', '8011391217238', 70000, NULL, NULL, NULL, NULL, '#F2A7B8', 12),
+  ('AURA-N0230', 'AURA-N0230-13', 'ICE Cream Jaune XS 48X 27-30cm', '8011391372203', 70000, NULL, NULL, NULL, NULL, '#F4C83F', 13),
+  ('AURA-N0230', 'AURA-N0230-14', 'Diana XXS 23-25/30-33cm', '8011391210178', 75000, NULL, NULL, NULL, NULL, NULL, 14),
+  ('AURA-N0230', 'AURA-N0230-15', 'Woods XXS 12-17cm', '8011391014837', 75000, NULL, NULL, NULL, NULL, NULL, 15),
+  ('AURA-N0230', 'AURA-N0230-16', 'Diana XS 25-27/32-35cm', '8011391210185', 79999, NULL, NULL, NULL, NULL, NULL, 16),
+  ('AURA-N0230', 'AURA-N0230-17', 'ICE Cream Rose M 60X 33-36cm', '8011391217245', 79999, NULL, NULL, NULL, NULL, '#F2A7B8', 17),
+  ('AURA-N0230', 'AURA-N0230-18', 'ICE Cream Jaune M 60X 33-36cm', '8011391402177', 79999, NULL, NULL, NULL, NULL, '#F4C83F', 18),
+  ('AURA-N0230', 'AURA-N0230-19', 'SPORTDOG,65-73/39-45cm', '8011391219546', 79999, NULL, NULL, NULL, NULL, NULL, 19),
   ('AURA-N0230', 'AURA-N0230-20', 'Woods XS 14-19cm', '8011391214060', 79999, NULL, NULL, NULL, NULL, NULL, 20),
   ('AURA-N0230', 'AURA-N0230-21', 'Foxy S 27 29/34 37cm', '8011391210352', 85001, NULL, NULL, NULL, NULL, NULL, 21),
   ('AURA-N0230', 'AURA-N0230-22', 'ICE Cream Rose L 66X 36-39cm', '8011391214572', 85001, NULL, NULL, NULL, NULL, '#F2A7B8', 22),
@@ -3593,7 +3635,73 @@ from (values
   ('AURA-N0241H', 'AURA-N0241-01', '12x 85 g', '9003579011980', 96000, 1020, 'g', 12, 1020, NULL, 1),
   ('AURA-N0242', 'AURA-N0242-01', 'Chien 1,5 kg', '3182550771719', 110000, 1500, 'g', 1, 1500, NULL, 1),
   ('AURA-N0242', 'AURA-N0242-02', 'Chat 2 kg', '3182550787963', 130000, 2000, 'g', 1, 2000, NULL, 2),
-  ('AURA-N0243', 'AURA-N0243-01', '2 kg', '3182550767644', 139999, 2000, 'g', 1, 2000, NULL, 1)
+  ('AURA-N0243', 'AURA-N0243-01', '2 kg', '3182550767644', 139999, 2000, 'g', 1, 2000, NULL, 1),
+  ('AURA-N0244', 'AURA-N0244-01', 'Bleu M', '4022853289452', 100000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0244', 'AURA-N0244-02', 'Orange M', '4022853292186', 100000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0244', 'AURA-N0244-03', 'Vert S', '4022853292803', 79999, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0245', 'AURA-N0245-01', '20 x 4 cm', '4022853210074', 60000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0245', 'AURA-N0245-02', '30 x 4 cm', '4022853106155', 70000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0245', 'AURA-N0245-03', '21 x 6 cm', '4022853121080', 70000, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0245', 'AURA-N0245-04', '24 x 8 cm', '4022853121097', 79999, NULL, NULL, NULL, NULL, NULL, 4),
+  ('AURA-N0245', 'AURA-N0245-05', '30 x 9 cm', '4022853121103', 100000, NULL, NULL, NULL, NULL, NULL, 5),
+  ('AURA-N0246', 'AURA-N0246-01', '30 x 3,5 cm', '4022853210081', 70000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0246', 'AURA-N0246-02', '30 x 4 cm', '4022853210098', 70000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0246', 'AURA-N0246-03', '40 x 8 cm', '4022853210104', 100000, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0247', 'AURA-N0247-01', 'Classique 6,5 x 15 cm', '4022853241955', 60000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0247', 'AURA-N0247-02', 'Classique S 6,5 x 30 cm', '4022853241924', 70000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0247', 'AURA-N0247-03', 'Classique M 8,5 x 30 cm', '4022853241931', 79999, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0247', 'AURA-N0247-04', 'Classique L 10 x 38 cm', '4022853241948', 100000, NULL, NULL, NULL, NULL, NULL, 4),
+  ('AURA-N0247', 'AURA-N0247-05', 'Coton S 6,5 x 30 cm', '4022853241962', 70000, NULL, NULL, NULL, NULL, NULL, 5),
+  ('AURA-N0247', 'AURA-N0247-06', 'Coton M 8,5 x 30 cm', '4022853241979', 79999, NULL, NULL, NULL, NULL, NULL, 6),
+  ('AURA-N0247', 'AURA-N0247-07', 'Coton L 10 x 38 cm', '4022853241986', 100000, NULL, NULL, NULL, NULL, NULL, 7),
+  ('AURA-N0248', 'AURA-N0248-01', '50 mm', '4022853141415', 29999, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0248', 'AURA-N0248-02', '60 mm', '4022853121721', 35000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0248', 'AURA-N0248-03', '75 mm', '4022853136596', 50001, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0249', 'AURA-N0249-01', '5 cm', '4022853267764', 60000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0249', 'AURA-N0249-02', '7 cm', '4022853267740', 70000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0249', 'AURA-N0249-03', '9 cm', '4022853267757', 90000, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0250', 'AURA-N0250-01', '12 cm', '4022853291127', 60000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0250', 'AURA-N0250-02', '16 cm', '4022853291134', 90000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0251', 'AURA-N0251-01', 'S', '4022853252197', 70000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0251', 'AURA-N0251-02', 'M', '4022853259820', 100000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0251', 'AURA-N0251-03', 'L', '4022853243126', 110000, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0252', 'AURA-N0252-01', 'Taille S', '4022853295880', 50001, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0253', 'AURA-N0253-01', 'Orange', '4022853267818', 90000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0254', 'AURA-N0254-01', 'Marron 120 cm', '4022853277145', 200000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0254', 'AURA-N0254-02', 'Noir 150 cm', '4022853286963', 200000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0255', 'AURA-N0255-01', 'Noir 120 cm', '4022853158017', 60000, NULL, NULL, NULL, NULL, '#1F2430', 1),
+  ('AURA-N0255', 'AURA-N0255-02', 'Rouge 120 cm', '4022853253309', 60000, NULL, NULL, NULL, NULL, '#D43F3A', 2),
+  ('AURA-N0255', 'AURA-N0255-03', 'Bleu 120 cm', '4022853241740', 60000, NULL, NULL, NULL, NULL, '#3B74C4', 3),
+  ('AURA-N0255', 'AURA-N0255-04', 'Marron 120 cm', '4022853290298', 79999, NULL, NULL, NULL, NULL, '#7A5238', 4),
+  ('AURA-N0255', 'AURA-N0255-05', 'Vert 120 cm', '4022853290373', 79999, NULL, NULL, NULL, NULL, '#4E9A6A', 5),
+  ('AURA-N0255', 'AURA-N0255-06', 'Noir 100 cm', '4022853265845', 70000, NULL, NULL, NULL, NULL, '#1F2430', 6),
+  ('AURA-N0256', 'AURA-N0256-01', 'Noir', '4022853222732', 100000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0256', 'AURA-N0256-02', 'Rouge', '4022853253361', 100000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0256', 'AURA-N0256-03', 'Bleu', '4022853213211', 100000, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0257', 'AURA-N0257-01', 'Noir 45 cm', '4022853242778', 65000, NULL, NULL, NULL, NULL, '#1F2430', 1),
+  ('AURA-N0257', 'AURA-N0257-02', 'Bleu 45 cm', '4022853242822', 65000, NULL, NULL, NULL, NULL, '#3B74C4', 2),
+  ('AURA-N0257', 'AURA-N0257-03', 'Rouge 45 cm', '4022853253484', 65000, NULL, NULL, NULL, NULL, '#D43F3A', 3),
+  ('AURA-N0257', 'AURA-N0257-04', 'Noir 55 cm', '4022853242785', 70000, NULL, NULL, NULL, NULL, '#1F2430', 4),
+  ('AURA-N0257', 'AURA-N0257-05', 'Bleu 55 cm', '4022853242839', 70000, NULL, NULL, NULL, NULL, '#3B74C4', 5),
+  ('AURA-N0257', 'AURA-N0257-06', 'Rouge 55 cm', '4022853253545', 70000, NULL, NULL, NULL, NULL, '#D43F3A', 6),
+  ('AURA-N0258', 'AURA-N0258-01', 'XS Marron', '4022853289988', 100000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0258', 'AURA-N0258-02', 'S/M Marron', '4022853289995', 110000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0258', 'AURA-N0258-03', 'L/XL Marron', '4022853290007', 119999, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0258', 'AURA-N0258-04', 'L/XL Noir', '4022853285461', 119999, NULL, NULL, NULL, NULL, NULL, 4),
+  ('AURA-N0259', 'AURA-N0259-01', 'XXS', '4022853290014', 200000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0259', 'AURA-N0259-02', 'XS', '4022853290021', 210001, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0259', 'AURA-N0259-03', 'S', '4022853290038', 220000, NULL, NULL, NULL, NULL, NULL, 3),
+  ('AURA-N0259', 'AURA-N0259-04', 'M', '4022853290045', 240000, NULL, NULL, NULL, NULL, NULL, 4),
+  ('AURA-N0259', 'AURA-N0259-05', 'L', '4022853290052', 250000, NULL, NULL, NULL, NULL, NULL, 5),
+  ('AURA-N0259', 'AURA-N0259-06', 'XL', '4022853290069', 260000, NULL, NULL, NULL, NULL, NULL, 6),
+  ('AURA-N0260', 'AURA-N0260-01', 'Chromé', '4022853086235', 40000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0260', 'AURA-N0260-02', 'Noir à manche', '4022853086808', 79999, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0261', 'AURA-N0261-01', 'Format unique', '4022853254900', 119999, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0262', 'AURA-N0262-01', '4 kg', NULL, 40000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0262', 'AURA-N0262-02', '51 L', NULL, 70000, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0263', 'AURA-N0263-01', 'Chien', NULL, 3000, NULL, NULL, NULL, NULL, NULL, 1),
+  ('AURA-N0263', 'AURA-N0263-02', 'Chat', NULL, 2001, NULL, NULL, NULL, NULL, NULL, 2),
+  ('AURA-N0264', 'AURA-N0264-01', 'Format unique', NULL, 10000, NULL, NULL, NULL, NULL, NULL, 1)
 ) as v(product_ref, sku, label, ean, price_millimes, qty_value, qty_unit, qty_count,
        weight_g, color_hex, position)
 left join public.products p on p.ref = v.product_ref
@@ -4137,7 +4245,28 @@ update public.product_images pi
   ('AURA-N0241', 'royal-canin-veterinary-diabetic-1-5-kg.jpg'),
   ('AURA-N0241H', 'royal-canin-veterinary-diabetic-12x-85-g.jpg'),
   ('AURA-N0242', 'royal-canin-veterinary-hepatic-chien-1-5-kg.jpg'),
-  ('AURA-N0243', 'royal-canin-veterinary-mobility.jpg')
+  ('AURA-N0243', 'royal-canin-veterinary-mobility.jpg'),
+  ('AURA-N0244', 'hs-sprenger-dummy-bleu.jpg'),
+  ('AURA-N0245', 'hs-sprenger-boudin-cuir.jpg'),
+  ('AURA-N0246', 'hs-sprenger-fire-hose.jpg'),
+  ('AURA-N0247', 'hs-sprenger-bite-tug.jpg'),
+  ('AURA-N0248', 'hs-sprenger-balle-caoutchouc-corde.jpg'),
+  ('AURA-N0249', 'hs-sprenger-fun-ball.jpg'),
+  ('AURA-N0250', 'hs-sprenger-balle-cuir-vegan.jpg'),
+  ('AURA-N0251', 'hs-sprenger-jouet-mango.jpg'),
+  ('AURA-N0252', 'hs-sprenger-jouet-tortue.jpg'),
+  ('AURA-N0253', 'hs-sprenger-barre-a-lancer.jpg'),
+  ('AURA-N0254', 'hs-sprenger-laisse-biothane-marron.jpg'),
+  ('AURA-N0255', 'hs-sprenger-laisse-caoutchoutee-noir.jpg'),
+  ('AURA-N0256', 'hs-sprenger-laisse-reglable-noir.jpg'),
+  ('AURA-N0257', 'hs-sprenger-collier-reglable-noir.jpg'),
+  ('AURA-N0258', 'hs-sprenger-collier-rembourre-marron.jpg'),
+  ('AURA-N0259', 'hs-sprenger-harnais-marron.jpg'),
+  ('AURA-N0260', 'hs-sprenger-rateau-chrome.jpg'),
+  ('AURA-N0261', 'hs-sprenger-brosse-double-face.jpg'),
+  ('AURA-N0262', 'royal-canin-conteneur-4-kg.jpg'),
+  ('AURA-N0263', 'royal-canin-verre-doseur-chien.jpg'),
+  ('AURA-N0264', 'royal-canin-gamelle-chat.jpg')
   ) as v(product_ref, file_name) on v.product_ref = p.ref
  where pi.product_id = p.id and pi.is_main and pi.file_name <> v.file_name;
 
@@ -5136,6 +5265,7 @@ from (values
   ('AURA-0236', 'josera-croquettes-pour-chat-adulte-indoor-400-g.jpg', 'Josera Croquettes pour chat adulte – Indoor 400 g', 14, false),
   ('AURA-0236', 'josera-croquettes-pour-chat-adulte-grain-free-nature-cat-2-kg.jpg', 'Josera Croquettes pour chat adulte – Grain Free Nature Cat 2 kg', 15, false),
   ('AURA-0236', 'josera-croquettes-pour-chat-adulte-indoor-2-kg.jpg', 'Josera Croquettes pour chat adulte – Indoor 2 kg', 16, false),
+  ('AURA-0236', 'josera-leger-400-g.jpg', 'Josera Croquettes pour chat adulte – Léger 400 g', 17, false),
   ('AURA-0237', 'josera-help-renal.jpg', 'Josera Help – Alimentation diététique pour chat 2 kg – Renal', 0, true),
   ('AURA-0237', 'josera-help-urinary.jpg', 'Josera Help – Alimentation diététique pour chat 2 kg – Urinary', 1, false),
   ('AURA-0238', 'josera-kids-900-g.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 900 g', 0, true),
@@ -5375,8 +5505,7 @@ from (values
   ('AURA-0280', 'miglior-gatto-le-specialita-italiane-porc-et-legumes.jpg', 'Miglior Gatto Le Specialità Italiane – Croquettes pour chat 1,5 kg – Porc & Légumes', 1, false),
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-soupe-boeuf-et-carottes-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Bœuf & Carottes 85 g', 0, true),
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-soupe-poulet-et-petits-pois-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Poulet & petits pois 85 g', 1, false),
-  ('AURA-0281', 'miglior-gatto-le-specialita-italiane-tasty-pate-boeuf-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Pâté Bœuf 100 g', 2, false),
-  ('AURA-0281', 'miglior-gatto-le-specialita-italiane-tasty-pate-poulet-turkey-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Pâté Poulet Turkey 100 g', 3, false)
+  ('AURA-0281', 'miglior-gatto-le-specialita-italiane-tasty-pate-boeuf-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Pâté Bœuf 100 g', 2, false)
 ) as v(product_ref, file_name, alt, position, is_main)
 left join public.products p on p.ref = v.product_ref
 on conflict (product_id, file_name) where variant_id is null do update set
@@ -5388,6 +5517,7 @@ on conflict (product_id, file_name) where variant_id is null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
 from (values
+  ('AURA-0281', 'miglior-gatto-le-specialita-italiane-tasty-pate-poulet-turkey-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Pâté Poulet Turkey 100 g', 3, false),
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-boeuf-tomates-et-haricots-verts-405-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Bœuf Tomates & Haricots verts 405 g', 4, false),
   ('AURA-0281', 'miglior-gatto-le-specialita-italiane-poulet-petits-pois-et-carottes-405.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Poulet Petits pois & Carottes 405', 5, false),
   ('AURA-0282', 'miglior-gatto-professional-junior-veau-foie.jpg', 'Miglior Gatto Professional – Barquette pour chat 100 g – Junior Veau/Foie', 0, true),
@@ -5612,6 +5742,7 @@ from (values
   ('AURA-0324', 'royal-canin-veterinary-hypoallergenic.jpg', 'Royal Canin Veterinary Hypoallergenic – Chat 2,5 kg', 0, true),
   ('AURA-0325', 'royal-canin-veterinary-renal-early-1-5-kg.jpg', 'Royal Canin Veterinary Renal – Chat – Croquettes', 0, true),
   ('AURA-0325', 'royal-canin-veterinary-renal-2-kg.jpg', 'Royal Canin Veterinary Renal – Chat – 2 kg', 1, false),
+  ('AURA-0325', 'royal-canin-veterinary-renal-chat-4-kg.jpg', 'Royal Canin Veterinary Renal – Chat – Croquettes – 4 kg', 2, false),
   ('AURA-0325H', 'royal-canin-veterinary-renal-boeuf-12x-85-g.jpg', 'Royal Canin Veterinary Renal – Chat – Pâtée', 0, true),
   ('AURA-0325H', 'royal-canin-veterinary-renal-poisson-12x-85-g.jpg', 'Royal Canin Veterinary Renal – Chat – Poisson 12x 85 g', 1, false),
   ('AURA-0325H', 'royal-canin-veterinary-renal-poulet-12x-85-g.jpg', 'Royal Canin Veterinary Renal – Chat – Poulet 12x 85 g', 2, false),
@@ -5685,9 +5816,7 @@ from (values
   ('AURA-0366', 'virbac-canitone.png', 'Virbac Canitone – Comprimés soutien osseux (30 comprimés)', 0, true),
   ('AURA-0368', 'virbac-nutri-plus-gel.png', 'Virbac Nutri-Plus Gel – Complément énergétique chien et chat 120 g', 0, true),
   ('AURA-0369', 'virbac-pronefra.png', 'Virbac Pronefra – Soutien de la fonction rénale chien et chat 60 ml', 0, true),
-  ('AURA-N0106', '8in1-tasty-calcium-bones.jpg', '8in1 Tasty Calcium Bones – Os au poulet et calcium pour chien 85 g', 0, true),
-  ('AURA-N0107', 'agility-anneau-d-agilite-en-plastique-pliable.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Anneau d''agilité en plastique pliable', 0, true),
-  ('AURA-N0107', 'agility-agilty-tunnel-avec-sac-500x-60x-60cm.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Agility Tunnel avec sac 500x 60x 60cm', 1, false)
+  ('AURA-N0106', '8in1-tasty-calcium-bones.jpg', '8in1 Tasty Calcium Bones – Os au poulet et calcium pour chien 85 g', 0, true)
 ) as v(product_ref, file_name, alt, position, is_main)
 left join public.products p on p.ref = v.product_ref
 on conflict (product_id, file_name) where variant_id is null do update set
@@ -5699,6 +5828,8 @@ on conflict (product_id, file_name) where variant_id is null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
 from (values
+  ('AURA-N0107', 'agility-anneau-d-agilite-en-plastique-pliable.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Anneau d''agilité en plastique pliable', 0, true),
+  ('AURA-N0107', 'agility-agilty-tunnel-avec-sac-500x-60x-60cm.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Agility Tunnel avec sac 500x 60x 60cm', 1, false),
   ('AURA-N0107', 'agility-agility-large-525x-60x-60.jpg', 'Agility – Tunnel et anneau d''entraînement pour chien – Agility Large 525x 60x 60', 2, false),
   ('AURA-N0108', 'friandises-au-poisson-pour-chien-anchois-seches-pot-a-30-g.jpg', 'Friandises au poisson pour chien – Anchois, saumon & peau de poisson – Anchois séchés (pot à 30 g)', 0, true),
   ('AURA-N0108', 'friandises-au-poisson-pour-chien-barre-de-saumon-en-portions-100-g.jpg', 'Friandises au poisson pour chien – Anchois, saumon & peau de poisson – Barre de saumon en portions 100 g', 1, false),
@@ -5996,9 +6127,7 @@ from (values
   ('AURA-N0157', 'charlotte-haven-pet-house-45cm.jpg', 'Charlotte Haven – Maisonnette, tipi & sac – Pet House 45cm', 2, false),
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-4-positions-238x-267mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 4 positions 238x 267mm', 0, true),
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-4-positions-192x-200mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 4 positions 192x 200mm', 1, false),
-  ('AURA-N0158', 'chatiere-et-trappe-pour-chien-4-positions-245mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 4 positions 245mm', 2, false),
-  ('AURA-N0158', 'chatiere-et-trappe-pour-chien-xl-4-positions-235x-252mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – XL 4 positions 235x 252mm', 3, false),
-  ('AURA-N0158', 'chatiere-et-trappe-pour-chien-760sgifd-staywell-chatiere-2-positions-large-blanc.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 760sgifd Staywell chatière 2 positions Large blanc', 4, false)
+  ('AURA-N0158', 'chatiere-et-trappe-pour-chien-4-positions-245mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 4 positions 245mm', 2, false)
 ) as v(product_ref, file_name, alt, position, is_main)
 left join public.products p on p.ref = v.product_ref
 on conflict (product_id, file_name) where variant_id is null do update set
@@ -6010,6 +6139,8 @@ on conflict (product_id, file_name) where variant_id is null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
 from (values
+  ('AURA-N0158', 'chatiere-et-trappe-pour-chien-xl-4-positions-235x-252mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – XL 4 positions 235x 252mm', 3, false),
+  ('AURA-N0158', 'chatiere-et-trappe-pour-chien-760sgifd-staywell-chatiere-2-positions-large-blanc.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – 760sgifd Staywell chatière 2 positions Large blanc', 4, false),
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-electromagnetique-195x-242mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – Électromagnétique 195x 242mm', 5, false),
   ('AURA-N0158', 'chatiere-et-trappe-pour-chien-trappe-dog-mate-2-positions-290x-350mm.jpg', 'Chatière & trappe pour chien – Cat Mate, Dog Mate, Staywell – Trappe DOG Mate 2 positions 290x 350mm', 6, false),
   ('AURA-N0159', 'ciuffi-croquettes-pour-chaton-chat-junior-poulet-2-kg.jpg', 'Ciuffi Croquettes pour chaton – Chat Junior Poulet 2 kg', 0, true),
@@ -6036,6 +6167,13 @@ from (values
   ('AURA-N0163', 'hs-sprenger-chaine-etrangleur-laisse-3mm-75cm.jpg', 'HS Sprenger Chaîne étrangleur – Laisse 3mm/75cm', 9, false),
   ('AURA-N0163', 'hs-sprenger-chaine-etrangleur-collier-5mm-80cm-100-kg.jpg', 'HS Sprenger Chaîne étrangleur – Collier 5mm/80cm/100 kg', 10, false),
   ('AURA-N0163', 'hs-sprenger-chaine-etrangleur-collier-chrome-triple-65cm.jpg', 'HS Sprenger Chaîne étrangleur – Collier Chromé Triple 65cm', 11, false),
+  ('AURA-N0163', 'hs-sprenger-collier-maillons-longs-2-mm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 2mm/40cm/25 kg', 12, false),
+  ('AURA-N0163', 'hs-sprenger-collier-maillons-longs-3-mm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 3mm/54cm/50 kg', 13, false),
+  ('AURA-N0163', 'hs-sprenger-collier-maillons-ronds.jpg', 'HS Sprenger Chaîne étrangleur – Collier 3mm/60cm/45 kg', 14, false),
+  ('AURA-N0163', 'hs-sprenger-collier-maillons-longs-4-mm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 4mm/72cm/85 kg', 15, false),
+  ('AURA-N0163', 'hs-sprenger-collier-maille-fine-55-cm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 55 cm', 16, false),
+  ('AURA-N0163', 'hs-sprenger-collier-a-barrette.jpg', 'HS Sprenger Chaîne étrangleur – Collier à barrette 30 cm', 17, false),
+  ('AURA-N0163', 'hs-sprenger-collier-a-arceau.jpg', 'HS Sprenger Chaîne étrangleur – Collier à arceau 56 cm', 18, false),
   ('AURA-N0164', 'filtres-de-rechange-pour-fontaine-a-eau-pac-19-14088-drinkwell-filtre-au-charbon-de-rechange.jpg', 'Filtres de rechange pour fontaine à eau – PAC 19-14088 Drinkwell Filtre au charbon de rechange', 0, true),
   ('AURA-N0164', 'filtres-de-rechange-pour-fontaine-a-eau-box-4-filtres-fontaine-malaga-tulipe.png', 'Filtres de rechange pour fontaine à eau – Box 4 Filtres Fontaine Malaga/Tulipe', 1, false),
   ('AURA-N0165', 'royal-canin-hairball-care-400-g.jpg', 'Royal Canin Hairball Care – Croquettes anti-boules de poils – 400 g', 0, true),
@@ -6207,6 +6345,9 @@ from (values
   ('AURA-N0199', 'happy-cat-minkas-sterilised-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised 10 kg', 12, false),
   ('AURA-N0199', 'happy-cat-minkas-urinarycare-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 10 kg', 13, false),
   ('AURA-N0199', 'happy-cat-minkas-urinarycare-20-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 20 kg', 14, false),
+  ('AURA-N0199', 'happy-cat-minkas-kitten-care-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Kitten Care 10 kg', 15, false),
+  ('AURA-N0199', 'happy-cat-minkas-sterilised-saumon.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised Saumon 1,5 kg', 16, false),
+  ('AURA-N0199', 'happy-cat-minkas-sterilised-poulet-4-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised Poulet 4 kg', 17, false),
   ('AURA-N0200', 'happy-dog-fit-et-vital-mini-adult-800-g.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Mini Adult 800 g', 0, true),
   ('AURA-N0200', 'happy-dog-fit-et-vital-junior-4-kg.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Junior 4 kg', 1, false),
   ('AURA-N0200', 'happy-dog-fit-et-vital-mini-adult-4-kg.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Mini Adult 4 kg', 2, false),
@@ -6297,19 +6438,7 @@ from (values
   ('AURA-N0213', 'morando-professional-gatto-pate-saumon-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Pâté Saumon 400 g', 2, false),
   ('AURA-N0213', 'morando-professional-gatto-pate-thon-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Pâté Thon 400 g', 3, false),
   ('AURA-N0213', 'morando-professional-gatto-fegatini-di-poulet-405-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Fegatini di Poulet 405 g', 4, false),
-  ('AURA-N0213', 'morando-professional-gatto-poulet-dinde-405-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Poulet /Dinde 405 g', 5, false),
-  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-museau-de-cochon-38-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Museau de cochon 38 g', 0, true),
-  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-os-noue-avec-poulet-2p-11cm-70-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Os noué avec poulet (2p)11cm-70 g', 1, false),
-  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-os-noue-avec-poulet-1p-15cm-70-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Os noué avec poulet(1p)15cm-70 g', 2, false),
-  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-rolls-avec-poulet-6p-12cm-70-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Rolls avec poulet (6p)12cm-70 g', 3, false),
-  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-os-noue-avec-poulet-1p-18cm-120-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Os noué avec poulet(1p)18cm-120 g', 4, false),
-  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-rolls-avec-poulet-30p-12cm-345-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Rolls avec poulet (30p)12cm-345 g', 5, false),
-  ('AURA-N0215', 'oster-gentle-paws.jpg', 'Oster Gentle Paws – Lime électrique pour griffes', 0, true),
-  ('AURA-N0216', 'pawgether-2-3-l-serie-200.png', 'Pawgether – Fontaine à eau pour chat et chien – 2,3 L serie 200', 0, true),
-  ('AURA-N0216', 'pawgether-1-5-l-serie-100.jpg', 'Pawgether – Fontaine à eau pour chat et chien – 1,5 L série 100', 1, false),
-  ('AURA-N0216', 'pawgether-anti-sechage-2-3-l-serie-200.png', 'Pawgether – Fontaine à eau pour chat et chien – Anti séchage 2,3 L série 200', 2, false),
-  ('AURA-N0216', 'pawgether-3-l-serie-100.jpg', 'Pawgether – Fontaine à eau pour chat et chien – 3 L série 100', 3, false),
-  ('AURA-N0216', 'pawgether-2-l-piles-serie-3.png', 'Pawgether – Fontaine à eau pour chat et chien – 2 L + piles série 3', 4, false)
+  ('AURA-N0213', 'morando-professional-gatto-poulet-dinde-405-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Poulet /Dinde 405 g', 5, false)
 ) as v(product_ref, file_name, alt, position, is_main)
 left join public.products p on p.ref = v.product_ref
 on conflict (product_id, file_name) where variant_id is null do update set
@@ -6321,6 +6450,18 @@ on conflict (product_id, file_name) where variant_id is null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select p.id, null, v.file_name, v.alt::text, v.position::integer, v.is_main
 from (values
+  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-museau-de-cochon-38-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Museau de cochon 38 g', 0, true),
+  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-os-noue-avec-poulet-2p-11cm-70-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Os noué avec poulet (2p)11cm-70 g', 1, false),
+  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-os-noue-avec-poulet-1p-15cm-70-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Os noué avec poulet(1p)15cm-70 g', 2, false),
+  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-rolls-avec-poulet-6p-12cm-70-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Rolls avec poulet (6p)12cm-70 g', 3, false),
+  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-os-noue-avec-poulet-1p-18cm-120-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Os noué avec poulet(1p)18cm-120 g', 4, false),
+  ('AURA-N0214', 'os-noues-rolls-et-museau-de-cochon-pour-chien-rolls-avec-poulet-30p-12cm-345-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Rolls avec poulet (30p)12cm-345 g', 5, false),
+  ('AURA-N0215', 'oster-gentle-paws.jpg', 'Oster Gentle Paws – Lime électrique pour griffes', 0, true),
+  ('AURA-N0216', 'pawgether-2-3-l-serie-200.png', 'Pawgether – Fontaine à eau pour chat et chien – 2,3 L serie 200', 0, true),
+  ('AURA-N0216', 'pawgether-1-5-l-serie-100.jpg', 'Pawgether – Fontaine à eau pour chat et chien – 1,5 L série 100', 1, false),
+  ('AURA-N0216', 'pawgether-anti-sechage-2-3-l-serie-200.png', 'Pawgether – Fontaine à eau pour chat et chien – Anti séchage 2,3 L série 200', 2, false),
+  ('AURA-N0216', 'pawgether-3-l-serie-100.jpg', 'Pawgether – Fontaine à eau pour chat et chien – 3 L série 100', 3, false),
+  ('AURA-N0216', 'pawgether-2-l-piles-serie-3.png', 'Pawgether – Fontaine à eau pour chat et chien – 2 L + piles série 3', 4, false),
   ('AURA-N0216', 'pawgether-2-5-l-radar-drip-1.png', 'Pawgether – Fontaine à eau pour chat et chien – 2,5 L Radar Drip 1', 5, false),
   ('AURA-N0216', 'pawgether-2-l-radar-piles-serie-3.png', 'Pawgether – Fontaine à eau pour chat et chien – 2 L Radar + piles série 3', 6, false),
   ('AURA-N0217', 'pawgether.png', 'Pawgether – Maison de toilette intelligente 50 L', 0, true),
@@ -6475,7 +6616,45 @@ from (values
   ('AURA-N0241H', 'royal-canin-veterinary-diabetic-12x-85-g.jpg', 'Royal Canin Veterinary Diabetic – Chat – Pâtée', 0, true),
   ('AURA-N0242', 'royal-canin-veterinary-hepatic-chien-1-5-kg.jpg', 'Royal Canin Veterinary Hepatic – Chien & chat – Chien 1,5 kg', 0, true),
   ('AURA-N0242', 'royal-canin-veterinary-hepatic-chat-2-kg.jpg', 'Royal Canin Veterinary Hepatic – Chien & chat – Chat 2 kg', 1, false),
-  ('AURA-N0243', 'royal-canin-veterinary-mobility.jpg', 'Royal Canin Veterinary Mobility – Chat 2 kg', 0, true)
+  ('AURA-N0243', 'royal-canin-veterinary-mobility.jpg', 'Royal Canin Veterinary Mobility – Chat 2 kg', 0, true),
+  ('AURA-N0244', 'hs-sprenger-dummy-bleu.jpg', 'HS Sprenger Dummy – Boudin d''apport pour chien – Bleu M', 0, true),
+  ('AURA-N0244', 'hs-sprenger-dummy-orange.jpg', 'HS Sprenger Dummy – Boudin d''apport pour chien – Orange M', 1, false),
+  ('AURA-N0244', 'hs-sprenger-dummy-vert.jpg', 'HS Sprenger Dummy – Boudin d''apport pour chien – Vert S', 2, false),
+  ('AURA-N0245', 'hs-sprenger-boudin-cuir.jpg', 'HS Sprenger Boudin en cuir pour chien – 20 x 4 cm', 0, true),
+  ('AURA-N0246', 'hs-sprenger-fire-hose.jpg', 'HS Sprenger Fire Hose – Boudin pour chien – 30 x 3,5 cm', 0, true),
+  ('AURA-N0247', 'hs-sprenger-bite-tug.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Classique 6,5 x 15 cm', 0, true),
+  ('AURA-N0247', 'hs-sprenger-bite-tug-coton.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Coton S 6,5 x 30 cm', 1, false),
+  ('AURA-N0248', 'hs-sprenger-balle-caoutchouc-corde.jpg', 'HS Sprenger Balle en caoutchouc avec corde pour chien – 50 mm', 0, true),
+  ('AURA-N0249', 'hs-sprenger-fun-ball.jpg', 'HS Sprenger Fun Ball – Balle avec corde pour chien – 5 cm', 0, true),
+  ('AURA-N0250', 'hs-sprenger-balle-cuir-vegan.jpg', 'HS Sprenger Balle en cuir vegan pour chien – 12 cm', 0, true),
+  ('AURA-N0251', 'hs-sprenger-jouet-mango.jpg', 'HS Sprenger Mango – Jouet pour chien – S', 0, true),
+  ('AURA-N0252', 'hs-sprenger-jouet-tortue.jpg', 'HS Sprenger Tortue – Jouet pour chien', 0, true),
+  ('AURA-N0253', 'hs-sprenger-barre-a-lancer.jpg', 'HS Sprenger Barre à lancer pour chien', 0, true),
+  ('AURA-N0254', 'hs-sprenger-laisse-biothane-marron.jpg', 'HS Sprenger Laisse BioThane Football Grip pour chien – Marron 120 cm', 0, true),
+  ('AURA-N0254', 'hs-sprenger-laisse-biothane-noir.jpg', 'HS Sprenger Laisse BioThane Football Grip pour chien – Noir 150 cm', 1, false),
+  ('AURA-N0255', 'hs-sprenger-laisse-caoutchoutee-noir.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Noir 120 cm', 0, true),
+  ('AURA-N0255', 'hs-sprenger-laisse-caoutchoutee-rouge.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Rouge 120 cm', 1, false),
+  ('AURA-N0255', 'hs-sprenger-laisse-caoutchoutee-bleu.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Bleu 120 cm', 2, false),
+  ('AURA-N0255', 'hs-sprenger-laisse-caoutchoutee-marron.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Marron 120 cm', 3, false),
+  ('AURA-N0255', 'hs-sprenger-laisse-caoutchoutee-vert-olive.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Vert 120 cm', 4, false),
+  ('AURA-N0255', 'hs-sprenger-laisse-caoutchoutee-noir-1-m.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Noir 100 cm', 5, false),
+  ('AURA-N0256', 'hs-sprenger-laisse-reglable-noir.jpg', 'HS Sprenger Laisse caoutchoutée réglable 230 cm pour chien – Noir', 0, true),
+  ('AURA-N0256', 'hs-sprenger-laisse-reglable-rouge.jpg', 'HS Sprenger Laisse caoutchoutée réglable 230 cm pour chien – Rouge', 1, false),
+  ('AURA-N0256', 'hs-sprenger-laisse-reglable-bleu.jpg', 'HS Sprenger Laisse caoutchoutée réglable 230 cm pour chien – Bleu', 2, false),
+  ('AURA-N0257', 'hs-sprenger-collier-reglable-noir.jpg', 'HS Sprenger Collier réglable pour chien – Noir 45 cm', 0, true),
+  ('AURA-N0257', 'hs-sprenger-collier-reglable-bleu.jpg', 'HS Sprenger Collier réglable pour chien – Bleu 45 cm', 1, false),
+  ('AURA-N0257', 'hs-sprenger-collier-reglable-rouge.jpg', 'HS Sprenger Collier réglable pour chien – Rouge 45 cm', 2, false),
+  ('AURA-N0258', 'hs-sprenger-collier-rembourre-marron.jpg', 'HS Sprenger Collier rembourré pour chien – XS Marron', 0, true),
+  ('AURA-N0258', 'hs-sprenger-collier-rembourre-noir.jpg', 'HS Sprenger Collier rembourré pour chien – L/XL Noir', 1, false),
+  ('AURA-N0259', 'hs-sprenger-harnais-marron.jpg', 'HS Sprenger Harnais rembourré marron pour chien – XXS', 0, true),
+  ('AURA-N0260', 'hs-sprenger-rateau-chrome.jpg', 'HS Sprenger Râteau de toilettage pour chien – Chromé', 0, true),
+  ('AURA-N0260', 'hs-sprenger-rateau-noir.jpg', 'HS Sprenger Râteau de toilettage pour chien – Noir à manche', 1, false),
+  ('AURA-N0261', 'hs-sprenger-brosse-double-face.jpg', 'HS Sprenger Brosse double face pour chien', 0, true),
+  ('AURA-N0262', 'royal-canin-conteneur-4-kg.jpg', 'Royal Canin Conteneur à croquettes – 4 kg', 0, true),
+  ('AURA-N0262', 'royal-canin-conteneur-51-l.jpg', 'Royal Canin Conteneur à croquettes – 51 L', 1, false),
+  ('AURA-N0263', 'royal-canin-verre-doseur-chien.jpg', 'Royal Canin Verre doseur – Chien', 0, true),
+  ('AURA-N0263', 'royal-canin-verre-doseur-chat.jpg', 'Royal Canin Verre doseur – Chat', 1, false),
+  ('AURA-N0264', 'royal-canin-gamelle-chat.jpg', 'Royal Canin Gamelle pour chat', 0, true)
 ) as v(product_ref, file_name, alt, position, is_main)
 left join public.products p on p.ref = v.product_ref
 on conflict (product_id, file_name) where variant_id is null do update set
@@ -7478,6 +7657,7 @@ from (values
   ('AURA-0236-15', 'josera-croquettes-pour-chat-adulte-indoor-400-g.jpg', 'Josera Croquettes pour chat adulte – Indoor 400 g', 15),
   ('AURA-0236-16', 'josera-croquettes-pour-chat-adulte-grain-free-nature-cat-2-kg.jpg', 'Josera Croquettes pour chat adulte – Grain Free Nature Cat 2 kg', 16),
   ('AURA-0236-17', 'josera-croquettes-pour-chat-adulte-indoor-2-kg.jpg', 'Josera Croquettes pour chat adulte – Indoor 2 kg', 17),
+  ('AURA-0236-18', 'josera-leger-400-g.jpg', 'Josera Croquettes pour chat adulte – Léger 400 g', 18),
   ('AURA-0237-01', 'josera-help-renal.jpg', 'Josera Help – Alimentation diététique pour chat 2 kg – Renal', 1),
   ('AURA-0237-02', 'josera-help-urinary.jpg', 'Josera Help – Alimentation diététique pour chat 2 kg – Urinary', 2),
   ('AURA-0238-01', 'josera-kids-900-g.jpg', 'Josera Kids – Croquettes pour chiot de taille moyenne à grande – 900 g', 1),
@@ -7715,8 +7895,7 @@ from (values
   ('AURA-0279-03', 'miglior-gatto-i-prelibati-prelibatti-boeuf-carottes.jpg', 'Miglior Gatto I Prelibati – Sachet fraîcheur pour chat 100 g – Prelibatti Bœuf Carottes', 3),
   ('AURA-0280-01', 'miglior-gatto-le-specialita-italiane-boeuf-avoine-et-betterave.jpg', 'Miglior Gatto Le Specialità Italiane – Croquettes pour chat 1,5 kg – Bœuf Avoine & betterave', 1),
   ('AURA-0280-02', 'miglior-gatto-le-specialita-italiane-porc-et-legumes.jpg', 'Miglior Gatto Le Specialità Italiane – Croquettes pour chat 1,5 kg – Porc & Légumes', 2),
-  ('AURA-0281-01', 'miglior-gatto-le-specialita-italiane-soupe-boeuf-et-carottes-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Bœuf & Carottes 85 g', 1),
-  ('AURA-0281-02', 'miglior-gatto-le-specialita-italiane-soupe-poulet-et-petits-pois-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Poulet & petits pois 85 g', 2)
+  ('AURA-0281-01', 'miglior-gatto-le-specialita-italiane-soupe-boeuf-et-carottes-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Bœuf & Carottes 85 g', 1)
 ) as v(sku, file_name, alt, position)
 left join public.product_variants pv on pv.sku = v.sku
 on conflict (variant_id, file_name) where variant_id is not null do update set
@@ -7727,6 +7906,7 @@ on conflict (variant_id, file_name) where variant_id is not null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
 from (values
+  ('AURA-0281-02', 'miglior-gatto-le-specialita-italiane-soupe-poulet-et-petits-pois-85-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Soupe Poulet & petits pois 85 g', 2),
   ('AURA-0281-03', 'miglior-gatto-le-specialita-italiane-tasty-pate-boeuf-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Pâté Bœuf 100 g', 3),
   ('AURA-0281-04', 'miglior-gatto-le-specialita-italiane-tasty-pate-poulet-turkey-100-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Tasty Pâté Poulet Turkey 100 g', 4),
   ('AURA-0281-05', 'miglior-gatto-le-specialita-italiane-boeuf-tomates-et-haricots-verts-405-g.jpg', 'Miglior Gatto Le Specialità Italiane – Pâtées & soupes pour chat – Bœuf Tomates & Haricots verts 405 g', 5),
@@ -7953,6 +8133,7 @@ from (values
   ('AURA-0324-01', 'royal-canin-veterinary-hypoallergenic.jpg', 'Royal Canin Veterinary Hypoallergenic – Chat 2,5 kg', 1),
   ('AURA-0325-04', 'royal-canin-veterinary-renal-early-1-5-kg.jpg', 'Royal Canin Veterinary Renal – Chat – Early 1,5 kg', 1),
   ('AURA-0325-05', 'royal-canin-veterinary-renal-2-kg.jpg', 'Royal Canin Veterinary Renal – Chat – 2 kg', 2),
+  ('AURA-0325-06', 'royal-canin-veterinary-renal-chat-4-kg.jpg', 'Royal Canin Veterinary Renal – Chat – Croquettes – 4 kg', 3),
   ('AURA-0325-01', 'royal-canin-veterinary-renal-boeuf-12x-85-g.jpg', 'Royal Canin Veterinary Renal – Chat – Bœuf 12x 85 g', 1),
   ('AURA-0325-02', 'royal-canin-veterinary-renal-poisson-12x-85-g.jpg', 'Royal Canin Veterinary Renal – Chat – Poisson 12x 85 g', 2),
   ('AURA-0325-03', 'royal-canin-veterinary-renal-poulet-12x-85-g.jpg', 'Royal Canin Veterinary Renal – Chat – Poulet 12x 85 g', 3),
@@ -8024,9 +8205,7 @@ from (values
   ('AURA-0360-01', 'virbac-veterinary-hpm-digestive-support-2.png', 'Virbac Veterinary HPM Digestive Support – Chat 3 kg', 1),
   ('AURA-0361-01', 'virbac-veterinary-hpm-weight-loss-et-diabetes-2.png', 'Virbac Veterinary HPM Weight Loss & Diabetes – Chat 1,5 kg', 1),
   ('AURA-0362-02', 'virbac-veterinary-hpm-urology.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Struvite Dissolution – 1,5 kg', 1),
-  ('AURA-0362-03', 'virbac-veterinary-hpm-urology.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Struvite Dissolution – 3 kg', 2),
-  ('AURA-0362-04', 'virbac-veterinary-hpm-urology-dissolution-et-prevention-u2-3-kg.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Dissolution & Prevention U2 – 3 kg', 3),
-  ('AURA-0362-05', 'virbac-veterinary-hpm-urology-urinary-wib-3-kg.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Urinary WIB – 3 kg', 4)
+  ('AURA-0362-03', 'virbac-veterinary-hpm-urology.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Struvite Dissolution – 3 kg', 2)
 ) as v(sku, file_name, alt, position)
 left join public.product_variants pv on pv.sku = v.sku
 on conflict (variant_id, file_name) where variant_id is not null do update set
@@ -8037,6 +8216,8 @@ on conflict (variant_id, file_name) where variant_id is not null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
 from (values
+  ('AURA-0362-04', 'virbac-veterinary-hpm-urology-dissolution-et-prevention-u2-3-kg.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Dissolution & Prevention U2 – 3 kg', 3),
+  ('AURA-0362-05', 'virbac-veterinary-hpm-urology-urinary-wib-3-kg.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Urinary WIB – 3 kg', 4),
   ('AURA-0362-01', 'virbac-veterinary-hpm-urology-urology-sachets-12-x-85-g.png', 'Virbac Veterinary HPM Urology – Croquettes & pâtée chat – Urology – sachets 12 x 85 g', 1),
   ('AURA-0363-01', 'virbac-veterinary-hpm-dermatology-support-2.png', 'Virbac Veterinary HPM Dermatology Support – Chat 3 kg', 1),
   ('AURA-0364-03', 'virbac-veterinary-hpm-kidney-et-joint.png', 'Virbac Veterinary HPM Kidney & Joint – Santé rénale et articulaire du chat – Early Kidney & Joint (stade précoce) – 1,5 kg', 1),
@@ -8334,9 +8515,7 @@ from (values
   ('AURA-N0154-01', 'charlotte-katze-coussin-53cm.jpg', 'Charlotte Katze – Couchages pour chat – Coussin 53cm', 1),
   ('AURA-N0154-02', 'charlotte-katze-2-in-1-divan-48cm.jpg', 'Charlotte Katze – Couchages pour chat – 2-in-1 Divan 48cm', 2),
   ('AURA-N0154-03', 'charlotte-katze-teepee-38cm.jpg', 'Charlotte Katze – Couchages pour chat – Teepee 38cm', 3),
-  ('AURA-N0155-01', 'charlotte-littlenest-tapis-60cm-moka.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Tapis 60cm moka', 1),
-  ('AURA-N0155-02', 'charlotte-littlenest-coussin-50cm-rose.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Coussin 50cm rose', 2),
-  ('AURA-N0155-03', 'charlotte-littlenest-coussin-50cm-bleu.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Coussin 50cm bleu', 3)
+  ('AURA-N0155-01', 'charlotte-littlenest-tapis-60cm-moka.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Tapis 60cm moka', 1)
 ) as v(sku, file_name, alt, position)
 left join public.product_variants pv on pv.sku = v.sku
 on conflict (variant_id, file_name) where variant_id is not null do update set
@@ -8347,6 +8526,8 @@ on conflict (variant_id, file_name) where variant_id is not null do update set
 insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
 select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
 from (values
+  ('AURA-N0155-02', 'charlotte-littlenest-coussin-50cm-rose.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Coussin 50cm rose', 2),
+  ('AURA-N0155-03', 'charlotte-littlenest-coussin-50cm-bleu.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Coussin 50cm bleu', 3),
   ('AURA-N0155-04', 'charlotte-littlenest-teepee-38cm-noir-et-gris.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Teepee 38cm noir & gris', 4),
   ('AURA-N0155-05', 'charlotte-littlenest-teepee-38cm-noir-et-rose.jpg', 'Charlotte LittleNest – Coussin, tapis & tipi – Teepee 38cm noir & rose', 5),
   ('AURA-N0156-01', 'charlotte-outdog-gris.jpg', 'Charlotte Outdog – Coussin d''extérieur pour chien 80 cm – Gris', 1),
@@ -8387,6 +8568,20 @@ from (values
   ('AURA-N0163-10', 'hs-sprenger-chaine-etrangleur-laisse-3mm-75cm.jpg', 'HS Sprenger Chaîne étrangleur – Laisse 3mm/75cm', 10),
   ('AURA-N0163-11', 'hs-sprenger-chaine-etrangleur-collier-5mm-80cm-100-kg.jpg', 'HS Sprenger Chaîne étrangleur – Collier 5mm/80cm/100 kg', 11),
   ('AURA-N0163-12', 'hs-sprenger-chaine-etrangleur-collier-chrome-triple-65cm.jpg', 'HS Sprenger Chaîne étrangleur – Collier Chromé Triple 65cm', 12),
+  ('AURA-N0163-13', 'hs-sprenger-collier-maillons-longs-2-mm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 2mm/40cm/25 kg', 13),
+  ('AURA-N0163-14', 'hs-sprenger-collier-maillons-longs-2-mm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 2mm/49cm/25 kg', 14),
+  ('AURA-N0163-15', 'hs-sprenger-collier-maillons-longs-3-mm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 3mm/54cm/50 kg', 15),
+  ('AURA-N0163-16', 'hs-sprenger-collier-maillons-ronds.jpg', 'HS Sprenger Chaîne étrangleur – Collier 3mm/60cm/45 kg', 16),
+  ('AURA-N0163-17', 'hs-sprenger-collier-maillons-ronds.jpg', 'HS Sprenger Chaîne étrangleur – Collier 4mm/60cm/90 kg', 17),
+  ('AURA-N0163-18', 'hs-sprenger-collier-maillons-ronds.jpg', 'HS Sprenger Chaîne étrangleur – Collier 4mm/70cm/75 kg', 18),
+  ('AURA-N0163-19', 'hs-sprenger-collier-maillons-longs-4-mm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 4mm/72cm/85 kg', 19),
+  ('AURA-N0163-20', 'hs-sprenger-collier-maille-fine-55-cm.jpg', 'HS Sprenger Chaîne étrangleur – Collier 55 cm', 20),
+  ('AURA-N0163-21', 'hs-sprenger-collier-a-barrette.jpg', 'HS Sprenger Chaîne étrangleur – Collier à barrette 30 cm', 21),
+  ('AURA-N0163-22', 'hs-sprenger-collier-a-barrette.jpg', 'HS Sprenger Chaîne étrangleur – Collier à barrette 40 cm', 22),
+  ('AURA-N0163-23', 'hs-sprenger-collier-a-barrette.jpg', 'HS Sprenger Chaîne étrangleur – Collier à barrette 60 cm', 23),
+  ('AURA-N0163-24', 'hs-sprenger-collier-a-arceau.jpg', 'HS Sprenger Chaîne étrangleur – Collier à arceau 56 cm', 24),
+  ('AURA-N0163-25', 'hs-sprenger-collier-a-arceau.jpg', 'HS Sprenger Chaîne étrangleur – Collier à arceau 64 cm', 25),
+  ('AURA-N0163-26', 'hs-sprenger-collier-a-arceau.jpg', 'HS Sprenger Chaîne étrangleur – Collier à arceau 72 cm', 26),
   ('AURA-N0164-01', 'filtres-de-rechange-pour-fontaine-a-eau-pac-19-14088-drinkwell-filtre-au-charbon-de-rechange.jpg', 'Filtres de rechange pour fontaine à eau – PAC 19-14088 Drinkwell Filtre au charbon de rechange', 1),
   ('AURA-N0164-02', 'filtres-de-rechange-pour-fontaine-a-eau-box-4-filtres-fontaine-malaga-tulipe.png', 'Filtres de rechange pour fontaine à eau – Box 4 Filtres Fontaine Malaga/Tulipe', 2),
   ('AURA-N0165-01', 'royal-canin-hairball-care-400-g.jpg', 'Royal Canin Hairball Care – Croquettes anti-boules de poils – 400 g', 1),
@@ -8558,6 +8753,11 @@ from (values
   ('AURA-N0199-13', 'happy-cat-minkas-sterilised-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised 10 kg', 13),
   ('AURA-N0199-14', 'happy-cat-minkas-urinarycare-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 10 kg', 14),
   ('AURA-N0199-15', 'happy-cat-minkas-urinarycare-20-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – UrinaryCare 20 kg', 15),
+  ('AURA-N0199-16', 'happy-cat-minkas-kitten-care-10-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Kitten Care 10 kg', 16),
+  ('AURA-N0199-17', 'happy-cat-minkas-sterilised-saumon.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised Saumon 1,5 kg', 17),
+  ('AURA-N0199-18', 'happy-cat-minkas-sterilised-saumon.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised Saumon 4 kg', 18),
+  ('AURA-N0199-19', 'happy-cat-minkas-sterilised-saumon.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised Saumon 10 kg', 19),
+  ('AURA-N0199-20', 'happy-cat-minkas-sterilised-poulet-4-kg.jpg', 'Happy Cat Minkas – Croquettes pour chat – Sterilised Poulet 4 kg', 20),
   ('AURA-N0200-01', 'happy-dog-fit-et-vital-mini-adult-800-g.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Mini Adult 800 g', 1),
   ('AURA-N0200-02', 'happy-dog-fit-et-vital-junior-4-kg.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Junior 4 kg', 2),
   ('AURA-N0200-03', 'happy-dog-fit-et-vital-mini-adult-4-kg.jpg', 'Happy Dog Fit & Vital – Croquettes pour chien – Mini Adult 4 kg', 3),
@@ -8625,7 +8825,17 @@ from (values
   ('AURA-N0210-01', 'morando-mg-tradizioni-italiane-sterilized-chunks-in-gravy-agneau-85-g.jpg', 'Morando MG Tradizioni Italiane Sterilized – Pâtée pour chat stérilisé – Chunks in Gravy Agneau 85 g', 1),
   ('AURA-N0210-02', 'morando-mg-tradizioni-italiane-sterilized-chunks-in-gravy-boeuf-85-g.jpg', 'Morando MG Tradizioni Italiane Sterilized – Pâtée pour chat stérilisé – Chunks in Gravy Bœuf 85 g', 2),
   ('AURA-N0210-03', 'morando-mg-tradizioni-italiane-sterilized-chunks-in-gravy-dinde-85-g.jpg', 'Morando MG Tradizioni Italiane Sterilized – Pâtée pour chat stérilisé – Chunks in Gravy Dinde 85 g', 3),
-  ('AURA-N0210-04', 'morando-mg-tradizioni-italiane-sterilized-chunks-in-gravy-poisson-85-g.jpg', 'Morando MG Tradizioni Italiane Sterilized – Pâtée pour chat stérilisé – Chunks in Gravy Poisson 85 g', 4),
+  ('AURA-N0210-04', 'morando-mg-tradizioni-italiane-sterilized-chunks-in-gravy-poisson-85-g.jpg', 'Morando MG Tradizioni Italiane Sterilized – Pâtée pour chat stérilisé – Chunks in Gravy Poisson 85 g', 4)
+) as v(sku, file_name, alt, position)
+left join public.product_variants pv on pv.sku = v.sku
+on conflict (variant_id, file_name) where variant_id is not null do update set
+    alt = excluded.alt,
+    position = excluded.position
+  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
+
+insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
+select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
+from (values
   ('AURA-N0210-05', 'morando-mg-tradizioni-italiane-sterilized-chunks-in-jelly-saumon-85-g.jpg', 'Morando MG Tradizioni Italiane Sterilized – Pâtée pour chat stérilisé – Chunks in Jelly Saumon 85 g', 5),
   ('AURA-N0210-06', 'morando-mg-tradizioni-italiane-sterilized-pate-agneau-100-g.jpg', 'Morando MG Tradizioni Italiane Sterilized – Pâtée pour chat stérilisé – Pâté Agneau 100 g', 6),
   ('AURA-N0210-07', 'morando-mg-tradizioni-italiane-sterilized-pate-poisson-et-crevette-100-g.jpg', 'Morando MG Tradizioni Italiane Sterilized – Pâtée pour chat stérilisé – Pâté Poisson & crevette 100 g', 7),
@@ -8646,17 +8856,7 @@ from (values
   ('AURA-N0213-01', 'morando-professional-gatto-pate-agneau-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Pâté Agneau 400 g', 1),
   ('AURA-N0213-02', 'morando-professional-gatto-pate-merlzzo-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Pâté Merlzzo 400 g', 2),
   ('AURA-N0213-03', 'morando-professional-gatto-pate-saumon-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Pâté Saumon 400 g', 3),
-  ('AURA-N0213-04', 'morando-professional-gatto-pate-thon-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Pâté Thon 400 g', 4)
-) as v(sku, file_name, alt, position)
-left join public.product_variants pv on pv.sku = v.sku
-on conflict (variant_id, file_name) where variant_id is not null do update set
-    alt = excluded.alt,
-    position = excluded.position
-  where (t.alt, t.position) is distinct from (excluded.alt, excluded.position);
-
-insert into public.product_images as t (product_id, variant_id, file_name, alt, position, is_main)
-select pv.product_id, pv.id, v.file_name, v.alt::text, v.position::integer, false
-from (values
+  ('AURA-N0213-04', 'morando-professional-gatto-pate-thon-400-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Pâté Thon 400 g', 4),
   ('AURA-N0213-05', 'morando-professional-gatto-fegatini-di-poulet-405-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Fegatini di Poulet 405 g', 5),
   ('AURA-N0213-06', 'morando-professional-gatto-poulet-dinde-405-g.jpg', 'Morando Professional Gatto – Pâtée en boîte pour chat 400 g – Poulet /Dinde 405 g', 6),
   ('AURA-N0214-01', 'os-noues-rolls-et-museau-de-cochon-pour-chien-museau-de-cochon-38-g.jpg', 'Os noués, rolls & museau de cochon pour chien – Museau de cochon 38 g', 1),
@@ -8825,7 +9025,73 @@ from (values
   ('AURA-N0241-01', 'royal-canin-veterinary-diabetic-12x-85-g.jpg', 'Royal Canin Veterinary Diabetic – Chat – 12x 85 g', 1),
   ('AURA-N0242-01', 'royal-canin-veterinary-hepatic-chien-1-5-kg.jpg', 'Royal Canin Veterinary Hepatic – Chien & chat – Chien 1,5 kg', 1),
   ('AURA-N0242-02', 'royal-canin-veterinary-hepatic-chat-2-kg.jpg', 'Royal Canin Veterinary Hepatic – Chien & chat – Chat 2 kg', 2),
-  ('AURA-N0243-01', 'royal-canin-veterinary-mobility.jpg', 'Royal Canin Veterinary Mobility – Chat 2 kg', 1)
+  ('AURA-N0243-01', 'royal-canin-veterinary-mobility.jpg', 'Royal Canin Veterinary Mobility – Chat 2 kg', 1),
+  ('AURA-N0244-01', 'hs-sprenger-dummy-bleu.jpg', 'HS Sprenger Dummy – Boudin d''apport pour chien – Bleu M', 1),
+  ('AURA-N0244-02', 'hs-sprenger-dummy-orange.jpg', 'HS Sprenger Dummy – Boudin d''apport pour chien – Orange M', 2),
+  ('AURA-N0244-03', 'hs-sprenger-dummy-vert.jpg', 'HS Sprenger Dummy – Boudin d''apport pour chien – Vert S', 3),
+  ('AURA-N0245-01', 'hs-sprenger-boudin-cuir.jpg', 'HS Sprenger Boudin en cuir pour chien – 20 x 4 cm', 1),
+  ('AURA-N0245-02', 'hs-sprenger-boudin-cuir.jpg', 'HS Sprenger Boudin en cuir pour chien – 30 x 4 cm', 2),
+  ('AURA-N0245-03', 'hs-sprenger-boudin-cuir.jpg', 'HS Sprenger Boudin en cuir pour chien – 21 x 6 cm', 3),
+  ('AURA-N0245-04', 'hs-sprenger-boudin-cuir.jpg', 'HS Sprenger Boudin en cuir pour chien – 24 x 8 cm', 4),
+  ('AURA-N0245-05', 'hs-sprenger-boudin-cuir.jpg', 'HS Sprenger Boudin en cuir pour chien – 30 x 9 cm', 5),
+  ('AURA-N0246-01', 'hs-sprenger-fire-hose.jpg', 'HS Sprenger Fire Hose – Boudin pour chien – 30 x 3,5 cm', 1),
+  ('AURA-N0246-02', 'hs-sprenger-fire-hose.jpg', 'HS Sprenger Fire Hose – Boudin pour chien – 30 x 4 cm', 2),
+  ('AURA-N0246-03', 'hs-sprenger-fire-hose.jpg', 'HS Sprenger Fire Hose – Boudin pour chien – 40 x 8 cm', 3),
+  ('AURA-N0247-01', 'hs-sprenger-bite-tug.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Classique 6,5 x 15 cm', 1),
+  ('AURA-N0247-02', 'hs-sprenger-bite-tug.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Classique S 6,5 x 30 cm', 2),
+  ('AURA-N0247-03', 'hs-sprenger-bite-tug.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Classique M 8,5 x 30 cm', 3),
+  ('AURA-N0247-04', 'hs-sprenger-bite-tug.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Classique L 10 x 38 cm', 4),
+  ('AURA-N0247-05', 'hs-sprenger-bite-tug-coton.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Coton S 6,5 x 30 cm', 5),
+  ('AURA-N0247-06', 'hs-sprenger-bite-tug-coton.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Coton M 8,5 x 30 cm', 6),
+  ('AURA-N0247-07', 'hs-sprenger-bite-tug-coton.jpg', 'HS Sprenger Bite Tug – Boudin à deux poignées pour chien – Coton L 10 x 38 cm', 7),
+  ('AURA-N0248-01', 'hs-sprenger-balle-caoutchouc-corde.jpg', 'HS Sprenger Balle en caoutchouc avec corde pour chien – 50 mm', 1),
+  ('AURA-N0248-02', 'hs-sprenger-balle-caoutchouc-corde.jpg', 'HS Sprenger Balle en caoutchouc avec corde pour chien – 60 mm', 2),
+  ('AURA-N0248-03', 'hs-sprenger-balle-caoutchouc-corde.jpg', 'HS Sprenger Balle en caoutchouc avec corde pour chien – 75 mm', 3),
+  ('AURA-N0249-01', 'hs-sprenger-fun-ball.jpg', 'HS Sprenger Fun Ball – Balle avec corde pour chien – 5 cm', 1),
+  ('AURA-N0249-02', 'hs-sprenger-fun-ball.jpg', 'HS Sprenger Fun Ball – Balle avec corde pour chien – 7 cm', 2),
+  ('AURA-N0249-03', 'hs-sprenger-fun-ball.jpg', 'HS Sprenger Fun Ball – Balle avec corde pour chien – 9 cm', 3),
+  ('AURA-N0250-01', 'hs-sprenger-balle-cuir-vegan.jpg', 'HS Sprenger Balle en cuir vegan pour chien – 12 cm', 1),
+  ('AURA-N0250-02', 'hs-sprenger-balle-cuir-vegan.jpg', 'HS Sprenger Balle en cuir vegan pour chien – 16 cm', 2),
+  ('AURA-N0251-01', 'hs-sprenger-jouet-mango.jpg', 'HS Sprenger Mango – Jouet pour chien – S', 1),
+  ('AURA-N0251-02', 'hs-sprenger-jouet-mango.jpg', 'HS Sprenger Mango – Jouet pour chien – M', 2),
+  ('AURA-N0251-03', 'hs-sprenger-jouet-mango.jpg', 'HS Sprenger Mango – Jouet pour chien – L', 3),
+  ('AURA-N0252-01', 'hs-sprenger-jouet-tortue.jpg', 'HS Sprenger Tortue – Jouet pour chien', 1),
+  ('AURA-N0253-01', 'hs-sprenger-barre-a-lancer.jpg', 'HS Sprenger Barre à lancer pour chien', 1),
+  ('AURA-N0254-01', 'hs-sprenger-laisse-biothane-marron.jpg', 'HS Sprenger Laisse BioThane Football Grip pour chien – Marron 120 cm', 1),
+  ('AURA-N0254-02', 'hs-sprenger-laisse-biothane-noir.jpg', 'HS Sprenger Laisse BioThane Football Grip pour chien – Noir 150 cm', 2),
+  ('AURA-N0255-01', 'hs-sprenger-laisse-caoutchoutee-noir.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Noir 120 cm', 1),
+  ('AURA-N0255-02', 'hs-sprenger-laisse-caoutchoutee-rouge.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Rouge 120 cm', 2),
+  ('AURA-N0255-03', 'hs-sprenger-laisse-caoutchoutee-bleu.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Bleu 120 cm', 3),
+  ('AURA-N0255-04', 'hs-sprenger-laisse-caoutchoutee-marron.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Marron 120 cm', 4),
+  ('AURA-N0255-05', 'hs-sprenger-laisse-caoutchoutee-vert-olive.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Vert 120 cm', 5),
+  ('AURA-N0255-06', 'hs-sprenger-laisse-caoutchoutee-noir-1-m.jpg', 'HS Sprenger Laisse caoutchoutée avec poignée pour chien – Noir 100 cm', 6),
+  ('AURA-N0256-01', 'hs-sprenger-laisse-reglable-noir.jpg', 'HS Sprenger Laisse caoutchoutée réglable 230 cm pour chien – Noir', 1),
+  ('AURA-N0256-02', 'hs-sprenger-laisse-reglable-rouge.jpg', 'HS Sprenger Laisse caoutchoutée réglable 230 cm pour chien – Rouge', 2),
+  ('AURA-N0256-03', 'hs-sprenger-laisse-reglable-bleu.jpg', 'HS Sprenger Laisse caoutchoutée réglable 230 cm pour chien – Bleu', 3),
+  ('AURA-N0257-01', 'hs-sprenger-collier-reglable-noir.jpg', 'HS Sprenger Collier réglable pour chien – Noir 45 cm', 1),
+  ('AURA-N0257-02', 'hs-sprenger-collier-reglable-bleu.jpg', 'HS Sprenger Collier réglable pour chien – Bleu 45 cm', 2),
+  ('AURA-N0257-03', 'hs-sprenger-collier-reglable-rouge.jpg', 'HS Sprenger Collier réglable pour chien – Rouge 45 cm', 3),
+  ('AURA-N0257-04', 'hs-sprenger-collier-reglable-noir.jpg', 'HS Sprenger Collier réglable pour chien – Noir 55 cm', 4),
+  ('AURA-N0257-05', 'hs-sprenger-collier-reglable-bleu.jpg', 'HS Sprenger Collier réglable pour chien – Bleu 55 cm', 5),
+  ('AURA-N0257-06', 'hs-sprenger-collier-reglable-rouge.jpg', 'HS Sprenger Collier réglable pour chien – Rouge 55 cm', 6),
+  ('AURA-N0258-01', 'hs-sprenger-collier-rembourre-marron.jpg', 'HS Sprenger Collier rembourré pour chien – XS Marron', 1),
+  ('AURA-N0258-02', 'hs-sprenger-collier-rembourre-marron.jpg', 'HS Sprenger Collier rembourré pour chien – S/M Marron', 2),
+  ('AURA-N0258-03', 'hs-sprenger-collier-rembourre-marron.jpg', 'HS Sprenger Collier rembourré pour chien – L/XL Marron', 3),
+  ('AURA-N0258-04', 'hs-sprenger-collier-rembourre-noir.jpg', 'HS Sprenger Collier rembourré pour chien – L/XL Noir', 4),
+  ('AURA-N0259-01', 'hs-sprenger-harnais-marron.jpg', 'HS Sprenger Harnais rembourré marron pour chien – XXS', 1),
+  ('AURA-N0259-02', 'hs-sprenger-harnais-marron.jpg', 'HS Sprenger Harnais rembourré marron pour chien – XS', 2),
+  ('AURA-N0259-03', 'hs-sprenger-harnais-marron.jpg', 'HS Sprenger Harnais rembourré marron pour chien – S', 3),
+  ('AURA-N0259-04', 'hs-sprenger-harnais-marron.jpg', 'HS Sprenger Harnais rembourré marron pour chien – M', 4),
+  ('AURA-N0259-05', 'hs-sprenger-harnais-marron.jpg', 'HS Sprenger Harnais rembourré marron pour chien – L', 5),
+  ('AURA-N0259-06', 'hs-sprenger-harnais-marron.jpg', 'HS Sprenger Harnais rembourré marron pour chien – XL', 6),
+  ('AURA-N0260-01', 'hs-sprenger-rateau-chrome.jpg', 'HS Sprenger Râteau de toilettage pour chien – Chromé', 1),
+  ('AURA-N0260-02', 'hs-sprenger-rateau-noir.jpg', 'HS Sprenger Râteau de toilettage pour chien – Noir à manche', 2),
+  ('AURA-N0261-01', 'hs-sprenger-brosse-double-face.jpg', 'HS Sprenger Brosse double face pour chien', 1),
+  ('AURA-N0262-01', 'royal-canin-conteneur-4-kg.jpg', 'Royal Canin Conteneur à croquettes – 4 kg', 1),
+  ('AURA-N0262-02', 'royal-canin-conteneur-51-l.jpg', 'Royal Canin Conteneur à croquettes – 51 L', 2),
+  ('AURA-N0263-01', 'royal-canin-verre-doseur-chien.jpg', 'Royal Canin Verre doseur – Chien', 1),
+  ('AURA-N0263-02', 'royal-canin-verre-doseur-chat.jpg', 'Royal Canin Verre doseur – Chat', 2),
+  ('AURA-N0264-01', 'royal-canin-gamelle-chat.jpg', 'Royal Canin Gamelle pour chat', 1)
 ) as v(sku, file_name, alt, position)
 left join public.product_variants pv on pv.sku = v.sku
 on conflict (variant_id, file_name) where variant_id is not null do update set

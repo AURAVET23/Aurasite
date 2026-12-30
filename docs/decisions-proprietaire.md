@@ -26,7 +26,7 @@ Liste tenue à jour le 29/12, après la nuit de travail en autonomie. Rien de ce
 
 | # | Question | Ce que cela débloque |
 |---|---|---|
-| 14 | Trier les articles proposés par le fournisseur (administration, page « Nouveautés fournisseur ») ; faut-il un rayon poissons ? | Les fiches des articles retenus |
+| 14 | Rayon poissons : à ouvrir plus tard (183 articles gardés « à trier ») ; « barre à lancer » à 110 DT : demander au fournisseur si c'est une barre ou un disque | Rien pour le moment |
 
 ## Toujours ouvertes depuis le rapport d'analyse
 

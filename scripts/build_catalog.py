@@ -681,6 +681,35 @@ def stability_issues(previous, products):
     return out
 
 
+def write_public(products):
+    """Index publics chargés à la demande par le navigateur (recherche, panier)."""
+    try:
+        available = set(json.loads((ROOT / "data/images.json").read_text()))
+    except FileNotFoundError:
+        available = set()
+    pub = ROOT / "public/data"; pub.mkdir(parents=True, exist_ok=True)
+    search = [{
+        "i": p["id"], "s": p["slug"], "n": p["name"], "b": p["brand"] or "", "c": " ".join(p["categoryPath"]),
+        "sp": " ".join(p["species"]), "e": " ".join(v["ean"] for v in p["variants"] if v["ean"]),
+        "k": " ".join(v["sku"] for v in p["variants"]), "l": " ".join(v["label"] for v in p["variants"])[:300],
+        "img": p["image"] if p["image"] in available else None, "p": p["priceMin"], "pm": p["priceMax"], "v": p["isVet"],
+    } for p in products]
+    (pub / "search.json").write_text(json.dumps(search, ensure_ascii=False, separators=(",", ":")))
+    vindex = {}
+    for p in products:
+        for v in p["variants"]:
+            img = v["image"] if v["image"] in available else (p["image"] if p["image"] in available else None)
+            w = v["qty"]["value"] if v.get("qty") and v["qty"]["unit"] == "g" else None
+            vindex[v["sku"]] = {"s": p["slug"], "n": p["name"], "l": v["label"], "p": v["price"], "i": img, "w": w, "b": p["brand"], "v": p["isVet"]}
+            # Sans poids connu mais rangé « colis ordinaire » : les frais se calculent quand même (l'article compte pour 0 g).
+            if w is None and p.get("shipClass") == "standard":
+                vindex[v["sku"]]["st"] = True
+            # Format sans photo à lui, dans une fiche à plusieurs formats : le panier montre la photo de la fiche et le dit.
+            if img and v["image"] not in available and len(p["variants"]) > 1:
+                vindex[v["sku"]]["o"] = True
+    (pub / "variants.json").write_text(json.dumps(vindex, ensure_ascii=False, separators=(",", ":")))
+
+
 def main():
     ap = argparse.ArgumentParser(description="Génère le catalogue AURA PET SHOP à partir des fichiers Excel.")
     ap.add_argument("--force", action="store_true",
@@ -792,6 +821,10 @@ def main():
     if reste:
         sys.exit(f"build_catalog: ERREUR — la clinique est encore citée dans {len(reste)} fiche(s) : {', '.join(reste[:10])}")
 
+    # Articles ajoutés après les deux fichiers Excel (data/ajouts.json)
+    import add_items
+    add_items.merge(products, cats, brands, files)
+
     # Friandises : pas de prix au kilo (demande du propriétaire). Il reste sur les croquettes, pâtées et litières.
     for p in products:
         if "friandises" in p["category"]:
@@ -829,32 +862,7 @@ def main():
     (ROOT / "data/catalog.json").write_text(json.dumps(out, ensure_ascii=False))
     (ROOT / "data/private/supplier.json").write_text(json.dumps(private, ensure_ascii=False, indent=0))
     (ROOT / "data/audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=1))
-    # index publics chargés à la demande par le navigateur
-    try:
-        available = set(json.loads((ROOT / "data/images.json").read_text()))
-    except FileNotFoundError:
-        available = set()
-    pub = ROOT / "public/data"; pub.mkdir(parents=True, exist_ok=True)
-    search = [{
-        "i": p["id"], "s": p["slug"], "n": p["name"], "b": p["brand"] or "", "c": " ".join(p["categoryPath"]),
-        "sp": " ".join(p["species"]), "e": " ".join(v["ean"] for v in p["variants"] if v["ean"]),
-        "k": " ".join(v["sku"] for v in p["variants"]), "l": " ".join(v["label"] for v in p["variants"])[:300],
-        "img": p["image"] if p["image"] in available else None, "p": p["priceMin"], "pm": p["priceMax"], "v": p["isVet"],
-    } for p in products]
-    (pub / "search.json").write_text(json.dumps(search, ensure_ascii=False, separators=(",", ":")))
-    vindex = {}
-    for p in products:
-        for v in p["variants"]:
-            img = v["image"] if v["image"] in available else (p["image"] if p["image"] in available else None)
-            w = v["qty"]["value"] if v.get("qty") and v["qty"]["unit"] == "g" else None
-            vindex[v["sku"]] = {"s": p["slug"], "n": p["name"], "l": v["label"], "p": v["price"], "i": img, "w": w, "b": p["brand"], "v": p["isVet"]}
-            # Sans poids connu mais rangé « colis ordinaire » : les frais se calculent quand même (l'article compte pour 0 g).
-            if w is None and p.get("shipClass") == "standard":
-                vindex[v["sku"]]["st"] = True
-            # Format sans photo à lui, dans une fiche à plusieurs formats : le panier montre la photo de la fiche et le dit.
-            if img and v["image"] not in available and len(p["variants"]) > 1:
-                vindex[v["sku"]]["o"] = True
-    (pub / "variants.json").write_text(json.dumps(vindex, ensure_ascii=False, separators=(",", ":")))
+    write_public(products)
     print("base 1 :", base1, "| base 2 :", base2)
     print("produits", len(products), "variantes", out["counts"]["variants"], "catégories", len(cats), "marques", len(brands), "images", len(files))
     for k, v in audit.items():

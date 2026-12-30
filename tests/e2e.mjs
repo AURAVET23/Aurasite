@@ -625,10 +625,10 @@ await test("Guides : photos d'illustration, produits du catalogue, schémas, lie
   await until(async () => retour.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0 && /\/media\/guides\/litiere-c\.webp$/.test(i.currentSrc || i.src)), "vignette du guide absente sur la fiche produit");
 });
 
-await test("Catalogue : 525 fiches produit accessibles, sans donnée fournisseur exposée", async () => {
+await test("Catalogue : 546 fiches produit accessibles, sans donnée fournisseur exposée", async () => {
   const sitemap = await (await page.request.get(BASE + "/sitemap.xml")).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]*\/p\/[^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert(urls.length === 525, `${urls.length} fiches dans le sitemap`);
+  assert(urls.length === 546, `${urls.length} fiches dans le sitemap`);
   let bad = 0;
   for (const u of urls.filter((_, i) => i % 9 === 0)) { const r = await page.request.get(BASE + new URL(u, BASE).pathname); if (r.status() !== 200) bad++; }
   assert(bad === 0, `${bad} fiches en erreur`);

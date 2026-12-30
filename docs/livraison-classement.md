@@ -99,7 +99,7 @@ Soit 536 formats, plus les 56 formats des fiches volumineuses sorties des rayons
 
 ## Bilan
 
-Sur 2 301 formats : 523 ont un poids connu, 1 186 sont des petits colis ordinaires sans poids, 592 restent à confirmer.
+Sur 2 388 formats : 532 ont un poids connu, 1 264 sont des petits colis ordinaires sans poids, 592 restent à confirmer.
 
 ## Ce que vous pouvez changer
 

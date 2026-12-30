@@ -21,8 +21,8 @@ on conflict (variant_id, supplier_id) do nothing;
 
 -- 1. Seed -------------------------------------------------------------------------------------
 do $$ begin
-  perform test.ok((select count(*) from public.products) = 525, '525 produits attendus (base 1 : 369 fiches + 17 scindées croquettes / humide ; base 2 : 138 fiches nouvelles + 1 scindée)');
-  perform test.ok((select count(*) from public.product_variants) = 2301, '2301 variantes attendues (1175 de la base 1 + 1126 de la base 2, 1 doublon écarté)');
+  perform test.ok((select count(*) from public.products) = 546, '546 produits attendus (21 nouveautés du 30/12, base 1 : 369 fiches + 17 scindées croquettes / humide ; base 2 : 138 fiches nouvelles + 1 scindée)');
+  perform test.ok((select count(*) from public.product_variants) = 2388, '2388 variantes attendues (87 nouveautés du 30/12, 1175 de la base 1 + 1126 de la base 2, 1 doublon écarté)');
   perform test.ok((select count(*) from public.brands) = 39, '39 marques attendues (33 du fichier d''origine + 6 retrouvées par le nom)');
   perform test.ok((select count(*) from public.categories) = 55, '55 catégories attendues (43 + 12 apportées par la base 2)');
   perform test.ok((select count(*) from public.governorates) = 24, '24 gouvernorats attendus');
@@ -38,8 +38,8 @@ end $$;
 -- 2. Visiteur anonyme : catalogue lisible, données privées invisibles ------------------------------
 do $$ begin
   perform test.login();
-  perform test.ok((select count(*) from public.products) = 525, 'anon lit le catalogue publié');
-  perform test.ok((select count(*) from public.product_variants) = 2301, 'anon lit les variantes');
+  perform test.ok((select count(*) from public.products) = 546, 'anon lit le catalogue publié');
+  perform test.ok((select count(*) from public.product_variants) = 2388, 'anon lit les variantes');
   perform test.ok((select count(*) from public.governorates) = 24, 'anon lit les gouvernorats');
   perform test.ok((select count(*) from public.settings) > 0 and not exists (select 1 from public.settings where not is_public), 'anon ne lit que les réglages publics');
   perform test.expect_error('select 1 from public.variant_suppliers limit 1', '42501');

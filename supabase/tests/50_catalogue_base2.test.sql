@@ -13,7 +13,7 @@ do $$ begin
                    from public.products where ref !~ '^AURA-N') = '74d3a734c35a04adb7a1feab37430418',
                   'les 386 fiches de la base 1 ont gardé leur référence et leur adresse');
   perform test.ok((select count(*) from public.products where ref !~ '^AURA-N') = 386, '386 fiches de la base 1');
-  perform test.ok((select count(*) from public.products where ref ~ '^AURA-N[0-9]{4}H?$') = 139, '139 fiches nouvelles (138 + 1 scindée)');
+  perform test.ok((select count(*) from public.products where ref ~ '^AURA-N[0-9]{4}H?$') = 160, '160 fiches nouvelles (138 + 1 scindée, puis 21 nouveautés du 30/12)');
   perform test.ok(not exists (select 1 from public.products where ref in ('AURA-N0001', 'AURA-N0031', 'AURA-N0105')),
                   'une fiche « complément » de la base 2 ne crée pas de fiche : ses variantes rejoignent la fiche d''origine');
 end $$;
@@ -30,8 +30,8 @@ do $$ begin
                      from public.product_variants group by 1) t
       where t.n <> t.dernier),
     'dans chaque fiche d''origine les numéros se suivent de 01 au dernier, sans trou (croquettes et humide confondus)');
-  perform test.ok((select count(*) from public.product_variants where sku !~ '^AURA-N') = 1531, '1175 SKU de la base 1 + 356 ajoutés à 105 fiches existantes');
-  perform test.ok((select count(*) from public.product_variants where sku ~ '^AURA-N') = 770, '770 SKU dans les fiches nouvelles');
+  perform test.ok((select count(*) from public.product_variants where sku !~ '^AURA-N') = 1533, '1175 SKU de la base 1 + 356 ajoutés à 105 fiches existantes, puis 2 le 30/12');
+  perform test.ok((select count(*) from public.product_variants where sku ~ '^AURA-N') = 855, '770 SKU dans les fiches nouvelles, puis 85 le 30/12');
   -- SKU existants, inchangés (fiche, libellé, EAN, prix)
   perform test.ok(exists (select 1 from public.product_variants v join public.products p on p.id = v.product_id
                           where v.sku = 'AURA-0001-01' and p.ref = 'AURA-0001' and v.label = 'Bœuf S' and v.ean = '4048422108764' and v.price_millimes = 20800),

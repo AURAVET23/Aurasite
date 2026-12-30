@@ -116,7 +116,8 @@ def fail(message):
 
 def load():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-    supplier = json.loads(SUPPLIER.read_text(encoding="utf-8"))
+    # Machine sans les données privées : le catalogue public se génère quand même, sans fichier fournisseurs.
+    supplier = json.loads(SUPPLIER.read_text(encoding="utf-8")) if SUPPLIER.exists() else []
     return catalog, supplier
 
 
@@ -494,7 +495,8 @@ def main():
                        "-- FICHIER GÉNÉRÉ par scripts/build_seed.py. À appliquer après 001_catalogue.sql.\n\n"
                        "set client_encoding = 'UTF8';\nset standard_conforming_strings = on;\n\n"
                        + opening + marker + tail)
-        private_path.write_text(private_sql, encoding="utf-8", newline="\n")
+        if supplier:
+            private_path.write_text(private_sql, encoding="utf-8", newline="\n")
         sql = head.rstrip() + closing
     args.output.write_text(sql, encoding="utf-8", newline="\n")
 

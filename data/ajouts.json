@@ -1,0 +1,1028 @@
+{
+ "_": "Articles ajoutés après les deux fichiers Excel d'origine (nouveautés retenues par le propriétaire). Lu par scripts/build_catalog.py et scripts/add_items.py. Descriptions limitées à ce que disent le nom et la photo : ni matière, ni mesure, ni qualité supposées.",
+ "fiches": [
+  {
+   "id": "AURA-N0244",
+   "name": "HS Sprenger Dummy – Boudin d'apport pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/education-et-sport",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Couleur / Taille",
+   "intro": "Boudin d'apport HS Sprenger avec poignée souple, pour les jeux de lancer et les exercices de rapport.",
+   "points": [
+    "Poignée souple pour lancer et reprendre l'objet.",
+    "Trois modèles, en taille S ou M."
+   ],
+   "conseil": "À utiliser sous votre surveillance, pour le jeu et l'éducation. Rangez-le après la séance.",
+   "variants": [
+    {
+     "sku": "AURA-N0244-01",
+     "label": "Bleu M",
+     "ean": "4022853289452",
+     "price": 100000,
+     "image": "hs-sprenger-dummy-bleu.jpg"
+    },
+    {
+     "sku": "AURA-N0244-02",
+     "label": "Orange M",
+     "ean": "4022853292186",
+     "price": 100000,
+     "image": "hs-sprenger-dummy-orange.jpg"
+    },
+    {
+     "sku": "AURA-N0244-03",
+     "label": "Vert S",
+     "ean": "4022853292803",
+     "price": 79999,
+     "image": "hs-sprenger-dummy-vert.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0245",
+   "name": "HS Sprenger Boudin en cuir pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/education-et-sport",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Taille",
+   "intro": "Boudin en cuir HS Sprenger avec poignée, pour le jeu de tir et l'éducation.",
+   "points": [
+    "Boudin en cuir.",
+    "Une poignée souple.",
+    "Cinq tailles, de 20 x 4 cm à 30 x 9 cm."
+   ],
+   "conseil": "Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s'il est abîmé.",
+   "variants": [
+    {
+     "sku": "AURA-N0245-01",
+     "label": "20 x 4 cm",
+     "ean": "4022853210074",
+     "price": 60000,
+     "image": "hs-sprenger-boudin-cuir.jpg"
+    },
+    {
+     "sku": "AURA-N0245-02",
+     "label": "30 x 4 cm",
+     "ean": "4022853106155",
+     "price": 70000,
+     "image": "hs-sprenger-boudin-cuir.jpg"
+    },
+    {
+     "sku": "AURA-N0245-03",
+     "label": "21 x 6 cm",
+     "ean": "4022853121080",
+     "price": 70000,
+     "image": "hs-sprenger-boudin-cuir.jpg"
+    },
+    {
+     "sku": "AURA-N0245-04",
+     "label": "24 x 8 cm",
+     "ean": "4022853121097",
+     "price": 79999,
+     "image": "hs-sprenger-boudin-cuir.jpg"
+    },
+    {
+     "sku": "AURA-N0245-05",
+     "label": "30 x 9 cm",
+     "ean": "4022853121103",
+     "price": 100000,
+     "image": "hs-sprenger-boudin-cuir.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0246",
+   "name": "HS Sprenger Fire Hose – Boudin pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/education-et-sport",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Taille",
+   "intro": "Boudin Fire Hose HS Sprenger avec poignée, pour le jeu de tir et l'éducation.",
+   "points": [
+    "Une poignée souple.",
+    "Trois tailles, de 30 x 3,5 cm à 40 x 8 cm."
+   ],
+   "conseil": "Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s'il est abîmé.",
+   "variants": [
+    {
+     "sku": "AURA-N0246-01",
+     "label": "30 x 3,5 cm",
+     "ean": "4022853210081",
+     "price": 70000,
+     "image": "hs-sprenger-fire-hose.jpg"
+    },
+    {
+     "sku": "AURA-N0246-02",
+     "label": "30 x 4 cm",
+     "ean": "4022853210098",
+     "price": 70000,
+     "image": "hs-sprenger-fire-hose.jpg"
+    },
+    {
+     "sku": "AURA-N0246-03",
+     "label": "40 x 8 cm",
+     "ean": "4022853210104",
+     "price": 100000,
+     "image": "hs-sprenger-fire-hose.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0247",
+   "name": "HS Sprenger Bite Tug – Boudin à deux poignées pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/education-et-sport",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Modèle / Taille",
+   "intro": "Boudin Bite Tug HS Sprenger à deux poignées, pour le jeu de tir et l'éducation. Il existe en version classique et en version coton.",
+   "points": [
+    "Deux poignées pour bien le tenir.",
+    "Version classique ou coton.",
+    "Plusieurs tailles, de 6,5 x 15 cm à 10 x 38 cm."
+   ],
+   "conseil": "Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s'il est abîmé.",
+   "variants": [
+    {
+     "sku": "AURA-N0247-01",
+     "label": "Classique 6,5 x 15 cm",
+     "ean": "4022853241955",
+     "price": 60000,
+     "image": "hs-sprenger-bite-tug.jpg"
+    },
+    {
+     "sku": "AURA-N0247-02",
+     "label": "Classique S 6,5 x 30 cm",
+     "ean": "4022853241924",
+     "price": 70000,
+     "image": "hs-sprenger-bite-tug.jpg"
+    },
+    {
+     "sku": "AURA-N0247-03",
+     "label": "Classique M 8,5 x 30 cm",
+     "ean": "4022853241931",
+     "price": 79999,
+     "image": "hs-sprenger-bite-tug.jpg"
+    },
+    {
+     "sku": "AURA-N0247-04",
+     "label": "Classique L 10 x 38 cm",
+     "ean": "4022853241948",
+     "price": 100000,
+     "image": "hs-sprenger-bite-tug.jpg"
+    },
+    {
+     "sku": "AURA-N0247-05",
+     "label": "Coton S 6,5 x 30 cm",
+     "ean": "4022853241962",
+     "price": 70000,
+     "image": "hs-sprenger-bite-tug-coton.jpg"
+    },
+    {
+     "sku": "AURA-N0247-06",
+     "label": "Coton M 8,5 x 30 cm",
+     "ean": "4022853241979",
+     "price": 79999,
+     "image": "hs-sprenger-bite-tug-coton.jpg"
+    },
+    {
+     "sku": "AURA-N0247-07",
+     "label": "Coton L 10 x 38 cm",
+     "ean": "4022853241986",
+     "price": 100000,
+     "image": "hs-sprenger-bite-tug-coton.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0248",
+   "name": "HS Sprenger Balle en caoutchouc avec corde pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/jouets",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Diamètre",
+   "intro": "Balle en caoutchouc HS Sprenger montée sur une corde, facile à lancer et à reprendre.",
+   "points": [
+    "Balle en caoutchouc.",
+    "Corde pour lancer et tirer.",
+    "Trois diamètres : 50, 60 et 75 mm."
+   ],
+   "conseil": "Choisissez une balle assez grande pour que votre chien ne puisse pas l'avaler. À utiliser sous votre surveillance.",
+   "variants": [
+    {
+     "sku": "AURA-N0248-01",
+     "label": "50 mm",
+     "ean": "4022853141415",
+     "price": 29999,
+     "image": "hs-sprenger-balle-caoutchouc-corde.jpg"
+    },
+    {
+     "sku": "AURA-N0248-02",
+     "label": "60 mm",
+     "ean": "4022853121721",
+     "price": 35000,
+     "image": "hs-sprenger-balle-caoutchouc-corde.jpg"
+    },
+    {
+     "sku": "AURA-N0248-03",
+     "label": "75 mm",
+     "ean": "4022853136596",
+     "price": 50001,
+     "image": "hs-sprenger-balle-caoutchouc-corde.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0249",
+   "name": "HS Sprenger Fun Ball – Balle avec corde pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/jouets",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Diamètre",
+   "intro": "La Fun Ball HS Sprenger est une balle montée sur une corde, pour lancer, rapporter et tirer.",
+   "points": [
+    "Corde pour lancer et tirer.",
+    "Trois diamètres : 5, 7 et 9 cm."
+   ],
+   "conseil": "Choisissez une balle assez grande pour que votre chien ne puisse pas l'avaler. À utiliser sous votre surveillance.",
+   "variants": [
+    {
+     "sku": "AURA-N0249-01",
+     "label": "5 cm",
+     "ean": "4022853267764",
+     "price": 60000,
+     "image": "hs-sprenger-fun-ball.jpg"
+    },
+    {
+     "sku": "AURA-N0249-02",
+     "label": "7 cm",
+     "ean": "4022853267740",
+     "price": 70000,
+     "image": "hs-sprenger-fun-ball.jpg"
+    },
+    {
+     "sku": "AURA-N0249-03",
+     "label": "9 cm",
+     "ean": "4022853267757",
+     "price": 90000,
+     "image": "hs-sprenger-fun-ball.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0250",
+   "name": "HS Sprenger Balle en cuir vegan pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/jouets",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Diamètre",
+   "intro": "Balle HS Sprenger en cuir vegan avec une poignée, pour lancer et tirer.",
+   "points": [
+    "Cuir vegan.",
+    "Poignée souple.",
+    "Deux diamètres : 12 et 16 cm."
+   ],
+   "conseil": "Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s'il est abîmé.",
+   "variants": [
+    {
+     "sku": "AURA-N0250-01",
+     "label": "12 cm",
+     "ean": "4022853291127",
+     "price": 60000,
+     "image": "hs-sprenger-balle-cuir-vegan.jpg"
+    },
+    {
+     "sku": "AURA-N0250-02",
+     "label": "16 cm",
+     "ean": "4022853291134",
+     "price": 90000,
+     "image": "hs-sprenger-balle-cuir-vegan.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0251",
+   "name": "HS Sprenger Mango – Jouet pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/jouets",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Taille",
+   "intro": "Jouet HS Sprenger en forme de mangue, avec une attache.",
+   "points": [
+    "Forme de mangue à relief.",
+    "Trois tailles : S, M et L."
+   ],
+   "conseil": "Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s'il est abîmé.",
+   "variants": [
+    {
+     "sku": "AURA-N0251-01",
+     "label": "S",
+     "ean": "4022853252197",
+     "price": 70000,
+     "image": "hs-sprenger-jouet-mango.jpg"
+    },
+    {
+     "sku": "AURA-N0251-02",
+     "label": "M",
+     "ean": "4022853259820",
+     "price": 100000,
+     "image": "hs-sprenger-jouet-mango.jpg"
+    },
+    {
+     "sku": "AURA-N0251-03",
+     "label": "L",
+     "ean": "4022853243126",
+     "price": 110000,
+     "image": "hs-sprenger-jouet-mango.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0252",
+   "name": "HS Sprenger Tortue – Jouet pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/jouets",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": null,
+   "intro": "Jouet HS Sprenger en forme de tortue, avec une lanière pour le lancer et le reprendre.",
+   "points": [
+    "Forme de tortue.",
+    "Lanière souple.",
+    "Taille S."
+   ],
+   "conseil": "Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s'il est abîmé.",
+   "variants": [
+    {
+     "sku": "AURA-N0252-01",
+     "label": "Taille S",
+     "ean": "4022853295880",
+     "price": 50001,
+     "image": "hs-sprenger-jouet-tortue.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0253",
+   "name": "HS Sprenger Barre à lancer pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/jouets",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": null,
+   "intro": "Barre à lancer orange pour les jeux de rapport avec votre chien.",
+   "points": [
+    "Couleur vive, facile à retrouver.",
+    "Forme élargie aux deux bouts, facile à saisir."
+   ],
+   "conseil": "Jouez avec votre chien et rangez le jouet après la séance. Retirez-le s'il est abîmé.",
+   "variants": [
+    {
+     "sku": "AURA-N0253-01",
+     "label": "Orange",
+     "ean": "4022853267818",
+     "price": 90000,
+     "image": "hs-sprenger-barre-a-lancer.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0254",
+   "name": "HS Sprenger Laisse BioThane Football Grip pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/colliers-harnais-et-laisses",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Longueur / Couleur",
+   "intro": "Laisse HS Sprenger en BioThane, surface Football Grip, avec poignée et mousqueton.",
+   "points": [
+    "BioThane, surface Football Grip.",
+    "Poignée et mousqueton."
+   ],
+   "conseil": "Vérifiez régulièrement l'état du mousqueton et des coutures.",
+   "variants": [
+    {
+     "sku": "AURA-N0254-01",
+     "label": "Marron 120 cm",
+     "ean": "4022853277145",
+     "price": 200000,
+     "image": "hs-sprenger-laisse-biothane-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0254-02",
+     "label": "Noir 150 cm",
+     "ean": "4022853286963",
+     "price": 200000,
+     "image": "hs-sprenger-laisse-biothane-noir.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0255",
+   "name": "HS Sprenger Laisse caoutchoutée avec poignée pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/colliers-harnais-et-laisses",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Couleur / Longueur",
+   "intro": "Laisse caoutchoutée HS Sprenger avec poignée et mousqueton.",
+   "points": [
+    "Laisse caoutchoutée.",
+    "Poignée et mousqueton.",
+    "Plusieurs coloris."
+   ],
+   "conseil": "Vérifiez régulièrement l'état du mousqueton et des coutures.",
+   "variants": [
+    {
+     "sku": "AURA-N0255-01",
+     "label": "Noir 120 cm",
+     "ean": "4022853158017",
+     "price": 60000,
+     "image": "hs-sprenger-laisse-caoutchoutee-noir.jpg"
+    },
+    {
+     "sku": "AURA-N0255-02",
+     "label": "Rouge 120 cm",
+     "ean": "4022853253309",
+     "price": 60000,
+     "image": "hs-sprenger-laisse-caoutchoutee-rouge.jpg"
+    },
+    {
+     "sku": "AURA-N0255-03",
+     "label": "Bleu 120 cm",
+     "ean": "4022853241740",
+     "price": 60000,
+     "image": "hs-sprenger-laisse-caoutchoutee-bleu.jpg"
+    },
+    {
+     "sku": "AURA-N0255-04",
+     "label": "Marron 120 cm",
+     "ean": "4022853290298",
+     "price": 79999,
+     "image": "hs-sprenger-laisse-caoutchoutee-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0255-05",
+     "label": "Vert 120 cm",
+     "ean": "4022853290373",
+     "price": 79999,
+     "image": "hs-sprenger-laisse-caoutchoutee-vert-olive.jpg"
+    },
+    {
+     "sku": "AURA-N0255-06",
+     "label": "Noir 100 cm",
+     "ean": "4022853265845",
+     "price": 70000,
+     "image": "hs-sprenger-laisse-caoutchoutee-noir-1-m.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0256",
+   "name": "HS Sprenger Laisse caoutchoutée réglable 230 cm pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/colliers-harnais-et-laisses",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Couleur",
+   "intro": "Laisse caoutchoutée HS Sprenger réglable, longueur 230 cm, avec deux mousquetons.",
+   "points": [
+    "Longueur réglable, 230 cm au maximum.",
+    "Deux mousquetons.",
+    "Trois coloris."
+   ],
+   "conseil": "Vérifiez régulièrement l'état des mousquetons et des coutures.",
+   "variants": [
+    {
+     "sku": "AURA-N0256-01",
+     "label": "Noir",
+     "ean": "4022853222732",
+     "price": 100000,
+     "image": "hs-sprenger-laisse-reglable-noir.jpg"
+    },
+    {
+     "sku": "AURA-N0256-02",
+     "label": "Rouge",
+     "ean": "4022853253361",
+     "price": 100000,
+     "image": "hs-sprenger-laisse-reglable-rouge.jpg"
+    },
+    {
+     "sku": "AURA-N0256-03",
+     "label": "Bleu",
+     "ean": "4022853213211",
+     "price": 100000,
+     "image": "hs-sprenger-laisse-reglable-bleu.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0257",
+   "name": "HS Sprenger Collier réglable pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/colliers-harnais-et-laisses",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Couleur / Taille",
+   "intro": "Collier réglable HS Sprenger avec boucle à clip et anneau pour la laisse.",
+   "points": [
+    "Longueur réglable.",
+    "Boucle à clip.",
+    "Deux tailles et trois coloris."
+   ],
+   "conseil": "Mesurez le tour de cou de votre chien avant de choisir. En cas de doute, nous vous conseillons lors de l'appel de confirmation.",
+   "variants": [
+    {
+     "sku": "AURA-N0257-01",
+     "label": "Noir 45 cm",
+     "ean": "4022853242778",
+     "price": 65000,
+     "image": "hs-sprenger-collier-reglable-noir.jpg"
+    },
+    {
+     "sku": "AURA-N0257-02",
+     "label": "Bleu 45 cm",
+     "ean": "4022853242822",
+     "price": 65000,
+     "image": "hs-sprenger-collier-reglable-bleu.jpg"
+    },
+    {
+     "sku": "AURA-N0257-03",
+     "label": "Rouge 45 cm",
+     "ean": "4022853253484",
+     "price": 65000,
+     "image": "hs-sprenger-collier-reglable-rouge.jpg"
+    },
+    {
+     "sku": "AURA-N0257-04",
+     "label": "Noir 55 cm",
+     "ean": "4022853242785",
+     "price": 70000,
+     "image": "hs-sprenger-collier-reglable-noir.jpg"
+    },
+    {
+     "sku": "AURA-N0257-05",
+     "label": "Bleu 55 cm",
+     "ean": "4022853242839",
+     "price": 70000,
+     "image": "hs-sprenger-collier-reglable-bleu.jpg"
+    },
+    {
+     "sku": "AURA-N0257-06",
+     "label": "Rouge 55 cm",
+     "ean": "4022853253545",
+     "price": 70000,
+     "image": "hs-sprenger-collier-reglable-rouge.jpg"
+    }
+   ],
+   "guides": [
+    "guide-tailles-collier-harnais.png"
+   ]
+  },
+  {
+   "id": "AURA-N0258",
+   "name": "HS Sprenger Collier rembourré pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/colliers-harnais-et-laisses",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Taille / Couleur",
+   "intro": "Collier large et rembourré HS Sprenger, avec boucle à clip et anneau pour la laisse.",
+   "points": [
+    "Intérieur rembourré.",
+    "Boucle à clip.",
+    "Tailles XS, S/M et L/XL."
+   ],
+   "conseil": "Mesurez le tour de cou de votre chien avant de choisir. En cas de doute, nous vous conseillons lors de l'appel de confirmation.",
+   "variants": [
+    {
+     "sku": "AURA-N0258-01",
+     "label": "XS Marron",
+     "ean": "4022853289988",
+     "price": 100000,
+     "image": "hs-sprenger-collier-rembourre-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0258-02",
+     "label": "S/M Marron",
+     "ean": "4022853289995",
+     "price": 110000,
+     "image": "hs-sprenger-collier-rembourre-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0258-03",
+     "label": "L/XL Marron",
+     "ean": "4022853290007",
+     "price": 119999,
+     "image": "hs-sprenger-collier-rembourre-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0258-04",
+     "label": "L/XL Noir",
+     "ean": "4022853285461",
+     "price": 119999,
+     "image": "hs-sprenger-collier-rembourre-noir.jpg"
+    }
+   ],
+   "guides": [
+    "guide-tailles-collier-harnais.png"
+   ]
+  },
+  {
+   "id": "AURA-N0259",
+   "name": "HS Sprenger Harnais rembourré marron pour chien",
+   "brand": "HS Sprenger",
+   "category": "chien/colliers-harnais-et-laisses",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Taille",
+   "intro": "Harnais réglable HS Sprenger, avec sangles rembourrées et boucles à clip.",
+   "points": [
+    "Sangles rembourrées et réglables.",
+    "Boucles à clip.",
+    "Six tailles, de XXS à XL."
+   ],
+   "conseil": "Mesurez le tour de poitrail de votre chien avant de choisir. En cas de doute, nous vous conseillons lors de l'appel de confirmation.",
+   "variants": [
+    {
+     "sku": "AURA-N0259-01",
+     "label": "XXS",
+     "ean": "4022853290014",
+     "price": 200000,
+     "image": "hs-sprenger-harnais-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0259-02",
+     "label": "XS",
+     "ean": "4022853290021",
+     "price": 210001,
+     "image": "hs-sprenger-harnais-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0259-03",
+     "label": "S",
+     "ean": "4022853290038",
+     "price": 220000,
+     "image": "hs-sprenger-harnais-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0259-04",
+     "label": "M",
+     "ean": "4022853290045",
+     "price": 240000,
+     "image": "hs-sprenger-harnais-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0259-05",
+     "label": "L",
+     "ean": "4022853290052",
+     "price": 250000,
+     "image": "hs-sprenger-harnais-marron.jpg"
+    },
+    {
+     "sku": "AURA-N0259-06",
+     "label": "XL",
+     "ean": "4022853290069",
+     "price": 260000,
+     "image": "hs-sprenger-harnais-marron.jpg"
+    }
+   ],
+   "guides": [
+    "guide-tailles-collier-harnais.png"
+   ]
+  },
+  {
+   "id": "AURA-N0260",
+   "name": "HS Sprenger Râteau de toilettage pour chien",
+   "brand": "HS Sprenger",
+   "category": "hygiene-et-soins/brosses-et-toilettage",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": "Modèle",
+   "intro": "Râteau de toilettage HS Sprenger pour retirer les poils morts du chien.",
+   "points": [
+    "Deux modèles : chromé ou noir à manche."
+   ],
+   "conseil": "Brossez doucement, dans le sens du poil, sans appuyer sur la peau.",
+   "variants": [
+    {
+     "sku": "AURA-N0260-01",
+     "label": "Chromé",
+     "ean": "4022853086235",
+     "price": 40000,
+     "image": "hs-sprenger-rateau-chrome.jpg"
+    },
+    {
+     "sku": "AURA-N0260-02",
+     "label": "Noir à manche",
+     "ean": "4022853086808",
+     "price": 79999,
+     "image": "hs-sprenger-rateau-noir.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0261",
+   "name": "HS Sprenger Brosse double face pour chien",
+   "brand": "HS Sprenger",
+   "category": "hygiene-et-soins/brosses-et-toilettage",
+   "species": [
+    "chien"
+   ],
+   "optionLabel": null,
+   "intro": "Brosse de toilettage double face HS Sprenger, avec manche.",
+   "points": [
+    "Deux faces de travail.",
+    "Manche facile à tenir."
+   ],
+   "conseil": "Brossez doucement, dans le sens du poil, sans appuyer sur la peau.",
+   "variants": [
+    {
+     "sku": "AURA-N0261-01",
+     "label": "Format unique",
+     "ean": "4022853254900",
+     "price": 119999,
+     "image": "hs-sprenger-brosse-double-face.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0262",
+   "name": "Royal Canin Conteneur à croquettes",
+   "brand": "Royal Canin",
+   "category": "chien/gamelles-et-distributeurs",
+   "species": [
+    "chien",
+    "chat"
+   ],
+   "optionLabel": "Contenance",
+   "intro": "Conteneur Royal Canin avec couvercle, pour ranger les croquettes à la maison.",
+   "points": [
+    "Couvercle.",
+    "Deux contenances : 4 kg ou 51 L."
+   ],
+   "conseil": "Conservez les croquettes au sec, à l'abri de la chaleur, et gardez l'étiquette du sac.",
+   "variants": [
+    {
+     "sku": "AURA-N0262-01",
+     "label": "4 kg",
+     "ean": null,
+     "price": 40000,
+     "image": "royal-canin-conteneur-4-kg.jpg"
+    },
+    {
+     "sku": "AURA-N0262-02",
+     "label": "51 L",
+     "ean": null,
+     "price": 70000,
+     "image": "royal-canin-conteneur-51-l.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0263",
+   "name": "Royal Canin Verre doseur",
+   "brand": "Royal Canin",
+   "category": "chien/gamelles-et-distributeurs",
+   "species": [
+    "chien",
+    "chat"
+   ],
+   "optionLabel": "Modèle",
+   "intro": "Verre doseur Royal Canin gradué, pour mesurer la ration de croquettes.",
+   "points": [
+    "Verre gradué.",
+    "Un modèle pour chien et un modèle pour chat."
+   ],
+   "conseil": "Suivez la ration indiquée sur le sac de croquettes.",
+   "variants": [
+    {
+     "sku": "AURA-N0263-01",
+     "label": "Chien",
+     "ean": null,
+     "price": 3000,
+     "image": "royal-canin-verre-doseur-chien.jpg"
+    },
+    {
+     "sku": "AURA-N0263-02",
+     "label": "Chat",
+     "ean": null,
+     "price": 2001,
+     "image": "royal-canin-verre-doseur-chat.jpg"
+    }
+   ]
+  },
+  {
+   "id": "AURA-N0264",
+   "name": "Royal Canin Gamelle pour chat",
+   "brand": "Royal Canin",
+   "category": "chat/gamelles-et-fontaines",
+   "species": [
+    "chat"
+   ],
+   "optionLabel": null,
+   "intro": "Gamelle Royal Canin pour chat, en métal.",
+   "points": [
+    "Gamelle en métal, facile à laver."
+   ],
+   "conseil": "Lavez la gamelle chaque jour et changez l'eau.",
+   "variants": [
+    {
+     "sku": "AURA-N0264-01",
+     "label": "Format unique",
+     "ean": null,
+     "price": 10000,
+     "image": "royal-canin-gamelle-chat.jpg"
+    }
+   ]
+  }
+ ],
+ "complements": {
+  "AURA-N0199": [
+   {
+    "sku": "AURA-N0199-16",
+    "label": "Kitten Care 10 kg",
+    "ean": "4001967116670",
+    "price": 230000,
+    "image": "happy-cat-minkas-kitten-care-10-kg.jpg",
+    "g": 10000
+   },
+   {
+    "sku": "AURA-N0199-17",
+    "label": "Sterilised Saumon 1,5 kg",
+    "ean": "4001967186963",
+    "price": 38000,
+    "image": "happy-cat-minkas-sterilised-saumon.jpg",
+    "g": 1500
+   },
+   {
+    "sku": "AURA-N0199-18",
+    "label": "Sterilised Saumon 4 kg",
+    "ean": "4001967182570",
+    "price": 95000,
+    "image": "happy-cat-minkas-sterilised-saumon.jpg",
+    "g": 4000
+   },
+   {
+    "sku": "AURA-N0199-19",
+    "label": "Sterilised Saumon 10 kg",
+    "ean": "4001967186970",
+    "price": 220000,
+    "image": "happy-cat-minkas-sterilised-saumon.jpg",
+    "g": 10000
+   },
+   {
+    "sku": "AURA-N0199-20",
+    "label": "Sterilised Poulet 4 kg",
+    "ean": "4001967188264",
+    "price": 95000,
+    "image": "happy-cat-minkas-sterilised-poulet-4-kg.jpg",
+    "g": 4000
+   }
+  ],
+  "AURA-0236": [
+   {
+    "sku": "AURA-0236-18",
+    "label": "Léger 400 g",
+    "ean": "4032254749509",
+    "price": 18000,
+    "image": "josera-leger-400-g.jpg",
+    "g": 400
+   }
+  ],
+  "AURA-0325": [
+   {
+    "sku": "AURA-0325-06",
+    "label": "4 kg",
+    "ean": null,
+    "price": 270000,
+    "image": "royal-canin-veterinary-renal-chat-4-kg.jpg",
+    "g": 4000
+   }
+  ],
+  "AURA-N0163": [
+   {
+    "sku": "AURA-N0163-13",
+    "label": "Collier 2mm/40cm/25 kg",
+    "ean": "4022853147127",
+    "price": 40000,
+    "image": "hs-sprenger-collier-maillons-longs-2-mm.jpg"
+   },
+   {
+    "sku": "AURA-N0163-14",
+    "label": "Collier 2mm/49cm/25 kg",
+    "ean": "4022853146878",
+    "price": 40000,
+    "image": "hs-sprenger-collier-maillons-longs-2-mm.jpg"
+   },
+   {
+    "sku": "AURA-N0163-15",
+    "label": "Collier 3mm/54cm/50 kg",
+    "ean": "4022853076472",
+    "price": 40000,
+    "image": "hs-sprenger-collier-maillons-longs-3-mm.jpg"
+   },
+   {
+    "sku": "AURA-N0163-16",
+    "label": "Collier 3mm/60cm/45 kg",
+    "ean": "4022853072870",
+    "price": 45001,
+    "image": "hs-sprenger-collier-maillons-ronds.jpg"
+   },
+   {
+    "sku": "AURA-N0163-17",
+    "label": "Collier 4mm/60cm/90 kg",
+    "ean": "4022853075260",
+    "price": 60000,
+    "image": "hs-sprenger-collier-maillons-ronds.jpg"
+   },
+   {
+    "sku": "AURA-N0163-18",
+    "label": "Collier 4mm/70cm/75 kg",
+    "ean": "4022853075338",
+    "price": 70000,
+    "image": "hs-sprenger-collier-maillons-ronds.jpg"
+   },
+   {
+    "sku": "AURA-N0163-19",
+    "label": "Collier 4mm/72cm/85 kg",
+    "ean": "4022853078032",
+    "price": 60000,
+    "image": "hs-sprenger-collier-maillons-longs-4-mm.jpg"
+   },
+   {
+    "sku": "AURA-N0163-20",
+    "label": "Collier 55 cm",
+    "ean": "4022853069863",
+    "price": 40000,
+    "image": "hs-sprenger-collier-maille-fine-55-cm.jpg"
+   },
+   {
+    "sku": "AURA-N0163-21",
+    "label": "Collier à barrette 30 cm",
+    "ean": "4022853064806",
+    "price": 29999,
+    "image": "hs-sprenger-collier-a-barrette.jpg"
+   },
+   {
+    "sku": "AURA-N0163-22",
+    "label": "Collier à barrette 40 cm",
+    "ean": "4022853066992",
+    "price": 35000,
+    "image": "hs-sprenger-collier-a-barrette.jpg"
+   },
+   {
+    "sku": "AURA-N0163-23",
+    "label": "Collier à barrette 60 cm",
+    "ean": "4022853069283",
+    "price": 40000,
+    "image": "hs-sprenger-collier-a-barrette.jpg"
+   },
+   {
+    "sku": "AURA-N0163-24",
+    "label": "Collier à arceau 56 cm",
+    "ean": "4022853076922",
+    "price": 140001,
+    "image": "hs-sprenger-collier-a-arceau.jpg"
+   },
+   {
+    "sku": "AURA-N0163-25",
+    "label": "Collier à arceau 64 cm",
+    "ean": "4022853076946",
+    "price": 150001,
+    "image": "hs-sprenger-collier-a-arceau.jpg"
+   },
+   {
+    "sku": "AURA-N0163-26",
+    "label": "Collier à arceau 72 cm",
+    "ean": "4022853076960",
+    "price": 160000,
+    "image": "hs-sprenger-collier-a-arceau.jpg"
+   }
+  ]
+ }
+}

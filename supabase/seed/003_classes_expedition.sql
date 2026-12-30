@@ -52,6 +52,7 @@ from (values
   ('felican-crocky-conteneur-hermetique-a-croquettes', 'bulky'),
   ('felican-multibin-conteneur-a-croquettes-20-ou-50-l', 'bulky'),
   ('felican-nuvola-et-viola-distributeur-d-eau-et-de-croquettes', 'bulky'),
+  ('royal-canin-conteneur-a-croquettes', 'bulky'),
   ('felican-stella-gamelles-et-distributeur', 'bulky'),
   ('felican-puppy-trainer-parc-tapis-d-education-pour-chiot', 'bulky'),
   ('record-assorbipiu-tapis-absorbants-pour-chien', 'bulky'),
@@ -63,6 +64,6 @@ from (values
 where p.slug = v.slug and p.shipping_class is distinct from v.cls;
 
 update public.products set shipping_class = null
-where shipping_class is not null and slug not in ('felican-crocky-conteneur-hermetique-a-croquettes', 'felican-multibin-conteneur-a-croquettes-20-ou-50-l', 'felican-nuvola-et-viola-distributeur-d-eau-et-de-croquettes', 'felican-stella-gamelles-et-distributeur', 'felican-puppy-trainer-parc-tapis-d-education-pour-chiot', 'record-assorbipiu-tapis-absorbants-pour-chien', 'agility-tunnel-et-anneau-d-entrainement-pour-chien', 'record-cage-de-protection-pour-cables-55-x-30-x-34-cm', 'camon-desodorisant-pour-litiere-400-g', 'felican-pelle-a-litiere');
+where shipping_class is not null and slug not in ('felican-crocky-conteneur-hermetique-a-croquettes', 'felican-multibin-conteneur-a-croquettes-20-ou-50-l', 'felican-nuvola-et-viola-distributeur-d-eau-et-de-croquettes', 'royal-canin-conteneur-a-croquettes', 'felican-stella-gamelles-et-distributeur', 'felican-puppy-trainer-parc-tapis-d-education-pour-chiot', 'record-assorbipiu-tapis-absorbants-pour-chien', 'agility-tunnel-et-anneau-d-entrainement-pour-chien', 'record-cage-de-protection-pour-cables-55-x-30-x-34-cm', 'camon-desodorisant-pour-litiere-400-g', 'felican-pelle-a-litiere');
 
 commit;
