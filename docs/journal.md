@@ -758,3 +758,11 @@ Demande du propriétaire avant de dormir : tout terminer, tout vérifier, e-mail
 - **Site d'essai** : réinstallé sur une adresse provisoire fournie par Hostinger, avec certificat valide. Contrôle en ligne `tests/essai-en-ligne.mjs`, lancé depuis GitHub : 10 sur 10 (646 pages du plan, pages hors plan, page 404, sécurité, fermeture aux moteurs de recherche, fichiers, 29 pages sur ordinateur et téléphone, recherche, panier, formulaire de commande). Aucune commande ni compte créé.
 - **Laissé en place, à décider** : le site `test.aura-petshop.com` chez Hostinger (inutilisable tant que le domaine est ailleurs ; son réseau de diffusion est désactivé et sa règle de redirection retirée à la main pendant le diagnostic), et le site WordPress dormant.
 - **Rien n'a été touché** sur le domaine, sur la boutique de l'autre plateforme, sur le site WordPress ni sur le site de la clinique.
+
+### Bascule du domaine vers Hostinger (30/12, après-midi)
+Décision du propriétaire : la nouvelle boutique remplace celle de l'autre plateforme sur `aura-petshop.com`.
+- **Constat** : entre deux relevés, les serveurs de noms du domaine sont passés à ceux de Hostinger (changement fait hors de cette session). Le public voit donc le site WordPress dormant, pas encore la nouvelle boutique.
+- **Messagerie** : le domaine ne portait aucun enregistrement de messagerie sur l'ancienne plateforme ; rien n'a été perdu.
+- **Sauvegardes** : Hostinger garde une sauvegarde quotidienne du compte (fichiers et base) sur 49 jours ; la dernière date du 29/12 au soir.
+- **Version de production** : le flux « Essai Hostinger » construit maintenant aussi le site public (`https://aura-petshop.com`) sur la branche `hostinger-site`, fermé aux moteurs de recherche tant que la variable `SITE_INDEXABLE` ne vaut pas `true`.
+- **Blocage** : le dossier du domaine contient les fichiers WordPress. Les mettre de côté demande l'accès SSH de l'hébergement, désactivé, que seul le propriétaire peut autoriser. Autre voie possible : relier GitHub dans Hostinger (Sites web, Gérer, Avancé, Git).
