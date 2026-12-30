@@ -26,6 +26,10 @@ jobs:
           echo "== serveurs de noms de $RACINE"; dig +short NS "$RACINE" | sort | tr '\n' ' '; echo
           NS1=$(dig +short NS "$RACINE" | head -1)
           for h in "$RACINE" "$HOTE" "www.$HOTE"; do echo "== réponse du serveur de noms pour $h"; dig +noall +answer "@$NS1" "$h" A | awk '{print $4, $5, "(durée", $2")"}'; dig +noall +answer "@$NS1" "$h" AAAA | awk '{print $4, $5}'; done
+          echo "== autres enregistrements de $RACINE (messagerie, vérifications)"
+          for t in MX TXT CAA; do echo "-- $t"; dig +short "@$NS1" "$RACINE" "$t"; done
+          for h in mail webmail smtp imap autodiscover _dmarc shop boutique admin api; do r=$(dig +short "@$NS1" "$h.$RACINE" ANY 2>/dev/null | head -3 | tr '\n' ' '); echo "-- $h.$RACINE : ${r:-rien}"; done
+          echo "-- nom au hasard (joker ?) : $(dig +short "@$NS1" "zz-$RANDOM.$RACINE" A | tr '\n' ' ')"
           for h in "$HOTE" "www.$HOTE"; do echo "== DNS $h"; getent ahosts "$h" | awk '{print $1}' | sort -u | tr '\n' ' '; echo; done
           for u in "http://$HOTE/.well-known/acme-challenge/essai.txt" "http://$HOTE/.well-known/pki-validation/essai.txt" "http://www.$HOTE/.well-known/acme-challenge/essai.txt" "http://$HOTE/robots.txt" "http://$HOTE/"; do
             echo "== $u"; curl -sS -m 20 -o /tmp/corps -D - "$u" | head -12 || true; head -c 200 /tmp/corps; echo
