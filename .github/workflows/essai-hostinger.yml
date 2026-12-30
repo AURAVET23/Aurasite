@@ -1,9 +1,9 @@
-# Prépare la version d'ESSAI du site pour Hostinger, sur la branche « hostinger-essai ».
-#   - même base Supabase que le site de test, adresses à la racine du domaine (pas de sous-dossier) ;
-#   - fermée aux moteurs de recherche (balises du site + en-tête X-Robots-Tag) ;
-#   - Hostinger récupère ensuite cette branche dans le dossier du site d'essai (dépôt Git du site, « pull »).
-# Rien n'est envoyé chez Hostinger par ce fichier : il ne fait que préparer la branche.
-# Le site public définitif reste « Mise en ligne Hostinger », à la demande du propriétaire.
+# Prépare les versions du site destinées à Hostinger, chacune sur sa branche :
+#   hostinger-essai  adresse provisoire de l'hébergeur, toujours fermée aux moteurs de recherche ;
+#   hostinger-site   https://aura-petshop.com, le site public. Fermé aux moteurs de recherche tant que la
+#                    variable SITE_INDEXABLE du dépôt ne vaut pas « true » (décision du propriétaire).
+# Même base Supabase pour les deux. Hostinger récupère ensuite la branche par Git dans le dossier du site
+# (dépôt Git du site, « pull »). Rien n'est envoyé chez Hostinger par ce fichier : il ne fait que préparer les branches.
 name: Essai Hostinger
 
 on:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # pour pousser le site construit sur la branche hostinger-essai
+  contents: write   # pour pousser les sites construits sur leurs branches
 
 concurrency:
   group: essai-hostinger
@@ -20,9 +20,15 @@ concurrency:
 
 jobs:
   preparer:
-    name: Construire la version d'essai
+    name: Construire ${{ matrix.nom }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: "la version d'essai", branche: hostinger-essai, url: "https://textured-whitesmoke-salamander-31.hostingersite.com", public: false }
+          - { nom: "le site public", branche: hostinger-site, url: "https://aura-petshop.com", public: true }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,28 +36,43 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Construire (racine du domaine, non indexée)
+      - name: Construire (racine du domaine)
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: ${{ vars.ESSAI_URL || 'https://textured-whitesmoke-salamander-31.hostingersite.com' }}
-          NEXT_PUBLIC_NOINDEX: "true"
+          NEXT_PUBLIC_SITE_URL: ${{ matrix.url }}
+          NEXT_PUBLIC_NOINDEX: ${{ (matrix.public && vars.SITE_INDEXABLE == 'true') && 'false' || 'true' }}
           NEXT_PUBLIC_SUPABASE_URL: https://kejuzvithfgkvuhxguon.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_B-ELK0PknUgmCQ0YqYHn0Q_KFrOMu6s
-      - name: Pousser sur la branche hostinger-essai
+          NEXT_PUBLIC_WHATSAPP: ${{ vars.WHATSAPP }}
+          NEXT_PUBLIC_PHONE: ${{ vars.PHONE }}
+          NEXT_PUBLIC_EMAIL: ${{ vars.EMAIL }}
+          NEXT_PUBLIC_ADDRESS: ${{ vars.ADDRESS }}
+          NEXT_PUBLIC_MAPS_URL: ${{ vars.MAPS_URL }}
+          NEXT_PUBLIC_LEGAL_ADDRESS: ${{ vars.LEGAL_ADDRESS }}
+          NEXT_PUBLIC_LEGAL_NAME: ${{ vars.LEGAL_NAME }}
+          NEXT_PUBLIC_LEGAL_FORM: ${{ vars.LEGAL_FORM }}
+          NEXT_PUBLIC_LEGAL_RNE: ${{ vars.LEGAL_RNE }}
+          NEXT_PUBLIC_LEGAL_TAX_ID: ${{ vars.LEGAL_TAX_ID }}
+          NEXT_PUBLIC_LEGAL_PUBLISHER: ${{ vars.LEGAL_PUBLISHER }}
+      - name: Pousser sur la branche ${{ matrix.branche }}
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCHE: ${{ matrix.branche }}
+          FERME: ${{ (matrix.public && vars.SITE_INDEXABLE == 'true') && 'non' || 'oui' }}
         run: |
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           # Un commit de plus à chaque fois (jamais d'historique réécrit) : le « pull » de Hostinger reste possible.
-          git clone -q --depth 1 --branch hostinger-essai "$REMOTE" "$RUNNER_TEMP/essai" 2>/dev/null || { mkdir "$RUNNER_TEMP/essai" && git -C "$RUNNER_TEMP/essai" init -q -b hostinger-essai; }
-          cd "$RUNNER_TEMP/essai"
+          git clone -q --depth 1 --branch "$BRANCHE" "$REMOTE" "$RUNNER_TEMP/site" 2>/dev/null || { mkdir "$RUNNER_TEMP/site" && git -C "$RUNNER_TEMP/site" init -q -b "$BRANCHE"; }
+          cd "$RUNNER_TEMP/site"
           git rm -rq --ignore-unmatch . >/dev/null
           cp -a "$GITHUB_WORKSPACE/out/." .
-          printf '\n# Site d'"'"'essai : jamais dans les moteurs de recherche.\n<IfModule mod_headers.c>\n  Header always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n' >> .htaccess
+          if [ "$FERME" = oui ]; then
+            printf '\n# Jamais dans les moteurs de recherche tant que le site n'"'"'est pas ouvert.\n<IfModule mod_headers.c>\n  Header always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n' >> .htaccess
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --cached --quiet && { echo "Rien de nouveau."; exit 0; }
-          git commit -q -m "Essai Hostinger — ${GITHUB_SHA::7}"
-          git push -q "$REMOTE" hostinger-essai
-          echo "Branche hostinger-essai à jour (${GITHUB_SHA::7})." >> "$GITHUB_STEP_SUMMARY"
+          git commit -q -m "${BRANCHE} — ${GITHUB_SHA::7}"
+          git push -q "$REMOTE" "$BRANCHE"
+          echo "Branche ${BRANCHE} à jour (${GITHUB_SHA::7})." >> "$GITHUB_STEP_SUMMARY"
