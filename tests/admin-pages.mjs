@@ -26,14 +26,28 @@ const TITLES = { "": "Tableau de bord", avis: "Avis clients", campagnes: "Campag
 
 const desk = await login(STAFF_EMAIL, STAFF_PASSWORD, { width: 1440, height: 900 });
 await test("connexion d'un membre de l'équipe : arrivée dans l'administration", () => desk.page.waitForURL(/\/admin\/$/, { timeout: 10000 }));
-await test("espace client d'un membre de l'équipe : bouton « Ouvrir l'administration »", async () => {
-  await desk.page.goto(BASE + "/compte/", { waitUntil: "networkidle" });
-  await desk.page.getByRole("link", { name: "Ouvrir l'administration" }).click(); await desk.page.waitForURL(/\/admin\/$/, { timeout: 10000 });
+await test("un membre de l'équipe n'a pas d'espace client : « Compte » et toute page du compte ouvrent l'administration", async () => {
+  for (const p of ["/compte/", "/compte/commandes/", "/compte/profil/"]) {
+    await desk.page.goto(BASE + p, { waitUntil: "networkidle" }); await desk.page.waitForURL(/\/admin\/$/, { timeout: 10000 });
+    await desk.page.getByRole("heading", { level: 1, name: "Tableau de bord" }).waitFor({ timeout: 8000 });
+  }
+  await desk.page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await desk.page.getByRole("navigation", { name: "Compte et panier" }).getByRole("link", { name: "Compte" }).click(); await desk.page.waitForURL(/\/admin\/$/, { timeout: 10000 });
+});
+await test("équipe : « Mot de passe et sécurité » depuis l'administration, sans le menu client, et retour", async () => {
+  const { page } = desk;
+  await page.getByRole("link", { name: "Mot de passe et sécurité" }).click(); await page.waitForURL(/\/compte\/securite\/$/, { timeout: 10000 });
+  await page.getByRole("heading", { name: "Changer mon mot de passe" }).waitFor({ timeout: 8000 });
+  const links = await page.getByRole("navigation", { name: "Mon compte" }).getByRole("link").allInnerTexts();
+  assert(links.length === 1 && /Sécurité/.test(links[0]), "menu client montré à l'équipe : " + links.join(", "));
+  await page.getByRole("link", { name: "Retour à l'administration" }).click(); await page.waitForURL(/\/admin\/$/, { timeout: 10000 });
 });
 await test("client ordinaire : arrivée dans son espace, sans lien vers l'administration, accès refusé s'il force l'adresse", async () => {
   const c = await login(CLIENT_EMAIL, CLIENT_PASSWORD, { width: 1280, height: 800 });
   await c.page.waitForURL(/\/compte\/$/, { timeout: 10000 }); await c.page.waitForTimeout(600);
-  assert(await c.page.getByRole("link", { name: "Ouvrir l'administration" }).count() === 0, "lien d'administration montré à un client");
+  await c.page.getByRole("heading", { level: 1, name: "Tableau de bord" }).waitFor({ timeout: 8000 });
+  assert(await c.page.getByRole("navigation", { name: "Mon compte" }).getByRole("link").count() === 10, "le client doit garder ses 10 rubriques");
+  assert(await c.page.getByRole("link", { name: /administration/i }).count() === 0, "lien d'administration montré à un client");
   await c.page.goto(BASE + "/admin/nouveautes/", { waitUntil: "networkidle" }); await c.page.getByRole("heading", { name: "Accès refusé" }).waitFor({ timeout: 8000 });
   assert(!/Prix d'achat/.test(await c.page.locator("body").innerText()), "prix d'achat visible d'un client");
 });

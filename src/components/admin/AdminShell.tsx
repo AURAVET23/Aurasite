@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, Bell, Menu, X, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
+import { BadgePercent, Bell, KeyRound, Menu, X, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
 import { admin } from "@/lib/admin";
@@ -117,6 +117,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className={`${menu ? "block" : "hidden"} border-t border-white/10 px-3 py-3 lg:block`}>
           <Link href="/" className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><ExternalLink size={18} aria-hidden /> Voir la boutique</Link>
+          <Link href="/compte/securite/" className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><KeyRound size={18} aria-hidden /> Mot de passe et sécurité</Link>
           <button type="button" onClick={() => backend.signOut().finally(() => window.location.assign(asset("/")))} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><LogOut size={18} aria-hidden /> Me déconnecter</button>
           <button type="button" onClick={toggleSound} aria-pressed={sound} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-navy-100 hover:bg-white/10">{sound ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden />} Son des commandes : {sound ? "activé" : "coupé"}</button>
           <p className="mt-2 truncate px-3.5 text-xs text-navy-300">{account.email}</p>

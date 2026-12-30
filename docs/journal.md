@@ -697,3 +697,10 @@ Décision du propriétaire : détection automatique, puis un oui ou un non de sa
 - **Les 15 pages d'administration** ouvertes connecté, sur ordinateur et téléphone (37 contrôles sur 37). Aucune page ne manquait. Défauts trouvés et corrigés : nombres écrits deux fois (« 7 7 pièces »), page Réglages plus large que l'écran du téléphone, menu du téléphone sans déconnexion ni retour à la boutique (remplacé par un menu dépliable), noms techniques dans le Journal.
 - **Contrôle GitHub** : cette répétition y est ajoutée, à chaque envoi.
 - **Nouveautés du fournisseur** : premier parcours complet terminé, 351 articles à trier.
+
+### Un membre de l'équipe n'a que l'administration (30/12)
+Demande du propriétaire : en ouvrant son compte, il veut arriver directement dans l'administration, sans passer par l'espace client ni par un bouton ; même règle pour tout compte de l'équipe.
+- **Comptes dans Supabase** : deux comptes existent. Celui du propriétaire est administrateur ; l'autre est un compte client, laissé tel quel (c'est au propriétaire de décider s'il rejoint l'équipe, page « Équipe »).
+- **Règle appliquée par le site** : pour un compte de l'équipe, le bouton « Compte » et toutes les pages `/compte/` ouvrent `/admin/`. Seule la page Sécurité (mot de passe, appareils) lui reste, ouverte depuis le menu de l'administration (« Mot de passe et sécurité ») et sans le menu client. La règle se lit dans la table de l'équipe : elle vaut d'elle-même pour toute personne ajoutée plus tard.
+- **Clients** : rien ne change, leurs dix rubriques restent et l'administration leur est refusée.
+- **Vérifié** par la répétition générale : 15 étapes sur 15, 38 contrôles d'administration sur 38.

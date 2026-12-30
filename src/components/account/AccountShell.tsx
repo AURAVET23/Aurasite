@@ -30,7 +30,12 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [unread, setUnread] = useState(0);
-  const staff = useIsStaff(account?.id);
+  const staff = useIsStaff(account?.id, loading);
+  // Un membre de l'équipe n'a pas d'espace client : son compte ouvre l'administration. Seule la page Sécurité
+  // (mot de passe, appareils) lui reste, l'administration y renvoie.
+  const security = pathname.startsWith("/compte/securite");
+  const toAdmin = staff === true && !security;
+  useEffect(() => { if (toAdmin) router.replace("/admin/"); }, [toAdmin, router]);
   const leaving = useRef(false);
   const navRef = useRef<HTMLElement>(null);
 
@@ -48,7 +53,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
     if (nav && on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   }, [pathname, account]);
 
-  if (loading || !account) return <div className="container-page py-10"><div className="h-96 animate-pulse rounded-[var(--radius-tile)] bg-white" aria-busy="true" aria-label="Chargement du compte" /></div>;
+  if (loading || !account || staff === null || toAdmin) return <div className="container-page py-10"><div className="h-96 animate-pulse rounded-[var(--radius-tile)] bg-white" aria-busy="true" aria-label="Chargement du compte" /></div>;
 
   return (
     <div className="container-page grid gap-8 pb-10 pt-8 lg:grid-cols-[15rem_1fr]">
@@ -56,9 +61,9 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
       <aside className="min-w-0">
         <p className="font-display text-xl font-extrabold">Bonjour {account.firstName || "à vous"}</p>
         <p className="truncate text-sm text-navy-600">{account.email}</p>
-        {staff && <Link href="/admin/" className="btn btn-primary mt-4 w-full"><Store size={18} aria-hidden /> Ouvrir l'administration</Link>}
+        {staff && <Link href="/admin/" className="btn btn-primary mt-4 w-full"><Store size={18} aria-hidden /> Retour à l'administration</Link>}
         <nav ref={navRef} aria-label="Mon compte" className="scroll-row mt-5 !gap-2 lg:flex-col lg:overflow-visible">
-          {NAV.map((n) => {
+          {(staff ? NAV.filter((n) => n.href === "/compte/securite/") : NAV).map((n) => {
             const on = n.href === "/compte/" ? pathname === "/compte/" || pathname === "/compte" : pathname.startsWith(n.href);
             return (
               <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`flex items-center gap-2.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition lg:rounded-xl ${on ? "bg-navy-900 text-white" : "bg-white text-navy-800 shadow-[inset_0_0_0_1.5px_var(--color-navy-100)] hover:bg-navy-50"}`}>
@@ -71,10 +76,10 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             <LogOut size={18} aria-hidden /> Me déconnecter
           </button>
         </nav>
-        <p className="mt-6 hidden items-start gap-2.5 rounded-xl bg-white p-4 text-sm text-navy-700 shadow-[inset_0_0_0_1.5px_var(--color-navy-100)] lg:flex">
+        {!staff && <p className="mt-6 hidden items-start gap-2.5 rounded-xl bg-white p-4 text-sm text-navy-700 shadow-[inset_0_0_0_1.5px_var(--color-navy-100)] lg:flex">
           <LifeBuoy size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-700" />
           <span>Une question sur une commande ? <Link href="/contact/" className="font-semibold text-navy-950 underline underline-offset-2 hover:text-coral-700">Écrivez-nous</Link>, nous répondons par téléphone ou par e-mail.</span>
-        </p>
+        </p>}
       </aside>
       <div className="min-w-0"><Ctx.Provider value={{ account, refresh }}>{children}</Ctx.Provider></div>
     </div>
