@@ -772,3 +772,16 @@ Demande du propriétaire : vérifier que tout est relié au domaine.
 - **Relié** : domaine enregistré chez Hostinger (actif, verrouillé, coordonnées masquées, expire le 24/11/2027) ; serveurs de noms de Hostinger ; adresses avec et sans `www` vers l'hébergement ; HTTPS imposé ; certificat valide jusqu'au 22/02/2027 ; `test.aura-petshop.com` répond enfin, avec son certificat (jusqu'au 30/03/2027).
 - **Pas encore relié** : le contenu (le public voit le site WordPress, pas la nouvelle boutique) ; la messagerie (aucune boîte, aucun enregistrement de messagerie) ; l'adresse du site dans la base (`site.url` vide, laissée vide tant que la boutique n'est pas sur le domaine) ; les adresses de retour de connexion dans Supabase (non lisibles par mes outils).
 - Aucun changement fait pendant ce contrôle.
+
+### La boutique est sur aura-petshop.com (30/12, 17 h)
+Consigne du propriétaire : effacer le site WordPress, sans toucher au site de la clinique.
+- **Sauvegarde** demandée à Hostinger juste avant (compte entier, fichiers et base), terminée à 16 h 53. Les sauvegardes quotidiennes des 49 derniers jours existent aussi.
+- **WordPress effacé** : installation d'`aura-petshop.com` uniquement, fichiers supprimés. Sa base de données est conservée (invisible du public) : la supprimer reste une décision du propriétaire.
+- **Dossier vidé** des trois fichiers résiduels par un dépôt d'archive, sans activer SSH.
+- **Boutique installée** depuis la branche `hostinger-site` (même procédé que le site d'essai : Hostinger récupère la branche par Git).
+- **Contrôle en ligne** `tests/essai-en-ligne.mjs` lancé depuis GitHub sur `https://aura-petshop.com` : 10 sur 10.
+- **Adresse unique** : `www.aura-petshop.com` renvoie vers `aura-petshop.com` (règle ajoutée au fichier `.htaccess`).
+- **Base** : réglage `site.url` renseigné avec `https://aura-petshop.com` (liens des e-mails).
+- **Moteurs de recherche** : le site reste fermé (variable `SITE_INDEXABLE` absente) jusqu'à décision du propriétaire.
+- **Mise à jour du site** : chaque envoi sur `main` reconstruit la branche ; Hostinger ne la récupère que lorsqu'on le lui demande (connecteur, ou bouton de déploiement Git dans Hostinger).
+- **Site de la clinique** : aucune commande ne l'a visé. Vérifié après coup, toujours présent dans la liste des sites.
