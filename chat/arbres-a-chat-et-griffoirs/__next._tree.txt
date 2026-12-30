@@ -4,4 +4,4 @@
 :HL["/_next/static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"c","k":"chat/arbres-a-chat-et-griffoirs","s":["a-propos","admin","cgv","clinique","commande","comparer","compte","confidentialite","connexion","contact","data","desabonnement","faq","favoris","guides","infolettre","livraison","marques","mentions-legales","nutrition-veterinaire","p","panier","promotions","recherche","retours","retrait-hammamet","suivi-commande","trouver-son-alimentation"]},"h":65600,"c":"$Q2"}]]
-0:{"b":"T9UR4ltieTpIjoQBL29Hy","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"cy3LCm3H6cc-Ip6Wnkbmt","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
