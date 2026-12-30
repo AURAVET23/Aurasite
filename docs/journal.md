@@ -766,3 +766,9 @@ Décision du propriétaire : la nouvelle boutique remplace celle de l'autre plat
 - **Sauvegardes** : Hostinger garde une sauvegarde quotidienne du compte (fichiers et base) sur 49 jours ; la dernière date du 29/12 au soir.
 - **Version de production** : le flux « Essai Hostinger » construit maintenant aussi le site public (`https://aura-petshop.com`) sur la branche `hostinger-site`, fermé aux moteurs de recherche tant que la variable `SITE_INDEXABLE` ne vaut pas `true`.
 - **Blocage** : le dossier du domaine contient les fichiers WordPress. Les mettre de côté demande l'accès SSH de l'hébergement, désactivé, que seul le propriétaire peut autoriser. Autre voie possible : relier GitHub dans Hostinger (Sites web, Gérer, Avancé, Git).
+
+### Contrôle des liens du domaine (30/12, fin d'après-midi)
+Demande du propriétaire : vérifier que tout est relié au domaine.
+- **Relié** : domaine enregistré chez Hostinger (actif, verrouillé, coordonnées masquées, expire le 24/11/2027) ; serveurs de noms de Hostinger ; adresses avec et sans `www` vers l'hébergement ; HTTPS imposé ; certificat valide jusqu'au 22/02/2027 ; `test.aura-petshop.com` répond enfin, avec son certificat (jusqu'au 30/03/2027).
+- **Pas encore relié** : le contenu (le public voit le site WordPress, pas la nouvelle boutique) ; la messagerie (aucune boîte, aucun enregistrement de messagerie) ; l'adresse du site dans la base (`site.url` vide, laissée vide tant que la boutique n'est pas sur le domaine) ; les adresses de retour de connexion dans Supabase (non lisibles par mes outils).
+- Aucun changement fait pendant ce contrôle.
