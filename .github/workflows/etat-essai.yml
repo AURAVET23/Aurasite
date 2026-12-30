@@ -7,7 +7,7 @@ on:
     inputs:
       hote:
         description: "Adresse à regarder"
-        default: "test.aura-petshop.com"
+        default: "textured-whitesmoke-salamander-31.hostingersite.com"
 
 permissions:
   contents: read
