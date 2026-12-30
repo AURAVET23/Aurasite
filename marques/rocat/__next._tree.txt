@@ -1,8 +1,8 @@
-:HL["/_next/static/chunks/3z9jhur9im4v9.css","style"]
-:HL["/_next/static/media/3679aa72a9b9035f-s.p.0h6ig86gwutp4.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/chunks/412e7n8p6c_ew.css","style"]
+:HL["/_next/static/media/04a421ed33c8b26c-s.p.38rwvz1odsw4h.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/412d22d82d9fccc4-s.p.1jake7ccbq8_p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"rocat","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"marques","h":131136,"c":"$Q2"}]]
-0:{"b":"Q7SY-Zh4_aKRj8FgoXqUi","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"jjfzKsLemHbu939fikE4K","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
