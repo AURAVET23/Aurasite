@@ -74,6 +74,10 @@ const visit = async ({ page, seen }, f, kind) => test(`${kind} : ${TITLES[f] ?? 
 });
 await Promise.all([(async () => { for (const f of folders) await visit(desk, f, "ordinateur"); })(), (async () => { for (const f of folders) await visit(phone, f, "téléphone"); })()]);
 
+await test("menu rangé en cinq rubriques, dans l'ordre du travail", async () => {
+  const groups = await desk.page.getByRole("navigation", { name: "Administration" }).getByRole("group").evaluateAll((g) => g.map((x) => x.querySelector("p").textContent + " : " + x.querySelectorAll("a").length));
+  assert(groups.join(" | ") === "Au quotidien : 4 | Catalogue : 3 | Clients : 3 | Communication : 2 | Gestion : 3", groups.join(" | "));
+});
 await test("téléphone : le menu se déplie, montre les 15 pages et la déconnexion, puis se referme", async () => {
   const { page } = phone; await page.goto(BASE + "/admin/journal/", { waitUntil: "networkidle" });
   const nav = page.getByRole("navigation", { name: "Administration" }); assert(!(await nav.isVisible()), "menu déplié d'office");

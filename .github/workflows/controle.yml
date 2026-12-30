@@ -95,5 +95,5 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321"
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "cle-locale"
-      - name: Vraie commande, administration connectée, 15 pages sur ordinateur et téléphone
+      - name: Vraie commande, administration et espace client connectés, sur ordinateur et téléphone
         run: POSTGREST="$RUNNER_TEMP/pgrst/postgrest" npm run test:repetition

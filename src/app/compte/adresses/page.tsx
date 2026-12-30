@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { backend, type Address } from "@/lib/backend";
 import { GOVERNORATES } from "@/lib/config";
-import { normalizeTnPhone } from "@/lib/format";
+import { normalizeTnPhone, formatTnPhone } from "@/lib/format";
 import { useMe } from "@/components/account/AccountShell";
 import { LoadError } from "@/components/account/LoadError";
 
@@ -38,7 +38,7 @@ export default function AddressesPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold">Mes adresses</h1>
-        {!edit && <button type="button" className="btn btn-navy btn-sm" onClick={() => setEdit(blank)}><Plus size={16} aria-hidden /> Ajouter une adresse</button>}
+        {!edit && <button type="button" className="btn btn-navy btn-sm" onClick={() => setEdit({ ...blank, isDefault: !list?.length })}><Plus size={16} aria-hidden /> Ajouter une adresse</button>}
       </div>
       {edit && (
         <form onSubmit={save} className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
@@ -69,7 +69,7 @@ export default function AddressesPage() {
                 <MapPin size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-600" />
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-display text-base font-bold">{a.label} {a.isDefault && <span className="badge badge-soft ml-1">Par défaut</span>}</p>
-                  <p className="mt-1 text-navy-700">{a.fullName}<br />{a.street}<br />{[a.postalCode, a.city, a.governorate].filter(Boolean).join(" ")}<br />{a.phone}</p>
+                  <p className="mt-1 text-navy-700">{a.fullName}<br />{a.street}<br />{[a.postalCode, a.city, a.governorate].filter(Boolean).join(" ")}<br />{formatTnPhone(a.phone)}</p>
                 </div>
                 <div className="flex gap-1">
                   <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-navy-50" aria-label={`Modifier l'adresse ${a.label}`} onClick={() => setEdit(a)}><Pencil size={16} aria-hidden /></button>

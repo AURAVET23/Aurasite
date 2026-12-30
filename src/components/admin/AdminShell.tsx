@@ -9,22 +9,24 @@ import { admin, type StaffRole } from "@/lib/admin";
 import { Logo } from "@/components/ui/Mascot";
 
 /** `from` : premier niveau qui a accès à la page. La base applique les mêmes droits (migration « roles_equipe »). */
-const NAV: { href: string; from: StaffRole; label: string; icon: typeof Package }[] = [
-  { href: "/admin/", from: "manager", label: "Tableau de bord", icon: LayoutDashboard },
-  { href: "/admin/commandes/", from: "support", label: "Commandes", icon: ClipboardList },
-  { href: "/admin/preparation/", from: "support", label: "À préparer", icon: PackageCheck },
-  { href: "/admin/messages/", from: "support", label: "Messages", icon: Inbox },
-  { href: "/admin/produits/", from: "manager", label: "Produits et prix", icon: Package },
-  { href: "/admin/nouveautes/", from: "admin", label: "Nouveautés fournisseur", icon: PackagePlus },
-  { href: "/admin/codes-promo/", from: "manager", label: "Codes promo", icon: BadgePercent },
-  { href: "/admin/clients/", from: "manager", label: "Clients", icon: Users },
-  { href: "/admin/avis/", from: "manager", label: "Avis", icon: MessageSquareText },
-  { href: "/admin/recherches/", from: "manager", label: "Recherches", icon: Search },
-  { href: "/admin/emails/", from: "admin", label: "E-mails", icon: Mail },
-  { href: "/admin/campagnes/", from: "admin", label: "Campagnes", icon: Megaphone },
-  { href: "/admin/equipe/", from: "admin", label: "Équipe", icon: ShieldCheck },
-  { href: "/admin/journal/", from: "admin", label: "Journal", icon: History },
-  { href: "/admin/reglages/", from: "admin", label: "Réglages", icon: Settings },
+/** Les rubriques du menu, dans l'ordre du travail : ce qui se traite chaque jour d'abord, les réglages à la fin. */
+const GROUPS = ["Au quotidien", "Catalogue", "Clients", "Communication", "Gestion"];
+const NAV: { href: string; group: number; from: StaffRole; label: string; icon: typeof Package }[] = [
+  { href: "/admin/", group: 0, from: "manager", label: "Tableau de bord", icon: LayoutDashboard },
+  { href: "/admin/commandes/", group: 0, from: "support", label: "Commandes", icon: ClipboardList },
+  { href: "/admin/preparation/", group: 0, from: "support", label: "À préparer", icon: PackageCheck },
+  { href: "/admin/messages/", group: 0, from: "support", label: "Messages", icon: Inbox },
+  { href: "/admin/produits/", group: 1, from: "manager", label: "Produits et prix", icon: Package },
+  { href: "/admin/nouveautes/", group: 1, from: "admin", label: "Nouveautés fournisseur", icon: PackagePlus },
+  { href: "/admin/codes-promo/", group: 1, from: "manager", label: "Codes promo", icon: BadgePercent },
+  { href: "/admin/clients/", group: 2, from: "manager", label: "Clients", icon: Users },
+  { href: "/admin/avis/", group: 2, from: "manager", label: "Avis", icon: MessageSquareText },
+  { href: "/admin/recherches/", group: 2, from: "manager", label: "Recherches", icon: Search },
+  { href: "/admin/emails/", group: 3, from: "admin", label: "E-mails", icon: Mail },
+  { href: "/admin/campagnes/", group: 3, from: "admin", label: "Campagnes", icon: Megaphone },
+  { href: "/admin/equipe/", group: 4, from: "admin", label: "Équipe", icon: ShieldCheck },
+  { href: "/admin/journal/", group: 4, from: "admin", label: "Journal", icon: History },
+  { href: "/admin/reglages/", group: 4, from: "admin", label: "Réglages", icon: Settings },
 ];
 const LEVEL: Record<StaffRole, number> = { support: 1, manager: 2, admin: 3 };
 const isOn = (href: string, pathname: string) => (href === "/admin/" ? pathname === "/admin/" || pathname === "/admin" : pathname.startsWith(href));
@@ -114,15 +116,26 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             {!menu && toHandle + unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[0.6875rem] font-extrabold text-navy-950" aria-label={`${toHandle + unread} élément(s) à traiter`}>{toHandle + unread}</span>}
           </button>
         </div>
-        <nav id="menu-admin" aria-label="Administration" className={`${menu ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3 min-[420px]:grid-cols-2 lg:flex lg:flex-col`}>
-          {nav.map((n) => {
-            const on = isOn(n.href, pathname);
+        <nav id="menu-admin" aria-label="Administration" className={`${menu ? "block" : "hidden"} px-3 pb-3 lg:block`}>
+          {GROUPS.map((title, g) => {
+            const items = nav.filter((n) => n.group === g);
+            if (!items.length) return null;
             return (
-              <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${on ? "bg-white text-navy-900" : "text-navy-100 hover:bg-white/10"}`}>
-                <n.icon size={18} aria-hidden /> {n.label}
-                {n.href === "/admin/commandes/" && toHandle > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[0.6875rem] font-extrabold text-navy-950" aria-label={`${toHandle} commande(s) à traiter`}>{toHandle}</span>}
-                {n.href === "/admin/messages/" && unread > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[0.6875rem] font-extrabold text-navy-950" aria-label={`${unread} message(s) à lire`}>{unread}</span>}
-              </Link>
+              <div key={title} role="group" aria-labelledby={`menu-admin-${g}`} className="mt-4 first:mt-0">
+                <p id={`menu-admin-${g}`} className="px-3.5 pb-1.5 text-xs font-semibold text-navy-300">{title}</p>
+                <div className="grid grid-cols-1 gap-1 min-[420px]:grid-cols-2 lg:flex lg:flex-col">
+                  {items.map((n) => {
+                    const on = isOn(n.href, pathname);
+                    return (
+                    <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm lg:py-2 font-semibold transition ${on ? "bg-white text-navy-900" : "text-navy-100 hover:bg-white/10"}`}>
+                      <n.icon size={18} aria-hidden /> {n.label}
+                      {n.href === "/admin/commandes/" && toHandle > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[0.6875rem] font-extrabold text-navy-950" aria-label={`${toHandle} commande(s) à traiter`}>{toHandle}</span>}
+                      {n.href === "/admin/messages/" && unread > 0 && <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-coral-500 px-1.5 text-[0.6875rem] font-extrabold text-navy-950" aria-label={`${unread} message(s) à lire`}>{unread}</span>}
+                    </Link>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </nav>

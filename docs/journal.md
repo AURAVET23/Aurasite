@@ -732,3 +732,11 @@ Le propriétaire a relié Hostinger et demandé de tout vérifier. Rien n'a ét�
 - **Site de la clinique** : présent sur le même compte, non consulté au-delà de la liste des sites, non touché.
 - **E-mail** : aucune boîte sur le compte. À vérifier dans Hostinger si la formule en inclut une ; sinon la formule d'entrée coûte quelques dollars la première année.
 - **Proposition** : essayer notre boutique sur un sous-domaine fermé aux moteurs de recherche, puis remplacer l'ancienne version après validation.
+
+### Espace client vérifié, menu de l'administration rangé (30/12)
+Demande du propriétaire : vérifier tout l'espace client et les pages du site, et rendre l'administration plus claire sans changer ses pages ni leur contenu.
+- **Espace client** : nouvel essai `tests/compte-pages.mjs`, joué avec un vrai compte sur la copie locale de la base. Les dix pages s'ouvrent sans erreur sur ordinateur et téléphone, et chaque fonction enregistre vraiment : profil, adresses, animaux, favoris (retrouvés sur un autre appareil), commande et annulation, « Commander à nouveau », avis, alerte de retour en stock, notifications, mot de passe, demande de suppression, déconnexion partout (30 contrôles sur 30). Jusqu'ici ces fonctions n'étaient essayées qu'en mode démonstration.
+- **Deux améliorations** : la première adresse enregistrée devient l'adresse par défaut ; le téléphone d'une adresse s'affiche « 22 333 444 ».
+- **Pages du site** : aucune page ne manque (rayons, fiches, panier, commande, suivi, compte, aide, pages légales, 404). Les mentions légales n'affichent pas encore la dénomination, le registre ni le matricule fiscal : ces informations n'ont jamais été fournies.
+- **Administration** : le menu est rangé en cinq rubriques (Au quotidien, Catalogue, Clients, Communication, Gestion). Les pages, leurs noms et leur contenu sont inchangés.
+- La répétition générale joue maintenant les trois essais à la suite : boutique et commande (15), administration (42), espace client (30).
