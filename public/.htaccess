@@ -29,6 +29,10 @@ RedirectMatch 404 /\.git(/|$)
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Une seule adresse : « www » renvoie vers l'adresse sans « www ».
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
   # Le dossier .well-known reste accessible en HTTP : l'hébergeur s'en sert pour délivrer le certificat.
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteCond %{HTTPS} off
