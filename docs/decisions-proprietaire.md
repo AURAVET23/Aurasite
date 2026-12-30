@@ -28,6 +28,17 @@ Liste tenue à jour le 29/12, après la nuit de travail en autonomie. Rien de ce
 |---|---|---|
 | 14 | Rayon poissons : à ouvrir plus tard (183 articles gardés « à trier ») ; « barre à lancer » à 110 DT : demander au fournisseur si c'est une barre ou un disque | Rien pour le moment |
 
+## Ajouté le 30/12 (mise en ligne)
+
+| # | Question | Ce que cela débloque |
+|---|---|---|
+| 15 | Le domaine `aura-petshop.com` est servi par une autre plateforme de boutique (ses serveurs de noms sont chez elle), où une boutique « AURA PET SHOP » est en ligne. Faut-il la garder, ou basculer le domaine vers Hostinger pour y mettre la nouvelle boutique ? La bascule coupe l'ancienne. | L'adresse publique définitive de la boutique |
+| 16 | Valider le site d'essai installé chez Hostinger (adresse provisoire de l'hébergeur) | La mise en ligne publique |
+| 17 | Boîte e-mail de la boutique : voir dans Hostinger si la formule en offre une, sinon prendre la formule d'entrée ; créer la boîte et saisir ses réglages dans Supabase | L'envoi de tous les e-mails (confirmation de commande, inscription, mot de passe oublié) |
+| 18 | Dénomination, forme juridique, registre des entreprises, matricule fiscal, responsable de la publication | Des mentions légales complètes |
+| 19 | Supprimer le site `test.aura-petshop.com` créé chez Hostinger ? Il ne peut pas fonctionner tant que le domaine est servi ailleurs. | Un compte Hostinger rangé |
+| 20 | Que faire du site WordPress dormant d'`aura-petshop.com` chez Hostinger (non visible du public) : le garder ou le supprimer ? | Idem |
+
 ## Toujours ouvertes depuis le rapport d'analyse
 
 Qui traite les commandes et sur quel téléphone ; colis refusés et remboursements ; vente en ligne des antiparasitaires ; droit d'utiliser les photos du fournisseur ; offre Supabase ; adresse du site ; identité légale à afficher ; protection contre les mots de passe compromis ; quel produit Virbac « Weight Loss » est réellement vendu.
