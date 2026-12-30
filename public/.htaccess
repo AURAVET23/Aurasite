@@ -29,6 +29,8 @@ RedirectMatch 404 /\.git(/|$)
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Le dossier .well-known reste accessible en HTTP : l'hébergeur s'en sert pour délivrer le certificat.
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteCond %{HTTPS} off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>

@@ -740,3 +740,11 @@ Demande du propriétaire : vérifier tout l'espace client et les pages du site, 
 - **Pages du site** : aucune page ne manque (rayons, fiches, panier, commande, suivi, compte, aide, pages légales, 404). Les mentions légales n'affichent pas encore la dénomination, le registre ni le matricule fiscal : ces informations n'ont jamais été fournies.
 - **Administration** : le menu est rangé en cinq rubriques (Au quotidien, Catalogue, Clients, Communication, Gestion). Les pages, leurs noms et leur contenu sont inchangés.
 - La répétition générale joue maintenant les trois essais à la suite : boutique et commande (15), administration (42), espace client (30).
+
+### Site d'essai installé chez Hostinger (30/12)
+Décision du propriétaire : la boutique remplacera le site WordPress d'`aura-petshop.com` ; le site de la clinique n'est pas touché. Le remplacement se fera après ses essais.
+- **Adresse d'essai** : `test.aura-petshop.com`, créée comme un site à part sur le même hébergement, dans son propre dossier. Le site WordPress et celui de la clinique sont intacts (dossier WordPress relu après l'opération).
+- **Installation** : le flux GitHub « Essai Hostinger » construit le site à la racine du domaine et le pousse sur la branche `hostinger-essai` ; Hostinger récupère cette branche par Git dans le dossier du site d'essai. Pour mettre l'essai à jour : relancer la récupération (« pull ») de cette branche.
+- **Fermé aux moteurs de recherche** : balise `noindex`, `robots.txt` qui interdit tout, et en-tête `X-Robots-Tag`. Le dossier technique `.git` n'est jamais servi.
+- **Même base de données** que le site de test GitHub : les comptes et les commandes y sont réels.
+- **Reste à faire par le propriétaire** : dans Supabase (Authentication, URL Configuration), ajouter `https://test.aura-petshop.com/**` aux adresses de retour, pour que les liens reçus par e-mail ramènent sur ce site.
