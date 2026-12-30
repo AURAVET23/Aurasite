@@ -5,4 +5,4 @@
 :HL["/media/site/chat-maison.webp","image",{"imageSrcSet":"/media/site/chat-maison-s.webp 640w, /media/site/chat-maison.webp 1280w","imageSizes":"240px","fetchPriority":"high"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"c","k":"chat","s":["a-propos","admin","cgv","clinique","commande","comparer","compte","confidentialite","connexion","contact","data","desabonnement","faq","favoris","guides","infolettre","livraison","marques","mentions-legales","nutrition-veterinaire","p","panier","promotions","recherche","retours","retrait-hammamet","suivi-commande","trouver-son-alimentation"]},"h":65600,"c":"$Q2"}]]
-0:{"b":"cy3LCm3H6cc-Ip6Wnkbmt","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"YgVS0BlyKV5ALTDb5Q9p0","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
