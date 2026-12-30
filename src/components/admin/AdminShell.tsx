@@ -1,30 +1,33 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { BadgePercent, Bell, KeyRound, Menu, X, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
-import { admin } from "@/lib/admin";
+import { admin, type StaffRole } from "@/lib/admin";
 import { Logo } from "@/components/ui/Mascot";
 
-const NAV = [
-  { href: "/admin/", label: "Tableau de bord", icon: LayoutDashboard },
-  { href: "/admin/commandes/", label: "Commandes", icon: ClipboardList },
-  { href: "/admin/preparation/", label: "À préparer", icon: PackageCheck },
-  { href: "/admin/messages/", label: "Messages", icon: Inbox },
-  { href: "/admin/produits/", label: "Produits et prix", icon: Package },
-  { href: "/admin/nouveautes/", label: "Nouveautés fournisseur", icon: PackagePlus },
-  { href: "/admin/codes-promo/", label: "Codes promo", icon: BadgePercent },
-  { href: "/admin/clients/", label: "Clients", icon: Users },
-  { href: "/admin/avis/", label: "Avis", icon: MessageSquareText },
-  { href: "/admin/recherches/", label: "Recherches", icon: Search },
-  { href: "/admin/emails/", label: "E-mails", icon: Mail },
-  { href: "/admin/campagnes/", label: "Campagnes", icon: Megaphone },
-  { href: "/admin/equipe/", label: "Équipe", icon: ShieldCheck },
-  { href: "/admin/journal/", label: "Journal", icon: History },
-  { href: "/admin/reglages/", label: "Réglages", icon: Settings },
+/** `from` : premier niveau qui a accès à la page. La base applique les mêmes droits (migration « roles_equipe »). */
+const NAV: { href: string; from: StaffRole; label: string; icon: typeof Package }[] = [
+  { href: "/admin/", from: "manager", label: "Tableau de bord", icon: LayoutDashboard },
+  { href: "/admin/commandes/", from: "support", label: "Commandes", icon: ClipboardList },
+  { href: "/admin/preparation/", from: "support", label: "À préparer", icon: PackageCheck },
+  { href: "/admin/messages/", from: "support", label: "Messages", icon: Inbox },
+  { href: "/admin/produits/", from: "manager", label: "Produits et prix", icon: Package },
+  { href: "/admin/nouveautes/", from: "admin", label: "Nouveautés fournisseur", icon: PackagePlus },
+  { href: "/admin/codes-promo/", from: "manager", label: "Codes promo", icon: BadgePercent },
+  { href: "/admin/clients/", from: "manager", label: "Clients", icon: Users },
+  { href: "/admin/avis/", from: "manager", label: "Avis", icon: MessageSquareText },
+  { href: "/admin/recherches/", from: "manager", label: "Recherches", icon: Search },
+  { href: "/admin/emails/", from: "admin", label: "E-mails", icon: Mail },
+  { href: "/admin/campagnes/", from: "admin", label: "Campagnes", icon: Megaphone },
+  { href: "/admin/equipe/", from: "admin", label: "Équipe", icon: ShieldCheck },
+  { href: "/admin/journal/", from: "admin", label: "Journal", icon: History },
+  { href: "/admin/reglages/", from: "admin", label: "Réglages", icon: Settings },
 ];
+const LEVEL: Record<StaffRole, number> = { support: 1, manager: 2, admin: 3 };
+const isOn = (href: string, pathname: string) => (href === "/admin/" ? pathname === "/admin/" || pathname === "/admin" : pathname.startsWith(href));
 
 /** Deux notes brèves, produites par le navigateur (aucun fichier son). Sans effet si le son est bloqué. */
 function chime() {
@@ -48,12 +51,20 @@ function chime() {
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { account, loading } = useAccount();
   const pathname = usePathname();
-  const [staff, setStaff] = useState<boolean | null>(null);
+  const router = useRouter();
+  const [role, setRole] = useState<StaffRole | null | undefined>(undefined); // undefined : pas encore vérifié
+  const staff = role === undefined ? null : role !== null;
   useEffect(() => {
     if (isDemo || loading) return;
-    if (!account) { setStaff(false); return; }
-    admin.isStaff().then(setStaff).catch(() => setStaff(false));
+    if (!account) { setRole(null); return; }
+    admin.myRole(account.id).then(setRole).catch(() => setRole(null));
   }, [account, loading]);
+  const nav = role ? NAV.filter((n) => LEVEL[role] >= LEVEL[n.from]) : [];
+  const page = NAV.find((n) => isOn(n.href, pathname));
+  const allowed = !role || !page || LEVEL[role] >= LEVEL[page.from];
+  // Un employé n'a pas le tableau de bord (chiffre d'affaires) : il commence par les commandes.
+  const toOrders = !allowed && page?.href === "/admin/";
+  useEffect(() => { if (toOrders) router.replace("/admin/commandes/"); }, [toOrders, router]);
   // Messages de contact en attente : pastille dans le menu, relue à chaque changement de page.
   const [unread, setUnread] = useState(0);
   useEffect(() => { if (staff) admin.newMessages().then(setUnread).catch(() => {}); }, [staff, pathname]);
@@ -104,8 +115,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
         <nav id="menu-admin" aria-label="Administration" className={`${menu ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3 min-[420px]:grid-cols-2 lg:flex lg:flex-col`}>
-          {NAV.map((n) => {
-            const on = n.href === "/admin/" ? pathname === "/admin/" || pathname === "/admin" : pathname.startsWith(n.href);
+          {nav.map((n) => {
+            const on = isOn(n.href, pathname);
             return (
               <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${on ? "bg-white text-navy-900" : "text-navy-100 hover:bg-white/10"}`}>
                 <n.icon size={18} aria-hidden /> {n.label}
@@ -123,7 +134,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <p className="mt-2 truncate px-3.5 text-xs text-navy-300">{account.email}</p>
         </div>
       </aside>
-      <div className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">{children}</div>
+      <div className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">
+        {allowed ? children : toOrders ? null : (
+          <div className="mx-auto max-w-lg rounded-[var(--radius-card)] bg-white p-8 text-center shadow-[var(--shadow-card)]">
+            <h1 className="text-xl font-extrabold">Page réservée</h1>
+            <p className="mt-2 text-navy-600">Votre rôle dans l'équipe ne donne pas accès à cette page. Un administrateur peut le changer dans « Équipe ».</p>
+            <Link href="/admin/commandes/" className="btn btn-navy mt-5">Voir les commandes</Link>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

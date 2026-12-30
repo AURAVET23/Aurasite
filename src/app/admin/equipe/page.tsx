@@ -4,9 +4,16 @@ import { Trash2, UserPlus } from "lucide-react";
 import { admin, type StaffMember, type StaffRole } from "@/lib/admin";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
-// Deux niveaux de droits existent réellement : administrateur, et le reste de l'équipe.
-const ROLE: Record<StaffRole, string> = { admin: "Administrateur", manager: "Gestionnaire", support: "Gestionnaire" };
+// Les droits sont appliqués par la base (migration « roles_equipe ») ; ces textes les décrivent.
+const ROLES: { id: StaffRole; name: string; can: string }[] = [
+  { id: "support", name: "Employé", can: "Commandes, préparation et messages. Il ne voit ni les prix d'achat ni le chiffre d'affaires, et ne modifie ni les produits ni les prix." },
+  { id: "manager", name: "Gestionnaire", can: "En plus : produits, prix, disponibilités, codes promo, avis, clients et tableau de bord. Il ne supprime rien et ne voit pas les prix d'achat." },
+  { id: "admin", name: "Administrateur", can: "Tout : aussi les réglages, les tarifs de livraison, les prix d'achat, les e-mails, les campagnes, le journal et l'équipe. À réserver aux personnes de confiance." },
+];
+const options = ROLES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>);
 const since = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+const sure = (role: StaffRole, who: string) => role !== "admin" || confirm(`Donner tous les droits à ${who} ? Cette personne pourra tout modifier, y compris les prix, les réglages et l'équipe.`);
 
 export default function AdminTeam() {
   const [list, setList] = useState<StaffMember[] | null>(null);
@@ -14,7 +21,7 @@ export default function AdminTeam() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ email: "", role: "manager" as StaffRole });
+  const [form, setForm] = useState({ email: "", role: "support" as StaffRole });
   const load = useCallback(() => Promise.all([admin.staff(), admin.isAdmin()]).then(([l, a]) => { setList(l); setIsAdmin(a); }).catch((e) => setError(e.message)), []);
   useEffect(() => { load(); }, [load]);
   const run = async (fn: () => Promise<void>, message: string) => {
@@ -26,7 +33,10 @@ export default function AdminTeam() {
   return (
     <>
       <AdminTitle title="Équipe" />
-      <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Les personnes qui ont accès à cette administration. Un <strong className="font-semibold">gestionnaire</strong> traite les commandes, les messages, les produits, les prix, les codes promo et les avis. Un <strong className="font-semibold">administrateur</strong> peut en plus modifier les réglages, supprimer des éléments et gérer l'équipe.</p>
+      <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Les personnes qui ont accès à cette administration. Le rôle choisi limite ce que chacune peut voir et modifier.</p>
+      <dl className="mb-6 grid gap-3 md:grid-cols-3">
+        {ROLES.map((r) => <div key={r.id} className="rounded-[var(--radius-card)] bg-sand p-4"><dt className="font-display font-bold">{r.name}</dt><dd className="mt-1 text-sm text-navy-700">{r.can}</dd></div>)}
+      </dl>
       <AdminError error={error} />
       {done && <p className="mb-4 rounded-xl bg-leaf-50 p-3 text-sm font-medium text-leaf-600" role="status">{done}</p>}
 
@@ -41,27 +51,27 @@ export default function AdminTeam() {
                 </div>
                 {isAdmin ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <select aria-label={`Rôle de ${name(m)}`} className="field !min-h-10 !w-auto !py-1.5" value={m.role === "admin" ? "admin" : "manager"} disabled={busy}
-                      onChange={(e) => run(() => admin.saveStaff(m.email, e.target.value as StaffRole, m.is_active), `${name(m)} : rôle mis à jour.`)}>
-                      <option value="manager">Gestionnaire</option><option value="admin">Administrateur</option>
+                    <select aria-label={`Rôle de ${name(m)}`} className="field !min-h-10 !w-auto !py-1.5" value={m.role} disabled={busy}
+                      onChange={(e) => sure(e.target.value as StaffRole, name(m)) && run(() => admin.saveStaff(m.email, e.target.value as StaffRole, m.is_active), `${name(m)} : rôle mis à jour.`)}>
+                      {options}
                     </select>
                     <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => run(() => admin.saveStaff(m.email, m.role, !m.is_active), m.is_active ? `Accès de ${name(m)} suspendu.` : `Accès de ${name(m)} rétabli.`)}>{m.is_active ? "Suspendre l'accès" : "Rétablir l'accès"}</button>
                     <button type="button" aria-label={`Retirer ${name(m)} de l'équipe`} className="grid h-10 w-10 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" disabled={busy}
                       onClick={() => { if (confirm(`Retirer ${name(m)} de l'équipe ? Son compte client reste intact.`)) run(() => admin.removeStaff(m.user_id), `${name(m)} ne fait plus partie de l'équipe.`); }}><Trash2 size={18} aria-hidden /></button>
                   </div>
-                ) : <span className="badge badge-mute">{ROLE[m.role]}</span>}
+                ) : <span className="badge badge-mute">{ROLES.find((r) => r.id === m.role)?.name}</span>}
               </li>
             ))}
           </ul>
 
           {isAdmin ? (
             <form className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="t-add"
-              onSubmit={(e) => { e.preventDefault(); const email = form.email.trim(); run(async () => { await admin.saveStaff(email, form.role); setForm({ email: "", role: "manager" }); }, `${email} fait maintenant partie de l'équipe.`); }}>
+              onSubmit={(e) => { e.preventDefault(); const email = form.email.trim(); if (sure(form.role, email)) run(async () => { await admin.saveStaff(email, form.role); setForm({ email: "", role: "support" }); }, `${email} fait maintenant partie de l'équipe.`); }}>
               <h2 id="t-add" className="font-display text-lg font-extrabold">Ajouter une personne</h2>
               <p className="mt-1 text-sm text-navy-600">Elle doit d'abord créer son compte sur la boutique, avec l'adresse e-mail indiquée ici. Elle se connecte ensuite avec ce même compte.</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
                 <div><label className="field-label" htmlFor="t-email">Adresse e-mail de son compte</label><input id="t-email" className="field" type="email" required autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="prenom@exemple.tn" /></div>
-                <div><label className="field-label" htmlFor="t-role">Rôle</label><select id="t-role" className="field" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as StaffRole })}><option value="manager">Gestionnaire</option><option value="admin">Administrateur</option></select></div>
+                <div><label className="field-label" htmlFor="t-role">Rôle</label><select id="t-role" className="field" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as StaffRole })}>{options}</select></div>
                 <button type="submit" className="btn btn-navy" disabled={busy}><UserPlus size={17} aria-hidden /> Ajouter</button>
               </div>
             </form>

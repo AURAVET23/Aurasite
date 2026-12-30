@@ -6,7 +6,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000000c3', 'equipe-sc@test.tn', '{"first_name":"Equipe","last_name":"E"}'),
   ('00000000-0000-4000-8000-0000000000c4', 'admin-sc@test.tn', '{"first_name":"Admin","last_name":"A"}');
 insert into public.staff (user_id, role) values
-  ('00000000-0000-4000-8000-0000000000c3', 'manager'), ('00000000-0000-4000-8000-0000000000c4', 'admin');
+  ('00000000-0000-4000-8000-0000000000c3', 'admin'), ('00000000-0000-4000-8000-0000000000c4', 'admin');
 update public.settings set value = '"https://www.exemple.tn"'::jsonb where key = 'site.url';
 update public.settings set value = '"equipe-sc@test.tn"'::jsonb where key = 'notifications.staff_email';
 

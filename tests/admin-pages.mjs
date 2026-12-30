@@ -101,6 +101,31 @@ await test("Stock du fournisseur : recherche d'un article et filtre « En ruptur
   await box.locator("tbody tr").first().waitFor(); await page.waitForTimeout(800);
   const rows = await box.locator("tbody tr").allInnerTexts(); assert(rows.length === 1 && /Rupture/.test(rows[0]), "une seule rupture attendue : " + rows.length);
 });
+
+// Droits : chaque rôle ouvre ses pages sans erreur, et seulement elles.
+const PAGES = { "employe@essai.test": ["commandes", "messages", "preparation"], "gestion@essai.test": ["", "avis", "clients", "codes-promo", "commandes", "messages", "preparation", "produits", "recherches"] };
+await Promise.all(Object.entries(PAGES).map(([email, mine]) => test(`droits de ${email} : ${mine.length} pages, les autres fermées`, async () => {
+  const { page, seen } = await login(email, STAFF_PASSWORD, { width: 1280, height: 850 });
+  await page.waitForURL(mine.includes("") ? /\/admin\/$/ : /\/admin\/commandes\/$/, { timeout: 12000 });
+  const nav = page.getByRole("navigation", { name: "Administration" }); await nav.waitFor({ timeout: 8000 });
+  const links = (await nav.getByRole("link").evaluateAll((a) => a.map((x) => new URL(x.href).pathname.replace(/^\/admin\/|\/$/g, "")))).sort();
+  assert(JSON.stringify(links) === JSON.stringify(mine), "menu : " + links.join(" "));
+  for (const f of folders) {
+    seen.errors.length = 0;
+    await page.goto(`${BASE}/admin/${f ? f + "/" : ""}`, { waitUntil: "networkidle" });
+    if (f === "" && !mine.includes("")) { await page.waitForURL(/\/admin\/commandes\/$/, { timeout: 8000 }); continue; }
+    await page.getByRole("heading", { level: 1, name: mine.includes(f) ? TITLES[f] : "Page réservée" }).waitFor({ timeout: 8000 });
+    assert(!seen.errors.length, `${f} : ${seen.errors.join(" ; ")}`);
+    if (!mine.includes(f)) assert(!/Prix d'achat/.test(await page.locator("body").innerText()), "prix d'achat visible");
+  }
+})));
+await test("Équipe : trois rôles expliqués, « Employé » proposé d'office", async () => {
+  await desk.page.goto(BASE + "/admin/equipe/", { waitUntil: "networkidle" });
+  assert(await desk.page.locator("#t-role").inputValue() === "support", "le rôle proposé doit être le plus limité");
+  assert((await desk.page.locator("#t-role option").allInnerTexts()).join() === "Employé,Gestionnaire,Administrateur", "rôles");
+  assert(await desk.page.getByLabel("Rôle de Employe Essai").inputValue() === "support", "rôle de l'employé mal affiché");
+  if (shots) await desk.page.screenshot({ path: `${shots}/ordi-equipe.png` });
+});
 await browser.close();
 console.log(`\n${ok}/${ok + ko} contrôles de l'administration réussis`);
 if (ko) process.exit(1);

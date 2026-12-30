@@ -27,9 +27,9 @@ do $$ begin
   perform test.ok((select email = 'patron@test.tn' and is_me and role = 'admin' from public.admin_staff_list() limit 1), 'l''administrateur en tête, repéré comme « vous »');
   reset role;
 
-  -- Un gestionnaire voit l'équipe mais ne la modifie pas
+  -- Un gestionnaire ne voit ni ne modifie l'équipe
   perform test.login('00000000-0000-4000-8000-0000000000d2');
-  perform test.ok((select count(*) from public.admin_staff_list()) = 2, 'un gestionnaire voit l''équipe');
+  perform test.expect_error('select * from public.admin_staff_list()', '42501');
   perform test.expect_error($q$select public.admin_staff_save('vendeuse@test.tn', 'admin')$q$, '42501');
   perform test.expect_error($q$select public.admin_staff_remove('00000000-0000-4000-8000-0000000000d1')$q$, '42501');
   reset role;

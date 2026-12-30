@@ -1,6 +1,6 @@
 # Base de données Supabase
 
-Fichiers : `supabase/migrations/` (23 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
+Fichiers : `supabase/migrations/` (24 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
 
 ## État du projet Supabase AURAVET23 (29/11/2026)
 
@@ -130,6 +130,17 @@ Migration `20261229130000_nouveautes_fournisseur.sql` ; la fonction Edge `sync-s
 - `admin_decide_candidate` : oui ou non de l'équipe. Aucune fiche n'est créée automatiquement.
 - Réglage `supplier_catalog.enabled` (false par défaut) ; tâche planifiée `aura-supplier-catalog`.
 
+### Droits de l'équipe (ajout du 30/12)
+Migration `20261230090000_roles_equipe.sql`. Trois fonctions disent qui est connecté : `is_staff()` (tout membre actif), `is_manager()` (gestionnaire ou administrateur), `is_admin()`.
+
+| Rôle affiché | Valeur | Peut |
+|---|---|---|
+| Employé | `support` | commandes (état, frais de livraison, coordonnées, suivi), préparation, messages |
+| Gestionnaire | `manager` | en plus : produits, prix, disponibilités, codes promo, avis, clients, tableau de bord, recherches ; ne supprime rien |
+| Administrateur | `admin` | tout : aussi réglages, tarifs de livraison, prix d'achat, fournisseurs, e-mails, campagnes, journal, équipe |
+
+Toute nouvelle table ou fonction de l'administration doit choisir l'un de ces trois niveaux ; `is_staff()` ouvre aux employés.
+
 ## Appliquer sur un autre projet Supabase
 
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
@@ -187,6 +198,6 @@ Numéro WhatsApp (`contact.whatsapp`), adresse e-mail de l'équipe (`notificatio
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 530 assertions (11 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 570 assertions (12 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

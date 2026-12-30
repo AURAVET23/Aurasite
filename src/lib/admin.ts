@@ -68,7 +68,11 @@ export interface SupplierStockRow {
 }
 
 export const admin = {
-  async isStaff(): Promise<boolean> { const { data } = await db().rpc("is_staff"); return data === true; },
+  /** Rôle du compte connecté dans l'équipe ; null s'il n'en fait pas partie (ou si son accès est suspendu). */
+  async myRole(userId: string): Promise<StaffRole | null> {
+    const rows = ok(await db().from("staff").select("role,is_active").eq("user_id", userId)) as { role: StaffRole; is_active: boolean }[];
+    return rows[0]?.is_active ? rows[0].role : null;
+  },
   async dashboard() { return ok(await db().rpc("admin_dashboard")) as Dashboard; },
 
   async orders(statuses: OrderStatus[] | null, search: string): Promise<AdminOrderRow[]> {
@@ -96,7 +100,10 @@ export const admin = {
     const row = { code: p.code.trim().toUpperCase(), kind: p.kind, value: p.value ?? 0, min_order_millimes: p.min_order_millimes ?? 0, starts_at: p.starts_at || null, ends_at: p.ends_at || null, usage_limit: p.usage_limit ?? null, per_customer_limit: p.per_customer_limit ?? null, is_active: p.is_active ?? true };
     ok(p.id ? await db().from("promo_codes").update(row).eq("id", p.id).select("id") : await db().from("promo_codes").insert(row).select("id"));
   },
-  async deletePromo(id: string) { ok(await db().from("promo_codes").delete().eq("id", id).select("id")); },
+  async deletePromo(id: string) {
+    const rows = ok(await db().from("promo_codes").delete().eq("id", id).select("id")) as { id: string }[];
+    if (!rows.length) throw new Error("Seul un administrateur peut supprimer un code promo. Vous pouvez le désactiver.");
+  },
 
   async customers(): Promise<Customer[]> { return ok(await db().rpc("admin_customers")) as Customer[]; },
 
@@ -185,10 +192,10 @@ export const admin = {
     for (let i = 0; i < ids.length; i += 80) {
       const part = ids.slice(i, i + 80);
       const [ls, vs] = await Promise.all([
-        db().from("variant_suppliers").select("variant_id,supplier_ref,suppliers(name)").in("variant_id", part),
+        db().rpc("prep_suppliers", { p_variant_ids: part }),
         db().from("product_variants").select("id,availability,stock_qty").in("id", part),
       ]);
-      for (const l of (ok(ls) as unknown as { variant_id: string; supplier_ref: string | null; suppliers: { name: string } | null }[])) if (!links.has(l.variant_id)) links.set(l.variant_id, { supplier: l.suppliers?.name ?? null, ref: l.supplier_ref });
+      for (const l of (ok(ls) as { variant_id: string; supplier_ref: string | null; supplier: string | null }[])) if (!links.has(l.variant_id)) links.set(l.variant_id, { supplier: l.supplier, ref: l.supplier_ref });
       for (const v of (ok(vs) as { id: string; availability: Availability; stock_qty: number }[])) stock.set(v.id, { availability: v.availability, stock_qty: v.stock_qty });
     }
     return orders.map((o) => ({ ...o, order_items: o.order_items.map((i) => ({ ...i, supplier: (i.variant_id && links.get(i.variant_id)?.supplier) || null, supplier_ref: (i.variant_id && links.get(i.variant_id)?.ref) || null, availability: (i.variant_id && stock.get(i.variant_id)?.availability) || null, stock_qty: i.variant_id ? stock.get(i.variant_id)?.stock_qty ?? null : null })) }));

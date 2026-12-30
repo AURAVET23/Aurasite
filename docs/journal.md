@@ -704,3 +704,12 @@ Demande du propriétaire : en ouvrant son compte, il veut arriver directement da
 - **Règle appliquée par le site** : pour un compte de l'équipe, le bouton « Compte » et toutes les pages `/compte/` ouvrent `/admin/`. Seule la page Sécurité (mot de passe, appareils) lui reste, ouverte depuis le menu de l'administration (« Mot de passe et sécurité ») et sans le menu client. La règle se lit dans la table de l'équipe : elle vaut d'elle-même pour toute personne ajoutée plus tard.
 - **Clients** : rien ne change, leurs dix rubriques restent et l'administration leur est refusée.
 - **Vérifié** par la répétition générale : 15 étapes sur 15, 38 contrôles d'administration sur 38.
+
+### Trois rôles dans l'équipe (30/12)
+Question du propriétaire : un membre ajouté peut-il tout modifier ? « Si oui il ne faut pas. »
+- **Constat** : un administrateur peut tout, et un « gestionnaire » pouvait presque tout (prix, produits, codes promo, tarifs de livraison, campagnes) et lisait les prix d'achat. Aucun membre n'avait ce rôle.
+- **Rôle « Employé »** ajouté et proposé d'office : commandes, préparation et messages seulement. Pas de chiffre d'affaires, pas de prix d'achat, aucune modification de produit ou de prix.
+- **Gestionnaire resserré** : produits, prix, codes promo, avis et clients. Les prix d'achat, réglages, tarifs de livraison, e-mails, campagnes, journal et équipe sont réservés aux administrateurs.
+- **Appliqué par la base** (`20261230090000_roles_equipe.sql`), pas seulement par le menu. La préparation lit le nom et la référence du fournisseur par une fonction qui ne donne jamais le prix d'achat.
+- **Page Équipe** : les trois rôles y sont expliqués ; nommer un administrateur demande une confirmation.
+- **Vérifié** : 570 assertions SQL (12 fichiers) ; un vrai compte de chaque rôle ouvre ses pages et se voit refuser les autres (41 contrôles d'administration sur 41).

@@ -5,7 +5,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000000b2', 'equipe-mail@test.tn', '{"first_name":"Equipe","last_name":"E"}'),
   ('00000000-0000-4000-8000-0000000000b3', 'admin-mail@test.tn', '{"first_name":"Admin","last_name":"A"}');
 insert into public.staff (user_id, role) values
-  ('00000000-0000-4000-8000-0000000000b2', 'manager'), ('00000000-0000-4000-8000-0000000000b3', 'admin');
+  ('00000000-0000-4000-8000-0000000000b2', 'admin'), ('00000000-0000-4000-8000-0000000000b3', 'admin');
 
 -- 1. Commande sans e-mail : aucun message ; avec e-mail : accusé de réception, sans donnée privée
 do $$ declare r jsonb; e public.email_outbox; begin

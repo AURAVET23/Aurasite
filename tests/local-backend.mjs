@@ -3,7 +3,7 @@
 // avec les vraies règles d'accès, sans toucher à la base en ligne.
 //   AURA_PG_KEEP=1 AURA_PG_DB=aura_repetition bash supabase/tests/run_local.sh
 //   POSTGREST=/chemin/postgrest node tests/local-backend.mjs
-// Comptes : client@essai.test et equipe@essai.test, mot de passe « essai-local-2026 » (n'existent qu'ici).
+// Comptes : client@, equipe@ (administrateur), gestion@ (gestionnaire) et employe@essai.test (employé), mot de passe « essai-local-2026 » (n'existent qu'ici).
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer, request } from "node:http";
 import { execFileSync, spawn } from "node:child_process";
@@ -18,10 +18,12 @@ const psql = (sql) => execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_S
 const users = [
   { id: "00000000-0000-4000-8000-00000000aa01", email: "client@essai.test", meta: { first_name: "Test", last_name: "Automatique", phone: "+21620123456" } },
   { id: "00000000-0000-4000-8000-00000000aa02", email: "equipe@essai.test", meta: { first_name: "Equipe", last_name: "Essai" } },
+  { id: "00000000-0000-4000-8000-00000000aa03", email: "gestion@essai.test", meta: { first_name: "Gestion", last_name: "Essai" } },
+  { id: "00000000-0000-4000-8000-00000000aa04", email: "employe@essai.test", meta: { first_name: "Employe", last_name: "Essai" } },
 ].map((u) => ({ ...u, password: PASSWORD }));
 const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
 for (const u of users) psql(`insert into auth.users (id, email, raw_user_meta_data) values (${lit(u.id)}, ${lit(u.email)}, ${lit(JSON.stringify(u.meta))}::jsonb) on conflict (id) do nothing;`);
-psql(`insert into public.staff (user_id, role) values (${lit(users[1].id)}, 'admin') on conflict do nothing;`);
+psql(`insert into public.staff (user_id, role) values (${lit(users[1].id)}, 'admin'), (${lit(users[2].id)}, 'manager'), (${lit(users[3].id)}, 'support') on conflict do nothing;`);
 
 psql(`update public.profiles set phone = '+21620123456' where id = ${lit(users[0].id)};`);
 const conf = join(mkdtempSync(join(tmpdir(), "pgrst-")), "c.conf");
