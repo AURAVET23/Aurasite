@@ -1,0 +1,30 @@
+# Regarde le site d'essai de l'extérieur, en HTTP simple et en HTTPS : état du certificat, redirections, en-têtes.
+# Ne modifie rien. À lancer à la main (Actions > État du site d'essai > Run workflow).
+name: État du site d'essai
+
+on:
+  workflow_dispatch:
+    inputs:
+      hote:
+        description: "Adresse à regarder"
+        default: "test.aura-petshop.com"
+
+permissions:
+  contents: read
+
+jobs:
+  regarder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Adresses et réponses
+        env:
+          HOTE: ${{ inputs.hote }}
+        run: |
+          case "$HOTE" in *[!a-z0-9.-]*|"") echo "hôte refusé"; exit 1;; esac
+          for h in "$HOTE" "www.$HOTE"; do echo "== DNS $h"; getent ahosts "$h" | awk '{print $1}' | sort -u | tr '\n' ' '; echo; done
+          for u in "http://$HOTE/.well-known/acme-challenge/essai.txt" "http://$HOTE/.well-known/pki-validation/essai.txt" "http://www.$HOTE/.well-known/acme-challenge/essai.txt" "http://$HOTE/robots.txt" "http://$HOTE/"; do
+            echo "== $u"; curl -sS -m 20 -o /tmp/corps -D - "$u" | head -12 || true; head -c 200 /tmp/corps; echo
+          done
+          echo "== certificat"; echo | timeout 15 openssl s_client -connect "$HOTE:443" -servername "$HOTE" 2>/dev/null | openssl x509 -noout -issuer -subject -dates || true
+          echo "== https"; curl -sS -m 20 -o /dev/null -w "%{http_code} %{ssl_verify_result}\n" "https://$HOTE/robots.txt" || true
