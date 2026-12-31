@@ -42,9 +42,16 @@ jobs:
           npm run test:sql
 
   parcours:
-    name: Parcours client dans un navigateur
+    name: ${{ matrix.nom }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false   # tous les défauts en un seul passage
+      matrix:            # une machine par essai : ils tournent en même temps, sans se ralentir l'un l'autre
+        include:
+          - { nom: "Parcours d'achat, compte, e-mails", essai: "test:e2e" }
+          - { nom: "Tout ce qui a l'air cliquable l'est vraiment (six appareils)", essai: "test:cliquable" }
+          - { nom: "Tous les liens et boutons, retour arrière (onze appareils)", essai: "test:parcours" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,14 +73,8 @@ jobs:
           python3 tests/serve.py 4173 > serveur.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4173/ && exit 0; sleep 1; done
           echo "Le serveur de test ne répond pas." && exit 1
-      - name: Parcours d'achat, compte, e-mails (trois tranches à la fois)
-        run: npm run test:e2e
-      - name: Tout ce qui a l'air cliquable l'est vraiment (six appareils, quatre parties à la fois)
-        if: ${{ !cancelled() }}   # même si l'étape précédente a échoué : tous les défauts en un seul passage
-        run: npm run test:cliquable
-      - name: Tous les liens et boutons, onze appareils, retour arrière (trois à la fois)
-        if: ${{ !cancelled() }}
-        run: npm run test:parcours
+      - name: Essai
+        run: npm run ${{ matrix.essai }}
 
   repetition:
     name: Répétition générale (boutique et administration, base locale)
