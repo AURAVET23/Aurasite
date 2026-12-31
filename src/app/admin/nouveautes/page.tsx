@@ -1,8 +1,9 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { admin, type CandidateStatus, type SupplierCandidate, type SupplierCatalog } from "@/lib/admin";
+import { useState } from "react";
+import { admin, type CandidateStatus } from "@/lib/admin";
 import { formatPrice, plural } from "@/lib/format";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { useAnswer } from "@/components/admin/useAnswer";
 
 const TABS: [CandidateStatus, string][] = [["new", "À trier"], ["wanted", "Retenus"], ["ignored", "Écartés"], ["added", "Dans la boutique"]];
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "jamais");
@@ -11,34 +12,26 @@ const day = (iso: string | null) => (iso ? new Date(iso).toLocaleString("fr-FR",
 export default function AdminNewItems() {
   const [tab, setTab] = useState<CandidateStatus>("new");
   const [search, setSearch] = useState("");
-  const [state, setState] = useState<SupplierCatalog | null>(null);
-  const [list, setList] = useState<SupplierCandidate[] | null>(null);
+  const q = search.trim();
+  const items = useAnswer(`${tab} ${q}`, () => admin.supplierCandidates(tab, q), { wait: q ? 250 : 0 });
+  const catalog = useAnswer("catalogue", admin.supplierCatalog);
+  const list = items.data, state = catalog.data;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(() => {
-    admin.supplierCatalog().then(setState).catch((e) => setError(e.message));
-    return admin.supplierCandidates(tab, search).then((l) => { setList(l); setError(null); }).catch((e) => setError(e.message));
-  }, [tab, search]);
-  useEffect(() => { const t = window.setTimeout(load, 250); return () => window.clearTimeout(t); }, [load]);
-
-  const decide = async (ids: string[], status: "new" | "wanted" | "ignored") => {
-    setBusy(true);
-    try { for (const id of ids) await admin.decideCandidate(id, status); await load(); } catch (e) { setError((e as Error).message); }
+  const run = async (save: () => Promise<void>) => {
+    setBusy(true); setError(null);
+    try { await save(); } catch (e) { setError((e as Error).message); }
+    await Promise.all([items.reload(), catalog.reload()]);
     setBusy(false);
   };
-  const toggle = async () => {
-    if (!state) return;
-    setBusy(true);
-    try { await admin.setSetting("supplier_catalog.enabled", !state.enabled); await load(); } catch (e) { setError((e as Error).message); }
-    setBusy(false);
-  };
+  const decide = (ids: string[], status: "new" | "wanted" | "ignored") => run(async () => { for (const id of ids) await admin.decideCandidate(id, status); });
   const n = (s: CandidateStatus) => state?.counts[s] ?? 0;
 
   return (
     <>
       <AdminTitle title="Nouveautés du fournisseur">
-        {state && <button type="button" className={`btn ${state.enabled ? "btn-outline" : "btn-navy"}`} onClick={toggle} disabled={busy}>{state.enabled ? "Mettre la recherche en pause" : "Activer la recherche"}</button>}
+        {state && <button type="button" className={`btn ${state.enabled ? "btn-outline" : "btn-navy"}`} onClick={() => run(() => admin.setSetting("supplier_catalog.enabled", !state.enabled))} disabled={busy}>{state.enabled ? "Mettre la recherche en pause" : "Activer la recherche"}</button>}
       </AdminTitle>
       <p className="-mt-3 mb-2 max-w-3xl text-sm text-navy-600">
         Une fois par jour, la boutique parcourt le catalogue du fournisseur et range ici les articles qu'elle n'a pas. Rien n'entre dans la boutique sans votre accord : dites oui ou non à chacun.
@@ -46,25 +39,25 @@ export default function AdminNewItems() {
       </p>
       {state && (
         <p className="mb-5 text-sm text-navy-600">
-          {state.enabled ? "Recherche active." : "Recherche en pause."} Dernier parcours complet : {day(state.last_full_scan)}.
+          {state.enabled ? "Recherche active : elle continue même quand le relevé du stock est en pause, avec environ une centaine de lectures par jour." : "Recherche en pause."} Dernier parcours complet : {day(state.last_full_scan)}.
           {state.scanning_page ? ` Parcours en cours (page ${state.scanning_page}).` : ""}{state.note ? ` Remarque : ${state.note}.` : ""}
         </p>
       )}
-      <AdminError error={error} />
+      <AdminError error={error ?? items.error ?? catalog.error} />
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex flex-wrap gap-2" role="tablist">
-          {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="chip" onClick={() => { setList(null); setTab(k); }}>{l} ({n(k)})</button>)}
+          {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="chip" onClick={() => setTab(k)}>{l} ({n(k)})</button>)}
         </div>
         <div className="min-w-60 flex-1"><label className="field-label" htmlFor="n-q">Chercher dans cette liste</label><input id="n-q" className="field" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="présentoir, Royal Canin, collier…" /></div>
-        {tab === "new" && search.trim() && list && list.length > 0 && (
+        {tab === "new" && q && list && list.length > 0 && (
           <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { if (window.confirm(`Écarter les ${list.length} articles affichés ? Vous pourrez les remettre à trier depuis « Écartés ».`)) decide(list.map((c) => c.id), "ignored"); }}>
             Écarter les {list.length} affichés
           </button>
         )}
       </div>
 
-      {list == null ? <div className="h-32 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" /> : list.length === 0 ? (
+      {list == null ? (!items.error && <div className="h-32 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />) : list.length === 0 ? (
         <p className="rounded-[var(--radius-card)] bg-white p-8 text-center text-navy-600 shadow-[var(--shadow-card)]">{tab === "new" ? "Aucun article à trier." : "Aucun article dans cette liste."}</p>
       ) : (
         <>

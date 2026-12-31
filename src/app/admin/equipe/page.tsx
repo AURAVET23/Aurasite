@@ -28,6 +28,8 @@ export default function AdminTeam() {
     setBusy(true); setError(null); setDone(null);
     try { await fn(); await load(); setDone(message); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
+  /** Se retirer ses propres droits ne se rattrape pas seul : il faut alors un autre administrateur. */
+  const leave = (m: StaffMember, what: string) => !m.is_me || confirm(`${what} Vous n'aurez plus accès à cette page, et seul un autre administrateur pourra revenir en arrière.`);
   const name = (m: StaffMember) => [m.first_name, m.last_name].filter(Boolean).join(" ") || m.email;
 
   return (
@@ -52,10 +54,10 @@ export default function AdminTeam() {
                 {isAdmin ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <select aria-label={`Rôle de ${name(m)}`} className="field !min-h-10 !w-auto !py-1.5" value={m.role} disabled={busy}
-                      onChange={(e) => sure(e.target.value as StaffRole, name(m)) && run(() => admin.saveStaff(m.email, e.target.value as StaffRole, m.is_active), `${name(m)} : rôle mis à jour.`)}>
+                      onChange={(e) => leave(m, "Changer votre propre rôle ?") && sure(e.target.value as StaffRole, name(m)) && run(() => admin.saveStaff(m.email, e.target.value as StaffRole, m.is_active), `${name(m)} : rôle mis à jour.`)}>
                       {options}
                     </select>
-                    <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => run(() => admin.saveStaff(m.email, m.role, !m.is_active), m.is_active ? `Accès de ${name(m)} suspendu.` : `Accès de ${name(m)} rétabli.`)}>{m.is_active ? "Suspendre l'accès" : "Rétablir l'accès"}</button>
+                    <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => leave(m, "Suspendre votre propre accès ?") && run(() => admin.saveStaff(m.email, m.role, !m.is_active), m.is_active ? `Accès de ${name(m)} suspendu.` : `Accès de ${name(m)} rétabli.`)}>{m.is_active ? "Suspendre l'accès" : "Rétablir l'accès"}</button>
                     <button type="button" aria-label={`Retirer ${name(m)} de l'équipe`} className="grid h-10 w-10 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" disabled={busy}
                       onClick={() => { if (confirm(`Retirer ${name(m)} de l'équipe ? Son compte client reste intact.`)) run(() => admin.removeStaff(m.user_id), `${name(m)} ne fait plus partie de l'équipe.`); }}><Trash2 size={18} aria-hidden /></button>
                   </div>

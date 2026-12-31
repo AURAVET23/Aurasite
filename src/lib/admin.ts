@@ -132,7 +132,7 @@ export const admin = {
   async promoCodes(): Promise<PromoCode[]> { return ok(await db().from("promo_codes").select("*").order("created_at", { ascending: false })) as PromoCode[]; },
   async savePromo(p: Partial<PromoCode> & { code: string; kind: PromoCode["kind"] }) {
     const row = { code: p.code.trim().toUpperCase(), kind: p.kind, value: p.value ?? 0, min_order_millimes: p.min_order_millimes ?? 0, starts_at: p.starts_at || null, ends_at: p.ends_at || null, usage_limit: p.usage_limit ?? null, per_customer_limit: p.per_customer_limit ?? null, is_active: p.is_active ?? true };
-    ok(p.id ? await db().from("promo_codes").update(row).eq("id", p.id).select("id") : await db().from("promo_codes").insert(row).select("id"));
+    saved(p.id ? await db().from("promo_codes").update(row).eq("id", p.id).select("id") : await db().from("promo_codes").insert(row).select("id"));
   },
   async deletePromo(id: string) {
     const rows = ok(await db().from("promo_codes").delete().eq("id", id).select("id")) as { id: string }[];
@@ -159,7 +159,7 @@ export const admin = {
   async supplierCandidates(status: CandidateStatus, search: string): Promise<SupplierCandidate[]> {
     let q = db().from("supplier_candidates").select("id,name,ean,price_millimes,cost_millimes,stock_qty,image_url,supplier_url,status,first_seen_at,last_seen_at")
       .eq("status", status).order("first_seen_at", { ascending: false }).order("supplier_product_id", { ascending: false }).limit(100);
-    for (const word of search.trim().replace(/[%,()]/g, "").split(/\s+/).filter(Boolean)) q = q.ilike("name", `%${word}%`);
+    for (const w of words(search)) q = q.ilike("name", `%${w}%`);
     return ok(await q) as unknown as SupplierCandidate[];
   },
   async decideCandidate(id: string, status: "new" | "wanted" | "ignored") { ok(await db().rpc("admin_decide_candidate", { p_id: id, p_status: status })); },
@@ -196,9 +196,9 @@ export const admin = {
     if (!rows.length) throw new Error("Cette campagne a déjà été envoyée : elle ne peut plus être modifiée.");
     return rows[0].id;
   },
-  async deleteCampaign(id: string) { ok(await db().from("email_campaigns").delete().eq("id", id).select("id")); },
-  /** Nombre de personnes ayant donné leur accord, pour le public choisi. */
-  async campaignAudience(audience: Campaign["audience"]): Promise<number> { return ok(await db().rpc("campaign_audience_count", { p_audience: audience })) as number; },
+  async deleteCampaign(id: string) { saved(await db().from("email_campaigns").delete().eq("id", id).select("id")); },
+  /** Personnes du public choisi qui peuvent recevoir l'e-mail maintenant, et celles qui en ont déjà reçu un depuis moins de 24 h. */
+  async campaignAudience(audience: Campaign["audience"]): Promise<{ reachable: number; waiting: number }> { return ok(await db().rpc("campaign_audience_detail", { p_audience: audience })) as { reachable: number; waiting: number }; },
   async sendCampaignTest(id: string): Promise<string> { return ok(await db().rpc("send_campaign_test", { p_id: id })) as string; },
   async sendCampaign(id: string): Promise<number> { return ok(await db().rpc("send_campaign", { p_id: id })) as number; },
   async messages(status: ContactMessage["status"], limit: number): Promise<Page<ContactMessage>> {

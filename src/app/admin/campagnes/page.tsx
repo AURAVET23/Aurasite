@@ -1,28 +1,28 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Trash2, X } from "lucide-react";
-import { admin, type AdminProduct, type Campaign, type CampaignDraft } from "@/lib/admin";
+import { admin, type Campaign, type CampaignDraft } from "@/lib/admin";
 import { AdminDone, AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { useAnswer } from "@/components/admin/useAnswer";
 
 const AUDIENCE: Record<Campaign["audience"], string> = { all: "Toutes les personnes inscrites", chat: "Propriétaires de chat", chien: "Propriétaires de chien", clients: "Clients ayant déjà commandé", prospects: "Inscrits n'ayant jamais commandé" };
 const LINKS: [string, string][] = [["/promotions/", "Page Promotions"], ["/", "Accueil de la boutique"], ["/chat/", "Rayon chat"], ["/chien/", "Rayon chien"], ["/nutrition-veterinaire/", "Nutrition vétérinaire"], ["/guides/", "Guides et conseils"]];
 const blank: CampaignDraft = { subject: "", preheader: "", intro: "", include_promotions: true, product_refs: [], audience: "all", cta_label: "Voir les promotions", cta_path: "/promotions/" };
+const people = (n: number) => `${n} personne${n > 1 ? "s" : ""}`;
 const when = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
 export default function AdminCampaigns() {
-  const [list, setList] = useState<Campaign[] | null>(null);
-  const [products, setProducts] = useState<AdminProduct[]>([]);
   const [f, setF] = useState<CampaignDraft & { id?: string }>(blank);
   const [pick, setPick] = useState("");
-  const [count, setCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = () => admin.campaigns().then(setList).catch((e) => setError(e.message));
-  useEffect(() => { load(); admin.products().then(setProducts).catch(() => {}); }, []);
-  useEffect(() => { setCount(null); admin.campaignAudience(f.audience).then(setCount).catch(() => setCount(null)); }, [f.audience]);
-  const byRef = useMemo(() => new Map(products.map((p) => [p.ref, p.name])), [products]);
+  const campaigns = useAnswer("campagnes", admin.campaigns), catalog = useAnswer("produits", admin.products);
+  const audience = useAnswer(f.audience, () => admin.campaignAudience(f.audience));
+  const list = campaigns.data, products = catalog.data, load = campaigns.reload;
+  const reachable = audience.data?.reachable ?? null, waiting = audience.data?.waiting ?? 0;
+  const byRef = useMemo(() => new Map(products?.map((p) => [p.ref, p.name])), [products]);
   const done = (msg: string) => { setSaved(msg); setError(null); };
   const fail = (e: unknown) => { setSaved(null); setError((e as Error).message); };
   const set = <K extends keyof CampaignDraft>(k: K, v: CampaignDraft[K]) => { setF((s) => ({ ...s, [k]: v })); setSaved(null); };
@@ -56,8 +56,9 @@ export default function AdminCampaigns() {
   async function send() {
     setBusy(true);
     const id = await save();
-    if (id && confirm(`Envoyer « ${f.subject.trim()} » à ${count ?? "toutes les"} personne${count === 1 ? "" : "s"} ? L'envoi ne peut pas être annulé.`)) {
-      try { const n = await admin.sendCampaign(id); setF(blank); await load(); done(n > 0 ? `Campagne envoyée à ${n} personne${n > 1 ? "s" : ""}.` : "Campagne clôturée : personne n'a donné son accord pour l'instant, aucun e-mail n'est parti."); } catch (e) { fail(e); }
+    if (id && confirm(`Envoyer « ${f.subject.trim()} »${reachable ? ` à ${people(reachable)}` : ""} ? L'envoi ne peut pas être annulé.`)) {
+      try { const n = await admin.sendCampaign(id); setF(blank); done(`Campagne envoyée à ${people(n)}.`); } catch (e) { fail(e); }
+      await Promise.all([load(), audience.reload()]);
     }
     setBusy(false);
   }
@@ -67,7 +68,7 @@ export default function AdminCampaigns() {
     <>
       <AdminTitle title="Campagnes" />
       <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Un e-mail ponctuel pour annoncer vos promotions ou mettre en avant une sélection. Il ne part qu'aux personnes qui ont donné leur accord et contient un lien de désabonnement. Les prix affichés sont ceux de la boutique au moment de l'envoi.</p>
-      <AdminError error={error} />
+      <AdminError error={error ?? campaigns.error ?? audience.error ?? catalog.error} />
       <AdminDone message={saved} />
 
       <form onSubmit={saveDraft} noValidate className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="c-titre">
@@ -87,7 +88,7 @@ export default function AdminCampaigns() {
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <div className="min-w-0 flex-1 basis-72"><label className="field-label" htmlFor="c-pick">Ajouter un produit précis</label><input id="c-pick" className="field" list="c-products" value={pick} onChange={(e) => setPick(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addProduct(); } }} placeholder="Tapez un nom ou une référence" autoComplete="off" /></div>
             <button type="button" className="btn btn-outline" onClick={addProduct}>Ajouter</button>
-            <datalist id="c-products">{products.filter((p) => p.status === "published").map((p) => <option key={p.ref} value={`${p.ref} — ${p.name}`} />)}</datalist>
+            <datalist id="c-products">{products?.filter((p) => p.status === "published").map((p) => <option key={p.ref} value={`${p.ref} — ${p.name}`} />)}</datalist>
           </div>
           {f.product_refs.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2">
@@ -97,7 +98,7 @@ export default function AdminCampaigns() {
         </fieldset>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          <div><label className="field-label" htmlFor="c-audience">Destinataires</label><select id="c-audience" className="field" value={f.audience} onChange={(e) => set("audience", e.target.value as Campaign["audience"])}>{Object.entries(AUDIENCE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><p className="field-hint" role="status">{count == null ? "Calcul…" : count === 0 ? "Personne n'a encore donné son accord." : `${count} personne${count > 1 ? "s" : ""} aujourd'hui.`}</p></div>
+          <div><label className="field-label" htmlFor="c-audience">Destinataires</label><select id="c-audience" className="field" value={f.audience} onChange={(e) => set("audience", e.target.value as Campaign["audience"])}>{Object.entries(AUDIENCE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><p className="field-hint" role="status">{reachable == null ? "Calcul…" : !reachable && !waiting ? "Personne n'a encore donné son accord." : `Joignables maintenant : ${reachable}.${waiting ? ` À laisser de côté aujourd'hui, car déjà contactées depuis moins de 24 heures : ${waiting}.` : ""}`}</p></div>
           <div><label className="field-label" htmlFor="c-cta-path">Bouton : destination</label><select id="c-cta-path" className="field" value={f.cta_path} onChange={(e) => set("cta_path", e.target.value)}><option value="">Pas de bouton</option>{LINKS.map(([path, label]) => <option key={path} value={path}>{label}</option>)}</select></div>
           <div><label className="field-label" htmlFor="c-cta-label">Bouton : texte</label><input id="c-cta-label" className="field" maxLength={40} value={f.cta_label} onChange={(e) => set("cta_label", e.target.value)} placeholder="Voir les promotions" disabled={!f.cta_path} /></div>
         </div>
@@ -105,16 +106,16 @@ export default function AdminCampaigns() {
         <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
           <button type="submit" className="btn btn-outline" disabled={busy}>Enregistrer le brouillon</button>
           <button type="button" className="btn btn-navy" onClick={sendTest} disabled={busy}>M'envoyer un essai</button>
-          <button type="button" className="btn btn-primary" onClick={send} disabled={busy || count === 0}>{count ? `Envoyer à ${count} personne${count > 1 ? "s" : ""}` : "Envoyer la campagne"}</button>
+          <button type="button" className="btn btn-primary" onClick={send} disabled={busy || reachable === 0}>{reachable ? `Envoyer à ${people(reachable)}` : "Envoyer la campagne"}</button>
         </div>
       </form>
 
       <section className="mt-6 rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]" aria-labelledby="c-liste">
         <h2 id="c-liste" className="p-5 pb-3 font-display text-lg font-extrabold">Campagnes</h2>
-        {list == null ? <div className="m-5 mt-0 h-24 animate-pulse rounded-xl bg-sand" aria-busy="true" /> : list.length === 0 ? (
+        {list == null ? (!campaigns.error && <div className="m-5 mt-0 h-24 animate-pulse rounded-xl bg-sand" aria-busy="true" />) : list.length === 0 ? (
           <p className="p-8 pt-3 text-center text-navy-600">Aucune campagne pour l'instant. Rédigez la première ci-dessus et envoyez-vous un essai.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[40rem] text-sm">
               <thead><tr className="border-b border-line text-left text-xs font-semibold text-navy-500"><th className="p-3 pl-5" scope="col">Objet</th><th className="p-3" scope="col">Destinataires</th><th className="p-3" scope="col">État</th><th className="p-3 pr-5" scope="col"><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
@@ -122,7 +123,7 @@ export default function AdminCampaigns() {
                   <tr key={c.id} className="border-b border-line align-top last:border-0">
                     <td className="p-3 pl-5 font-medium">{c.subject}</td>
                     <td className="p-3">{AUDIENCE[c.audience]}</td>
-                    <td className="p-3">{c.status === "sent" ? <><span className="badge badge-ok">Envoyée</span><p className="mt-1 text-xs text-navy-600">{c.sent_at ? when(c.sent_at) : ""} · {c.recipients ?? 0} personne{(c.recipients ?? 0) > 1 ? "s" : ""}</p></> : <span className="badge badge-wait">Brouillon</span>}</td>
+                    <td className="p-3">{c.status === "sent" ? <><span className="badge badge-ok">Envoyée</span><p className="mt-1 text-xs text-navy-600">{c.sent_at ? when(c.sent_at) : ""} · {people(c.recipients ?? 0)}</p></> : <span className="badge badge-wait">Brouillon</span>}</td>
                     <td className="p-3 pr-5 text-right">
                       {c.status === "draft" && <button type="button" className="btn btn-outline btn-sm" onClick={() => edit(c)}>Modifier</button>}
                       <button type="button" aria-label={`Supprimer la campagne ${c.subject}`} className="ml-2 inline-grid h-9 w-9 place-items-center rounded-full align-middle text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => { if (confirm(`Supprimer la campagne « ${c.subject} » ?`)) admin.deleteCampaign(c.id).then(() => { if (f.id === c.id) setF(blank); return load(); }).catch(fail); }}><Trash2 size={16} aria-hidden /></button>
