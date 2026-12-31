@@ -2,10 +2,12 @@
 // base, aucune erreur JavaScript, aucun débordement (ordinateur et téléphone). À lancer sur la plateforme locale
 // (tests/repetition.sh). Un dossier en argument reçoit une capture de chaque page.
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.BASE || "http://localhost:4173", shots = process.argv[2];
 const { CLIENT_EMAIL, CLIENT_PASSWORD, STAFF_EMAIL, STAFF_PASSWORD } = process.env;
+const sql = (q) => execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", process.env.AURA_PG_PORT ?? "54329", "-U", "postgres", "-d", process.env.AURA_PG_DB ?? "aura_repetition", "-c", q], { encoding: "utf8" }).trim();
 let ok = 0, ko = 0;
 const test = async (name, fn) => { try { await fn(); ok++; console.log("  ok   " + name); } catch (e) { ko++; console.log("  FAIL " + name + "\n       " + String(e.message ?? e).split("\n").slice(0, 3).join(" ")); } };
 const assert = (c, m) => { if (!c) throw new Error(m); };
@@ -115,6 +117,21 @@ await test("Prévenez-moi : la personne à rappeler, avec son article et son té
   assert(/attente@essai\.test/.test(await section("Prévenus automatiquement").innerText()), "demande par e-mail absente");
   await row.getByRole("button", { name: "Classer" }).click(); await page.getByText("Personne à rappeler.").waitFor({ timeout: 8000 });
   assert(/attente@essai\.test/.test(await section("Prévenus automatiquement").innerText()), "l'autre demande a été classée aussi");
+});
+await test("Messages : une note complétée pendant son enregistrement, ou pendant qu'un collègue classe le message, n'est pas perdue", async () => {
+  const { page } = desk, slow = /\/rest\/v1\/contact_messages/;
+  await page.goto(BASE + "/admin/messages/", { waitUntil: "networkidle" });
+  const card = page.locator("li", { hasText: "Essai Note" }), note = card.getByLabel(/^Note interne/);
+  const more = async (text) => { await note.focus(); await page.keyboard.press("End"); await page.keyboard.type(text, { delay: 60 }); };
+  const shown = async (text) => { await page.waitForTimeout(1200); assert(await note.inputValue() === text, `à l'écran : « ${await note.inputValue()} »`); };
+  const kept = (text) => { const now = sql("select staff_note || '|' || status from contact_messages where name = 'Essai Note'"); assert(now === text, "en base : " + now); };
+  await page.route(slow, async (r) => { await new Promise((next) => setTimeout(next, 400)); await r.continue().catch(() => {}); });
+  await more("Rappelé"); await note.blur(); await more(" deux fois"); await shown("Rappelé deux fois");
+  await note.blur(); await card.getByText("Note enregistrée.").waitFor({ timeout: 8000 }); kept("Rappelé deux fois|new");
+  await more(" ce matin"); sql("update contact_messages set status = 'archived' where name = 'Essai Note'");
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await shown("Rappelé deux fois ce matin");
+  await note.blur(); await card.waitFor({ state: "detached", timeout: 8000 }); kept("Rappelé deux fois ce matin|archived");
+  await page.unroute(slow);
 });
 
 // Droits : chaque rôle ouvre ses pages sans erreur, et seulement elles.

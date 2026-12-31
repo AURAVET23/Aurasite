@@ -15,8 +15,8 @@ export function useAccount(): { account: Account | null; loading: boolean; refre
   const [tick, setTick] = useState(0);
   useEffect(() => {
     let alive = true;
-    // Profil non relu cette fois (réseau) : le dernier lu reste, un formulaire ouvert ne se vide pas.
-    const load = () => backend.currentAccount().then((a) => alive && setState((s) => ({ account: a?.partial && s.account?.id === a.id ? s.account : a, loading: false }))).catch(() => alive && setState({ account: null, loading: false }));
+    // Profil ou session non relus cette fois (réseau) : le dernier état connu reste, un formulaire ouvert ne se vide pas.
+    const load = () => backend.currentAccount().then((a) => alive && setState((s) => ({ account: a?.partial && s.account?.id === a.id ? s.account : a, loading: false }))).catch(() => alive && setState((s) => ({ ...s, loading: false })));
     load();
     const off = backend.onAuthChange(load);
     return () => { alive = false; off(); };

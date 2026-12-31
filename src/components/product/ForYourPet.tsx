@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react";
 import { backend, type Pet } from "@/lib/backend";
 import { allCards, type SearchDoc } from "@/lib/search";
 import { finderQuery, matchFoods, petAnswers } from "@/lib/finder";
-import { sells } from "@/lib/availability";
 import { useLive } from "@/lib/live";
 import { ProductRow } from "./ProductRow";
 
@@ -32,7 +31,7 @@ export function ForYourPet({ className = "" }: { className?: string }) {
   const rows = (data?.pets ?? []).slice(0, 2).map((pet) => {
     const a = petAnswers(pet);
     return {
-      pet, a, items: matchFoods(data!.cards, a, (sku) => sells(live, sku)).filter((c) => c.image).slice(0, 10),
+      pet, a, items: matchFoods(data!.cards, a, live).filter((c) => c.image).slice(0, 10),
       // Ce que la fiche ne dit pas reste à demander par l'assistant ; pour la taille, « Je ne sais pas » est une réponse.
       href: `/trouver-son-alimentation/${finderQuery({ ...a, ...(pet.species === "chien" ? { taille: a.taille ?? "tous" } : {}), type: "tout" })}`,
     };

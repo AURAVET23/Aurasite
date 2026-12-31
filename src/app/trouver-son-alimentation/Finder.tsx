@@ -7,7 +7,6 @@ import { backend, type Pet } from "@/lib/backend";
 import { site } from "@/lib/config";
 import { track } from "@/lib/analytics";
 import { scrollToTop } from "@/lib/smooth-scroll";
-import { sells } from "@/lib/availability";
 import { useLive } from "@/lib/live";
 import { ProductCard } from "@/components/product/ProductCard";
 import { VetAdvice } from "@/components/ui/VetAdvice";
@@ -56,7 +55,7 @@ export function Finder() {
   // Résultats : aliments du rayon (hors gamme vétérinaire), classés par nombre de critères explicitement remplis.
   const results = useMemo(() => {
     if (!cards || current || !a.animal) return null;
-    return matchFoods(cards, a, (sku) => sells(live, sku));
+    return matchFoods(cards, a, live);
   }, [cards, current, a, live]);
   const step = current?.key ?? (results ? "resultats" : null);
   useEffect(() => { if (moved.current && step) { moved.current = false; title.current?.focus({ preventScroll: true }); } }, [step, a]);

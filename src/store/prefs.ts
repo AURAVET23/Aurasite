@@ -1,7 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { keepIn } from "./storage";
+import { keepIn, keepTogether } from "./storage";
 
 interface PrefsState {
   favorites: string[]; // identifiants produit
@@ -28,3 +28,4 @@ export const usePrefs = create<PrefsState>()(
     { name: "aura-prefs", storage: keepIn(() => localStorage) },
   ),
 );
+keepTogether(usePrefs);

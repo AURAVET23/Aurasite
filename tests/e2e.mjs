@@ -942,6 +942,8 @@ await test("Infolettre : page dédiée, inscription, confirmation par lien", asy
   await page.getByText("Inscription confirmée").waitFor();
   await go("/infolettre/?confirmer=11111111-1111-4111-8111-111111111111");
   await page.getByText("Confirmation impossible").waitFor();
+  await go("/infolettre/?confirmer=11111111-1111-4111");   // lien coupé par la messagerie
+  await page.getByText("Ce lien de confirmation est incomplet.").waitFor();
 });
 
 await test("Commande : case « conseils et offres » facultative, décochée par défaut, visible seulement avec un e-mail", async () => {
@@ -1318,6 +1320,27 @@ await test("Menu des rayons : un clic après le survol garde le menu ouvert ; de
   await other.getByRole("dialog", { name: "Votre panier" }).waitFor();
   await until(async () => /1 article/.test((await page.getByRole("button", { name: /^Ouvrir le panier/ }).getAttribute("aria-label")) || ""), "le premier onglet ne voit pas l'article ajouté dans le second");
   await other.close();
+  // Troisième onglet, ouvert en arrière-plan : l'article ajouté ailleurs pendant qu'il se charge n'est pas remplacé par le panier d'avant.
+  await page.evaluate(() => localStorage.removeItem("aura-cart"));
+  const late = await desktop.newPage();
+  await late.addInitScript((sku) => {
+    const read = Storage.prototype.getItem; let first = true;
+    Storage.prototype.getItem = function (key) {
+      const value = read.call(this, key);
+      if (key === "aura-cart" && first) {
+        first = false;   // juste après la première lecture, l'autre onglet range son panier et le navigateur l'annonce
+        queueMicrotask(() => {
+          const newValue = JSON.stringify({ state: { lines: [{ sku, qty: 1 }] }, version: 0 });
+          localStorage.setItem(key, newValue); window.dispatchEvent(new StorageEvent("storage", { key, newValue, storageArea: localStorage }));
+        });
+      }
+      return value;
+    };
+  }, single.singleSku);
+  await late.goto(BASE + "/", { waitUntil: "networkidle" });
+  const kept = await late.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines.length), shown = await late.getByRole("button", { name: /^Ouvrir le panier/ }).getAttribute("aria-label");
+  assert(kept === 1 && /1 article/.test(shown || ""), `l'onglet ouvert en arrière-plan a remis l'ancien panier (${kept} article rangé, « ${shown} »)`);
+  await late.close();
   await page.evaluate(() => localStorage.removeItem("aura-cart"));
 });
 

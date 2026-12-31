@@ -1,7 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Account, Address, DeliveryMethod } from "@/lib/backend/types";
+import type { Account, Address, DeliveryMethod, Order } from "@/lib/backend/types";
 import { normalizeTnPhone } from "@/lib/format";
 import { keepIn } from "./storage";
 
@@ -26,6 +26,8 @@ interface CheckoutState {
   /** Déjà proposé : les coordonnées du compte, puis une adresse enregistrée (elle a pu être ajoutée entre-temps). Chacune
    *  l'est une seule fois : ce que le client corrige ou efface ensuite n'est plus rempli à sa place. */
   filled: "" | "account" | "address";
+  /** Compte à qui sont ces coordonnées et cette dernière commande : elles ne sont montrées à personne d'autre. */
+  owner: string | null;
   last: LastOrder | null;
   setF: (patch: Partial<CheckoutForm>) => void;
   setMethod: (method: DeliveryMethod) => void;
@@ -35,18 +37,31 @@ interface CheckoutState {
   finish: (last: LastOrder) => void;
   forget: () => void;
 }
-const draft = { f: blank, method: "delivery" as DeliveryMethod, promoApplied: "", filled: "" as CheckoutState["filled"] };
+const draft = { f: blank, method: "delivery" as DeliveryMethod, promoApplied: "", filled: "" as CheckoutState["filled"], owner: null as string | null };
+
+/** Transition, à retirer en février 2027 : dernière commande passée depuis une page ouverte avant la mise à jour du
+ *  31/12/2026, qui la rangeait autrement. Sans elle, le client lirait « Aucune commande récente » et commanderait deux fois. */
+const EARLIER = "aura-last-order";
+export function earlierOrder(): Order | null {
+  try { return JSON.parse(sessionStorage.getItem(EARLIER) ?? "null"); } catch { return null; }
+}
+const fromEarlier = (o: Order | null): LastOrder | null => {
+  if (!o?.token) return null;
+  const pickup = o.deliveryMethod === "pickup";
+  return { number: o.number, token: o.token, shippingToConfirm: !pickup && o.shipping === null, counted: true, customer: { firstName: o.customer.firstName, lastName: o.customer.lastName, phone: o.customer.phone, pickup } };
+};
 
 /** Saisie de la commande, gardée le temps de l'onglet : un rechargement ou un détour par une autre page n'efface rien. */
 export const useCheckout = create<CheckoutState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...draft,
-      last: null,
+      last: fromEarlier(earlierOrder()),
       setF: (patch) => set((s) => ({ f: { ...s.f, ...patch } })),
       setMethod: (method) => set({ method }),
       setPromoApplied: (promoApplied) => set({ promoApplied }),
-      prefill: (account, saved) =>
+      prefill: (account, saved) => {
+        if (get().owner && get().owner !== account.id) get().forget();   // appareil partagé : la saisie d'un autre compte n'est pas complétée, elle part
         set(({ f, filled }) => {
           const own = `${account.firstName} ${account.lastName}`.trim(), typed = `${f.firstName} ${f.lastName}`.trim();
           const other = typed !== "" && typed.toLowerCase() !== own.toLowerCase();
@@ -58,6 +73,7 @@ export const useCheckout = create<CheckoutState>()(
           const name = full === own ? { firstName: account.firstName, lastName: account.lastName } : { firstName: first, lastName: rest.join(" ") };
           return {
             filled: saved ? "address" : "account",
+            owner: account.id,
             f: {
               ...f,
               ...(other ? {} : name),
@@ -66,9 +82,13 @@ export const useCheckout = create<CheckoutState>()(
               ...(a ? { governorate: a.governorate, city: a.city, postalCode: a.postalCode, address: a.street } : {}),
             },
           };
-        }),
-      finish: (last) => set(last.customer ? { ...draft, last } : { last }),
-      forget: () => set({ ...draft, last: null }),
+        });
+      },
+      finish: (last) => set(({ owner }) => (last.customer ? { ...draft, owner, last } : { last })),
+      forget: () => {
+        try { sessionStorage.removeItem(EARLIER); } catch { /* stockage indisponible */ }
+        set({ ...draft, last: null });
+      },
     }),
     { name: "aura-checkout", storage: keepIn(() => sessionStorage) },
   ),

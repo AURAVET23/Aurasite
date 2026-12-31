@@ -77,7 +77,14 @@ async function toOrder(r: OrderRow, reviews: Map<string, "pending" | "approved" 
   };
 }
 
-const sessionId = async () => (await sb().auth.getSession()).data.session?.user.id ?? null;
+/** Personne connectée, ou null. Une session qui n'a pas pu être renouvelée (réseau coupé) n'est pas fermée : c'est une erreur, et
+ *  personne n'est traité comme déconnecté. */
+async function sessionUser() {
+  const { data, error } = await sb().auth.getSession();
+  if (error && unreachable(error)) authFail(error);
+  return data.session?.user ?? null;
+}
+const sessionId = async () => (await sessionUser())?.id ?? null;
 async function userId(): Promise<string> {
   const id = await sessionId();
   if (!id) throw new BackendError("Connectez-vous pour continuer.", "auth");
@@ -87,8 +94,7 @@ async function userId(): Promise<string> {
 export const supabaseBackend: Backend = {
   demo: false,
   async currentAccount(): Promise<Account | null> {
-    const { data } = await sb().auth.getSession();
-    const user = data.session?.user;
+    const user = await sessionUser();
     if (!user) return null;
     const { data: p, error } = await sb().from("profiles").select("first_name,last_name,phone,marketing_email,marketing_whatsapp").eq("id", user.id).maybeSingle();
     return { id: user.id, email: user.email ?? "", firstName: p?.first_name ?? "", lastName: p?.last_name ?? "", phone: p?.phone ?? "", marketingEmail: !!p?.marketing_email, marketingWhatsapp: !!p?.marketing_whatsapp, partial: !!error };
@@ -319,7 +325,7 @@ export const supabaseBackend: Backend = {
     const uid = await userId();
     const gov = (await governorates()).find((g) => g.name === a.governorate)?.id;
     if (!gov) throw new BackendError("Gouvernorat inconnu.", "governorate");
-    if (a.isDefault) { const { error } = await sb().from("addresses").update({ is_default: false }).eq("user_id", uid).eq("is_default", true); if (error) fail(error); }
+    // Adresse par défaut : la base retire la mention à l'ancienne dans la même opération. Si celle-ci est refusée, rien n'a changé.
     const row = { label: a.label || null, full_name: a.fullName, phone: a.phone, governorate_id: gov, city: a.city, postal_code: a.postalCode || null, street: a.street, is_default: a.isDefault };
     const { error } = a.id ? await sb().from("addresses").update(row).eq("id", a.id).eq("user_id", uid) : await sb().from("addresses").insert(row);
     if (error) fail(error);

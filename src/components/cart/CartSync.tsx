@@ -2,13 +2,14 @@
 import { useEffect } from "react";
 import { backend } from "@/lib/backend";
 import { useCart } from "@/store/cart";
-import { useCheckout } from "@/store/checkout";
+import { earlierOrder, useCheckout } from "@/store/checkout";
 import { usePrefs } from "@/store/prefs";
 
 /** Session fermée : l'appareil peut servir à quelqu'un d'autre. Panier, favoris, saisie et dernière commande n'y restent pas ;
  *  le compte garde les siens. */
 function forgetCustomer() {
-  useCart.setState({ lines: [], lastAdded: null, orderKey: null, synced: null, changedAt: null });
+  useCart.getState().dropKey();
+  useCart.setState({ lines: [], lastAdded: null, synced: null, changedAt: null });
   usePrefs.setState({ favorites: [], favOwner: null });
   useCheckout.getState().forget();
 }
@@ -30,12 +31,17 @@ export function CartSync() {
         do {
           again = false;
           const saved = await backend.loadCart();   // si la lecture échoue, rien n'est écrit : on ne remplace pas ce qu'on n'a pas lu
+          // Saisie et dernière commande laissées dans cet onglet par un compte dont la session a été fermée ou remplacée ailleurs.
+          const { owner, forget } = useCheckout.getState();
+          if (owner && owner !== saved?.account) forget();
           if (!saved) break;
           const { lines, synced, changedAt } = useCart.getState(), account = saved.account;
-          const mine = synced ? changedAt ?? 0 : lines.length ? Infinity : 0;
-          const newer = saved.at != null && saved.at !== synced?.at && Date.parse(saved.at) > mine;
+          // Heure de ce qu'on a ici. Jamais échangé : un panier rempli est gardé ; vidé par une commande d'avant la mise à jour, il date d'elle.
+          const mine = synced ? changedAt ?? 0 : lines.length ? Infinity : Date.parse(earlierOrder()?.createdAt ?? "") || 0;
+          // Un autre onglet a pu échanger pendant cette lecture : arrivée en retard, elle ne remet pas l'ancien panier.
+          const newer = saved.at != null && Date.parse(saved.at) > Math.max(mine, Date.parse(synced?.at ?? "") || 0);
           const other = synced != null && synced.account !== account;   // lien reçu par e-mail : ce compte a remplacé celui qui était ouvert
-          if (other) { useCart.setState({ orderKey: null }); useCheckout.getState().forget(); }
+          if (other) { useCart.getState().dropKey(); forget(); }
           if (newer || other) useCart.setState({ lines: saved.lines, synced: { account, at: saved.at }, changedAt: null });
           else if (mine) {
             const at = await backend.saveCart(account, lines);

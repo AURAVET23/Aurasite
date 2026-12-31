@@ -27,6 +27,12 @@ async function open(viewport, password = CLIENT_PASSWORD) {
 }
 const SKU = "AURA-0006-01", OUT = "AURA-0007-01";
 const variants = await (await fetch(BASE + "/data/variants.json")).json();
+/** Met l'article d'essai au panier comme un client : ouvrir sa fiche, choisir l'option, ajouter. */
+const toCart = async (p) => {
+  await p.goto(BASE + `/p/${variants[SKU].s}/`, { waitUntil: "networkidle" });
+  await p.getByRole("radio", { name: variants[SKU].l }).first().click(); await p.getByRole("button", { name: "Ajouter au panier" }).first().click();
+  await p.waitForFunction((sku) => localStorage.getItem("aura-cart")?.includes(sku), SKU, { timeout: 8000 });
+};
 const desk = await open({ width: 1366, height: 900 }), { page, go, seen } = desk;
 
 await test("Profil : nom, téléphone et accord e-mail enregistrés dans la base et retrouvés", async () => {
@@ -57,6 +63,14 @@ await test("Adresses : ajout, modification, adresse par défaut, pré-remplissag
   await go("/commande/");
   await page.waitForFunction(() => document.querySelector("#f-city")?.value === "Sousse Ville", null, { timeout: 8000 });
   assert(await page.locator("#f-governorate").inputValue() === "Sousse" && await page.locator("#f-address").inputValue() === "7 rue de la Plage", "adresse non pré-remplie à la commande");
+  // Une adresse refusée (30 par compte) ne retire pas à l'ancienne la mention « Par défaut ».
+  sql("insert into addresses (user_id, label, full_name, phone, governorate_id, city, street) select user_id, 'Essai ' || n, full_name, phone, governorate_id, city, street from addresses, generate_series(1, 29) n");
+  await go("/compte/adresses/");
+  await page.getByRole("button", { name: "Ajouter une adresse" }).click();
+  await page.locator("#ad-label").fill("Bureau"); await page.locator("#ad-gov").selectOption("Tunis"); await page.locator("#ad-city").fill("Tunis"); await page.locator("#ad-street").fill("1 rue d'essai");
+  await page.getByRole("checkbox", { name: /Utiliser par défaut/ }).check(); await page.getByRole("button", { name: "Enregistrer" }).click(); await page.locator("main form [role=alert]").waitFor({ timeout: 8000 });
+  assert(sql("select string_agg(label, ',') from addresses where is_default") === "Maison", "adresse par défaut perdue après un refus");
+  sql("delete from addresses where label like 'Essai %'"); seen.length = 0;
   await go("/compte/adresses/");
   await page.getByRole("button", { name: "Supprimer l'adresse Maison" }).click(); await page.getByText("Aucune adresse enregistrée").waitFor({ timeout: 8000 });
 });
@@ -140,6 +154,34 @@ await test("Notifications : le suivi des commandes y figure, la pastille « non 
   await go("/compte/");
   assert(await page.getByRole("navigation", { name: "Mon compte" }).getByRole("link", { name: /Notifications\s*\d+/ }).count() === 0, "la pastille reste après lecture");
   assert(sql("select count(*) from notifications where read_at is null") === "0", "notifications non marquées lues dans la base");
+});
+
+await test("Panier sur deux onglets : l'article retiré dans l'un ne revient pas par une lecture arrivée en retard dans l'autre", async () => {
+  sql("delete from carts");
+  const one = await open({ width: 1280, height: 800 }), late = await one.page.context().newPage(), items = () => sql("select items from carts");
+  await toCart(one.page); await one.page.waitForTimeout(2500); assert(items().includes(SKU), "panier non enregistré dans le compte : " + items());
+  let arrive; const held = new Promise((done) => (arrive = done));
+  await late.route(/\/rest\/v1\/carts/, async (r) => { const answer = await r.fetch(); await held; await r.fulfill({ response: answer }).catch(() => {}); });
+  const read = late.waitForRequest((r) => /\/rest\/v1\/carts/.test(r.url()) && r.method() === "GET"); await late.goto(BASE + "/panier/"); await read; await late.waitForTimeout(500);
+  await one.go("/panier/"); await one.page.getByRole("button", { name: /^(Retirer|Supprimer)/ }).first().click(); await one.page.waitForTimeout(1500);
+  assert(items() === "[]", "panier du compte non vidé : " + items());
+  arrive(); await late.waitForTimeout(1500);
+  const here = await late.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines.length);
+  assert(here === 0 && items() === "[]", `l'article est revenu : ${here} sur l'appareil, ${items()} dans le compte`);
+  await one.page.context().close();
+});
+
+await test("Appareil partagé : session fermée depuis un autre onglet, la commande ne montre plus les coordonnées du client", async () => {
+  const one = await open({ width: 1280, height: 800 });
+  await toCart(one.page); await one.go("/commande/");
+  await one.page.waitForFunction(() => document.querySelector("#f-phone")?.value, null, { timeout: 8000 });
+  await one.page.goto("about:blank");   // cet onglet est ailleurs quand la session se ferme
+  const two = await one.page.context().newPage(); await two.goto(BASE + "/compte/", { waitUntil: "networkidle" });
+  await two.getByRole("button", { name: "Me déconnecter", exact: true }).click(); await two.waitForURL(BASE + "/", { timeout: 8000 });
+  await toCart(two);   // le visiteur suivant remplit son panier
+  await one.go("/commande/"); await one.page.locator("#f-phone").waitFor({ timeout: 8000 });
+  await one.page.waitForFunction(() => ["firstName", "lastName", "phone", "email"].every((k) => !document.querySelector("#f-" + k).value), null, { timeout: 5000 });
+  await one.page.context().close();
 });
 
 const PAGES = { "": "Tableau de bord", commandes: "Mes commandes", favoris: "Mes favoris", animaux: "Mes animaux", adresses: "Mes adresses", avis: "Mes avis", alertes: "Mes alertes", notifications: "Notifications", profil: "Mon profil", securite: "Sécurité" };

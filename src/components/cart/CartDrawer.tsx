@@ -6,7 +6,6 @@ import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { MAX_QTY, useCart } from "@/store/cart";
-import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody, useVariants } from "@/lib/hooks";
 import { computeCart } from "@/lib/cart-math";
 import { loadLive } from "@/lib/live";
@@ -16,8 +15,6 @@ import { Price } from "@/components/ui/Price";
 import { useDialogFocus } from "@/components/layout/useDialogFocus";
 
 export const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
-
-const PREFS_KEY = "aura-prefs";
 
 /** max : plafond propre à l'article (quantité que le fournisseur peut livrer), en plus de la limite générale. */
 export function QtyStepper({ value, onChange, label, small = false, max = null }: { value: number; onChange: (n: number) => void; label: string; small?: boolean; max?: number | null }) {
@@ -46,12 +43,6 @@ export function CartDrawer() {
   useEffect(() => { if (open && hidden) setOpen(false); }, [open, hidden, setOpen]);
   // Un article d'un ancien panier qui n'existe plus au catalogue serait compté sans pouvoir être retiré.
   useEffect(() => { if (index) dropUnknown((sku) => sku in index); }, [index, lines, dropUnknown]);
-  // Deux onglets ouverts : le panier et les favoris restent les mêmes dans les deux.
-  useEffect(() => {
-    const sync = (e: StorageEvent) => { if (e.key === "aura-cart") useCart.persist?.rehydrate(); if (e.key === PREFS_KEY) usePrefs.persist?.rehydrate(); };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);

@@ -2,7 +2,8 @@
  *  et par les suggestions personnalisées. On ne retient que ce que la fiche ou le libellé du format dit explicitement ;
  *  dans le doute, un format n'est pas proposé. */
 import type { Product, ProductCardData } from "./types";
-import { unitPrice } from "./availability";
+import { sells, unitPrice } from "./availability";
+import type { Live } from "./live";
 import type { ShopCard } from "./catalog";
 import type { Pet } from "./backend/types";
 
@@ -17,6 +18,7 @@ export interface FoodFormat {
   t: string[]; // tailles de chien ; aucune = l'aliment n'en dit rien, il va à toutes
   n: string[]; // besoins particuliers
   st: boolean; // réservé à l'animal stérilisé
+  off?: true; // ne pouvait pas être commandé à la construction du site
 }
 
 type Rules = [string, RegExp][];
@@ -116,15 +118,17 @@ export function petAnswers(pet: Pick<Pet, "birthDate" | "species" | "sterilised"
 /** Aliments du rayon (hors gamme vétérinaire) compatibles avec le profil, les plus précisément adaptés d'abord.
  *  Ce que le client a répondu explicitement pèse le plus : pour un chat stérilisé, les aliments « stérilisé »
  *  passent avant ceux qui conviennent simplement à un adulte.
- *  Une fiche est retenue si un format commandable (`sells`) convient. Si elle en vend d'autres qui conviennent moins bien,
- *  ou pas du tout, la carte est resserrée sur les formats les mieux adaptés (`fits`).
+ *  Une fiche est retenue si un format commandable convient : d'après `live` ou, tant que la base n'a pas répondu, d'après
+ *  l'état du moment de la construction. Si elle en vend d'autres qui conviennent moins bien, ou pas du tout, la carte est
+ *  resserrée sur les formats les mieux adaptés (`fits`).
  *  Jamais proposés : les aliments d'une race précise, les aliments diététiques, les formules de soin (surpoids,
  *  digestion…) quand le client n'a pas indiqué ce besoin, et ce qui vise une taille ou une stérilisation qu'on ignore. */
-export function matchFoods<T extends ShopCard>(cards: T[], a: FinderAnswers, sells: (sku: string) => boolean = () => true): T[] {
+export function matchFoods<T extends ShopCard>(cards: T[], a: FinderAnswers, live: Live | null = null): T[] {
   if (!a.animal) return [];
   const type = a.type ?? "tout", age = a.age ?? "adulte";
   const need = a.besoin && a.besoin !== "aucun" ? a.besoin : null;
   const size = a.taille && a.taille !== "tous" ? a.taille : null;
+  const open = (f: FoodFormat) => (live ? sells(live, f.s) : !f.off);
   /** Points d'un format, ou -1 s'il ne convient pas. */
   const score = (f: FoodFormat): number => {
     if (need ? !f.n.includes(need) : f.n.length) return -1;
@@ -137,10 +141,10 @@ export function matchFoods<T extends ShopCard>(cards: T[], a: FinderAnswers, sel
     .filter((c) => !c.isVet && c.category.startsWith(`${a.animal}/alimentation/`) && (type === "tout" || c.category.endsWith(`/${type}`)))
     .flatMap((c) => {
       const formats = (c.f ?? []).map((f) => ({ f, n: score(f) }));
-      const n = Math.max(-1, ...formats.filter((x) => sells(x.f.s)).map((x) => x.n));
+      const n = Math.max(-1, ...formats.filter((x) => open(x.f)).map((x) => x.n));
       if (n < 0) return [];
       if (formats.length === c.variantCount && formats.every((x) => x.n === n)) return [{ c, n }];
-      const fits = formats.filter((x) => x.n === n && sells(x.f.s)).map((x) => x.f), prices = fits.map((f) => f.p);
+      const fits = formats.filter((x) => x.n === n && open(x.f)).map((x) => x.f), prices = fits.map((f) => f.p);
       return [{ c: { ...c, fits, priceMin: Math.min(...prices), priceMax: Math.max(...prices), unitPriceMin: unitPrice(c, fits.map((f) => [f.s, f.p])) }, n }];
     })
     .sort((x, y) => y.n - x.n || y.c.rank - x.c.rank)

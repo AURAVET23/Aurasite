@@ -26,7 +26,7 @@ export function Checkout() {
   const lines = useCart((s) => s.lines);
   const index = useVariants(hydrated);
   const { account } = useAccount();
-  const { f, setF, method, setMethod, promoApplied, setPromoApplied, filled, last } = useCheckout();
+  const { f, setF, method, setMethod, promoApplied, setPromoApplied, filled, owner, last } = useCheckout();
   const [terms, setTerms] = useState(false);
   const [offers, setOffers] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -38,11 +38,11 @@ export function Checkout() {
 
   // Client connecté : ses coordonnées et son adresse par défaut lui sont proposées.
   useEffect(() => {
-    if (done || !account || account.partial || filled === "address") return;
+    if (done || !account || account.partial || (filled === "address" && owner === account.id)) return;
     let alive = true;
     backend.addresses().catch(() => []).then((list) => { if (alive) useCheckout.getState().prefill(account, list.find((x) => x.isDefault) ?? list[0]); });
     return () => { alive = false; };
-  }, [account, filled, done]);
+  }, [account, filled, owner, done]);
 
   const unavailable = totals?.lines.filter((l) => l.entry.off) ?? [];
   const set = (k: keyof CheckoutForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setF({ [k]: e.target.value }); setErrors((er) => ({ ...er, [k]: undefined, form: undefined })); };

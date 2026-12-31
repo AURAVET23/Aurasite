@@ -13,6 +13,7 @@ export function Newsletter() {
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("confirmer");
     if (!t) return;
+    if (!/^[0-9a-f-]{36}$/i.test(t)) { setConfirm({ step: "error", message: "Ce lien de confirmation est incomplet. Ouvrez-le depuis l'e-mail reçu, ou inscrivez-vous de nouveau ci-dessous." }); return; }
     setConfirm({ step: "busy" });
     backend.confirmNewsletter(t).then((email) => setConfirm({ step: "done", email }))
       .catch((e) => setConfirm({ step: "error", message: e instanceof BackendError && e.code !== "network" ? e.message : "La confirmation n'a pas abouti. Vérifiez votre connexion et rechargez la page." }));

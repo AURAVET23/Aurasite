@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { admin, type ContactMessage } from "@/lib/admin";
 import { AdminError, AdminMore, AdminTitle, useAdmin } from "@/components/admin/AdminShell";
@@ -17,7 +17,9 @@ export default function AdminMessages() {
   const { recount } = useAdmin();
   const [limit, setLimit] = useState(PAGE);
   const { data, error: unread, reload } = useAnswer(tab, () => admin.messages(tab, limit), { size: limit });
-  useRefresh(reload, 60_000);
+  // Pendant qu'une note s'écrit, la liste ne se recharge pas : un message classé par un collègue emporterait la note avec lui.
+  const refresh = useCallback(() => { if (!document.activeElement?.id.startsWith("note-")) reload(); }, [reload]);
+  useRefresh(refresh, 60_000);
   const [error, setError] = useState<string | null>(null);
   /** Enregistre, puis relit la liste et la pastille du menu, même après un refus. Rend vrai si c'est enregistré. */
   const update = async (id: string, patch: { status?: Tab; staff_note?: string | null }) => {
@@ -47,10 +49,16 @@ export default function AdminMessages() {
 
 function Message({ m, tab, onUpdate }: { m: ContactMessage; tab: Tab; onUpdate: (id: string, patch: { status?: Tab; staff_note?: string | null }) => Promise<boolean> }) {
   const [note, setNote] = useState<string | null>(null); // null : pas touchée, elle suit la base
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  const shown = note ?? m.staff_note ?? "";
   const first = m.name.split(" ")[0];
   const subject = `Votre message à AURA PET SHOP${m.order_number ? ` (commande ${m.order_number})` : ""}`;
-  const saveNote = async () => { if (note === null || note.trim() === (m.staff_note ?? "")) return; if (await onUpdate(m.id, { staff_note: note.trim() || null })) { setNote(null); setSaved(true); } };
+  const saveNote = async () => {
+    if (note === null || note.trim() === (m.staff_note ?? "")) return;
+    if (!(await onUpdate(m.id, { staff_note: note.trim() || null }))) return;
+    setNote((now) => (now === note ? null : now));   // complétée pendant l'enregistrement : la suite reste à l'écran
+    setSaved(note.trim());
+  };
   return (
     <li className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -65,8 +73,8 @@ function Message({ m, tab, onUpdate }: { m: ContactMessage; tab: Tab; onUpdate: 
       </div>
       <div className="mt-4 border-t border-line pt-4">
         <label className="field-label" htmlFor={`note-${m.id}`}>Note interne <span className="font-normal text-navy-500">(visible par l'équipe seulement)</span></label>
-        <input id={`note-${m.id}`} className="field" maxLength={500} value={note ?? m.staff_note ?? ""} onChange={(e) => { setNote(e.target.value); setSaved(false); }} onBlur={saveNote} placeholder="Ex. : rappelé le 4, attend le prochain arrivage" />
-        {saved && <p className="field-hint" role="status">Note enregistrée.</p>}
+        <input id={`note-${m.id}`} className="field" maxLength={500} value={shown} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} placeholder="Ex. : rappelé le 4, attend le prochain arrivage" />
+        {saved !== null && saved === shown.trim() && <p className="field-hint" role="status">Note enregistrée.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           {tab !== "answered" && <button type="button" className="btn btn-navy btn-sm" onClick={() => onUpdate(m.id, { status: "answered" })}>Marquer comme répondu</button>}
           {tab !== "archived" && <button type="button" className="btn btn-outline btn-sm" onClick={() => onUpdate(m.id, { status: "archived" })}>Archiver</button>}

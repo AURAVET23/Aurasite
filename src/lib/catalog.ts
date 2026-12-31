@@ -91,6 +91,7 @@ export function toCard(p: Product): ShopCard {
   const open = off ? p.variants : p.variants.filter((_, i) => states[i] === undefined || orderable(states[i]));
   const openUnits = units.filter((v) => open.includes(v));
   const food = !p.isVet && /^(chat|chien)\/alimentation\//.test(p.category);
+  const readFormats = () => foodFormats(p).map((f): FoodFormat => { const a = builtState(f.s); return a === undefined || orderable(a) ? f : { ...f, off: true }; });
   return {
     id: p.id, slug: p.slug, name: p.name, brand: p.brand, brandSlug: p.brandSlug, species: p.species,
     category: p.category, categoryName: p.categoryPath[p.categoryPath.length - 1], isVet: p.isVet,
@@ -98,7 +99,7 @@ export function toCard(p: Product): ShopCard {
     variantCount: p.variants.length, singleSku: p.variants.length === 1 && !p.isVet ? p.variants[0].sku : null, // gamme vétérinaire : confirmation requise sur la fiche
     unitPriceMin: openUnits.length ? Math.min(...openUnits.map((v) => v.unitPrice!)) : null, unitLabel: !units.length ? null : kind === "ml" ? "L" : "kg",
     ...(units.length ? { units: units.map((v): [string, number] => [v.sku, v.qty!.value]) } : {}),
-    ...(food ? { ...foodTags(p), f: foodFormats(p) } : { lifeStage: p.attrs.lifeStage, dogSize: p.attrs.dogSize }),
+    ...(food ? { ...foodTags(p), f: readFormats() } : { lifeStage: p.attrs.lifeStage, dogSize: p.attrs.dogSize }),
     sterilised: p.attrs.sterilised && p.species.includes("chat"), // le filtre s'appelle « Chat stérilisé »
     rank: rank(p),
     ...(off ? { off } : open.length < p.variants.length ? { choices: open.length } : {}),

@@ -1,7 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { keepIn } from "./storage";
+import { keepIn, keepTogether } from "./storage";
 
 export interface CartLine { sku: string; qty: number }
 interface CartState {
@@ -33,6 +33,11 @@ interface CartState {
 export const MAX_QTY = 20;
 // crypto.randomUUID n'existe que sur une adresse en https ; sinon, l'adresse d'un blob se termine elle aussi par un UUID.
 const uuid = () => crypto.randomUUID?.() ?? URL.createObjectURL(new Blob()).slice(-36);
+/** Transition, à retirer en février 2027 : clé d'un envoi resté sans réponse sur une page ouverte avant la mise à jour du
+ *  31/12/2026. Lue une seule fois, sinon l'achat suivant passerait pour celui-là. */
+const earlierKey = () => {
+  try { const key = sessionStorage.getItem("aura-order-key"); sessionStorage.removeItem("aura-order-key"); return key; } catch { return null; }
+};
 const changed = (lines: CartLine[]) => ({ lines, changedAt: Date.now() });
 
 export const useCart = create<CartState>()(
@@ -67,16 +72,17 @@ export const useCart = create<CartState>()(
           }
           return changed(lines);
         }),
-      setOpen: (open) => set({ open }),
+      setOpen: (open) => { if (open !== get().open) set({ open }); },   // rien ne change : rien n'est réécrit
       dropUnknown: (known) => {
         // Rien à retirer : on n'écrit rien (une écriture inutile réenregistrerait le panier et réveillerait les autres onglets).
         const before = get().lines, lines = before.filter((l) => known(l.sku));
         if (lines.length !== before.length) set((s) => ({ ...changed(s.lines.filter((l) => known(l.sku))), dropped: s.dropped + (before.length - lines.length) }));
       },
       dropped: 0,
-      takeKey: () => { const key = get().orderKey ?? uuid(); set({ orderKey: key }); return key; },
-      dropKey: () => set({ orderKey: null }),
+      takeKey: () => { const earlier = earlierKey(), key = get().orderKey ?? earlier ?? uuid(); set({ orderKey: key }); return key; },
+      dropKey: () => { earlierKey(); set({ orderKey: null }); },
     }),
     { name: "aura-cart", storage: keepIn(() => localStorage), partialize: (s) => ({ lines: s.lines, orderKey: s.orderKey, synced: s.synced, changedAt: s.changedAt }) },
   ),
 );
+keepTogether(useCart);
