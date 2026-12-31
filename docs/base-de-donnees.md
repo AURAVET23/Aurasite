@@ -168,7 +168,7 @@ Toute nouvelle table ou fonction de l'administration doit choisir l'un de ces tr
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
 1. toutes les migrations, dans l'ordre des noms ;
 2. `seed/000_reference.sql` (24 gouvernorats, tarif de livraison, réglages) ;
-3. `seed/001_catalogue.sql` (525 fiches, 2 301 variantes, images) ;
+3. `seed/001_catalogue.sql` (546 fiches, 2 388 variantes, images) ;
 4. `seed/002_fournisseurs.private.sql` (fournisseurs et références : fichier privé, non versionné, généré par `scripts/build_seed.py`).
 5. `seed/003_classes_expedition.sql` (classes d'expédition des rayons, généré depuis `data/shipping-classes.json` ; à rejouer après chaque changement de classement).
 
@@ -220,6 +220,6 @@ Numéro WhatsApp (`contact.whatsapp`), adresse e-mail de l'équipe (`notificatio
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 570 assertions (12 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 686 assertions (13 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.

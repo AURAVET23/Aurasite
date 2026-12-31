@@ -18,8 +18,8 @@ permissions:
   contents: write   # pour pousser les sites construits sur leurs branches
 
 concurrency:
-  # un contrôle échoué ou annulé n'interrompt pas une mise à jour en cours
-  group: essai-hostinger${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success') && format('-ignore-{0}', github.run_id) || '' }}
+  # un contrôle échoué, annulé ou venu d'une proposition extérieure n'interrompt pas une mise à jour en cours
+  group: essai-hostinger${{ (github.event_name == 'workflow_run' && !(github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)) && format('-ignore-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:

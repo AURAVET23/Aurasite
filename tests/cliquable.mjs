@@ -15,7 +15,12 @@ const DEVICES = [["ordinateur", { viewport: { width: 1366, height: 850 } }], ["i
 const browser = await chromium.launch();
 const problems = [];
 let checked = 0;
-for (const [name, opts] of DEVICES) {
+/** Les parties sont indépendantes : quatre avancent en même temps (WORKERS=1 pour une seule à la fois). */
+async function together(jobs, size = Number(process.env.WORKERS || 4)) {
+  const queue = [...jobs];
+  await Promise.all(Array.from({ length: size }, async () => { while (queue.length) await queue.shift()(); }));
+}
+async function inspect([name, opts]) {
   const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });   // tout est affiché d'emblée, donc tout est contrôlé
   const page = await ctx.newPage();
   for (const path of PAGES) {
@@ -77,13 +82,21 @@ for (const [name, opts] of DEVICES) {
 }
 // 3. Boutons sans effet : un appui doit changer quelque chose (la page, l'adresse, le panier, la position de défilement).
 //    Un bouton de chaque sorte par page (les cartes produit répètent les mêmes), page rechargée entre deux appuis.
-const KEY = ["/", "/chat/alimentation/croquettes/", `/p/${multi.slug}/`, `/p/${single.slug}/`, `/p/${vet.slug}/`, "/panier/?reprendre=" + single.singleSku + ":2", "/commande/", "/connexion/", "/trouver-son-alimentation/", "/comparer/", "/favoris/", "/suivi-commande/", "/infolettre/", "/faq/"];
+// Par groupes indépendants : un groupe garde sa fenêtre, car un article mis au panier sert aux pages suivantes.
+const KEY = [
+  ["/", "/chat/alimentation/croquettes/"],
+  [`/p/${multi.slug}/`, `/p/${single.slug}/`, `/p/${vet.slug}/`, "/panier/?reprendre=" + single.singleSku + ":2", "/commande/", "/comparer/", "/favoris/"],
+  ["/connexion/", "/trouver-son-alimentation/", "/suivi-commande/", "/infolettre/", "/faq/"],
+];
 let pressed = 0;
-for (const [name, opts] of [DEVICES[0], DEVICES[1]]) {
+async function press([name, opts], paths) {
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
   page.on("dialog", (d) => d.dismiss().catch(() => {}));
-  for (const path of KEY) {
+  // Deux produits à comparer : la barre du comparateur est contrôlée aussi, jusqu'à l'appui sur « Vider ».
+  await page.goto(BASE + paths[0]);
+  await page.evaluate((compare) => localStorage.setItem("aura-prefs", JSON.stringify({ state: { favorites: [], recent: [], compare }, version: 0 })), [multi.id, single.id]);
+  for (const path of paths) {
     await page.goto(BASE + path, { waitUntil: "networkidle" });
     await page.waitForTimeout(300);
     const kinds = await page.evaluate(() => {
@@ -133,7 +146,9 @@ for (const [name, opts] of [DEVICES[0], DEVICES[1]]) {
   }
   await ctx.close();
 }
+const PRESSED_ON = [DEVICES[0], DEVICES[1]];
+await together([...PRESSED_ON.flatMap((d) => KEY.map((paths) => () => press(d, paths))), ...DEVICES.map((d) => () => inspect(d))]);
 await browser.close();
-console.log(`${checked} liens, boutons et champs contrôlés sur ${PAGES.length} pages et ${DEVICES.length} appareils ; ${pressed} sortes de boutons pressées sur ${KEY.length} pages`);
+console.log(`${checked} liens, boutons et champs contrôlés sur ${PAGES.length} pages et ${DEVICES.length} appareils ; ${pressed} sortes de boutons pressées sur ${KEY.flat().length} pages`);
 if (problems.length) { console.log(problems.join("\n")); console.log(`${problems.length} défaut(s)`); process.exit(1); }
 console.log("Aucun élément recouvert, aucun faux bouton.");
