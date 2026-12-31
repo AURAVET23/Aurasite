@@ -53,7 +53,7 @@ jobs:
         include:
           - { nom: "Parcours d'achat, compte, e-mails", essai: "test:e2e" }
           - { nom: "Tout ce qui a l'air cliquable l'est vraiment (six appareils)", essai: "test:cliquable" }
-          - { nom: "Tous les liens et boutons, retour arrière (onze appareils)", essai: "test:parcours" }
+          - { nom: "Tous les liens et boutons, retour arrière (douze appareils)", essai: "test:parcours" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
