@@ -1,7 +1,7 @@
-:HL["/_next/static/chunks/35mdimhe_stqr.css","style"]
+:HL["/_next/static/chunks/1urm3dc20m_rt.css","style"]
 :HL["/_next/static/media/412d22d82d9fccc4-s.p.1jake7ccbq8_p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"royal-canin-giant-croquettes-pour-chien-geant","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"p","h":131136,"c":"$Q2"}]]
-0:{"b":"EWNhxceQgvp48s1gJNHl-","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"ago6nw9oBIb7axu8rcezR","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
