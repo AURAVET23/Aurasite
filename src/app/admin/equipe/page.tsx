@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Trash2, UserPlus } from "lucide-react";
 import { admin, type StaffMember, type StaffRole } from "@/lib/admin";
-import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { AdminDone, AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
 // Les droits sont appliqués par la base (migration « roles_equipe ») ; ces textes les décrivent.
 const ROLES: { id: StaffRole; name: string; can: string }[] = [
@@ -38,7 +38,7 @@ export default function AdminTeam() {
         {ROLES.map((r) => <div key={r.id} className="rounded-[var(--radius-card)] bg-sand p-4"><dt className="font-display font-bold">{r.name}</dt><dd className="mt-1 text-sm text-navy-700">{r.can}</dd></div>)}
       </dl>
       <AdminError error={error} />
-      {done && <p className="mb-4 rounded-xl bg-leaf-50 p-3 text-sm font-medium text-leaf-600" role="status">{done}</p>}
+      <AdminDone message={done} />
 
       {list == null ? (!error && <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />) : (
         <>

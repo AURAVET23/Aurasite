@@ -164,6 +164,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 export function AdminTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>{children}</div>;
 }
+/** Messages d'une page : ils restent collés en haut de l'écran, pour être vus même quand le bouton utilisé est loin plus bas. */
+const NOTICE = "sticky top-3 z-20 mb-4 rounded-xl p-3 text-sm font-semibold shadow-[var(--shadow-card)]";
 export function AdminError({ error }: { error: string | null }) {
-  return error ? <p className="mb-4 rounded-xl bg-coral-50 p-3 text-sm font-medium text-coral-800" role="alert">{error}</p> : null;
+  return error ? <p className={`${NOTICE} bg-coral-50 text-coral-800`} role="alert">{error}</p> : null;
+}
+export function AdminDone({ message }: { message: string | null }) {
+  return message ? <p className={`${NOTICE} bg-leaf-50 text-leaf-600`} role="status">{message}</p> : null;
 }

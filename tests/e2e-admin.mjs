@@ -216,6 +216,11 @@ await test("E-mails : préparés à chaque étape, rien n'est envoyé tant que l
   await staff.page.getByText("saisissez une adresse e-mail complète").waitFor({ timeout: 5000 });
   await staff.page.locator("#e-staff").fill("Equipe-Test@aurapetshop.test"); await save("#e-staff");
   await staff.page.getByText("Chaque nouvelle commande sera signalée à equipe-test@aurapetshop.test.").waitFor({ timeout: 15000 });
+  const seen = await staff.page.getByText("Chaque nouvelle commande sera signalée à equipe-test@aurapetshop.test.").evaluate((el) => {
+    document.querySelector("#e-staff").scrollIntoView({ block: "end" });
+    const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight;
+  });
+  assert(seen, "la confirmation doit rester visible à côté du champ enregistré, même page défilée");
   await staff.page.locator("#e-site").fill("exemple.tn"); await save("#e-site");
   await staff.page.getByText("elle commence par https://").waitFor({ timeout: 5000 });
   await staff.page.locator("#e-site").fill("https://www.exemple.tn/"); await save("#e-site");

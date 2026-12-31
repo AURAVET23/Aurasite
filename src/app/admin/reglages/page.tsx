@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { admin, parsePrice, priceInput, type ShippingRate, type StockAlert } from "@/lib/admin";
 import { formatPrice } from "@/lib/format";
-import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { AdminDone, AdminError, AdminTitle } from "@/components/admin/AdminShell";
 import { SupplierStock } from "./SupplierStock";
 
 const kg = (g: number | null) => (g == null ? "" : String(g / 1000).replace(".", ","));
@@ -46,7 +46,7 @@ export default function AdminSettings() {
     <>
       <AdminTitle title="Réglages" />
       <AdminError error={error} />
-      {saved && <p className="mb-4 rounded-xl bg-leaf-50 p-3 text-sm font-semibold text-leaf-600" role="status">{saved}</p>}
+      <AdminDone message={saved} />
 
       <section className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="r-seuil">
         <h2 id="r-seuil" className="font-display text-lg font-extrabold">Livraison offerte</h2>

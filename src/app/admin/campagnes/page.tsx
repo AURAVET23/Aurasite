@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Trash2, X } from "lucide-react";
 import { admin, type AdminProduct, type Campaign, type CampaignDraft } from "@/lib/admin";
-import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { AdminDone, AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
 const AUDIENCE: Record<Campaign["audience"], string> = { all: "Toutes les personnes inscrites", chat: "Propriétaires de chat", chien: "Propriétaires de chien", clients: "Clients ayant déjà commandé", prospects: "Inscrits n'ayant jamais commandé" };
 const LINKS: [string, string][] = [["/promotions/", "Page Promotions"], ["/", "Accueil de la boutique"], ["/chat/", "Rayon chat"], ["/chien/", "Rayon chien"], ["/nutrition-veterinaire/", "Nutrition vétérinaire"], ["/guides/", "Guides et conseils"]];
@@ -68,7 +68,7 @@ export default function AdminCampaigns() {
       <AdminTitle title="Campagnes" />
       <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Un e-mail ponctuel pour annoncer vos promotions ou mettre en avant une sélection. Il ne part qu'aux personnes qui ont donné leur accord et contient un lien de désabonnement. Les prix affichés sont ceux de la boutique au moment de l'envoi.</p>
       <AdminError error={error} />
-      {saved && <p className="mb-4 rounded-xl bg-leaf-50 p-3 text-sm font-semibold text-leaf-600" role="status">{saved}</p>}
+      <AdminDone message={saved} />
 
       <form onSubmit={saveDraft} noValidate className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="c-titre">
         <div className="flex flex-wrap items-center justify-between gap-3">

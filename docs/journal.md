@@ -791,3 +791,4 @@ Consigne du propriétaire : effacer le site WordPress, sans toucher au site de l
 - **Réglages d'envoi** saisis par le propriétaire dans Supabase ; aucun mot de passe n'est passé par la conversation ni par le dépôt.
 - **Essai réel** : un e-mail envoyé par la boutique de la boîte vers elle-même, parti en 2 secondes, arrivé dans la boîte de réception (journal de messagerie Hostinger). L'arrivée chez un autre fournisseur (Gmail, Hotmail) n'est pas encore vérifiée.
 - **Reste** : adresse de l'équipe, « Send Email hook » (inscription, mot de passe oublié), adresses de retour de connexion.
+- **Défaut signalé par le propriétaire** (« je ne peux pas enregistrer l'adresse de l'équipe ») : l'adresse était bien enregistrée, mais la confirmation s'affichait en haut de la page, hors de l'écran. Dans toute l'administration, les messages de confirmation et d'erreur restent maintenant collés en haut de l'écran. Contrôle ajouté à la répétition générale.

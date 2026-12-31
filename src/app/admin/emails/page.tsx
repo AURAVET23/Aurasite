@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { admin, type EmailResults, type EmailStatus, type OutboxEmail } from "@/lib/admin";
-import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { AdminDone, AdminError, AdminTitle } from "@/components/admin/AdminShell";
 
 const KIND: Record<string, string> = {
   order_received: "Commande reçue", order_confirmed: "Commande confirmée", order_awaiting_supplier: "Réapprovisionnement",
@@ -95,7 +95,7 @@ export default function AdminEmails() {
       <AdminTitle title="E-mails automatiques" />
       <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Le client reçoit un e-mail quand sa commande est reçue, confirmée, expédiée ou prête à retirer, livrée ou annulée — s'il a indiqué une adresse. Les personnes qui ont demandé à être prévenues reçoivent un e-mail au retour en stock. Aucune publicité n'est envoyée d'ici.</p>
       <AdminError error={error} />
-      {saved && <p className="mb-4 rounded-xl bg-leaf-50 p-3 text-sm font-semibold text-leaf-600" role="status">{saved}</p>}
+      <AdminDone message={saved} />
 
       <section className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="e-etat">
         <div className="flex flex-wrap items-center justify-between gap-3">
