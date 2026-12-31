@@ -48,13 +48,15 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
 
   return (
     <div ref={box} className={`relative ${className}`}>
-      <form role="search" onSubmit={(e) => { e.preventDefault(); if (active >= 0 && results[active]) { setOpen(false); visit(`/p/${results[active].slug}/`); } else go(q); }}>
+      {/* L'adresse sert si la recherche part avant que la page soit prête, ou sans script. */}
+      <form role="search" action={asset("/recherche/")} onSubmit={(e) => { e.preventDefault(); if (active >= 0 && results[active]) { setOpen(false); visit(`/p/${results[active].slug}/`); } else go(q); }}>
         <label className="sr-only" htmlFor={`${listId}-input`}>Rechercher un produit ou une marque</label>
         <Search size={20} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy-500" />
         <input
           ref={input}
           id={`${listId}-input`}
           type="search"
+          name="q"
           value={q}
           autoFocus={autoFocus}
           autoComplete="off"
@@ -65,7 +67,7 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
           aria-controls={listId}
           aria-autocomplete="list"
           onFocus={() => { setOpen(true); loadSearch().catch(() => {}); }}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onChange={(e) => { setQ(e.target.value); if (document.activeElement === e.target) setOpen(true); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(results.length - 1, a + 1)); }
             if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(-1, a - 1)); }

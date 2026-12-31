@@ -1,13 +1,14 @@
 "use client";
 import { asset } from "@/lib/config";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, BellRing, Heart, LayoutDashboard, LifeBuoy, LogOut, MapPin, Package, PawPrint, ShieldCheck, Star, Store, UserRound } from "lucide-react";
 import { backend, useAccount, type Account } from "@/lib/backend";
 import { useIsStaff } from "@/lib/staff";
 
-const Ctx = createContext<{ account: Account; refresh: () => void } | null>(null);
+/** `leave` annonce un départ voulu (déconnexion) : la page demandée ensuite n'est pas remplacée par le renvoi vers la connexion. */
+const Ctx = createContext<{ account: Account; refresh: () => void; leave: (on?: boolean) => void } | null>(null);
 export const useMe = () => useContext(Ctx)!;
 
 /** Les rubriques du compte, dans l'ordre du menu. `hint` décrit la rubrique sur le tableau de bord. */
@@ -37,6 +38,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const toAdmin = staff === true && !security;
   useEffect(() => { if (toAdmin) router.replace("/admin/"); }, [toAdmin, router]);
   const leaving = useRef(false);
+  const leave = useCallback((on = true) => { leaving.current = on; }, []);
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
-          <button type="button" onClick={() => { leaving.current = true; backend.signOut().finally(() => window.location.assign(asset("/"))); }} className="flex items-center gap-2.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold text-navy-600 hover:bg-navy-50 lg:rounded-xl">
+          <button type="button" onClick={() => { leave(); backend.signOut().finally(() => window.location.assign(asset("/"))); }} className="flex items-center gap-2.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold text-navy-600 hover:bg-navy-50 lg:rounded-xl">
             <LogOut size={18} aria-hidden /> Me déconnecter
           </button>
         </nav>
@@ -81,7 +83,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <span>Une question sur une commande ? <Link href="/contact/" className="font-semibold text-navy-950 underline underline-offset-2 hover:text-coral-700">Écrivez-nous</Link>, nous répondons par téléphone ou par e-mail.</span>
         </p>}
       </aside>
-      <div className="min-w-0"><Ctx.Provider value={{ account, refresh }}>{children}</Ctx.Provider></div>
+      <div className="min-w-0"><Ctx.Provider value={{ account, refresh, leave }}>{children}</Ctx.Provider></div>
     </div>
   );
 }

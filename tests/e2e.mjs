@@ -22,7 +22,7 @@ async function test(name, fn) {
   if ((ONLY && !name.includes(ONLY)) || rank < FROM || rank > TO) return;
   const start = Date.now(), took = () => `(${((Date.now() - start) / 1000).toFixed(1)} s)`;   // pour équilibrer les tranches de tests/e2e.sh
   try { await fn(); results.push(`  ok   ${name} ${took()}`); }
-  catch (e) { failures++; results.push(`  FAIL ${name} ${took()}\n       ${String(e.message || e).split("\n")[0]}`); }
+  catch (e) { failures++; results.push(`  FAIL ${name} ${took()}\n       ${String(e.message || e).split("\n").filter((l) => l.trim() && !/^Call log/.test(l)).slice(0, 2).join(" ")}`); }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 const num = (s) => Number(String(s).replace(/[^\d,]/g, "").replace(",", "."));
@@ -34,13 +34,35 @@ async function until(fn, msg, timeout = 6000) {
 }
 
 const browser = await playwright[ENGINE].launch();
-if (ENGINE === "firefox") { const open = browser.newContext.bind(browser); browser.newContext = ({ isMobile, ...o } = {}) => open(o); }   // Firefox ne sait pas imiter un téléphone
+if (ENGINE !== "chromium") {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async ({ isMobile, permissions, ...o } = {}) => {
+    const ctx = await open(ENGINE === "webkit" ? { ...o, isMobile } : o);   // Firefox ne sait pas imiter un téléphone
+    // Sans carte graphique, WebKit pour Linux redessine toutes les ombres à chaque image (5 images par seconde sur un rayon) ; Safari garde les zones déjà dessinées.
+    if (ENGINE === "webkit") await ctx.addInitScript(() => { const s = new CSSStyleSheet(); s.replaceSync("*, ::before, ::after { box-shadow: none !important }"); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; });
+    // Le presse-papiers n'y est pas accessible aux essais : un faux le remplace.
+    if (permissions) await ctx.addInitScript(() => { let t = ""; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (s) => { t = s; }, readText: async () => t } }); });
+    return ctx;
+  };
+}
 const desktop = await browser.newContext({ viewport: { width: 1366, height: 850 } });
 const page = await desktop.newPage();
+if (ENGINE !== "chromium") {   // plus lents ici : le réseau se calme avant que React ait branché les boutons
+  const proto = Object.getPrototypeOf(page), goto = proto.goto;
+  proto.goto = async function (url, o) {
+    const r = await goto.call(this, url, o);
+    if (o?.waitUntil === "networkidle") await this.waitForFunction(() => [...document.querySelectorAll("button, input, form")].every((e) => Object.keys(e).some((k) => k.startsWith("__react"))), null, { timeout: 5000 }).catch(() => {});
+    return r;
+  };
+}
 const consoleErrors = [];
-page.on("pageerror", (e) => consoleErrors.push(`${page.url()} : ${e.message}`));
-page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) consoleErrors.push(`${page.url()} : ${m.text()}`); });
+// Quitter une page coupe ses chargements en cours. Safari (« access control checks ») et Firefox (« Image corrupt or truncated ») le
+// notent comme une erreur ; pour un fichier du site lui-même, ce n'en est pas une.
+const leftPage = (text) => ENGINE !== "chromium" && text.includes(`/${new URL(BASE).host}/`) && /due to access control checks\.$|Image corrupt or truncated/.test(text);
+page.on("pageerror", (e) => leftPage(e.message) || consoleErrors.push(`${page.url()} : ${e.message}`));
+page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text()) && !leftPage(m.text())) consoleErrors.push(`${page.url()} : ${m.text()}`); });
 const go = (p) => page.goto(BASE + p, { waitUntil: "networkidle" });
+const served = (r) => r.status() === 200 || r.status() === 304;   // 304 : déjà en mémoire et inchangée
 if (FROM > 1 || ONLY) await go("/");   // une tranche (ou un parcours seul) commence sur le site, comme la série entière
 
 await test("Accueil : titre, H1 unique, sections clés", async () => {
@@ -75,6 +97,7 @@ await test("Accueil : le grand titre est dans sa forme finale dès le début, m�
       await p.goto(BASE + "/", { waitUntil: "networkidle" });
       for (const width of [320, 360, 375, 390, 412, 430, 768, 1024, 1366, 1920]) {
         await p.setViewportSize({ width, height: 844 });
+        await p.evaluate((w) => new Promise((ok) => (function wait() { requestAnimationFrame(innerWidth === w ? () => requestAnimationFrame(ok) : wait); })()), width);
         out[width] = await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector("h1")); return [...r.getClientRects()].map((c) => `${Math.round(c.width)}×${Math.round(c.height)}`).join(" "); });
       }
       return out;
@@ -97,6 +120,7 @@ await test("Titres : presque tous les noms du catalogue gardent leur nombre de l
       const rule = [...document.styleSheets].flatMap((s) => [...s.cssRules]).find((r) => r instanceof CSSFontFaceRule && r.style.getPropertyValue("font-family").replace(/["']/g, "") === wait);
       document.head.appendChild(document.createElement("style")).textContent = `@font-face{font-family:"essai";src:url(data:font/ttf;base64,${data});size-adjust:${rule?.style.getPropertyValue("size-adjust")}}`;
       await document.fonts.load('800 28px "essai"'); await document.fonts.ready;
+      h.style.fontVariationSettings = `"opsz" ${parseFloat(getComputedStyle(h).fontSize)}, ${getComputedStyle(h).fontVariationSettings}`;   // réglage automatique partout, sauf dans WebKit pour Linux
       const height = (family) => { h.style.fontFamily = family; return names.map((n) => { h.textContent = n; return h.getBoundingClientRect().height; }); };
       const after = height(""), before = height('"essai"');
       return { real: [...document.fonts].some((f) => f.family.replace(/["']/g, "") === first && f.status === "loaded"), moved: names.filter((_, i) => Math.abs(after[i] - before[i]) > 5) };
@@ -120,8 +144,11 @@ await test("Bandeaux défilants : ils défilent, même en « animations réduite
       const pause = p.getByRole("button", { name: "Mettre le défilement en pause" });
       await pause.focus(); await p.keyboard.press("Enter");
       await p.getByRole("button", { name: "Relancer le défilement" }).waitFor();
-      const c = await xs(); await p.waitForTimeout(600); const d = await xs();
-      for (let i = 0; i < c.length; i++) assert(Math.abs(c[i] - d[i]) < 1, `bandeau ${i + 1} : la pause ne l'arrête pas`);
+      await until(() => p.locator(".marquee > ul").evaluateAll((l) => l.every((u) => u.getAnimations().every((a) => a.playState === "paused" && !a.pending))), "la pause n'arrête pas tous les bandeaux");
+      // Le temps de chaque bandeau, et non sa place : celui du bas peut encore changer de largeur quand ses logos arrivent.
+      const times = () => p.locator(".marquee > ul").evaluateAll((l) => l.map((u) => u.getAnimations()[0].currentTime));
+      const c = await times(); await p.waitForTimeout(600); const d = await times();
+      for (let i = 0; i < c.length; i++) assert(c[i] === d[i], `bandeau ${i + 1} : la pause ne l'arrête pas`);
     } finally { await ctx.close(); }
   }
 });
@@ -217,7 +244,7 @@ await test("Recherche : une autre recherche depuis les résultats, le retour arr
     await notice.waitFor({ timeout: 10000 });
     assert(!(await p.getByText("Aucun produit trouvé").count()), "un catalogue non chargé passe pour une recherche sans résultat");
     await p.unroute("**/data/cards.json");
-    await notice.getByRole("button", { name: "Réessayer" }).click();
+    await notice.getByRole("link", { name: "Réessayer" }).click();
     await p.locator("main article").first().waitFor({ timeout: 10000 });
     assert(!errors.length, "erreur dans la page : " + errors[0]);
   } finally { await ctx.close(); }
@@ -269,6 +296,8 @@ await test("Fiche produit : données structurées Product valides", async () => 
   assert(product && product.offers.length >= 2, "JSON-LD Product absent");
   assert(product.offers.every((o) => o.priceCurrency === "TND" && Number(o.price) > 0), "offres invalides");
   assert(await page.locator('link[rel="canonical"]').count() === 1, "canonical absent");
+  const icon = await page.locator('link[rel="icon"]').first().getAttribute("href", { timeout: 2000 }).catch(() => null);
+  assert(icon && (await page.request.get(new URL(icon, page.url()).href)).ok(), "icône de l'onglet absente ou introuvable");
   assert((await page.locator('meta[name="description"]').getAttribute("content")).length > 50, "meta description trop courte");
 });
 
@@ -629,7 +658,7 @@ await test("Espace client sur téléphone : le tableau de bord liste toutes les 
 await test("Pages d'information, guides, marques, 404", async () => {
   for (const p of ["/livraison/", "/retrait-hammamet/", "/retours/", "/faq/", "/a-propos/", "/contact/", "/cgv/", "/confidentialite/", "/mentions-legales/", "/guides/", "/guides/choisir-la-litiere-de-son-chat/", "/marques/", "/marques/royal-canin/", "/nutrition-veterinaire/", "/hygiene-et-soins/", "/sante/", "/transport/"]) {
     const r = await go(p);
-    assert(r.status() === 200, `${p} -> ${r.status()}`);
+    assert(served(r), `${p} -> ${r.status()}`);
     assert((await page.locator("h1").count()) === 1, `${p} : H1 unique attendu`);
   }
   const r = await page.request.get(BASE + "/page-qui-n-existe-pas/");
@@ -642,7 +671,7 @@ await test("Guides : photos d'illustration, produits du catalogue, schémas, lie
   const slugs = ["choisir-la-litiere-de-son-chat", "trouver-la-bonne-taille-de-collier-et-de-harnais", "changer-d-aliment-en-7-jours", "hygiene-dentaire-du-chien", "comprendre-la-nutrition-veterinaire"];
   // Toutes les images affichées doivent être chargées, et venir du catalogue ou des photos d'illustration des guides : jamais de la clinique.
   const images = async (where, scope = "[data-guide] img") => {
-    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } window.scrollTo(0, 0); });
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 40))); } window.scrollTo(0, 0); });
     await until(async () => page.locator(scope).evaluateAll((l) => l.every((i) => i.complete)), `${where} : images encore en chargement`);
     const list = await page.locator(scope).evaluateAll((l) => l.map((i) => ({ src: i.currentSrc || i.src, ok: i.naturalWidth > 0 })));
     const broken = list.filter((i) => !i.ok).map((i) => i.src);
@@ -657,7 +686,7 @@ await test("Guides : photos d'illustration, produits du catalogue, schémas, lie
   assert((await images("/guides/", "main img")) >= 5, "la liste des guides doit montrer une couverture par guide");
   for (const sl of slugs) {
     const r = await go(`/guides/${sl}/`);
-    assert(r.status() === 200, `${sl} -> ${r.status()}`);
+    assert(served(r), `${sl} -> ${r.status()}`);
     assert(await page.getByRole("heading", { name: "L'essentiel" }).isVisible(), `${sl} : encadré « L'essentiel » absent`);
     assert((await page.locator("section[aria-labelledby='g-essentiel'] li").count()) === 3, `${sl} : trois points attendus dans « L'essentiel »`);
     assert(/\d+ min de lecture/.test(await page.locator("[data-guide] header").innerText()), `${sl} : temps de lecture absent`);
@@ -713,7 +742,7 @@ await test("Catalogue : 546 fiches produit accessibles, sans donnée fournisseur
 // ── Mobile ──
 const mobile = await browser.newContext({ ...devices["iPhone 13"] });
 const m = await mobile.newPage();
-m.on("pageerror", (e) => consoleErrors.push(`[mobile] ${m.url()} : ${e.message}`));
+m.on("pageerror", (e) => leftPage(e.message) || consoleErrors.push(`[mobile] ${m.url()} : ${e.message}`));
 await test("Mobile : pas de défilement horizontal (accueil, catégorie, fiche, panier, commande)", async () => {
   for (const p of ["/", "/chat/", "/chien/alimentation/croquettes/", productUrl, "/panier/", "/connexion/", "/nutrition-veterinaire/"]) {
     await m.goto(BASE + p, { waitUntil: "networkidle" });
@@ -1381,8 +1410,8 @@ await test("Menu des rayons : un clic après le survol garde le menu ouvert ; de
     };
   }, single.singleSku);
   await late.goto(BASE + "/", { waitUntil: "networkidle" });
-  const kept = await late.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines.length), shown = await late.getByRole("button", { name: /^Ouvrir le panier/ }).getAttribute("aria-label");
-  assert(kept === 1 && /1 article/.test(shown || ""), `l'onglet ouvert en arrière-plan a remis l'ancien panier (${kept} article rangé, « ${shown} »)`);
+  const cart = async () => [await late.evaluate(() => JSON.parse(localStorage.getItem("aura-cart") || "null")?.state.lines.length ?? 0), await late.getByRole("button", { name: /^Ouvrir le panier/ }).getAttribute("aria-label")];
+  await until(async () => { const [kept, shown] = await cart(); return (kept === 1 && /1 article/.test(shown || "")) || `${kept} article rangé, « ${shown} »`; }, (last) => `l'onglet ouvert en arrière-plan a remis l'ancien panier (${last})`);
   await late.close();
   await page.evaluate(() => localStorage.removeItem("aura-cart"));
 });
@@ -1414,7 +1443,7 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
     for (const url of ["/", "/chat/", "/chien/"]) {
       await page.setViewportSize({ width: 1366, height: 850 });
       await page.goto(BASE + url, { waitUntil: "networkidle" });
-      await page.evaluate(async () => { for (let y = 0; y < 2400; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } });
+      await page.evaluate(async () => { for (let y = 0; y < 2400; y += 400) { window.scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 80))); } });
       const imgs = await page.locator('img[src*="/media/site/"]').evaluateAll((els) => els.map((el) => ({ src: el.currentSrc || el.src, ok: el.complete && el.naturalWidth > 0, visible: el.getBoundingClientRect().width > 0 })));
       assert(imgs.length >= 1, `${url} : une image d'ambiance attendue`);
       for (const im of imgs) assert(real.test(new URL(im.src).pathname), `${url} : image d'ambiance inattendue ${im.src}`);
@@ -1443,7 +1472,7 @@ await test("Boutique et clinique : lien « La clinique » au menu ; ailleurs, se
       `/p/${vet.slug}/`, `/p/${std.slug}/`, "/p/virbac-ostopet-aliment-complementaire-chien-et-chat-150-ml/", "/p/charlotte-celya-matelas-dehoussable-pour-chien-80-cm/"];
     for (const url of pages) {
       const r = await page.goto(BASE + url, { waitUntil: "networkidle" });
-      assert(r.status() === 200, `${url} -> ${r.status()}`);
+      assert(served(r), `${url} -> ${r.status()}`);
       const text = sansMention(url, await page.locator("main").innerText());
       const menu = page.locator("header nav[aria-label='Rayons'] a[href$='/clinique/']"), pied = page.locator("footer a[href$='/clinique/']");
       assert((await menu.count()) === 1 && (await menu.isVisible()) && (await menu.innerText()).trim() === "La clinique", `${url} : le lien « La clinique » doit rester dans le menu`);
@@ -1472,7 +1501,7 @@ await test("Boutique et clinique : lien « La clinique » au menu ; ailleurs, se
     }
     // La page clinique, elle, reste telle quelle : son diaporama, son film, ses coordonnées, sans la photo des deux pékinois.
     const r = await page.goto(BASE + "/clinique/", { waitUntil: "networkidle" });
-    assert(r.status() === 200 && (await page.locator("h1").count()) === 1, "la page clinique doit rester en place");
+    assert(served(r) && (await page.locator("h1").count()) === 1, "la page clinique doit rester en place");
     const body = await page.locator("main").innerText();
     assert(body.includes("AURA Clinique Vétérinaire Hammamet") && body.includes("28 741 717") && body.includes("Radisson Blu"), "page clinique : nom, téléphone et adresse attendus");
     const srcs = await page.locator("main img").evaluateAll((l) => l.map((i) => i.getAttribute("src") ?? ""));
@@ -1697,17 +1726,29 @@ await test("Même rayon, autre lien : le menu rend la liste entière, le retour 
   } finally { await ctx.close(); }
 });
 
-await test("Scripts perdus : toute la page s'affiche au bout de 3 secondes, et « Recharger la page » la recharge vraiment", async () => {
-  const ctx = await browser.newContext(LARGE), p = await ctx.newPage(), scripts = /\/_next\/static\/chunks\/[^?]+\.js/, perdre = (r) => r.abort();
+await test("Réseau coupé : la page s'affiche, prévient, et retrouve tout au rechargement (boutons, photos, polices)", async () => {
+  const ctx = await browser.newContext(LARGE), p = await ctx.newPage(), scripts = /\/_next\/static\/chunks\/[^?]+\.js/, files = /\/(media|brand|_next\/static\/(chunks\/[^?]+\.js|media))/, perdre = (r) => r.abort();
   const invisibles = () => p.locator(".reveal").evaluateAll((l) => l.filter((e) => getComputedStyle(e).opacity !== "1").length);
+  const notice = p.getByRole("alert").filter({ hasText: "Connexion instable" });
   try {
-    await ctx.route(scripts, perdre);
+    await ctx.route(files, perdre);
     await p.goto(BASE + "/");
     assert((await invisibles()) > 10, "l'accueil doit avoir des blocs qui apparaissent au défilement");
     await until(async () => (await invisibles()) === 0, "sans script, aucun bloc ne doit rester invisible", 6000);
-    await ctx.unroute(scripts, perdre);
-    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(3300);
+    assert(!(await notice.count()), "l'annonce ne doit pas apparaître avant dix secondes");
+    await notice.waitFor({ timeout: 12000 });
+    await ctx.unroute(files, perdre);
+    await notice.getByRole("link", { name: "Réessayer" }).click();
+    // Moteur de Safari : un fichier annoncé d'avance (« preload ») et perdu une fois n'y est jamais redemandé.
+    await until(async () => (await p.evaluate(() => !!window.next)) && !(await notice.count()), "après « Réessayer », les scripts manquent encore", 8000);
+    await p.waitForLoadState("networkidle"); await p.waitForTimeout(3300);
     assert((await invisibles()) > 0, "avec les scripts, les blocs gardent leur apparition au défilement");
+    assert(await p.locator("header img").first().evaluate((i) => i.naturalWidth > 0), "le logo n'est pas revenu");
+    // Même texte, même largeur que dans un onglet neuf : la police du site est bien là, pas celle d'attente.
+    const width = (q) => q.locator("main h2").first().evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return Math.round(r.getBoundingClientRect().width); });
+    const fresh = await ctx.newPage(); await fresh.goto(BASE + "/", { waitUntil: "networkidle" });
+    assert((await width(p)) === (await width(fresh)), "les titres ont gardé la police d'attente"); await fresh.close();
+    assert(!(await (await ctx.request.get(BASE + "/")).text()).match(/<link rel="preload" as="(script|image)"/), "des scripts ou des images sont encore annoncés d'avance dans la page");
     await ctx.route(scripts, perdre);
     await p.locator('main a[href$="/trouver-son-alimentation/"]').first().click();
     await p.getByRole("heading", { name: "Cette page n'a pas pu s'afficher" }).waitFor();
@@ -1830,6 +1871,41 @@ await test("Saisies et liens abîmés : code postal incomplet expliqué, filtre 
         assert((ligne + (api[i + 1] ?? "") + (api[i + 2] ?? "")).includes('.eq("user_id"'), `supabase.ts ligne ${i + 1} : une lecture ou une suppression du compte doit être limitée à la personne connectée`);
     });
     assert(!readFileSync("src/app/admin/commandes/page.tsx", "utf8").includes("Note interne"), "le champ envoyé au client ne doit plus s'appeler « Note interne »");
+  } finally { await ctx.close(); }
+});
+
+await test("Saisie pendant le chargement : gardée et prise en compte ; la recherche part même sans les scripts", async () => {
+  const ctx = await browser.newContext(LARGE), scripts = /\/_next\/static\/chunks\/[^?]+\.js/;
+  // Remplit la page avant l'arrivée des scripts, puis les laisse passer.
+  const early = async (path, fill) => {
+    const p = await ctx.newPage(); let open; const gate = new Promise((ok) => (open = ok));
+    await p.route(scripts, async (r) => { await gate; await r.continue(); });
+    await p.goto(BASE + path, { waitUntil: "commit" }); await fill(p); open(); await p.waitForLoadState("networkidle");
+    return p;
+  };
+  const search = (p) => p.getByPlaceholder("Rechercher un produit…").locator("visible=true").first();
+  try {
+    let p = await early("/", async (p) => { await search(p).click(); await search(p).fill("croquettes chat"); });
+    await p.getByRole("option").first().waitFor();   // les suggestions sont là : la recherche connaît le texte
+    assert((await search(p).inputValue()) === "croquettes chat", "recherche : texte effacé"); await p.close();
+
+    p = await early("/suivi-commande/", async (p) => { await p.locator("#t-number").fill("TEST-261231-0001"); await p.locator("#t-phone").fill("20 123 456"); });
+    await p.getByRole("button", { name: "Voir ma commande" }).click(); await p.getByText("Aucune commande ne correspond").waitFor();
+    assert((await p.locator("#t-number").inputValue()) === "TEST-261231-0001" && (await p.locator("#t-phone").inputValue()) === "20 123 456", "suivi : le numéro tapé n'est pas celui qui est cherché"); await p.close();
+
+    p = await early("/contact/", async (p) => { await p.locator("#c-name").fill("Test Automatique"); await p.locator("#c-contact").fill("20 123 456"); await p.locator("#c-topic").selectOption("commande"); await p.locator("#c-message").fill("Bonjour, où en est ma commande ?"); });
+    await p.locator("#c-order").fill("TEST-261231-0001"); await p.getByRole("button", { name: "Envoyer le message" }).click();
+    await p.getByRole("heading", { name: "Message envoyé" }).waitFor(); await p.close();
+
+    p = await early("/infolettre/", async (p) => { await p.locator("#nl-email").fill("essai@exemple.tn"); await p.locator("footer input[type=checkbox]").check(); });
+    assert((await p.locator("#nl-email").inputValue()) === "essai@exemple.tn" && (await p.locator("footer input[type=checkbox]").isChecked()), "lettre d'information : saisie perdue"); await p.close();
+
+    // Tri d'un rayon choisi trop tôt : appliqué. Rayon rechargé avec ses filtres : c'est l'adresse qui compte, rien n'est perdu.
+    p = await early("/chien/", async (p) => { await p.getByLabel("Trier").selectOption("prix-asc"); });
+    await until(async () => /tri=prix-asc/.test(p.url()), "le tri choisi pendant le chargement est ignoré"); await p.close();
+
+    p = await ctx.newPage(); await p.route(scripts, (r) => r.abort()); await p.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+    await search(p).fill("litière"); await search(p).press("Enter"); await p.waitForURL(/\/recherche\/\?q=liti%C3%A8re$/);
   } finally { await ctx.close(); }
 });
 
@@ -1971,7 +2047,7 @@ await test("Friandises : pas de prix au kilo ; les croquettes le gardent", async
     assert(treats.length >= 20 && treats.every((c) => c.unitPriceMin == null), "une friandise porte encore un prix au kilo dans les données");
     for (const url of ["/chien/friandises-et-os-a-macher/", "/chat/friandises/", `/p/${treats[0].slug}/`, `/p/${treats[treats.length - 1].slug}/`]) {
       const r = await page.goto(BASE + url, { waitUntil: "networkidle" });
-      assert(r.status() === 200, `${url} -> ${r.status()}`);
+      assert(served(r), `${url} -> ${r.status()}`);
       const text = await page.locator("main").innerText();
       assert(!AU_KILO.test(text), `${url} : un prix au kilo est encore affiché (« ${(text.match(/.{0,30}DT\s*\/\s*(kg|L)/) ?? [""])[0]} »)`);
     }
@@ -2094,9 +2170,7 @@ await test("Réseau lent : l'appui sur un lien montre tout de suite un filet d'a
     await p.route(/\.txt(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
     await p.locator('main a[href$="/chien/"]').first().tap();
     await until(waiting, "rien ne montre que l'appui a compté", 1000);
-    await p.waitForTimeout(500);
-    const drawn = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.body, "::after").transform).a);
-    assert(drawn > 0.1 && drawn < 1, `le filet n'avance pas (${drawn})`);
+    await until(async () => { const drawn = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.body, "::after").transform).a); return (drawn > 0.1 && drawn < 1) || drawn; }, (last) => `le filet n'avance pas (${last})`, 1200);
     await p.waitForURL(/\/chien\//); await p.locator("main h1").waitFor();
     await until(async () => !(await waiting()), "le filet d'attente reste après l'arrivée de la page");
   } finally { await ctx.close(); }

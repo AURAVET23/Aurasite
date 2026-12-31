@@ -10,6 +10,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/etat_du_moment.mjs",
     "build": "next build",
+    "postbuild": "node scripts/apres_construction.mjs",
     "preview": "npx serve out -l 4173",
     "typecheck": "tsc --noEmit",
     "test:e2e": "bash tests/e2e.sh",
@@ -23,6 +24,13 @@
     "test:repetition": "bash tests/repetition.sh",
     "test:cliquable": "node tests/cliquable.mjs"
   },
+  "browserslist": [
+    "chrome >= 102",
+    "edge >= 102",
+    "firefox >= 99",
+    "safari >= 15.4",
+    "ios_saf >= 15.4"
+  ],
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
     "lenis": "1.3.32",

@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { DemoBanner } from "@/components/layout/DemoBanner";
+import { EarlyInput } from "@/components/layout/EarlyInput";
 import { FavoritesSync } from "@/components/layout/FavoritesSync";
 import { CartSync } from "@/components/cart/CartSync";
 import { NetworkNotice } from "@/components/layout/NetworkNotice";
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
   robots: site.noindex ? { index: false, follow: false } : { index: true, follow: true },
   openGraph: { type: "website", siteName: "AURA PET SHOP", locale: "fr_TN" },
   manifest: asset("/manifest.webmanifest"),
-  icons: { apple: asset("/brand/apple-touch-icon.png") },
+  icons: { icon: asset("/icon.png"), apple: asset("/brand/apple-touch-icon.png") },
 };
 export const viewport: Viewport = { themeColor: "#0f2a4d", width: "device-width", initialScale: 1 };
 
@@ -55,8 +56,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" suppressHydrationWarning className={`${display.variable} ${text.variable}`} style={titleFace}>
       <head>
         {/* Signale la présence du script avant le premier affichage : les apparitions au défilement n'existent qu'avec lui.
-            Si, après 3 secondes, aucun bloc ne s'est signalé (scripts perdus ou très lents), tout s'affiche sans attendre. */}
-        <script dangerouslySetInnerHTML={{ __html: "(function(d){d.classList.add('js');setTimeout(function(){if(!d.dataset.reveal&&(document.readyState==='loading'||document.querySelector('.reveal')))d.classList.remove('js')},3000)})(document.documentElement)" }} />
+            Si, après 3 secondes, aucun bloc ne s'est signalé (scripts perdus ou très lents), tout s'affiche sans attendre.
+            Seconde partie : sur iPhone, une police annoncée d'avance et perdue en route ne serait plus jamais redemandée dans
+            cet onglet, même en rechargeant ; la demander autrement efface cet échec (voir scripts/apres_construction.mjs). */}
+        <script dangerouslySetInnerHTML={{ __html: "(function(d){d.classList.add('js');setTimeout(function(){if(!d.dataset.reveal&&(document.readyState==='loading'||document.querySelector('.reveal')))d.classList.remove('js')},3000);addEventListener('load',function(){document.querySelectorAll('link[as=font]').forEach(function(l){performance.getEntriesByName(l.href).length||fetch(l.href).catch(function(){})})})})(document.documentElement)" }} />
       </head>
       <body className="min-h-dvh">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-white">Aller au contenu</a>
@@ -66,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <FavoritesSync />
         <CartSync />
         <NetworkNotice />
+        <EarlyInput />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </body>
     </html>

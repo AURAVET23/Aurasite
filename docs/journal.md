@@ -845,3 +845,15 @@ Demande du propriétaire : vérifier la qualité du code avec la méthode [code-
 - **Autres grands titres** : la police qui attend a été réglée sur les 546 noms du catalogue ; moins de 4 % changent encore de nombre de lignes quand la vraie police arrive, au lieu de 8 à 11 % (iPhone et ordinateur).
 - **Pas vérifié** : Safari, Firefox, un vrai téléphone et un lecteur d'écran ; un vrai e-mail « mot de passe oublié » reçu par un client.
 - **Limites connues** : la clé qui évite une commande en double est propre à l'appareil ; entre deux appareils, le panier gardé est le dernier modifié, d'après leur horloge.
+
+### Essais avec les moteurs de Safari et de Firefox (31/12, fin d'après-midi)
+Les essais tournaient jusqu'ici dans le moteur de Chrome. Les mêmes parcours passent maintenant aussi dans ceux de Safari (iPhone, iPad, Mac) et de Firefox : `MOTEUR=webkit` ou `MOTEUR=firefox`, et le contrôle « Autres navigateurs » à lancer à la main sur GitHub. La plupart des échecs venaient des essais eux-mêmes ; les autres étaient de vrais défauts, corrigés :
+- **iPhone 6s, 7 et SE, qu'Apple a laissés à iOS 15** : le site s'affichait mais aucun bouton ne répondait. Une seule tournure de script trop récente, ajoutée par Next.js, suffisait. Le site est maintenant construit aussi pour eux (`browserslist`, `package.json`). Essayé dans le moteur de Safari 15.4 : menu, recherche, filtres et achat complet, sans erreur. Même essai réussi dans Chrome 102 et Firefox 99 (2022) ; seul détail, la loupe du champ de recherche est un peu basse dans Chrome 102.
+- **iPhone dont le réseau coupe pendant l'ouverture d'une page** : les fichiers annoncés d'avance et perdus une fois n'étaient plus jamais redemandés dans le même onglet. Même après un rechargement, la page restait inerte, sans logo ni photo du produit. Ces annonces sont retirées à la construction, sans perte de vitesse (mesurée avant et après sur quatre pages) ; les polices, qui gardent la leur, sont réparées à part.
+- **Page incomplète** : si les scripts manquent encore après dix secondes, une annonce prévient le client et propose de réessayer. Avant, il appuyait sur des boutons muets.
+- **Saisie faite avant que la page soit prête**, ou remise par Firefox après un rechargement : elle restait affichée sans être connue du site, et une recherche ou un suivi de commande partait vide. Elle est reprise partout. La recherche fonctionne même si les scripts n'arrivent jamais.
+- **« Déconnecter tous mes appareils »** : deux renvois vers la page de connexion se croisaient ; il n'y en a plus qu'un.
+- **Icône de l'onglet** : le fichier existait mais n'était pas annoncé ; l'onglet restait sans logo.
+- **Garde-fou** : la construction du site s'arrête si une tournure illisible en iOS 15 revient, ou si les annonces anticipées changent de forme (`scripts/apres_construction.mjs`).
+- **Disponibilité** : le contrôle en ligne interroge maintenant le site pendant une minute, serveur par serveur : 55 réponses sur 55, la plus lente en 0,4 s.
+- **Toujours pas vérifié** : un vrai iPhone, un lecteur d'écran, et un vrai e-mail « mot de passe oublié » reçu par un client.

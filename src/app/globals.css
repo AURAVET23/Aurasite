@@ -81,6 +81,8 @@
     -webkit-font-smoothing: antialiased;
     font-synthesis-weight: none;
   }
+  /* iPhone restés en iOS 15 : sans ceci, le champ de recherche garde la forme du système au lieu de celle du site. */
+  input[type="search"] { -webkit-appearance: none; appearance: none; }
   /* Titres : Bricolage Grotesque légèrement resserrée, serrée en interlettrage — du caractère sans crier. */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
@@ -311,6 +313,10 @@ html[data-nav-pending] body::after {
   content: ""; position: fixed; inset: 0 0 auto; height: 3px; z-index: 80; background: var(--color-coral-500);
   transform-origin: left; animation: nav-progress 6s 0.12s cubic-bezier(0.1, 0.7, 0.2, 1) both;
 }
+
+/* Annonce « connexion instable » de la page d'origine : visible seulement si les scripts tardent plus de dix secondes. */
+.late { visibility: hidden; animation: late 0s 10s forwards; }
+@keyframes late { to { visibility: visible; } }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Changement de page : fondu seul (un déplacement décrocherait les barres fixées à l'écran le temps de l'animation). */

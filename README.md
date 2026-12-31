@@ -39,7 +39,7 @@ Copiez `.env.example` en `.env.local` : le site se branche sur le projet Supabas
 ```bash
 NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build   # build en mode démonstration
 python3 tests/serve.py 4173 &         # sert out/ (ajouter « /aurasite » pour simuler le sous-dossier du site de test)
-npm run test:e2e                      # 91 parcours client complets (démonstration)
+npm run test:e2e                      # 92 parcours client complets (démonstration) ; MOTEUR=webkit (Safari, iPhone) ou MOTEUR=firefox : les mêmes ailleurs que dans Chrome
 npm run test:cliquable                # tout ce qui a l'air cliquable l'est : rien de recouvert, aucun faux bouton, aucun bouton sans effet
 npm run test:parcours                 # tous les liens, tous les boutons, 11 appareils, retour arrière (WORKERS=1 : un appareil à la fois)
 POSTGREST=/chemin/postgrest npm run test:repetition   # vraie commande et toutes les pages d'administration sur une base locale (2 minutes, voir tests/repetition.sh)
@@ -61,12 +61,12 @@ Les deux dernières suites écrivent dans la base du site essayé. Elles s'arrê
 data/source/        fichier Excel d'origine (privé, non versionné : à déposer à la main)
 data/private/       données fournisseurs (privé, non versionné)
 data/catalog.json   catalogue public normalisé
-scripts/            build_catalog.py, build_images.mjs, build_image_twins.py, build_seed.py, etat_du_moment.mjs (avant chaque build), typographie.mjs, police_titre.py (lettres du grand titre)
+scripts/            build_catalog.py, build_images.mjs, build_image_twins.py, build_seed.py, etat_du_moment.mjs (avant chaque build), apres_construction.mjs (après chaque build : précautions pour les iPhone), typographie.mjs, police_titre.py (lettres du grand titre)
 src/app/            pages (Next.js App Router, export statique)
 src/components/     interface (en-tête, cartes produit, panier, compte…)
 src/lib/backend/    accès aux données : supabase.ts (réel) / local.ts (démonstration)
 supabase/           migrations, seed, tests SQL, fonction d'envoi d'e-mails
-.github/workflows/   contrôle qualité, puis base Supabase, site de test et version Hostinger
+.github/workflows/   contrôle qualité, puis base Supabase, site de test et version Hostinger ; à la main : état du site en ligne, autres navigateurs
 docs/               audit des données, architecture, base de données, mise en route, stratégie e-mails, journal
 tests/              tests de bout en bout
 .claude/skills/     compétences de Claude Code : spec-kit (/speckit-…)

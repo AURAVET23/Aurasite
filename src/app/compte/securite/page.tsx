@@ -7,7 +7,7 @@ import { backend, BackendError } from "@/lib/backend";
 import { useMe } from "@/components/account/AccountShell";
 
 export default function SecurityPage() {
-  const { account } = useMe();
+  const { account, leave } = useMe();
   const [f, setF] = useState({ current: "", next: "" });
   const [show, setShow] = useState(false);
   const [pw, setPw] = useState<{ busy: boolean; done: boolean; error: string | null }>({ busy: false, done: false, error: null });
@@ -29,9 +29,9 @@ export default function SecurityPage() {
     catch (err) { setReset("idle"); setPw({ busy: false, done: false, error: err instanceof BackendError ? err.message : "Le lien n'a pas pu être envoyé. Réessayez dans un moment." }); }
   }
   async function signOutEverywhere() {
-    setOut({ busy: true, error: null });
+    setOut({ busy: true, error: null }); leave();
     try { await backend.signOutEverywhere(); window.location.assign(asset("/connexion/")); }
-    catch { setOut({ busy: false, error: "La déconnexion n'a pas abouti. Réessayez." }); }
+    catch { leave(false); setOut({ busy: false, error: "La déconnexion n'a pas abouti. Réessayez." }); }
   }
   async function requestDeletion() {
     setDel({ step: "ask", busy: true, error: null });
