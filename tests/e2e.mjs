@@ -18,8 +18,9 @@ let rank = 0;
 async function test(name, fn) {
   rank++;
   if ((ONLY && !name.includes(ONLY)) || rank < FROM || rank > TO) return;
-  try { await fn(); results.push(`  ok   ${name}`); }
-  catch (e) { failures++; results.push(`  FAIL ${name}\n       ${String(e.message || e).split("\n")[0]}`); }
+  const start = Date.now(), took = () => `(${((Date.now() - start) / 1000).toFixed(1)} s)`;   // pour équilibrer les tranches de tests/e2e.sh
+  try { await fn(); results.push(`  ok   ${name} ${took()}`); }
+  catch (e) { failures++; results.push(`  FAIL ${name} ${took()}\n       ${String(e.message || e).split("\n")[0]}`); }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 const num = (s) => Number(String(s).replace(/[^\d,]/g, "").replace(",", "."));
