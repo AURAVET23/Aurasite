@@ -815,10 +815,12 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   await page.getByRole("heading", { name: "A-t-il un besoin particulier ?" }).waitFor();
   await page.getByRole("button", { name: "Non, aucun", exact: true }).click();
   await page.getByRole("heading", { name: /\d+ aliments? pour votre chat/ }).waitFor();
-  const names = await page.locator("#contenu article h3, #contenu article h2").allInnerTexts();
-  assert(names.length >= 3, "résultats attendus");
+  // Une fiche qui mêle plusieurs formules n'est proposée que pour les formats que sa carte nomme (« Convient : … ») : ce sont eux qu'on juge.
+  const proposed = () => page.locator("#contenu article").evaluateAll((l) => l.map((a) => ({ name: a.querySelector("h3").innerText.trim(), fits: a.innerText.match(/Convient : (.*)/)?.[1] ?? "" })));
+  const found = await proposed();
+  assert(found.length >= 3, "résultats attendus");
   const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
-  for (const n of names) { const c = cards.find((x) => x.name === n.trim()); assert(c && c.lifeStage.includes("chaton") && c.category === "chat/alimentation/croquettes" && !c.isVet && !c.sterilised, "résultat hors profil : " + n); }
+  for (const { name, fits } of found) { const c = cards.find((x) => x.name === name); assert(c && c.category === "chat/alimentation/croquettes" && !c.isVet && (fits ? /kitten|junior/i.test(fits) && !/st[ée]rili/i.test(fits) : c.lifeStage.includes("chaton") && !c.sterilised), `résultat hors profil : ${name} (${fits})`); }
   assert((await page.locator("body").innerText()).includes("Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet."), "mention obligatoire de la gamme vétérinaire absente");
   await page.getByRole("link", { name: "Voir tout le rayon avec ces filtres" }).click();
   await page.waitForURL(/\/chat\/alimentation\/croquettes\/\?life=chaton/);
@@ -830,22 +832,24 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   assert(ranked[0]?.sterilised && (firstOther === -1 || lastSter < firstOther), "les aliments pour chat stérilisé doivent être en tête : " + ranked.slice(0, 4).map((c) => c?.name).join(" / "));
   // Aucun profil ne reçoit un aliment de race, un aliment diététique ou une formule de soin qu'il n'a pas demandée.
   const BREED = /chihuahua|yorkshire|bouledogue|berger allemand|golden retriever|labrador|rottweiler|carlin|bichon|pomeranian|spitz|west highland|jack russell|persan|maine coon/i;
-  const CARE = { digestion: /digest|sensible|\bsensi\b/i, poids: /\blight\b|weight|surpoids|appetite control/i, pelage: /\bhair\b|\bskin\b/i, appetit: /exigent|difficile|savour/i, urinaire: /urinary/i };
+  const CARE = { digestion: /digest|sensible|\bsensi\b/i, poids: /\blight(ness)?\b|\bléger\b|weight|surpoids|appetite control/i, pelage: /\bhair\b|\bskin\b/i, appetit: /exigent|difficile|savour/i, urinaire: /urinary/i };
   const anyCare = (n) => Object.values(CARE).some((rx) => rx.test(n));
-  const results = async (query) => { await go("/trouver-son-alimentation/?" + query); await page.locator("#t-resultats").waitFor(); return (await page.locator("#contenu article h3, #contenu article h2").allInnerTexts()).map((n) => n.trim()); };
+  const results = async (query) => { await go("/trouver-son-alimentation/?" + query); await page.locator("#t-resultats").waitFor(); return proposed(); };
   for (const q of ["animal=chien&age=adulte&taille=maxi&type=tout&besoin=aucun", "animal=chien&age=adulte&taille=mini&type=tout&besoin=aucun", "animal=chien&age=chiot&taille=tous&type=croquettes&besoin=aucun",
     "animal=chat&age=adulte&sterilise=non&type=tout&besoin=aucun", "animal=chat&age=chaton&sterilise=non&type=tout&besoin=aucun"]) {
     const list = await results(q);
     assert(list.length >= 2, `profil ${q} : trop peu de résultats (${list.length})`);
-    const bad = list.filter((n) => BREED.test(n) || /di[ée]t[ée]tique/i.test(n) || anyCare(n));
-    assert(bad.length === 0, `profil ${q} : aliments inadaptés proposés — ${bad.slice(0, 3).join(" / ")}`);
+    const bad = list.filter(({ name, fits }) => BREED.test(name) || /di[ée]t[ée]tique/i.test(name) || anyCare(fits || name));
+    assert(bad.length === 0, `profil ${q} : aliments inadaptés proposés — ${bad.slice(0, 3).map((x) => x.name).join(" / ")}`);
   }
-  // Un besoin choisi : uniquement les formules qui y répondent, et chaque besoin proposé a au moins un aliment.
-  for (const [animal, extra, needs] of [["chat", "sterilise=non", ["digestion", "poids", "pelage", "appetit", "urinaire"]], ["chien", "taille=tous", ["digestion", "poids", "appetit"]]])
+  // Un besoin choisi : uniquement les formules qui y répondent, et chaque besoin proposé a au moins un aliment. Pour l'appétit
+  // difficile, le catalogue n'a que des formules pour petit chien : elles ne sont pas proposées à un chien dont on ignore la taille.
+  for (const [animal, extra, needs] of [["chat", "sterilise=non", ["digestion", "poids", "pelage", "appetit", "urinaire"]], ["chien", "taille=tous", ["digestion", "poids"]], ["chien", "taille=mini", ["appetit"]]])
     for (const need of needs) {
       const list = await results(`animal=${animal}&age=adulte&${extra}&type=tout&besoin=${need}`);
       assert(list.length >= 1, `besoin « ${need} » (${animal}) : aucun aliment alors que le choix est proposé`);
-      assert(list.every((n) => CARE[need].test(n) && !BREED.test(n)), `besoin « ${need} » (${animal}) : résultat sans rapport — ${list.find((n) => !CARE[need].test(n))}`);
+      const stray = list.find(({ name, fits }) => !CARE[need].test(`${name} ${fits}`) || BREED.test(name));
+      assert(!stray, `besoin « ${need} » (${animal}) : résultat sans rapport — ${stray?.name}`);
     }
   // Les aliments de race restent accessibles par un lien dédié.
   await go("/trouver-son-alimentation/?animal=chien&age=adulte&taille=mini&type=tout&besoin=aucun");
@@ -1269,6 +1273,228 @@ await test("Fiche à nombreux formats, sur téléphone : « Choisissez une optio
     await page.locator("main").getByRole("button", { name: /^Ajouter/ }).first().click();
     await page.goto(BASE + "/panier/", { waitUntil: "networkidle" });
     await page.getByText("Photo d'un autre modèle de la gamme").waitFor();
+  } finally { await ctx.close(); }
+});
+
+/** Fenêtre où la boutique est reliée à une base simulée (le site construit pour ces essais n'en a pas) : tout y est en stock au prix
+ *  du catalogue, sauf ce que dit `etats` par format ou par fiche — une disponibilité, un prix, ou « retiré ». La base répond après `attente`. */
+async function boutiqueReliee(options, etats, attente = null) {
+  const lire = async (f) => (await fetch(`${BASE}/data/${f}.json`)).json(), formats = await lire("variants");
+  const ref = Object.fromEntries((await lire("cards")).map((c) => [c.slug, c.id]));
+  const etat = (sku) => { const e = etats[sku] ?? etats[ref[formats[sku].s]]; return { prix: typeof e === "number" ? e : formats[sku].p, dispo: typeof e === "string" ? e : "in_stock" }; };
+  const ctx = await browser.newContext(options);
+  await ctx.route(/\/_next\/static\/chunks\/[^?]+\.js/, async (r) => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, body: (await res.text()).replace(/\{url:[^,{}]*,anonKey:[^,{}]*\}/, '{url:"https://base.simulee",anonKey:"essai"}') });
+  });
+  await ctx.route("https://base.simulee/**", async (r) => {
+    await attente;
+    const u = new URL(r.request().url()), vendus = (skus) => skus.map((sku) => [sku, etat(sku)]).filter(([, e]) => e.dispo !== "retiré");
+    const json = u.pathname.endsWith("/catalog_live") ? Object.fromEntries(vendus(Object.keys(formats)).map(([sku, e]) => [sku, [e.prix, null, e.dispo, ref[formats[sku].s], null]]))
+      : u.pathname.endsWith("/product_variants") ? vendus(u.searchParams.get("sku").slice(4, -1).replace(/"/g, "").split(",")).map(([sku, e]) => ({ sku, price_millimes: e.prix, compare_at_price_millimes: null, availability: e.dispo, max_order_qty: null }))
+      : null;
+    await r.fulfill({ json, headers: { "access-control-allow-origin": "*" } }).catch(() => {});
+  });
+  return ctx;
+}
+const PHONE = { viewport: { width: 390, height: 844 } }, LARGE = { viewport: { width: 1366, height: 850 } };
+
+await test("Disponibilités du moment sur la fiche : article épuisé, format retiré, « À partir de » et choix en rupture", async () => {
+  const rouges = Object.fromEntries(["13", "15", "17", "20", "23"].map((n) => [`AURA-0202-${n}`, "out_of_stock"]));
+  const ctx = await boutiqueReliee(PHONE, { "AURA-0209": "out_of_stock", "AURA-0196": "unavailable", "AURA-0004": "retiré", "AURA-0317-08": "out_of_stock", "AURA-0317-06": "out_of_stock", ...rouges });
+  const p = await ctx.newPage(), main = p.locator("main");
+  const fiche = async (slug) => { await p.goto(`${BASE}/p/${slug}/`, { waitUntil: "networkidle" }); };
+  const achat = main.getByRole("button", { name: "Ajouter au panier", exact: true });
+  try {
+    // Aucun format commandable : la fiche dit le même mot que la carte, avant tout choix ; ni bouton, ni barre du téléphone.
+    for (const [slug, mot] of [["felican-sleeper-coussin-pour-chien-et-chat", "En rupture"], ["felican-donut-panier-moelleux-pour-chien-et-chat", "Indisponible"]]) {
+      await fiche(slug);
+      await main.locator("p.badge", { hasText: mot }).waitFor();
+      assert(await achat.isDisabled(), `${slug} : rien à ajouter, le bouton doit être inactif`);
+      await p.evaluate(() => window.scrollTo(0, 2200)); await p.waitForTimeout(300);
+      assert((await p.getByRole("region", { name: "Ajout rapide au panier" }).count()) === 0, `${slug} : pas de barre d'achat sur téléphone`);
+    }
+    await main.getByRole("radio").first().click();
+    await main.getByText("Être prévenu de son retour").waitFor();
+    // Format retiré de la vente : il ne reviendra pas, on ne propose pas d'alerte.
+    await fiche("8in1-delights-twist-sticks-boeuf-batonnets-torsades-a-macher-pour-chien");
+    await main.getByText("N'est plus commercialisé").waitFor();
+    assert((await main.getByText("Être prévenu de son retour").count()) === 0 && await achat.isDisabled(), "format retiré : ni alerte, ni achat");
+    // « À partir de » et « Le moins cher au kilo » parlent de ce qui peut être commandé : ni du 800 g, ni du 8 kg.
+    await fiche("royal-canin-mini-adult-croquettes-et-patee-pour-petit-chien");
+    await until(async () => /À partir de\s*100,000/.test(await main.innerText()), "« À partir de » doit ignorer le 800 g en rupture");
+    assert(/En rupture/.test(await main.getByRole("radio", { name: /^800 g/ }).innerText()), "le 800 g doit dire « En rupture »");
+    assert(/Le moins cher au kilo/.test(await main.getByRole("radio", { name: /^4 kg/ }).innerText()), "le moins cher au kilo est le 4 kg, le 8 kg étant en rupture");
+    // Couleur et taille : l'état se lit sur chaque bouton, avec un contraste suffisant.
+    await fiche("felican-premium-uni-collier-pour-chien");
+    await main.getByRole("radio", { name: "Rouge : en rupture" }).click();
+    const tailles = main.getByRole("radiogroup", { name: "Taille ou modèle" }).getByRole("radio");
+    assert((await tailles.filter({ hasText: "En rupture" }).count()) === (await tailles.count()), "toutes les tailles du rouge sont en rupture");
+    const faible = await tailles.first().evaluate((b) => {
+      const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const fond = (e) => { while (/, 0\)$|transparent/.test(getComputedStyle(e).backgroundColor)) e = e.parentElement; return getComputedStyle(e).backgroundColor; };
+      return [...b.querySelectorAll("span")].map((e) => { const [x, y] = [lum(getComputedStyle(e).color), lum(fond(e))].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); }).filter((c) => c < 4.5).length || Number(getComputedStyle(b).opacity) < 1;
+    });
+    assert(!faible, "un format en rupture doit rester lisible (contraste de 4,5 au moins)");
+  } finally { await ctx.close(); }
+});
+
+await test("Rayon et accueil : ce qui ne peut pas être commandé passe en fin de liste, sans bouger ce que le client a commencé à lire", async () => {
+  const etats = { "AURA-0196": "out_of_stock", "AURA-0209": "unavailable", "AURA-0317": "out_of_stock", "AURA-0182": "out_of_stock" };
+  const noms = (p) => p.locator("main article h3").allInnerTexts(), couchages = ["Felican Donut", "Felican Sleeper"];
+  const enFin = (liste) => couchages.every((n) => liste.slice(-2).some((x) => x.startsWith(n)));
+  for (const defile of [false, true]) {
+    let repondre; const ctx = await boutiqueReliee(LARGE, etats, new Promise((ok) => { repondre = ok; }));
+    const p = await ctx.newPage();
+    try {
+      await p.goto(BASE + (defile ? "/chien/" : "/chien/couchage/")); await p.waitForTimeout(500);
+      const construit = await noms(p);
+      if (defile) { await p.evaluate(() => window.scrollTo(0, 700)); await p.waitForTimeout(200); }
+      repondre();
+      await p.locator("main article", { hasText: "En rupture" }).first().waitFor();
+      if (!defile) { await until(async () => enFin(await noms(p)), "les articles non commandables doivent finir en bas du rayon"); continue; }
+      assert((await noms(p)).join() === construit.join(), "la liste ne doit pas bouger sous les yeux du client");
+      // Le rayon suivant, ouvert par un lien, est rangé d'emblée ; au retour, le premier garde l'ordre déjà vu.
+      await p.locator('main a[href$="/chien/couchage/"]').first().click();
+      await p.waitForURL(/\/chien\/couchage\//); await p.getByRole("heading", { level: 1, name: /Paniers|Couchage/ }).waitFor();
+      await until(async () => enFin(await noms(p)), "rayon ouvert par un lien : les articles non commandables doivent être en bas");
+      await p.goBack(); await p.waitForURL(/\/chien\/$/);
+      await until(async () => (await noms(p)).join() === construit.join(), "au retour, la liste doit garder l'ordre que le client a vu");
+    } finally { await ctx.close(); }
+  }
+  // Accueil : un article en rupture laisse sa place dans la rangée, qui reste complète.
+  const ctx = await boutiqueReliee(LARGE, etats);
+  try {
+    const p = await ctx.newPage(); await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const rangee = p.getByRole("list", { name: "Produits pour chien" }).locator("article");
+    await until(async () => (await rangee.filter({ hasText: "Royal Canin Mini Adult – Croquettes" }).count()) === 0, "un article en rupture ne doit pas rester dans la rangée de l'accueil");
+    assert((await rangee.count()) === 10, `la rangée doit rester complète (${await rangee.count()} cartes)`);
+  } finally { await ctx.close(); }
+});
+
+await test("Assistant : un seul format adapté suffit et la carte dit lequel ; le lien vers le rayon ne mène jamais à une page vide", async () => {
+  const ctx = await browser.newContext(LARGE), p = await ctx.newPage();
+  const resultats = async (q) => { await p.goto(`${BASE}/trouver-son-alimentation/?${q}`, { waitUntil: "networkidle" }); await p.locator("#t-resultats").waitFor(); return p.locator("#contenu article h3").allInnerTexts(); };
+  const carte = (nom) => p.locator("#contenu article", { hasText: nom });
+  try {
+    // Chaton : plusieurs croquettes Minkas lui conviennent, la liste ne montre qu'elles ; une seule pâtée Miglior Gatto, la carte
+    // la nomme et n'ajoute qu'elle.
+    await resultats("animal=chat&age=chaton&sterilise=non&type=tout&besoin=aucun");
+    await carte("Happy Cat Minkas").getByRole("button", { name: /^Choisir un format/ }).click();
+    const choix = p.getByRole("dialog", { name: /^Choisir un format/ }).getByRole("button", { name: /^Ajouter au panier/ });
+    await choix.first().waitFor();
+    for (const t of await choix.allInnerTexts()) assert(/Kitten|Junior/.test(t), `format inadapté à un chaton : ${t}`);
+    await p.keyboard.press("Escape");
+    assert((await carte("Miglior Gatto Professional").innerText()).includes("Convient : Junior Veau/Foie"), "la carte doit dire quel format convient");
+    await carte("Miglior Gatto Professional").getByRole("button", { name: /, Junior Veau\/Foie, au panier$/ }).click();
+    await until(() => p.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines.map((l) => l.sku).join() === "AURA-0282-01"), "seul le format adapté va au panier");
+    // Animal âgé : les formats « senior » d'une fiche pour adulte sont proposés, jamais les autres.
+    assert((await resultats("animal=chat&age=senior&sterilise=non&type=tout&besoin=aucun")).length >= 1, "chat senior : un aliment attendu");
+    assert(/Convient : [^\n]*Senior/.test(await p.locator("#contenu article").first().innerText()), "chat senior : la carte doit nommer le format senior");
+    // Aucun aliment prévu : le lien mène au rayon entier, pas à des filtres qui n'y laissent rien.
+    for (const q of ["animal=chat&age=senior&sterilise=oui&type=patees&besoin=aucun", "animal=chien&age=senior&taille=mini&type=patees&besoin=aucun"]) {
+      assert((await resultats(q)).length === 0, `${q} : aucun aliment attendu`);
+      await p.getByRole("link", { name: "Voir tout le rayon", exact: true }).click();
+      await p.waitForURL(/\/alimentation\/patees\/$/); await p.locator("main article").first().waitFor();
+    }
+  } finally { await ctx.close(); }
+});
+
+await test("Même rayon, autre lien : le menu rend la liste entière, le retour rend les filtres ; la liste est dans la page construite", async () => {
+  assert((await (await fetch(BASE + "/chien/alimentation/")).text()).split("<article").length > 20, "la page construite doit contenir la liste, avant tout script");
+  const ctx = await browser.newContext(LARGE), p = await ctx.newPage();
+  const compte = async () => num(await p.locator("main p[aria-live=polite]").innerText()), chiot = p.getByRole("button", { name: "Retirer le filtre Chiot" });
+  try {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const lien = p.getByRole("link", { name: /^Chiot \d+$/ }), annonce = num(await lien.innerText());
+    await lien.click(); await p.waitForURL(/\/chien\/alimentation\/\?life=chiot/);
+    await until(async () => (await compte()) === annonce && (await chiot.count()) === 1, `le rayon filtré doit montrer ${annonce} produits`);
+    await p.getByRole("navigation", { name: "Rayons" }).getByRole("button", { name: "Chien" }).click();
+    await p.locator("#mega-panel").getByRole("link", { name: "Alimentation", exact: true }).click();
+    await p.waitForURL(/\/chien\/alimentation\/$/);
+    await until(async () => (await compte()) > annonce && (await chiot.count()) === 0, "le menu doit rendre le rayon entier");
+    await p.goBack(); await p.waitForURL(/life=chiot/);
+    await until(async () => (await compte()) === annonce && (await chiot.count()) === 1, "le retour arrière doit rendre le filtre");
+  } finally { await ctx.close(); }
+});
+
+await test("Scripts perdus : toute la page s'affiche au bout de 3 secondes, et « Recharger la page » la recharge vraiment", async () => {
+  const ctx = await browser.newContext(LARGE), p = await ctx.newPage(), scripts = /\/_next\/static\/chunks\/[^?]+\.js/, perdre = (r) => r.abort();
+  const invisibles = () => p.locator(".reveal").evaluateAll((l) => l.filter((e) => getComputedStyle(e).opacity !== "1").length);
+  try {
+    await ctx.route(scripts, perdre);
+    await p.goto(BASE + "/");
+    assert((await invisibles()) > 10, "l'accueil doit avoir des blocs qui apparaissent au défilement");
+    await until(async () => (await invisibles()) === 0, "sans script, aucun bloc ne doit rester invisible", 6000);
+    await ctx.unroute(scripts, perdre);
+    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(3300);
+    assert((await invisibles()) > 0, "avec les scripts, les blocs gardent leur apparition au défilement");
+    await ctx.route(scripts, perdre);
+    await p.locator('main a[href$="/trouver-son-alimentation/"]').first().click();
+    await p.getByRole("heading", { name: "Cette page n'a pas pu s'afficher" }).waitFor();
+    await ctx.unroute(scripts, perdre);
+    await p.getByRole("button", { name: "Recharger la page" }).click();
+    await p.getByRole("heading", { name: "Pour qui cherchez-vous ?" }).waitFor();
+  } finally { await ctx.close(); }
+});
+
+await test("Prix au kilo et au litre : chacun son unité, au prix du moment, sur la fiche et sur la carte", async () => {
+  // Royal Canin Mini Adult 8 kg à 372 DT : 46,500 DT le kilo, et le 4 kg (45,000) devient le moins cher.
+  const ctx = await boutiqueReliee(LARGE, { "AURA-0317-06": 372000 }), p = await ctx.newPage(), main = p.locator("main");
+  try {
+    await p.goto(BASE + "/p/rocat-classic-litiere-pour-chat-5-10-ou-15/", { waitUntil: "networkidle" });
+    assert(/Le moins cher au litre/.test(await main.getByRole("radio", { name: /^20 L/ }).innerText()) && !/au kilo/.test(await main.getByRole("radiogroup").innerText()), "une litière au litre se compare au litre");
+    await p.goto(BASE + "/p/mycat-absorbant-naturel-litiere-pour-chat/", { waitUntil: "networkidle" });
+    assert(!/Le moins cher/.test(await main.getByRole("radiogroup").innerText()), "5 kg et 14 L ne se comparent pas");
+    await p.goto(BASE + "/chat/litieres-et-accessoires/?tri=nom", { waitUntil: "networkidle" });
+    assert(/2,800 DT\/kg/.test(await main.locator("article", { hasText: "MyCAT Absorbant Naturel" }).innerText()), "la carte doit annoncer le prix au kilo du sac de 5 kg");
+    await p.goto(BASE + "/chien/alimentation/croquettes/", { waitUntil: "networkidle" });
+    await until(async () => /dès 45,000 DT\/kg/.test(await main.locator("article", { hasText: "Royal Canin Mini Adult" }).innerText()), "le prix au kilo de la carte doit suivre le prix du moment");
+  } finally { await ctx.close(); }
+});
+
+await test("Fiche animal : la taille du chien vient de son poids, une stérilisation inconnue reste à demander", async () => {
+  const ctx = await browser.newContext(LARGE), p = await ctx.newPage(), fiche = { breed: "", notes: "", birthDate: `${new Date().getFullYear() - 4}-01-10` };
+  await p.addInitScript((pets) => localStorage.setItem("aura-demo", JSON.stringify({ accounts: [{ id: "a1", email: "essai@exemple.tn", firstName: "Amira", lastName: "Test", phone: "", verified: true }], session: "a1", pets: { a1: pets } })),
+    [{ ...fiche, id: "p1", name: "Rex", species: "chien", weightKg: 4, sterilised: null }, { ...fiche, id: "p2", name: "Luna", species: "chat", weightKg: 4, sterilised: null }]);
+  try {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const rex = p.getByRole("region", { name: "Suggestions pour Rex" }), luna = p.getByRole("region", { name: "Suggestions pour Luna" });
+    await rex.waitFor();
+    assert((await rex.innerText()).includes("chien, adulte, petite taille"), "la taille déduite du poids doit être dite");
+    const noms = await rex.locator("article h3").allInnerTexts();
+    assert(noms.length >= 4 && !noms.some((n) => /maxi|medium|moyen|grand|g[ée]ant/i.test(n)), `aliment d'une autre taille proposé à un chien de 4 kg : ${noms.join(" / ")}`);
+    assert(!(await luna.innerText()).includes("stérilisé"), "rien ne doit être supposé de la stérilisation");
+    await luna.getByRole("link", { name: "Tout voir" }).click();
+    await p.getByRole("heading", { name: "Est-il stérilisé ?" }).waitFor();
+  } finally { await ctx.close(); }
+});
+
+await test("Clavier et lecteur d'écran : l'assistant et le volet des filtres tiennent le focus, le diaporama n'annonce que ce qu'on demande", async () => {
+  const ctx = await browser.newContext(PHONE), p = await ctx.newPage(), actif = (sel) => p.evaluate((s) => !!document.activeElement?.closest(s), sel);
+  try {
+    // Assistant : la réponse touchée disparaît, le focus passe à la question suivante puis aux résultats.
+    await p.goto(BASE + "/trouver-son-alimentation/", { waitUntil: "networkidle" });
+    assert(await actif("body") && !(await actif("main h2")), "à l'arrivée, rien ne doit voler le focus");
+    await p.getByRole("button", { name: "Un chat" }).press("Enter");
+    await until(() => actif("#t-question"), "le focus doit passer à la question suivante");
+    // Volet des filtres : le focus y entre, y tourne, et revient au bouton qui l'a ouvert.
+    await p.goto(BASE + "/chat/alimentation/", { waitUntil: "networkidle" });
+    await p.getByRole("button", { name: /^Filtrer/ }).click();
+    await until(() => actif('[role=dialog][aria-label="Filtres"]'), "le focus doit entrer dans le volet");
+    await p.keyboard.press("Shift+Tab");
+    assert(await p.evaluate(() => /^Voir \d+ produit/.test(document.activeElement.textContent)), "Maj+Tab depuis le premier bouton mène au dernier du volet");
+    await p.keyboard.press("Tab");
+    assert(await p.evaluate(() => document.activeElement.getAttribute("aria-label") === "Fermer les filtres"), "Tab depuis le dernier bouton revient au premier");
+    await p.keyboard.press("Escape");
+    await until(() => p.evaluate(() => /^Filtrer/.test(document.activeElement.textContent.trim())), "le focus doit revenir au bouton « Filtrer »");
+    // Diaporama de la clinique : le défilement automatique ne parle pas, le bouton si.
+    await p.goto(BASE + "/clinique/", { waitUntil: "networkidle" });
+    const photos = p.getByRole("group", { name: "La clinique en photos" }), dit = photos.locator("[aria-live]"), compteur = photos.getByText(/^\d+ \/ \d+$/);
+    await until(async () => (await compteur.innerText()).startsWith("2"), "le diaporama défile seul", 7000);
+    assert((await dit.innerText()) === "", "le défilement automatique ne doit rien annoncer");
+    await photos.getByRole("button", { name: "Photo suivante" }).click();
+    await until(async () => /^Photo \d+ sur \d+ : ./.test(await dit.innerText()), "la photo demandée doit être annoncée");
   } finally { await ctx.close(); }
 });
 
