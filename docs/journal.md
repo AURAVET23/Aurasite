@@ -785,3 +785,9 @@ Consigne du propriétaire : effacer le site WordPress, sans toucher au site de l
 - **Moteurs de recherche** : le site reste fermé (variable `SITE_INDEXABLE` absente) jusqu'à décision du propriétaire.
 - **Mise à jour du site** : chaque envoi sur `main` reconstruit la branche ; Hostinger ne la récupère que lorsqu'on le lui demande (connecteur, ou bouton de déploiement Git dans Hostinger).
 - **Site de la clinique** : aucune commande ne l'a visé. Vérifié après coup, toujours présent dans la liste des sites.
+
+### Les e-mails partent (nuit du 30 au 31/12)
+- **Boîte** `commandes@aura-petshop.com` créée par le propriétaire chez Hostinger (offre d'essai gratuite jusqu'au 31/12/2027, 5 boîtes). Hostinger a ajouté lui-même les réglages de messagerie du domaine (MX, SPF, DKIM, DMARC).
+- **Réglages d'envoi** saisis par le propriétaire dans Supabase ; aucun mot de passe n'est passé par la conversation ni par le dépôt.
+- **Essai réel** : un e-mail envoyé par la boutique de la boîte vers elle-même, parti en 2 secondes, arrivé dans la boîte de réception (journal de messagerie Hostinger). L'arrivée chez un autre fournisseur (Gmail, Hotmail) n'est pas encore vérifiée.
+- **Reste** : adresse de l'équipe, « Send Email hook » (inscription, mot de passe oublié), adresses de retour de connexion.

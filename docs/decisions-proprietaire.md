@@ -34,7 +34,7 @@ Liste tenue à jour le 29/12, après la nuit de travail en autonomie. Rien de ce
 |---|---|---|
 | 15 | Fait le 30/12 : le domaine `aura-petshop.com` pointe de nouveau vers Hostinger (décision du propriétaire : la nouvelle boutique remplace l'ancienne). Reste à résilier l'abonnement de l'ancienne plateforme, s'il est payant. | Plus de double facturation |
 | 16 | Fait le 30/12 : la nouvelle boutique est en ligne sur `https://aura-petshop.com` (WordPress effacé à la demande du propriétaire, sauvegarde prise juste avant). Reste à la parcourir et à dire ce qui doit changer. | L'ouverture aux clients |
-| 17 | Boîte e-mail de la boutique : voir dans Hostinger si la formule en offre une, sinon prendre la formule d'entrée ; créer la boîte et saisir ses réglages dans Supabase | L'envoi de tous les e-mails (confirmation de commande, inscription, mot de passe oublié) |
+| 17 | Fait le 31/12 : boîte `commandes@aura-petshop.com` créée et reliée à Supabase, e-mail d'essai envoyé et reçu. Reste : l'adresse de l'équipe (administration, page E-mails) et le « Send Email hook » de Supabase. | Alertes de commande ; e-mails d'inscription et de mot de passe oublié |
 | 18 | Dénomination, forme juridique, registre des entreprises, matricule fiscal, responsable de la publication | Des mentions légales complètes |
 | 19 | Supprimer le site `test.aura-petshop.com` créé chez Hostinger ? Il ne peut pas fonctionner tant que le domaine est servi ailleurs. | Un compte Hostinger rangé |
 | 20 | Ouvrir le site public aux moteurs de recherche (variable `SITE_INDEXABLE`) : à décider une fois la boutique en place et vérifiée. | La présence dans Google |
