@@ -14,7 +14,7 @@ Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, co
 | Base Supabase | **Appliquée au projet AURAVET23** : 28 migrations enregistrées, référentiels, 546 fiches, 2 388 variantes, fournisseurs, fonctions d'envoi d'e-mails et de relevé du stock. Sécurité (RLS) active sur toutes les tables |
 | E-mails automatiques | En service depuis le 31/12 (`commandes@aura-petshop.com`) : vérification de l'adresse, suivi de commande, alerte de nouvelle commande, retour en stock. Les 7 scénarios d'offres sont construits, testés et éteints (`docs/strategie-emails.md`) |
 | Stock | Disponibilités relevées chez le fournisseur, au rythme choisi dans les réglages (`docs/stock-fournisseur.md`). En pause au 31/12 |
-| Tests | 89 parcours client, contrôle de tous les liens et boutons (23 contrôles sur 11 appareils), 13 900 éléments cliquables vérifiés sur 6 appareils, 702 assertions SQL, 42 vérifications d'e-mails, répétition générale sur une base locale (rayons construits 4, boutique et administration 22 étapes, pages d'administration 45, espace client 30) : tous au vert, en local et sur GitHub à chaque modification |
+| Tests | 89 parcours client, contrôle de tous les liens et boutons (23 contrôles sur 11 appareils), 13 900 éléments cliquables vérifiés sur 6 appareils, 702 assertions SQL, 42 vérifications d'e-mails, répétition générale sur une base locale (rayons construits 5, boutique et administration 22 étapes, pages d'administration 45, espace client 30) : tous au vert, en local et sur GitHub à chaque modification |
 | Design | Fichier Figma : design system (couleurs, textes, 15 composants, photothèque), écrans accueil ordinateur et mobile, rayon, fiche produit, commande, vérification de l'adresse, assistant de choix (mobile et ordinateur), panier, infolettre, désabonnement, comparatif concurrents |
 | Mise à jour | Tout passe par GitHub : contrôle qualité, puis, s'il réussit, base Supabase, site de test et version Hostinger (`docs/mise-en-route.md`) |
 | Site de test | En ligne, non référencé : https://auravet23.github.io/Aurasite/ (branché sur la base) et https://auravet23.github.io/Aurasite/demo/ (démonstration, tout est simulé dans le navigateur) |
@@ -49,7 +49,7 @@ npm run test:emails                   # 42 vérifications des modèles d'e-mail 
 AURA_SLOW_MS=900 python3 tests/serve.py 4175 &   # même site sur une connexion lente : BASE=http://localhost:4175 npm run test:e2e
 
 npm run build                         # build branché sur la vraie base (.env.local)
-npm run test:supabase                 # 13 essais boutique avec la base du site (TEST_EMAIL, TEST_PASSWORD)
+npm run test:supabase                 # 14 essais boutique avec la base du site (TEST_EMAIL, TEST_PASSWORD)
 npm run test:admin                    # 22 étapes boutique + administration (CLIENT_EMAIL, CLIENT_PASSWORD, STAFF_EMAIL, STAFF_PASSWORD)
 ```
 

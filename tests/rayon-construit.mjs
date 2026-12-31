@@ -1,10 +1,10 @@
-// Rayons construits avec l'état du moment (scripts/etat_du_moment.mjs) : un article en rupture à la construction est déjà en fin
-// de liste, et rien ne bouge quand la base répond ; un article passé en rupture depuis est rangé à son tour. Lancé par
-// tests/repetition.sh, qui met l'article ENDED en rupture juste avant de construire le site.
+// Rayons construits avec l'état du moment (scripts/etat_du_moment.mjs) : un article en rupture ou retiré de la vente à la
+// construction est déjà en fin de liste, et rien ne bouge quand la base répond ; un article passé en rupture depuis est rangé à
+// son tour. Lancé par tests/repetition.sh, qui met ENDED en rupture et retire GONE juste avant de construire le site.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 const { chromium } = createRequire(import.meta.url)("playwright");
-const BASE = process.env.BASE || "http://localhost:4173", ENDED = process.env.ENDED, LATE = 1200;
+const BASE = process.env.BASE || "http://localhost:4173", { ENDED, GONE } = process.env, LATE = 1200;
 const sql = (q) => execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", process.env.AURA_PG_PORT ?? "54329", "-U", "postgres", "-d", process.env.AURA_PG_DB ?? "aura_repetition"], { input: q, encoding: "utf8" }).trim();
 const setState = (slug, state) => sql(`update public.product_variants v set availability = '${state}' from public.products p where p.id = v.product_id and p.slug = '${slug}'`);
 const SHELF = `/${sql(`select c.path from public.products p join public.categories c on c.id = p.category_id where p.slug = '${ENDED}'`)}/`;
@@ -25,26 +25,26 @@ async function open(path, width) {
 }
 
 let first;
-for (const width of [390, 1366]) await test(`rayon construit (${width} px) : l'article en rupture est déjà le dernier, et rien ne bouge quand la base répond`, async () => {
+for (const width of [390, 1366]) await test(`rayon construit (${width} px) : les articles en rupture ou retirés sont déjà les derniers, et rien ne bouge quand la base répond`, async () => {
   const { page, live, cards } = await open(SHELF, width), built = await cards();
-  assert(built.length > 5 && built.at(-1) === ENDED, `dernier article : ${built.at(-1)} (${built.length} articles)`);
-  assert(/En rupture/.test(await page.locator("ul.stagger > li").last().innerText()), "« En rupture » absent de la page construite");
+  assert(built.length > 5 && built.slice(-2).sort().join() === [ENDED, GONE].sort().join(), `derniers articles : ${built.slice(-2)} (${built.length} articles)`);
+  for (const [slug, word] of [[ENDED, /En rupture/], [GONE, /Indisponible/]]) assert(word.test(await page.locator("ul.stagger > li", { has: page.locator(`a[href*='/p/${slug}/']`) }).innerText()), `${word} absent de la carte construite`);
   await live();
   assert((await cards()).join() === built.join(), "l'ordre a changé à l'arrivée de la base");
   const moved = await page.evaluate(() => window.moved); assert(moved < 0.01, `la page a bougé de ${moved.toFixed(3)}`);
   first = built[0];
 });
-await test("fiche construite : « En rupture » dès l'ouverture, sans attendre la base", async () => {
-  const { page, live } = await open(`/p/${ENDED}/`, 390), said = () => page.locator("main").innerText();
+for (const [slug, word] of [[ENDED, /En rupture/], [GONE, /Ce produit n'est plus proposé à la vente/]]) await test(`fiche construite : ${word.source} dès l'ouverture, sans attendre la base`, async () => {
+  const { page, live } = await open(`/p/${slug}/`, 390), said = () => page.locator("main").innerText();
   const buy = page.getByRole("button", { name: "Ajouter au panier" }).first();
-  assert(/En rupture/.test(await said()) && await buy.isDisabled(), "la fiche construite propose l'achat");
-  await live(); assert(/En rupture/.test(await said()) && await buy.isDisabled(), "la fiche a changé d'avis");
+  assert(word.test(await said()) && await buy.isDisabled(), "la fiche construite propose l'achat");
+  await live(); assert(word.test(await said()) && await buy.isDisabled(), "la fiche a changé d'avis");
 });
 await test("depuis la construction, l'un est revenu et un autre est parti : la base du moment décide", async () => {
   setState(ENDED, "on_order"); setState(first, "out_of_stock");
   try {
     const { live, cards } = await open(SHELF, 390); await live();
-    const now = await cards(); assert(now.at(-1) === first && now.indexOf(ENDED) < now.length - 1, `dernier : ${now.at(-1)}, attendu : ${first}`);
+    const now = await cards(); assert(now.slice(-2).sort().join() === [first, GONE].sort().join(), `derniers : ${now.slice(-2)}, attendus : ${first} et ${GONE}`);
   } finally { setState(first, "on_order"); }
 });
 

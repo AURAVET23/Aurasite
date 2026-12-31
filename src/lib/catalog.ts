@@ -16,10 +16,11 @@ export const brands: Brand[] = data.brands;
 /** Disponibilité de chaque format, lue dans la base juste avant la construction (scripts/etat_du_moment.mjs). Sans elle, tout
  *  est présenté comme disponible. Dans les deux cas, la page se met à jour à l'ouverture. */
 const STATE = path.join(process.cwd(), "data", "etat.json");
-const state: Record<string, [number, number | null, Availability]> = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : {};
+const state: Record<string, [number, number | null, Availability]> | null = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : null;
 /** Ce que la page construite dit d'un format : « En stock », « Disponible », ou ce qui empêche de le commander. */
 export function builtState(sku: string): Availability | undefined {
-  const a = state[sku]?.[2];
+  if (!state) return undefined;
+  const a = state[sku]?.[2] ?? "discontinued";   // absent de la lecture publique : retiré de la vente, comme à l'écran
   return orderable(a) && a !== "on_order" ? "in_stock" : a;
 }
 
