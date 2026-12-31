@@ -2,9 +2,9 @@
 import MiniSearch from "minisearch";
 import { asset } from "./config";
 import { fetchJson } from "./net";
-import type { ProductCardData } from "./types";
+import type { ShopCard } from "./catalog";
 
-export type SearchDoc = ProductCardData & { e: string; k: string; l: string; c: string };
+export type SearchDoc = ShopCard & { e: string; k: string; l: string; c: string };
 
 const strip = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe");
 const SYNONYMS: Record<string, string> = { croquette: "croquettes", patee: "patees", friandise: "friandises", litiere: "litieres", jouet: "jouets", laisse: "laisses", collier: "colliers", gamelle: "gamelles", chaton: "kitten", chiot: "puppy" };

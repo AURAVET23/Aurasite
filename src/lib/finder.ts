@@ -1,31 +1,89 @@
 /** Choix d'un aliment selon le profil de l'animal : règles partagées par l'assistant (« Trouver la bonne alimentation »)
- *  et par les suggestions personnalisées. On ne retient que ce que la fiche produit dit explicitement. */
-import type { ProductCardData } from "./types";
+ *  et par les suggestions personnalisées. On ne retient que ce que la fiche ou le libellé du format dit explicitement ;
+ *  dans le doute, un format n'est pas proposé. */
+import type { Product, ProductCardData } from "./types";
+import { unitPrice } from "./availability";
+import type { ShopCard } from "./catalog";
 import type { Pet } from "./backend/types";
 
 export type FinderAnswers = { animal?: "chat" | "chien"; age?: string; taille?: string; sterilise?: string; type?: string; besoin?: string };
 
-/** Aliments conçus pour une seule race : ils ne conviennent qu'à elle, donc jamais proposés à un autre animal. */
-const BREEDS: [string, RegExp][] = [
+/** Un format d'aliment et l'animal auquel il s'adresse. */
+export interface FoodFormat {
+  s: string; // SKU
+  l: string; // libellé
+  p: number; // prix, en millimes
+  a: string[]; // âges ; aucun = l'aliment n'en dit rien, il s'adresse à l'adulte
+  t: string[]; // tailles de chien ; aucune = l'aliment n'en dit rien, il va à toutes
+  n: string[]; // besoins particuliers
+  st: boolean; // réservé à l'animal stérilisé
+}
+
+type Rules = [string, RegExp][];
+const said = (rules: Rules, text: string): string[] => rules.filter(([, rx]) => rx.test(text)).map(([k]) => k);
+
+/** Aliments conçus pour une seule race : ils ne conviennent qu'à elle, donc jamais proposés à un autre animal.
+ *  Le chien géant (plus de 45 kg) suit la même règle : l'assistant ne distingue pas les géants des grands chiens. */
+const BREEDS: Rules = [
   ["Chihuahua", /chihuahua/i], ["Yorkshire", /yorkshire/i], ["Bouledogue français", /bouledogue|bulldog/i], ["Berger allemand", /berger allemand|german shepherd/i],
   ["Golden retriever", /golden retriever/i], ["Labrador", /labrador/i], ["Rottweiler", /rottweiler/i], ["Carlin", /carlin|\bpug\b/i], ["Bichon maltais", /bichon|maltais/i],
   ["Spitz nain", /pomeranian|spitz/i], ["West Highland", /west highland|westie/i], ["Jack Russell", /jack russell/i], ["Shih Tzu", /shih ?tzu/i], ["Caniche", /caniche|poodle/i],
+  ["Chien géant", /\bgiant\b|g[ée]ant/i],
   ["Teckel", /teckel|dachshund/i], ["Boxer", /\bboxer\b/i], ["Beagle", /beagle/i], ["Cocker", /cocker/i], ["Cavalier King Charles", /cavalier/i],
   ["Persan", /persan|persian/i], ["Maine Coon", /maine coon/i], ["British Shorthair", /british/i], ["Siamois", /siamois|siamese/i], ["Ragdoll", /ragdoll/i], ["Sphynx", /sphynx/i], ["Bengal", /bengal/i], ["Norvégien", /norv[ée]gien|norwegian/i],
 ];
-export const breedOf = (name: string): string | null => BREEDS.find(([, rx]) => rx.test(name))?.[0] ?? null;
+const breedOf = (name: string): string | null => said(BREEDS, name)[0] ?? null;
 
-/** Formules répondant à un besoin particulier, d'après le nom de la fiche. Elles ne sont proposées que si ce besoin est choisi. */
-const NEEDS: Record<string, RegExp> = {
-  digestion: /digest|sensible|\bsensi\b|sensitive/i,
-  poids: /\blight\b|weight|surpoids|appetite control|satiety/i,
-  pelage: /\bhair\b|\bskin\b|pelage|\bpeau\b/i,
-  appetit: /exigent|difficile|savour|fussy/i,
-  urinaire: /urinary|urinaire/i,
-};
-export const needsOf = (name: string): string[] => Object.keys(NEEDS).filter((k) => NEEDS[k].test(name));
-/** Aliments diététiques : à donner sur avis vétérinaire, jamais suggérés par l'assistant. */
-const DIETETIC = /di[ée]t[ée]tique|\bhelp\b/i;
+/** Formules répondant à un besoin particulier. Elles ne sont proposées que si ce besoin est choisi. */
+const NEEDS: Rules = [
+  ["digestion", /digest|sensible|\bsensi\b|sensitive/i],
+  ["poids", /\blight(ness)?\b|\bl[ée]ger\b|weight|surpoids|appetite control|satiety/i],
+  ["pelage", /\bhair\b|\bskin\b|pelage|\bpeau\b/i],
+  ["appetit", /exigent|difficile|savour|fussy/i],
+  ["urinaire", /urinary|urinaire/i],
+];
+/** « ALL Sizes » et « All Breeds » valent pour les trois tailles. « Robusto » : la recette Ciuffi pour grands chiens. */
+const SIZES: Rules = [
+  ["mini", /\b(mini|small|all (sizes|breeds))\b/i], ["medium", /\b(medium|moyen|all (sizes|breeds))\b/i], ["maxi", /\b(maxi|large|robusto|all (sizes|breeds))\b/i],
+];
+const STERILISED: Rules = [["oui", /st[ée]rili[sz]/i]];
+/** « 7+ » et « 8+ » sont des âges ; « 10+2 kg » est un poids. */
+const ages = (young: string): Rules => [
+  [young, /\b(kitten|chatons?|puppy|chiots?|junior|kids|starter|babycat|babydog)\b/i],
+  ["adulte", /\badulte?s?\b/i],
+  ["senior", /\b(senior|mature|ageing)\b|(^|\D)([789]|1[0-2])\+(?!\d)/i],
+];
+/** Jamais suggérés : les aliments diététiques, à donner sur avis vétérinaire, et ceux du sevrage (quelques semaines de la
+ *  vie d'un petit, ou sa mère), que la question sur l'âge ne permet pas de reconnaître. */
+const NEVER = /di[ée]t[ée]tique|\bhelp\b|kidney|starter|babycat|babydog/i;
+
+/** Lecture d'un aliment, format par format : ce que dit le libellé, sinon ce que dit le nom de la fiche. */
+function readFood(p: Product): (FoodFormat & { sure: boolean })[] {
+  // Un nom qui énumère ses formules (« Digestive, Light ou Exigent ») : un mot repris par un libellé ne vaut que pour lui.
+  const listed = /&|,| ou /.test(p.name);
+  const read = (rules: Rules, label: string, named: string[]) => {
+    const own = said(rules, label);
+    if (own.length) return own;
+    return listed ? named.filter((k) => !p.variants.some((v) => said(rules, v.label).includes(k))) : named;
+  };
+  const AGES = ages(p.category.startsWith("chat/") ? "chaton" : "chiot");
+  return p.variants.map((v) => {
+    const age = said(AGES, v.label);
+    return {
+      s: v.sku, l: v.label, p: v.price, a: age.length ? age : p.attrs.lifeStage,
+      t: read(SIZES, v.label, p.attrs.dogSize), n: read(NEEDS, v.label, said(NEEDS, p.name)), st: read(STERILISED, v.label, said(STERILISED, p.name)).length > 0,
+      // Le nom cite plusieurs âges et le libellé aucun : on ne sait pas auquel le format s'adresse.
+      sure: (age.length > 0 || p.attrs.lifeStage.length < 2) && !NEVER.test(`${p.name} ${v.label}`),
+    };
+  });
+}
+/** Formats que l'assistant peut proposer (aucun pour un aliment de race). */
+export const foodFormats = (p: Product): FoodFormat[] => (breedOf(p.name) ? [] : readFood(p).flatMap(({ sure, ...f }) => (sure ? [f] : [])));
+/** Âges et tailles d'une fiche d'aliment, pour les filtres du rayon : il suffit qu'un format y réponde. */
+export function foodTags(p: Product): { lifeStage: string[]; dogSize: string[] } {
+  const formats = readFood(p), any = (order: string[], key: "a" | "t") => order.filter((k) => formats.some((f) => f[key].includes(k)));
+  return { lifeStage: any(["chaton", "chiot", "adulte", "senior"], "a"), dogSize: any(["mini", "medium", "maxi"], "t") };
+}
 /** Besoins proposés pour chaque animal (ceux pour lesquels le catalogue a des aliments). */
 export const NEED_OPTIONS: Record<"chat" | "chien", [string, string][]> = {
   chat: [["aucun", "Non, aucun"], ["digestion", "Digestion sensible"], ["poids", "Tendance au surpoids"], ["pelage", "Peau et pelage"], ["appetit", "Appétit difficile"], ["urinaire", "Confort urinaire"]],
@@ -45,35 +103,47 @@ export function ageOf(pet: Pick<Pet, "birthDate" | "species">, now = Date.now())
   return years < 1 ? (pet.species === "chat" ? "chaton" : "chiot") : years >= 7 ? "senior" : "adulte";
 }
 
-/** Réponses déduites de la fiche d'un animal enregistré dans le compte. */
-export function petAnswers(pet: Pick<Pet, "birthDate" | "species" | "sterilised">): FinderAnswers {
-  return { animal: pet.species, age: ageOf(pet), ...(pet.species === "chat" ? { sterilise: pet.sterilised ? "oui" : "non" } : {}) };
+/** Réponses déduites de la fiche d'un animal enregistré dans le compte. Ce qu'elle ne dit pas n'est pas supposé : la question
+ *  reste ouverte. Le poids donne la taille d'un chien adulte ; celui d'un chiot ne dit rien de sa taille adulte. */
+export function petAnswers(pet: Pick<Pet, "birthDate" | "species" | "sterilised" | "weightKg">): FinderAnswers {
+  const a: FinderAnswers = { animal: pet.species };
+  if (pet.birthDate) a.age = ageOf(pet);
+  if (pet.species === "chat") { if (pet.sterilised != null) a.sterilise = pet.sterilised ? "oui" : "non"; }
+  else if (a.age && a.age !== "chiot" && pet.weightKg) a.taille = pet.weightKg < 10 ? "mini" : pet.weightKg <= 25 ? "medium" : "maxi";
+  return a;
 }
 
 /** Aliments du rayon (hors gamme vétérinaire) compatibles avec le profil, les plus précisément adaptés d'abord.
  *  Ce que le client a répondu explicitement pèse le plus : pour un chat stérilisé, les aliments « stérilisé »
  *  passent avant ceux qui conviennent simplement à un adulte.
- *  Jamais proposés : les aliments d'une race précise, les aliments diététiques, et les formules de soin
- *  (surpoids, digestion…) quand le client n'a pas indiqué ce besoin. */
-export function matchFoods<T extends ProductCardData>(cards: T[], a: FinderAnswers): T[] {
+ *  Une fiche est retenue si un format commandable (`sells`) convient. Si elle en vend d'autres qui conviennent moins bien,
+ *  ou pas du tout, la carte est resserrée sur les formats les mieux adaptés (`fits`).
+ *  Jamais proposés : les aliments d'une race précise, les aliments diététiques, les formules de soin (surpoids,
+ *  digestion…) quand le client n'a pas indiqué ce besoin, et ce qui vise une taille ou une stérilisation qu'on ignore. */
+export function matchFoods<T extends ShopCard>(cards: T[], a: FinderAnswers, sells: (sku: string) => boolean = () => true): T[] {
   if (!a.animal) return [];
-  const type = a.type ?? "tout";
+  const type = a.type ?? "tout", age = a.age ?? "adulte";
   const need = a.besoin && a.besoin !== "aucun" ? a.besoin : null;
+  const size = a.taille && a.taille !== "tous" ? a.taille : null;
+  /** Points d'un format, ou -1 s'il ne convient pas. */
+  const score = (f: FoodFormat): number => {
+    if (need ? !f.n.includes(need) : f.n.length) return -1;
+    if (f.a.length ? !f.a.includes(age) : age !== "adulte") return -1;
+    if (f.t.length && (size ? !f.t.includes(size) : f.t.length < SIZES.length)) return -1;
+    if (f.st && a.sterilise !== "oui") return -1;
+    return (f.a.length ? (age === "adulte" ? 1 : 3) : 0) + (size && f.t.length ? 4 : 0) + (f.st ? 4 : 0);
+  };
   return cards
-    .filter((c) => !c.isVet && c.species.includes(a.animal!) && c.category.startsWith(`${a.animal}/alimentation/`) && (type === "tout" || c.category.endsWith(`/${type}`)))
-    .filter((c) => !breedOf(c.name) && !DIETETIC.test(c.name))
-    .map((c) => {
-      let score = 0, ok = true;
-      const special = needsOf(c.name);
-      if (need) { if (special.includes(need)) score += 5; else ok = false; } else if (special.length) ok = false;
-      if (a.age && a.age !== "adulte") { if (c.lifeStage.includes(a.age)) score += 3; else ok = false; }
-      else if (c.lifeStage.includes("adulte")) score += 1; else if (c.lifeStage.length) ok = false;
-      if (a.animal === "chien" && a.taille && a.taille !== "tous") { if (c.dogSize.includes(a.taille)) score += 4; else if (c.dogSize.length) ok = false; }
-      if (a.animal === "chat") { if (a.sterilise === "oui" && c.sterilised) score += 4; if (a.sterilise === "non" && c.sterilised) ok = false; }
-      return { c, score, ok };
+    .filter((c) => !c.isVet && c.category.startsWith(`${a.animal}/alimentation/`) && (type === "tout" || c.category.endsWith(`/${type}`)))
+    .flatMap((c) => {
+      const formats = (c.f ?? []).map((f) => ({ f, n: score(f) }));
+      const n = Math.max(-1, ...formats.filter((x) => sells(x.f.s)).map((x) => x.n));
+      if (n < 0) return [];
+      if (formats.length === c.variantCount && formats.every((x) => x.n === n)) return [{ c, n }];
+      const fits = formats.filter((x) => x.n === n && sells(x.f.s)).map((x) => x.f), prices = fits.map((f) => f.p);
+      return [{ c: { ...c, fits, priceMin: Math.min(...prices), priceMax: Math.max(...prices), unitPriceMin: unitPrice(c, fits.map((f) => [f.s, f.p])) }, n }];
     })
-    .filter((x) => x.ok)
-    .sort((x, y) => y.score - x.score || y.c.rank - x.c.rank)
+    .sort((x, y) => y.n - x.n || y.c.rank - x.c.rank)
     .map((x) => x.c);
 }
 

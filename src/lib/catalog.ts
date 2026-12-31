@@ -2,6 +2,7 @@ import raw from "../../data/catalog.json";
 import type { Brand, Category, Product, ProductCardData } from "./types";
 import { hasImage } from "./media";
 import { COMPLEMENTS } from "./complements";
+import { foodFormats, foodTags, type FoodFormat } from "./finder";
 
 const data = raw as unknown as { categories: Category[]; brands: Brand[]; products: Product[] };
 
@@ -52,34 +53,52 @@ function rank(p: Product): number {
   return r;
 }
 
-export function toCard(p: Product): ProductCardData {
-  const units = p.variants.filter((v) => v.unitPrice != null);
-  const unitMin = units.length ? Math.min(...units.map((v) => v.unitPrice!)) : null;
+/** Carte de la boutique : ce que les listes affichent d'un produit, et de quoi le remettre à jour avec les prix du moment. */
+export interface ShopCard extends ProductCardData {
+  /** Contenance (g ou ml) des formats qui ont un prix au kilo ou au litre. */
+  units?: [string, number][];
+  /** Formats d'un aliment, lus un par un pour l'assistant de choix. */
+  f?: FoodFormat[];
+  /** Suggestion de l'assistant : les seuls formats qui conviennent à l'animal, quand la fiche en vend aussi d'autres. */
+  fits?: FoodFormat[];
+}
+
+export function toCard(p: Product): ShopCard {
+  // Un prix au kilo ne se compare pas à un prix au litre : une fiche qui vend les deux annonce le prix au kilo.
+  const priced = p.variants.filter((v) => v.unitPrice != null);
+  const kind = priced.some((v) => v.qty!.unit === "g") ? "g" : "ml";
+  const units = priced.filter((v) => v.qty!.unit === kind);
+  const food = !p.isVet && /^(chat|chien)\/alimentation\//.test(p.category);
   return {
     id: p.id, slug: p.slug, name: p.name, brand: p.brand, brandSlug: p.brandSlug, species: p.species,
     category: p.category, categoryName: p.categoryPath[p.categoryPath.length - 1], isVet: p.isVet,
     priceMin: p.priceMin, priceMax: p.priceMax, image: hasImage(p.image) ? p.image : null, alt: p.alt,
     variantCount: p.variants.length, singleSku: p.variants.length === 1 && !p.isVet ? p.variants[0].sku : null, // gamme vétérinaire : confirmation requise sur la fiche
-    unitPriceMin: unitMin, unitLabel: unitMin == null ? null : units[0].qty!.unit === "ml" ? "L" : "kg",
-    lifeStage: p.attrs.lifeStage, dogSize: p.attrs.dogSize, sterilised: p.attrs.sterilised, rank: rank(p),
+    unitPriceMin: units.length ? Math.min(...units.map((v) => v.unitPrice!)) : null, unitLabel: !units.length ? null : kind === "ml" ? "L" : "kg",
+    ...(units.length ? { units: units.map((v): [string, number] => [v.sku, v.qty!.value]) } : {}),
+    ...(food ? { ...foodTags(p), f: foodFormats(p) } : { lifeStage: p.attrs.lifeStage, dogSize: p.attrs.dogSize }),
+    sterilised: p.attrs.sterilised && p.species.includes("chat"), // le filtre s'appelle « Chat stérilisé »
+    rank: rank(p),
   };
 }
+/** Carte d'une page : sans les formats lus pour l'assistant, qui ne servent que dans cards.json. */
+export const listCard = (p: Product): ShopCard => { const c = toCard(p); delete c.f; return c; };
 
-export const cards = (list: Product[]) => list.map(toCard).sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name, "fr"));
+export const cards = (list: Product[]) => list.map(listCard).sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name, "fr"));
 
-export function complementsFor(p: Product, limit = 8): ProductCardData[] {
+export function complementsFor(p: Product, limit = 8): ShopCard[] {
   const targets = COMPLEMENTS[p.category] ?? [];
   const pool = products.filter(
     (x) => x.id !== p.id && targets.includes(x.category) && x.species.some((s) => p.species.includes(s)) && hasImage(x.image),
   );
-  const perCat = new Map<string, ProductCardData[]>();
+  const perCat = new Map<string, ShopCard[]>();
   for (const c of cards(pool)) perCat.set(c.category, [...(perCat.get(c.category) ?? []), c]);
-  const out: ProductCardData[] = [];
+  const out: ShopCard[] = [];
   for (let i = 0; out.length < limit && i < 6; i++) for (const t of targets) { const x = perCat.get(t)?.[i]; if (x && out.length < limit) out.push(x); }
   return out;
 }
 
 /** Alternatives : même catégorie, même espèce (comparaison de gammes et de formats). */
-export function alternativesFor(p: Product, limit = 8): ProductCardData[] {
+export function alternativesFor(p: Product, limit = 8): ShopCard[] {
   return cards(products.filter((x) => x.id !== p.id && x.category === p.category && hasImage(x.image))).slice(0, limit);
 }
