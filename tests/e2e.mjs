@@ -277,6 +277,7 @@ await test("Frais de livraison : grille au poids, petit colis sans poids à 9 DT
   await page.getByText("Retrait à la clinique vétérinaire AURA").first().click();
   await until(async () => (await page.locator("aside dl").innerText()).includes("Gratuit"), "retrait gratuit attendu");
   await until(async () => Math.abs(num(await page.locator("aside .font-display.font-extrabold").last().innerText()) - sub) < 0.001, "en retrait, total = sous-total attendu");
+  await page.getByText("Livraison à domicile").first().click();   // la saisie est gardée d'une page à l'autre
   // Au-dessus de 5 kg, la grille continue : 10,700 DT jusqu'à 20 kg, 16,050 DT jusqu'à 50 kg, puis à confirmer.
   const kg = variants[heavy].w / 1000;
   await setCart([{ sku: heavy, qty: 1 }]);
@@ -431,7 +432,7 @@ await test("Connexion : mauvais mot de passe refusé, bon mot de passe accepté"
 });
 
 await test("Nouveau mot de passe : changement puis reconnexion avec le nouveau", async () => {
-  await go("/connexion/?mode=nouveau-mot-de-passe");
+  await go("/connexion/?mode=nouveau-mot-de-passe#type=recovery");   // arrivée par le lien reçu par e-mail
   await page.getByRole("heading", { name: "Nouveau mot de passe" }).waitFor();
   await page.locator("#a-pass").fill("nouveau-motdepasse-2");
   await page.getByRole("button", { name: "Enregistrer le mot de passe" }).click();
@@ -1078,6 +1079,193 @@ await test("Compte : une adresse e-mail incomplète est refusée avec un message
   await page.getByText("Indiquez une adresse e-mail complète").waitFor();
   assert((await page.locator("#a-code").count()) === 0, "le compte ne doit pas être créé avec une adresse incomplète");
   await ctx.close();
+});
+
+// Parcours d'achat contrarié : réponse perdue, double envoi, prix changé, appareil partagé… Chaque essai a son navigateur vierge.
+const visitor = async (fn, { init, ...options } = {}) => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 }, ...options });
+  if (init) await ctx.addInitScript(init);
+  try { await fn(await ctx.newPage(), ctx); } finally { await ctx.close(); }
+};
+const at = (p, path) => p.goto(BASE + path, { waitUntil: "networkidle" });
+const putCart = (p, lines, orderKey = null) => p.evaluate((state) => localStorage.setItem("aura-cart", JSON.stringify({ state, version: 0 })), { lines, orderKey });
+const cartOf = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state);
+const ordersOf = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("aura-demo") || "{}").orders ?? []);
+const confirmButton = (p) => p.getByRole("button", { name: "Confirmer ma commande" });
+const confirmOrder = async (p) => { await until(() => confirmButton(p).isEnabled(), "« Confirmer ma commande » reste éteint"); await confirmButton(p).click(); };
+const fillOrder = async (p, over = {}) => {
+  await p.locator("#f-governorate").selectOption(over.governorate ?? "Nabeul");
+  for (const [k, v] of Object.entries({ firstName: "Olfa", lastName: "Essai", phone: "20 111 222", city: "Hammamet", address: "12 rue des Jasmins", ...over, governorate: null })) if (v) await p.locator(`#f-${k}`).fill(v);
+  await p.locator("#f-terms").check();
+};
+const confirmed = async (p) => { await p.waitForURL(/\/commande\/confirmation\//); await p.getByRole("heading", { name: /^Commande TEST-/ }).waitFor(); return (await p.locator("main").innerText()).match(/TEST-\d{6}-\d{4}/)[0]; };
+const payable = async (p) => num(await p.locator("aside .font-display.font-extrabold").last().innerText());
+const catalog = await (await fetch(BASE + "/data/variants.json")).json();
+const [skuOne, skuTwo] = Object.keys(catalog).filter((k) => catalog[k].w && catalog[k].w <= 1000 && !catalog[k].v);
+
+await test("Réponse perdue puis commande corrigée : la commande déjà enregistrée est montrée telle quelle, le panier et la saisie restent", async () => {
+  await visitor(async (p) => {
+    await at(p, "/"); await putCart(p, [{ sku: skuOne, qty: 1 }]); await at(p, "/commande/");
+    await fillOrder(p); await confirmOrder(p);
+    const number = await confirmed(p), { key } = (await ordersOf(p))[0];
+    // La réponse s'est perdue : le panier est toujours là, avec sa clé. Le client change tout, puis renvoie.
+    await putCart(p, [{ sku: skuOne, qty: 3 }], key); await at(p, "/commande/");
+    await fillOrder(p, { phone: "55 999 888", governorate: "Sfax", city: "Sakiet Ezzit", address: "5 route de Tunis" }); await confirmOrder(p);
+    assert((await confirmed(p)) === number, "une deuxième commande a été créée");
+    await p.getByText("Vos derniers changements n'y sont pas").waitFor();
+    assert(!/55 999 888|Merci/.test(await p.locator("main").innerText()), "la confirmation annonce des changements qui ne sont pas enregistrés");
+    assert((await cartOf(p)).lines[0]?.qty === 3 && !(await cartOf(p)).orderKey, "le panier doit rester, sans l'ancienne clé");
+    // Il annule la première, puis confirme de nouveau : sa saisie l'attend.
+    await p.getByRole("button", { name: "Annuler cette commande" }).click(); await p.getByRole("button", { name: "Oui, annuler" }).click();
+    await p.getByText("Cette commande est maintenant annulée.").waitFor();
+    await p.getByRole("link", { name: "Confirmer de nouveau mon panier" }).click();
+    await p.locator("#f-terms").check();
+    assert((await p.locator("#f-address").inputValue()) === "5 route de Tunis", "la saisie corrigée est perdue");
+    await confirmOrder(p); await p.getByRole("heading", { name: "Merci Olfa, votre commande est enregistrée" }).waitFor();
+    const list = await ordersOf(p);
+    assert(list.length === 2 && list[0].lines[0].qty === 3 && list[0].customer.phone === "55999888" && list[1].status === "cancelled", "la commande corrigée n'est pas celle enregistrée");
+  });
+});
+
+await test("Deux onglets confirment le même panier : une seule commande ; l'achat suivant en est une autre", async () => {
+  await visitor(async (p, ctx) => {
+    await at(p, "/"); await putCart(p, [{ sku: skuOne, qty: 1 }]); await at(p, "/commande/");
+    await fillOrder(p); await until(() => confirmButton(p).isEnabled(), "devis attendu");
+    let release; const gate = new Promise((done) => { release = done; });
+    await p.route("**/data/variants.json", async (r) => { await gate; await r.continue(); });   // premier onglet : la réponse tarde
+    await confirmOrder(p); await p.getByRole("button", { name: "Enregistrement…" }).waitFor();
+    const q = await ctx.newPage(); await at(q, "/commande/"); await fillOrder(q); await confirmOrder(q);
+    const number = await confirmed(q);
+    release();
+    assert((await confirmed(p)) === number && (await ordersOf(p)).length === 1, "le même panier a donné deux commandes");
+    assert(!(await cartOf(p)).lines.length && !(await cartOf(p)).orderKey, "le panier et sa clé doivent partir ensemble");
+    await at(p, "/commande/"); await p.getByText(`Votre commande ${number} est bien enregistrée.`).waitFor();   // retour en arrière
+    await putCart(p, [{ sku: skuOne, qty: 1 }]); await at(p, "/commande/"); await fillOrder(p); await confirmOrder(p);
+    assert((await confirmed(p)) !== number, "un nouvel achat doit donner une nouvelle commande");
+  });
+});
+
+await test("Total : frais non calculés annoncés, prix changé revu avant d'enregistrer, code tapé sans « Appliquer » pris en compte", async () => {
+  await visitor(async (p) => {
+    await at(p, "/"); await putCart(p, [{ sku: skuOne, qty: 1 }]); await at(p, "/commande/");
+    const price = catalog[skuOne].p / 1000;
+    await until(async () => Math.abs((await payable(p)) - price - 9) < 0.001, "total de départ attendu");
+    await fillOrder(p);
+    // Devis sans réponse : pas de total incomplet, pas d'envoi possible.
+    await p.route("**/data/variants.json", (r) => r.abort());
+    await p.locator("#f-governorate").selectOption("Sfax");
+    await p.getByText("Les frais de livraison n'ont pas pu être calculés.").waitFor();
+    assert((await p.locator("aside").innerText()).includes("Total hors livraison") && (await confirmButton(p).isDisabled()), "le total ne doit pas passer pour complet");
+    // Le réseau revient, avec un prix qui vient d'augmenter de 5 DT après l'affichage du devis.
+    await p.unroute("**/data/variants.json"); await p.locator("aside").getByRole("button", { name: "Réessayer" }).click();
+    await until(async () => Math.abs((await payable(p)) - price - 9) < 0.001 && (await confirmButton(p).isEnabled()), "le devis redemandé doit revenir");
+    await p.route("**/data/variants.json", (r) => r.fulfill({ json: { ...catalog, [skuOne]: { ...catalog[skuOne], p: catalog[skuOne].p + 5000 } } }));
+    await confirmOrder(p); await p.getByText("Le total a changé").waitFor();
+    await until(async () => Math.abs((await payable(p)) - price - 14) < 0.001, "le nouveau total doit s'afficher");
+    assert(!(await ordersOf(p)).length, "une commande est partie avec un total que le client n'a pas vu");
+    await p.getByRole("button", { name: "J'ai un code promo" }).click(); await p.locator("#f-promoCode").fill("essai"); await confirmOrder(p);
+    await p.getByText("Ce code promo n'est pas reconnu.").waitFor();
+    assert(!(await ordersOf(p)).length, "un code tapé sans « Appliquer » est ignoré sans un mot");
+    await p.getByRole("button", { name: "Retirer le code" }).click(); await confirmOrder(p); await confirmed(p);
+    assert(Math.abs((await ordersOf(p))[0].total / 1000 - price - 14) < 0.001, "total enregistré différent du total affiché");
+  });
+});
+
+await test("Appareil partagé : après « Me déconnecter », ni panier, ni favoris, ni dernière commande ; chaque compte retrouve les siens", async () => {
+  const cards = await (await fetch(BASE + "/data/cards.json")).json();
+  await visitor(async (p) => {
+    const account = (id, firstName) => ({ id, email: `${id}@exemple.tn`, password: "motdepasse-solide", firstName, lastName: "Essai", phone: "", marketingEmail: false, marketingWhatsapp: false, verified: true });
+    const signIn = async (id) => { await at(p, "/connexion/"); await p.locator("#a-email").fill(`${id}@exemple.tn`); await p.locator("#a-pass").fill("motdepasse-solide"); await p.getByRole("button", { name: "Me connecter" }).click(); await p.waitForURL(/\/compte\/$/); };
+    const signOut = async () => { await p.getByRole("button", { name: "Me déconnecter" }).click(); await p.waitForURL(BASE + "/"); };
+    const favorites = () => p.evaluate(() => JSON.parse(localStorage.getItem("aura-prefs")).state.favorites.join());
+    await at(p, "/"); await p.evaluate((db) => localStorage.setItem("aura-demo", JSON.stringify(db)), { accounts: [account("amira", "Amira"), account("bilel", "Bilel")], favorites: { bilel: [cards[5].id] } });
+    await signIn("amira"); await at(p, "/chien/jouets/"); await p.locator("article").first().getByRole("button", { name: /aux favoris/ }).click();
+    const hers = await favorites();
+    await putCart(p, [{ sku: skuOne, qty: 1 }]); await at(p, "/commande/"); await fillOrder(p); await confirmOrder(p); await confirmed(p);
+    await putCart(p, [{ sku: skuTwo, qty: 2 }]); await at(p, "/compte/"); await signOut();
+    assert(!(await cartOf(p)).lines.length && (await favorites()) === "", "le panier ou les favoris restent sur l'appareil");
+    await at(p, "/commande/confirmation/"); await p.getByText("Aucune commande récente sur cet appareil").waitFor();
+    await signIn("bilel"); await until(async () => (await favorites()) === cards[5].id, "Bilel doit retrouver ses favoris, et seulement les siens");
+    await signOut(); await signIn("amira"); await until(async () => (await favorites()) === hers, "Amira doit retrouver son favori");
+  });
+});
+
+await test("Formulaire de commande : gardé d'une page à l'autre, jamais mélangé à l'adresse enregistrée, effacé après la commande", async () => {
+  await visitor(async (p) => {
+    const value = (id) => p.locator(`#f-${id}`).inputValue();
+    await at(p, "/"); await putCart(p, [{ sku: skuOne, qty: 1 }]); await at(p, "/commande/"); await fillOrder(p);
+    await p.getByRole("link", { name: "Modifier mon panier" }).last().click(); await p.waitForURL(/\/panier\/$/);
+    await p.getByRole("link", { name: "Passer la commande" }).click(); await p.locator("#f-city").waitFor();
+    assert((await value("firstName")) === "Olfa" && (await value("city")) === "Hammamet", "un détour par le panier efface la saisie");
+    await at(p, "/commande/"); assert((await value("address")) === "12 rue des Jasmins", "un rechargement efface la saisie");
+    await p.locator("#f-terms").check(); await confirmOrder(p); await confirmed(p);
+    // Cliente connectée, adresse par défaut au nom de sa mère : le destinataire et le téléphone viennent avec la rue.
+    await p.evaluate(() => {
+      const db = JSON.parse(localStorage.getItem("aura-demo"));
+      Object.assign(db, { session: "amira", accounts: [{ id: "amira", email: "amira@exemple.tn", password: "x", firstName: "Amira", lastName: "Essai", phone: "20111222", marketingEmail: false, marketingWhatsapp: false }],
+        addresses: { amira: [{ id: "a1", label: "Maman", fullName: "Fatma Ben Salah", phone: "22333444", governorate: "Nabeul", city: "Hammamet", postalCode: "8050", street: "12 rue des Jasmins", isDefault: true }] } });
+      localStorage.setItem("aura-demo", JSON.stringify(db));
+    });
+    await putCart(p, [{ sku: skuTwo, qty: 1 }]); await at(p, "/commande/");
+    await until(async () => (await value("address")) === "12 rue des Jasmins", "adresse enregistrée attendue");
+    assert([await value("firstName"), await value("lastName"), await value("phone"), await value("email")].join() === "Fatma,Ben Salah,22333444,amira@exemple.tn", "l'adresse de la mère est mêlée au nom de la titulaire");
+    // Elle choisit une autre ville, puis revient sur l'onglet (le compte est relu) : rien ne se remplit à sa place.
+    await p.locator("#f-governorate").selectOption("Sfax"); for (const id of ["city", "address", "postalCode"]) await p.locator(`#f-${id}`).fill("");
+    await p.evaluate(() => window.dispatchEvent(new Event("aura:auth"))); await p.waitForTimeout(400);
+    assert([await value("city"), await value("address"), await value("postalCode")].join("") === "", "l'ancienne adresse est réinscrite sous un autre gouvernorat");
+  });
+});
+
+await test("Panier : un refus est expliqué, sans faux « volumineux » ni sous-total trompeur, aussi dans le panier latéral", async () => {
+  await visitor(async (p) => {
+    await at(p, "/"); await putCart(p, Object.keys(catalog).slice(0, 31).map((sku) => ({ sku, qty: 1 }))); await at(p, "/panier/");
+    await p.getByText("Un panier est limité à 30 lignes.").waitFor();
+    assert(!(await p.locator("aside").innerText()).includes("volumineux") && (await payable(p)) > 0, "le récapitulatif donne une explication ou un montant faux");
+    // Un article sur deux n'est plus en vente.
+    await p.route("**/data/variants.json", (r) => r.fulfill({ json: { ...catalog, [skuTwo]: { ...catalog[skuTwo], off: true } } }));
+    await putCart(p, [{ sku: skuOne, qty: 1 }, { sku: skuTwo, qty: 1 }]); await at(p, "/panier/");
+    await until(async () => Math.abs((await payable(p)) - catalog[skuOne].p / 1000) < 0.001, "seul l'article en vente doit être compté");
+    assert(!(await p.locator("aside").innerText()).includes("volumineux"), "aucun colis volumineux dans ce panier");
+    await at(p, "/"); await p.getByRole("button", { name: /^Ouvrir le panier/ }).click();
+    const drawer = p.getByRole("dialog", { name: "Votre panier" });
+    await drawer.getByText("Cet article n'est plus disponible").waitFor();
+    const link = await drawer.getByRole("link", { name: /Passer la commande/ }).innerText();
+    assert(Math.abs(num(link) - catalog[skuOne].p / 1000) < 0.001, `le panier latéral compte l'article retiré de la vente : ${link}`);
+  });
+});
+
+await test("Stockage du navigateur bloqué (cookies refusés) ou plein : la commande aboutit quand même", async () => {
+  const blocked = () => { for (const k of ["localStorage", "sessionStorage"]) Object.defineProperty(window, k, { get() { throw new DOMException("Accès refusé", "SecurityError"); } }); };
+  const full = () => { Storage.prototype.setItem = () => { throw new DOMException("Stockage plein", "QuotaExceededError"); }; };
+  for (const init of [blocked, full]) await visitor(async (p) => {
+    const card = (await (await fetch(BASE + "/data/cards.json")).json()).find((c) => c.singleSku === skuOne || (c.singleSku && !c.isVet && c.image));
+    await at(p, `/p/${card.slug}/`); await p.getByRole("button", { name: "Ajouter au panier", exact: true }).first().click();
+    await p.getByRole("dialog", { name: "Votre panier" }).getByRole("link", { name: /Passer la commande/ }).click();
+    await p.locator("#f-city").waitFor(); await fillOrder(p); await confirmOrder(p);
+    await confirmed(p); await p.getByRole("heading", { name: "Merci Olfa, votre commande est enregistrée" }).waitFor();
+  }, { init });
+});
+
+await test("Clavier : le panier latéral et le menu mobile prennent le focus, le gardent, puis le rendent", async () => {
+  const inside = (p, name) => p.evaluate((n) => !!document.activeElement.closest(`[role=dialog][aria-label="${n}"]`), name);
+  const trapped = async (p, name) => {
+    await until(() => inside(p, name), `« ${name} » s'ouvre sans prendre le focus`);
+    const first = await p.evaluateHandle(() => document.activeElement);
+    await p.keyboard.press("Shift+Tab"); assert((await inside(p, name)) && !(await first.evaluate((el) => el === document.activeElement)), `Maj+Tab sort de « ${name} »`);
+    await p.keyboard.press("Tab"); assert(await first.evaluate((el) => el === document.activeElement), `Tab sort de « ${name} »`);
+    await p.keyboard.press("Escape"); await p.getByRole("dialog", { name }).waitFor({ state: "detached" });
+  };
+  await visitor(async (p) => {
+    await at(p, "/"); await putCart(p, [{ sku: skuOne, qty: 1 }]); await at(p, "/");
+    const open = p.getByRole("button", { name: /^Ouvrir le panier/ });
+    await open.focus(); await p.keyboard.press("Enter"); await p.getByRole("dialog", { name: "Votre panier" }).getByRole("link", { name: /Passer la commande/ }).waitFor();
+    await trapped(p, "Votre panier"); assert(await open.evaluate((el) => el === document.activeElement), "le focus ne revient pas à l'icône du panier");
+  });
+  await visitor(async (p) => {
+    await at(p, "/"); const open = p.getByRole("button", { name: "Ouvrir le menu des rayons" });
+    await open.focus(); await p.keyboard.press("Enter"); await trapped(p, "Rayons");
+    assert(await open.evaluate((el) => el === document.activeElement), "le focus ne revient pas au bouton du menu");
+  }, { ...devices["iPhone 13"] });
 });
 
 await test("Menu des rayons : un clic après le survol garde le menu ouvert ; deux onglets partagent le même panier", async () => {

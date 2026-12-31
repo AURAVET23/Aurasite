@@ -51,7 +51,7 @@ await test("Commande invitée en livraison : numéro AP-…, total calculé par 
   await page.locator("#f-terms").check();
   await page.getByRole("button", { name: "Confirmer ma commande" }).click();
   await page.waitForURL(/\/commande\/confirmation\//, { timeout: 20000 });
-  await page.getByText("Numéro de commande").waitFor({ timeout: 15000 });
+  await page.getByRole("heading", { name: /^Commande AP-/ }).waitFor({ timeout: 15000 });   // le détail arrive après le numéro
   const text = await page.locator("main").innerText();
   guestNumber = text.match(/AP-\d{6}-[0-9A-Z]{4,}/)?.[0] ?? "";
   assert(guestNumber, "numéro AP- absent : " + text.slice(0, 120));
@@ -77,7 +77,7 @@ await test("Commande invitée en retrait : gratuit", async () => {
   await page.locator("#f-terms").check();
   await page.getByRole("button", { name: "Confirmer ma commande" }).click();
   await page.waitForURL(/\/commande\/confirmation\//, { timeout: 20000 });
-  await page.getByText("Numéro de commande").waitFor({ timeout: 15000 });
+  await page.getByRole("heading", { name: /^Commande AP-/ }).waitFor({ timeout: 15000 });   // le détail arrive après le numéro
   const text = await page.locator("main").innerText();
   assert(/AP-\d{6}-[0-9A-Z]{4,}/.test(text) && text.includes("Gratuit"), "retrait gratuit attendu");
 });
