@@ -3,23 +3,28 @@
 //   public/media/p/s/<nom>.webp  560 px max (cartes produit)
 // Une photo trop petite à l'origine peut avoir une version agrandie et nettoyée dans data/photos-ameliorees
 // (tools/photos/ameliorer.py) : c'est alors elle qui est convertie. Sans elle, l'original n'est jamais agrandi.
-// Écrit data/images.json (manifeste : dimensions d'origine de chaque image disponible).
-//   node scripts/build_images.mjs           ne refait que les images absentes ou dont la source est plus récente
-//   node scripts/build_images.mjs --force   refait tout (après un changement de taille ou de qualité)
+// Complète data/images.json (manifeste : dimensions d'origine de chaque image disponible). Les originaux ne sont pas dans
+// le dépôt : une image dont l'original n'est pas sur ce poste garde sa ligne, sinon sa photo quitterait la boutique.
+//   node scripts/build_images.mjs             ne refait que les images absentes ou dont la source est plus récente
+//   node scripts/build_images.mjs --force     refait tout (après un changement de taille ou de qualité)
+//   node scripts/build_images.mjs --retirer   enlève du manifeste les images sans original : seulement si tous les originaux sont là
 import sharp from "sharp";
-import { mkdir, readdir, writeFile, stat } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 const SRC = "data/photos-originales";
 const BETTER = "data/photos-ameliorees";
 const OUT = "public/media/p";
-const FORCE = process.argv.includes("--force");
+const MANIFEST = "data/images.json";
+const FORCE = process.argv.includes("--force"), REMOVE = process.argv.includes("--retirer");
 const BIG = 1200, SMALL = 560;
 await mkdir(path.join(OUT, "s"), { recursive: true });
 const mtime = (f) => stat(f).then((s) => s.mtimeMs, () => 0);
 
 const files = (await readdir(SRC)).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort();
-const manifest = {};
+const manifest = JSON.parse(await readFile(MANIFEST, "utf8"));
+const orphans = Object.keys(manifest).filter((f) => !files.includes(f));
+if (REMOVE) for (const f of orphans) delete manifest[f];
 let done = 0, skipped = 0, improved = 0;
 const queue = [...files];
 async function worker() {
@@ -55,5 +60,6 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: 4 }, worker));
-await writeFile("data/images.json", JSON.stringify(manifest));
+await writeFile(MANIFEST, JSON.stringify(manifest));
 console.log(`images: ${files.length} sources, ${done} converties (dont ${improved} depuis une version agrandie), ${skipped} déjà à jour`);
+if (orphans.length) console.log(`manifeste : ${orphans.length} images sans original sur ce poste, ${REMOVE ? "retirées" : "gardées (--retirer pour les enlever)"}`);
