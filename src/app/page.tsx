@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { ArrowRight, Banknote, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { ROW, VET, homeData } from "@/lib/home";
@@ -38,6 +39,8 @@ function SectionHead({ id, title, sub, href, link }: { id?: string; title: strin
     </Reveal>
   );
 }
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   const d = homeData();

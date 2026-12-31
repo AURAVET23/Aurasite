@@ -19,6 +19,8 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string[] }> };
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
+/** Description pour les moteurs de recherche : trop longue, elle s'arrête après un mot entier. */
+const clip = (text: string, max = 158) => (text.length <= max ? text : `${text.slice(0, max).replace(/[\s,;:]+\S*$/, "")}…`);
 const animalOf = (path: string) => (path.startsWith("chat") ? "chat" : path.startsWith("chien") ? "chien" : "chat et chien");
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -27,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!cat) return {};
   const copy = CATEGORY_COPY[path];
   const title = copy?.title ?? (cat.depth === 0 ? copy?.h1 ?? cat.name : `${cat.name} pour ${animalOf(path)} en Tunisie`);
-  const description = `${copy?.intro ?? `${cat.name} pour ${animalOf(path)}.`} ${cat.count} produit${cat.count > 1 ? "s" : ""}, paiement à la livraison.`.slice(0, 158);
+  const intro = copy?.intro ?? `${cat.name} pour ${animalOf(path)}.`, full = `${intro} ${cat.count} produit${cat.count > 1 ? "s" : ""}, paiement à la livraison.`;
+  const description = clip(full.length <= 158 ? full : intro);
   return { title, description, alternates: { canonical: `/${path}/` }, openGraph: { title, description } };
 }
 

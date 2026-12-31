@@ -21,6 +21,13 @@ export function generateStaticParams() {
 }
 type Props = { params: Promise<{ slug: string }> };
 
+/** Code-barres au format attendu par Google : 13 chiffres (un code de 12 chiffres prend un 0 devant), clé de contrôle juste. */
+function gtin13(ean: string | null): string | null {
+  if (!ean || !/^\d{12,13}$/.test(ean)) return null;
+  const code = ean.padStart(13, "0");
+  return [...code].reduce((sum, d, i) => sum + Number(d) * (i % 2 ? 3 : 1), 0) % 10 === 0 ? code : null;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProduct((await params).slug);
   if (!p) return {};
@@ -51,14 +58,14 @@ export default async function ProductPage({ params }: Props) {
     name: p.name,
     description: p.metaDescription,
     sku: p.id,
-    image: gallery.map((g) => `${site.url}${imageUrl(g)}`),
+    ...(gallery.length ? { image: gallery.map((g) => `${site.url}${imageUrl(g)}`) } : {}),
     ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
     category: p.categoryPath.join(" > "),
     offers: p.variants.map((v) => ({
       "@type": "Offer",
       name: v.label,
       sku: v.sku,
-      ...(v.ean ? { gtin13: v.ean } : {}),
+      ...(gtin13(v.ean) ? { gtin13: gtin13(v.ean) } : {}),
       price: (v.price / 1000).toFixed(3),
       priceCurrency: "TND",
       // Pas d'« availability » ici : la page est statique, le stock change plusieurs fois par jour et se lit en direct.
