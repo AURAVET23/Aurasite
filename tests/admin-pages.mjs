@@ -3,6 +3,7 @@
 // (tests/repetition.sh). Un dossier en argument reçoit une capture de chaque page.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
+import { textsOut } from "./cases.mjs";
 import { readdirSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.BASE || "http://localhost:4173", shots = process.argv[2];
@@ -72,6 +73,7 @@ const visit = async ({ page, seen }, f, kind) => test(`${kind} : ${TITLES[f] ?? 
   if (shots) await page.screenshot({ path: `${shots}/${kind === "téléphone" ? "tel" : "ordi"}-${f || "accueil"}.png`, fullPage: false });
   assert(!alerts.length && !seen.errors.length, [...alerts, ...seen.errors].join(" ; "));
   assert(wide <= 1, `la page déborde de ${wide} px`);
+  const out = await page.evaluate(textsOut); assert(!out.length, out.slice(0, 5).join(" ; "));
   const twice = (await page.locator("body").innerText()).match(/\b(\d+) \1 [a-zé]+/); assert(!twice, "nombre écrit deux fois : " + twice?.[0]);
 });
 await Promise.all([(async () => { for (const f of folders) await visit(desk, f, "ordinateur"); })(), (async () => { for (const f of folders) await visit(phone, f, "téléphone"); })()]);

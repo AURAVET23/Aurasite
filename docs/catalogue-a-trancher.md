@@ -66,6 +66,7 @@ Les chiffres viennent du fichier d'origine ; seul vous connaissez le bon prix.
 
 - **29 formats désignés par une référence** au lieu d'une couleur ou d'un motif (« Modèle réf. F214011 », « Willow (réf. FJ1025) ») : donnez le signe distinctif de chacun. Fiches : Felican Collier pour chien 2,5 cm, Felican Canne à pêche pour chat, et les autres fiches listées par le contrôle `reference_fournisseur_dans_libelle` de `data/audit.json`.
 - **Mots étrangers laissés tels quels** (à traduire ou à garder) : Katze, Maiale, Turkey, Neuseeland, Chiken, Pese, Merlzzo, Salamone, Antiant, Talco, Lavanda, Camomilla, Miele, Citronella, Tappeti, Mankey, Phontom.
+- **Unités en abrégé** : « 10ct », « XS 14ct » et « S 6ct » (« ct » veut dire « pièces » en anglais), 36 formats en « pcs », « 2x40 gr ». Écrire partout « pièces » et « g » ?
 - **Libellés incompréhensibles** : « Cm 13,5*70-90 g », « Panneau pliant * 8 panneaux*cm 60x 76h », « SPORTDOG,34-40/24-27cm », « 965cm ».
 
 ## 4. Marques

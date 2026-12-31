@@ -55,7 +55,7 @@ function Waiting({ phone, title, empty, children }: { phone: boolean; title: str
                     <a href={`https://wa.me/${a.phone.replace("+", "")}?text=${encodeURIComponent(`Bonjour, ici AURA PET SHOP au sujet de l'article que vous attendez : ${name}.`)}`} target="_blank" rel="noopener" className="btn btn-outline btn-sm"><MessageCircle size={15} aria-hidden /> WhatsApp</a>
                     <button type="button" className="btn btn-navy btn-sm" onClick={() => close(a)}>Classer</button>
                   </div>
-                ) : <span className="break-all text-navy-700">{a.email ?? "Client connecté"}</span>}
+                ) : <span className="wrap-anywhere text-navy-700">{a.email ?? "Client connecté"}</span>}
               </li>
             );
           })}

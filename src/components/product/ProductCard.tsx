@@ -14,6 +14,7 @@ import { useHydrated } from "@/lib/hooks";
 import { flyToCart } from "@/lib/fly";
 import { track } from "@/lib/analytics";
 import { useLive } from "@/lib/live";
+import { ProductName } from "./ProductName";
 import { QuickPick } from "./QuickPick";
 
 const img = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
@@ -56,7 +57,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: ShopC
         />
         {/* Carte étroite (deux par ligne sur téléphone) : les pastilles passent en bas pour ne pas glisser sous le cœur. */}
         <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1 @min-[13rem]:bottom-auto @min-[13rem]:top-2">
-          {p.isVet && <span className="badge badge-vet whitespace-nowrap"><Stethoscope size={12} aria-hidden /> <span className="@min-[10rem]:hidden">Vétérinaire</span><span className="hidden @min-[10rem]:inline">Gamme vétérinaire</span></span>}
+          {p.isVet && <span className="badge badge-vet whitespace-nowrap"><Stethoscope size={12} aria-hidden className="@max-[6.5rem]:hidden" /> <span className="@min-[10rem]:hidden">Vétérinaire</span><span className="hidden @min-[10rem]:inline">Gamme vétérinaire</span></span>}
           {now.discount > 0 && <span className="badge bg-coral-500 font-bold text-navy-950">− {now.discount} %</span>}
           {now.off && <span className="badge badge-mute">{now.off}</span>}
         </div>
@@ -83,17 +84,17 @@ export function ProductCard({ p, priority = false, compact = false }: { p: ShopC
 
       <div className="mt-3 flex flex-1 flex-col">
         {p.brand && <p className="text-xs font-semibold text-navy-500">{p.brand}</p>}
-        <h3 className={`mt-0.5 font-sans font-medium leading-snug tracking-normal text-navy-900 ${compact ? "text-sm" : "text-[0.9375rem]"} line-clamp-2`}>
+        <h3 className={`mt-0.5 font-sans font-medium leading-snug tracking-normal text-navy-900 ${compact ? "text-sm" : "text-[0.9375rem]"} line-clamp-6`}>
           <Link href={href} className="after:absolute after:inset-0 after:rounded-[var(--radius-card)]">
-            {p.name}
+            <ProductName name={p.name} brand={p.brand} />
           </Link>
         </h3>
         {p.fits ? <p className="mt-1 text-xs text-navy-600"><strong className="font-semibold text-navy-900">Convient :</strong> {fitsText(p.fits.map((f) => f.l))}</p>
           : p.variantCount > 1 && <p className="mt-1 text-xs text-navy-500">{now.off ? `${p.variantCount} choix` : `${now.choices} choix disponible${now.choices > 1 ? "s" : ""}`}</p>}
 
-        {/* Sur une carte étroite, le bouton passe sous le prix plutôt que de le recouvrir. */}
+        {/* Sur une carte étroite, le bouton passe sous le prix plutôt que de le recouvrir, et « À partir de » passe au-dessus du montant plutôt que de le pousser hors de la carte. */}
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-2 pt-3">
-          <div className="shrink-0">
+          <div className="min-w-0">
             <PriceRange min={now.min} max={now.max} />
             {now.discount > 0 && now.compareAt && <p className="text-xs text-navy-500 line-through">{formatPrice(now.compareAt)}</p>}
             {now.unit != null && (

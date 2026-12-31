@@ -14,6 +14,7 @@ import { useLive } from "@/lib/live";
 import { offLabel } from "@/lib/availability";
 import { track } from "@/lib/analytics";
 import { flyToCart } from "@/lib/fly";
+import { ProductName } from "./ProductName";
 
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
@@ -55,7 +56,7 @@ export function QuickPick({ p, only, onClose, onPick }: {
           <img src={thumb(p.image)} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl bg-white object-contain p-1" />
           <div className="min-w-0 flex-1">
             {p.brand && <p className="text-xs font-semibold text-navy-500">{p.brand}</p>}
-            <h2 className="line-clamp-2 font-sans text-[0.9375rem] font-semibold leading-snug tracking-normal text-navy-900">{p.name}</h2>
+            <h2 className="font-sans text-[0.9375rem] font-semibold leading-snug tracking-normal text-navy-900"><ProductName name={p.name} brand={p.brand} /></h2>
           </div>
           <button ref={closeRef} className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-navy-50" aria-label="Fermer le choix du format" onClick={onClose}><X size={22} aria-hidden /></button>
         </div>

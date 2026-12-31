@@ -142,7 +142,7 @@ await test("Compte : adresse enregistrée, pré-remplie à la commande, commande
 
 await test("Favoris : enregistrés dans le compte et retrouvés sur un autre appareil", async () => {
   await go("/chien/jouets/");
-  const card = page.locator("article").first(); const name = await card.locator("h3").innerText();
+  const card = page.locator("article").first(); const name = (await card.locator("h3").textContent()).replace(/\u00a0/g, " ");
   await Promise.all([
     page.waitForResponse((r) => r.url().includes("/rest/v1/favorites") && r.request().method() === "POST" && r.status() < 300, { timeout: 15000 }),
     card.getByRole("button", { name: /aux favoris/ }).click(),
@@ -155,7 +155,7 @@ await test("Favoris : enregistrés dans le compte et retrouvés sur un autre app
   await p2.waitForURL(/\/compte\/$/, { timeout: 20000 });
   await p2.goto(BASE + "/favoris/", { waitUntil: "networkidle" });
   await p2.locator("article").first().waitFor({ timeout: 15000 });
-  assert((await p2.locator("main").innerText()).includes(name), "favori non retrouvé sur le second appareil");
+  assert((await p2.locator("main article h3").allTextContents()).some((n) => n.replace(/\u00a0/g, " ") === name), "favori non retrouvé sur le second appareil");
   await ctx2.close();
 });
 

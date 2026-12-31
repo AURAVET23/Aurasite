@@ -83,6 +83,8 @@
   }
   /* iPhone restés en iOS 15 : sans ceci, le champ de recherche garde la forme du système au lieu de celle du site. */
   input[type="search"] { -webkit-appearance: none; appearance: none; }
+  /* Une icône, un rond ou une case à cocher garde sa taille quand le texte voisin prend toute la place. */
+  .lucide, input[type="radio"], input[type="checkbox"] { flex-shrink: 0; }
   /* Titres : Bricolage Grotesque légèrement resserrée, serrée en interlettrage — du caractère sans crier. */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
@@ -261,6 +263,10 @@
 
   .scroll-row { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 0.5rem; -webkit-overflow-scrolling: touch; }
   .scroll-row::-webkit-scrollbar { display: none; }
+  /* Rangée d'un bord à l'autre de l'écran : même retrait que la page, à l'arrêt comme au défilement. Sans scroll-padding, elle s'ouvre déjà décalée et la première carte touche le bord. */
+  .scroll-row-bleed { margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; }
+  @media (min-width: 40rem) { .scroll-row-bleed { margin-inline: -1.5rem; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem; } }
+  @media (min-width: 64rem) { .scroll-row-bleed { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } }
   .scroll-row > * { scroll-snap-align: start; flex: 0 0 auto; }
 
   .prose-aura h3 { font-size: 1.0625rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--color-navy-900); }

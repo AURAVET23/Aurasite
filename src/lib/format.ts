@@ -33,5 +33,7 @@ export function plural(n: number, one: string, many: string): string {
   return `${n} ${n > 1 ? many : one}`;
 }
 
-/** Espaces insécables devant la ponctuation double et dans les guillemets : jamais de « ? » seul en début de ligne. */
-export const fr = (t: string) => t.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+/** Espaces insécables devant la ponctuation double, dans les guillemets, entre un nombre et son unité et dans « 12 x 85 g » :
+ *  jamais de « ? » ni de « g » seul en début de ligne. */
+export const fr = (t: string) => t.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0")
+  .replace(/(\d) (?=(?:kg|g|mg|L|ml|cl|m|cm|mm|kcal|DT|%)(?![\wÀ-ÿ]))/g, "$1\u00a0").replace(/(\d) ([x×]) (?=\d)/g, "$1\u00a0$2\u00a0");

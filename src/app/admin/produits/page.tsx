@@ -63,7 +63,7 @@ export default function AdminProducts() {
               <li key={p.id} className="rounded-2xl bg-white shadow-[var(--shadow-card)]">
                 <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : p.id)} className="flex w-full items-center gap-3 p-4 text-left">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{p.name}</span>
+                    <span className="block font-medium leading-snug">{p.name}</span>
                     <span className="text-xs text-navy-500">{p.ref} · {p.brands?.name} · {p.categories?.name} · {p.product_variants.length} variante{p.product_variants.length > 1 ? "s" : ""}</span>
                   </span>
                   {p.status !== "published" && <span className="badge badge-mute">{STATUS_LABEL[p.status]}</span>}

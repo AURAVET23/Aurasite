@@ -1,9 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useGo } from "@/lib/nav-progress";
 import Link from "@/components/ui/Link";
+import { ProductName } from "@/components/product/ProductName";
 import { Search, X } from "lucide-react";
 import { loadSearch, searchProducts, type SearchDoc } from "@/lib/search";
 import { useLive } from "@/lib/live";
@@ -19,7 +20,9 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
   const [found, setFound] = useState<{ q: string; list: SearchDoc[] | null }>({ q: "", list: [] });   // dernière réponse ; list null : catalogue non chargé
   const results = found.list ?? [];
   const [active, setActive] = useState(-1);
+  const [room, setRoom] = useState<number>();
   const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const live = useLive();   // prix du moment dans les suggestions
   const listId = useId();
@@ -36,6 +39,23 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, []);
+
+  // Place libre sous le champ, clavier du téléphone déduit : les suggestions y défilent. L'en-tête reste collé en haut de l'écran,
+  // donc ce qui dépasserait en bas ne pourrait jamais être atteint.
+  useLayoutEffect(() => {
+    const screen = window.visualViewport;
+    if (!open || !screen) return;
+    const measure = () => { if (panel.current) setRoom(Math.max(200, screen.offsetTop + screen.height - panel.current.getBoundingClientRect().top - 8)); };
+    measure();
+    screen.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
+    return () => { screen.removeEventListener("resize", measure); window.removeEventListener("scroll", measure); };
+  }, [open]);
+
+  const move = (to: number) => {
+    setActive(to);
+    if (to >= 0) document.getElementById(`${listId}-${to}`)?.scrollIntoView({ block: "nearest" });
+  };
 
   const go = (query: string) => {
     const v = query.trim();
@@ -63,14 +83,15 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
           enterKeyHint="search"
           placeholder="Rechercher un produit…"
           role="combobox"
-          aria-expanded={open}
+          aria-expanded={open && results.length > 0}
           aria-controls={listId}
+          aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
           aria-autocomplete="list"
           onFocus={() => { setOpen(true); loadSearch().catch(() => {}); }}
           onChange={(e) => { setQ(e.target.value); if (document.activeElement === e.target) setOpen(true); }}
           onKeyDown={(e) => {
-            if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(results.length - 1, a + 1)); }
-            if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(-1, a - 1)); }
+            if (e.key === "ArrowDown") { e.preventDefault(); move(Math.min(results.length - 1, active + 1)); }
+            if (e.key === "ArrowUp") { e.preventDefault(); move(Math.max(-1, active - 1)); }
             if (e.key === "Escape") setOpen(false);
           }}
           className={`h-12 w-full text-ellipsis rounded-full bg-white pl-12 ${q ? "pr-36" : "pr-28"} text-[0.9375rem] text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] transition placeholder:text-navy-400 focus:shadow-[inset_0_0_0_2px_var(--color-navy-900)] focus:outline-none [&::-webkit-search-cancel-button]:hidden`}
@@ -86,7 +107,7 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
       </form>
 
       {open && (
-        <div id={listId} role="listbox" className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-3xl bg-white p-2 shadow-[var(--shadow-pop)] ring-1 ring-navy-100">
+        <div ref={panel} style={{ maxHeight: room }} className="absolute inset-x-0 top-full z-50 mt-2 overflow-y-auto overscroll-contain rounded-3xl bg-white p-2 shadow-[var(--shadow-pop)] ring-1 ring-navy-100">
           {q.trim().length < 2 ? (
             <div className="p-3">
               <p className="mb-2 text-xs font-semibold text-navy-500">Recherches fréquentes</p>
@@ -98,20 +119,24 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
             </div>
           ) : results.length ? (
             <>
-              <ul>
+              <ul id={listId} role="listbox" aria-label="Produits proposés">
                 {results.map((r, i) => (
-                  <li key={r.id} role="option" aria-selected={i === active}>
+                  <li key={r.id} role="presentation">
                     <Link
+                      id={`${listId}-${i}`}
+                      role="option"
+                      aria-selected={i === active}
                       href={`/p/${r.slug}/`}
                       onClick={() => setOpen(false)}
                       className={`flex items-center gap-3 rounded-2xl p-2 transition ${i === active ? "bg-navy-50" : "hover:bg-navy-50"}`}
                     >
                       <img src={r.image ? asset(`/media/p/s/${r.image.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp")} alt="" width={52} height={52} className="h-13 w-13 shrink-0 rounded-xl bg-white object-contain ring-1 ring-navy-100" style={{ width: 52, height: 52 }} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-navy-900">{r.name}</span>
-                        <span className="block text-xs text-navy-500">{r.categoryName}</span>
+                      {/* Téléphone : le nom prend toute la largeur et le prix passe dessous ; écran large : le prix a sa propre colonne. */}
+                      <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 sm:items-center">
+                        <span className="col-span-2 line-clamp-2 text-sm font-medium leading-snug text-navy-900 sm:col-span-1"><ProductName name={r.name} brand={r.brand} /></span>
+                        <span className="truncate text-xs text-navy-500 sm:row-start-2">{r.brand ? `${r.brand} · ` : ""}{r.categoryName}</span>
+                        <span className="text-sm font-bold tabular-nums text-navy-900 sm:col-start-2 sm:row-span-2 sm:row-start-1">{(live?.byRef[r.id]?.max ?? r.priceMax) > (live?.byRef[r.id]?.min ?? r.priceMin) ? "dès " : ""}{formatPrice(live?.byRef[r.id]?.min ?? r.priceMin)}</span>
                       </span>
-                      <span className="shrink-0 text-sm font-bold tabular-nums text-navy-900">{(live?.byRef[r.id]?.max ?? r.priceMax) > (live?.byRef[r.id]?.min ?? r.priceMin) ? "dès " : ""}{formatPrice(live?.byRef[r.id]?.min ?? r.priceMin)}</span>
                     </Link>
                   </li>
                 ))}
@@ -123,7 +148,7 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
           ) : found.q !== q || !found.list ? (
             <p className="p-4 text-sm text-navy-600" role="status">{found.q !== q ? "Recherche en cours…" : "La recherche n'a pas pu se charger. Vérifiez votre connexion, puis réessayez."}</p>
           ) : (
-            <p className="p-4 text-sm text-navy-600">
+            <p className="p-4 text-sm text-navy-600" role="status">
               Aucun produit ne correspond à « {q.trim()} ». Vérifiez l'orthographe ou essayez un terme plus général, par exemple une marque.
             </p>
           )}

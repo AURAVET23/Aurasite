@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useState } from "react";
 import Link from "@/components/ui/Link";
+import { ProductName } from "@/components/product/ProductName";
 import { Banknote, Check, MapPin, MessageCircle, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { useHydrated, useVariants } from "@/lib/hooks";
@@ -89,7 +90,7 @@ export function CartPage() {
               <Link href={`/p/${l.entry.s}/`} className="shrink-0"><img src={thumb(l.entry.i)} alt="" width={104} height={104} className="h-20 w-20 rounded-xl object-contain sm:h-[6.5rem] sm:w-[6.5rem]" /></Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 {l.entry.b && <p className="text-xs font-semibold text-navy-500">{l.entry.b}</p>}
-                <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 min-h-6 font-medium leading-snug hover:underline">{l.entry.n}</Link>
+                <Link href={`/p/${l.entry.s}/`} className="min-h-6 font-medium leading-snug hover:underline"><ProductName name={l.entry.n} brand={l.entry.b} /></Link>
                 {l.entry.l !== "Format unique" && <p className="mt-0.5 text-sm text-navy-600">{l.entry.l}</p>}
                 {l.entry.o && <p className="mt-0.5 text-xs text-navy-500">Photo d'un autre modèle de la gamme.</p>}
                 {l.entry.v && <p className="mt-1 text-xs font-semibold text-navy-700">Gamme vétérinaire : sur recommandation de votre vétérinaire.</p>}
@@ -100,7 +101,7 @@ export function CartPage() {
                     <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} max={l.entry.q} />
                     <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-500 hover:bg-coral-50 hover:text-coral-700" onClick={() => { remove(l.sku); track("remove_from_cart", { item_id: l.sku }); }} aria-label={`Retirer ${l.entry.n} du panier`}><Trash2 size={17} aria-hidden /></button>
                   </div>
-                  <div className="text-right">
+                  <div className="ml-auto text-right">
                     <Price value={l.total} />
                     {l.entry.c ? <p className="text-xs text-navy-500"><span className="line-through">{formatPrice(l.entry.c * l.qty)}</span></p> : l.qty > 1 && <p className="text-xs text-navy-500">{formatPrice(l.entry.p)} l'unité</p>}
                   </div>

@@ -92,7 +92,7 @@ export default function AdminCampaigns() {
           </div>
           {f.product_refs.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2">
-              {f.product_refs.map((ref) => <li key={ref} className="flex items-center gap-1.5 rounded-full bg-white py-1 pl-3 pr-1 text-sm ring-1 ring-line"><span className="max-w-[16rem] truncate">{byRef.get(ref) ?? ref}</span><button type="button" aria-label={`Retirer ${byRef.get(ref) ?? ref}`} className="grid h-6 w-6 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => set("product_refs", f.product_refs.filter((r) => r !== ref))}><X size={14} aria-hidden /></button></li>)}
+              {f.product_refs.map((ref) => <li key={ref} className="flex items-center gap-1.5 rounded-2xl bg-white py-1 pl-3 pr-1 text-sm ring-1 ring-line"><span className="min-w-0">{byRef.get(ref) ?? ref}</span><button type="button" aria-label={`Retirer ${byRef.get(ref) ?? ref}`} className="grid h-6 w-6 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => set("product_refs", f.product_refs.filter((r) => r !== ref))}><X size={14} aria-hidden /></button></li>)}
             </ul>
           )}
         </fieldset>

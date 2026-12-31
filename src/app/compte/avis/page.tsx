@@ -43,7 +43,7 @@ export default function MyReviewsPage() {
               <ul className="mt-3 space-y-5">
                 {todo.map((o) => (
                   <li key={o.number}>
-                    <p className="text-sm text-navy-600">Commande <span className="font-semibold text-navy-900">{o.number}</span> du {dateFr(o.createdAt)}</p>
+                    <p className="text-sm text-navy-600">Commande <span className="whitespace-nowrap font-semibold text-navy-900">{o.number}</span> du {dateFr(o.createdAt)}</p>
                     <ReviewPrompt order={o} onDone={load} />
                   </li>
                 ))}

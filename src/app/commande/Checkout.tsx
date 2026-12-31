@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/Link";
+import { ProductName } from "@/components/product/ProductName";
 import { useRouter } from "next/navigation";
 import { Banknote, Lock, MapPin, Truck } from "lucide-react";
 import { useCart } from "@/store/cart";
@@ -10,7 +11,7 @@ import { useHydrated, useVariants } from "@/lib/hooks";
 import { computeCart } from "@/lib/cart-math";
 import { askQuote, shownSubtotal, useQuote, within } from "@/lib/use-quote";
 import { loadLive } from "@/lib/live";
-import { formatPrice, formatWeight, normalizeTnPhone } from "@/lib/format";
+import { formatPrice, formatWeight, normalizeTnPhone, plural } from "@/lib/format";
 import { GOVERNORATES, site } from "@/lib/config";
 import { backend, BackendError, useAccount, type OrderInput, type OrderStatus, type PlacedOrder } from "@/lib/backend";
 import { Price } from "@/components/ui/Price";
@@ -136,7 +137,7 @@ export function Checkout() {
       <div className="container-page py-14 text-center">
         <h1 className="text-2xl font-extrabold">Votre panier est vide</h1>
         {/* Page rechargée ou retour arrière juste après l'envoi : on dit que la commande est passée. */}
-        <p className="mt-2 text-navy-600">{last ? `Votre commande ${last.number} est bien enregistrée.` : "Ajoutez des produits avant de passer commande."}</p>
+        <p className="mt-2 text-navy-600">{last ? <>Votre commande <span className="whitespace-nowrap">{last.number}</span> est bien enregistrée.</> : "Ajoutez des produits avant de passer commande."}</p>
         {last ? <Link href="/commande/confirmation/" className="btn btn-primary mt-6">Voir ma commande</Link> : <Link href="/" className="btn btn-primary mt-6">Retour à la boutique</Link>}
       </div>
     );
@@ -228,16 +229,19 @@ export function Checkout() {
 
         <aside className="lg:sticky lg:top-44 lg:self-start" aria-label="Votre commande">
           <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
-            <h2 className="font-display text-lg font-extrabold">Votre commande</h2>
-            <ul className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-1">
+            <h2 className="font-display text-lg font-extrabold">Votre commande <span className="text-sm font-normal text-navy-600">({plural(totals.count, "article", "articles")})</span></h2>
+            {/* téléphone : tous les articles, à la suite. Ordinateur : au-delà de trois, la liste défile sur place (le bouton reste à l'écran) et s'estompe en bas */}
+            <ul className={`mt-4 space-y-3 ${totals.lines.length > 3 ? "lg:-ml-0.5 lg:max-h-64 lg:overflow-y-auto lg:pb-6 lg:pl-0.5 lg:pr-1 lg:pt-1.5 lg:[mask-image:linear-gradient(to_bottom,#000_calc(100%-1.5rem),transparent)]" : ""}`}>
               {totals.lines.map((l) => (
                 <li key={l.sku} className="flex items-center gap-3 text-sm">
                   <span className="relative shrink-0">
                     <img src={thumb(l.entry.i)} alt="" width={52} height={52} className="h-13 w-13 rounded-lg object-contain ring-1 ring-navy-100" style={{ width: 52, height: 52 }} />
                     <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-navy-900 px-1 text-[0.6875rem] font-bold text-white">{l.qty}</span>
                   </span>
-                  <span className="min-w-0 flex-1"><span className="line-clamp-2 leading-snug">{l.entry.n}</span>{l.entry.l !== "Format unique" && <span className="text-xs text-navy-500">{l.entry.l}</span>}</span>
-                  <span className="shrink-0 font-semibold tabular-nums">{formatPrice(l.total)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block leading-snug"><ProductName name={l.entry.n} /></span>
+                    <span className="mt-0.5 flex items-baseline justify-between gap-3"><span className="min-w-0 text-xs text-navy-500">{l.entry.l !== "Format unique" && l.entry.l}</span><span className="shrink-0 font-semibold tabular-nums">{formatPrice(l.total)}</span></span>
+                  </span>
                 </li>
               ))}
             </ul>

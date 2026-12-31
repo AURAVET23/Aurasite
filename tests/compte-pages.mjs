@@ -3,6 +3,7 @@
 // favoris, commandes, avis, alertes, notifications, sécurité). Un dossier en argument reçoit une capture de chaque page.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
+import { textsOut } from "./cases.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.BASE || "http://localhost:4173", shots = process.argv[2];
 const { CLIENT_EMAIL, CLIENT_PASSWORD } = process.env;
@@ -92,7 +93,7 @@ await test("Animaux : fiche créée, modifiée, retrouvée, puis supprimée", as
 let favorite = "";
 await test("Favoris : ajoutés depuis un rayon, gardés dans le compte et retrouvés sur un autre appareil", async () => {
   await go("/chien/jouets/");
-  const card = page.locator("article").first(); favorite = await card.locator("h3").innerText();
+  const card = page.locator("article").first(); favorite = await card.locator("h3").textContent();
   await card.getByRole("button", { name: /aux favoris/ }).click();
   await go("/compte/favoris/"); await page.locator("article", { hasText: favorite }).first().waitFor({ timeout: 8000 });
   assert(sql("select count(*) from favorites") === "1", "favori non enregistré dans la base");
@@ -194,6 +195,7 @@ const visit = (s, kind) => async () => { for (const [f, title] of Object.entries
   const wide = await s.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (shots) await s.page.screenshot({ path: `${shots}/${kind === "téléphone" ? "tel" : "ordi"}-${f || "accueil"}.png`, fullPage: true });
   assert(!s.seen.length, s.seen.join(" ; ")); assert(wide <= 1, `la page déborde de ${wide} px`);
+  const out = await s.page.evaluate(textsOut); assert(!out.length, out.slice(0, 5).join(" ; "));
   assert(await s.page.getByText(/n'a pas pu être chargé|Réessayer/).count() === 0, "message d'échec de chargement affiché");
 }); };
 await test("menu du compte : dix rubriques, chacune mène à sa page", async () => {

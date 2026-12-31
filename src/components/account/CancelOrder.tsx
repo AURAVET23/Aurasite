@@ -19,7 +19,7 @@ export function CancelOrder({ order, accessKey, onDone }: { order: Order; access
   if (!ask) return <button type="button" className="btn btn-ghost btn-sm !text-coral-700" onClick={() => setAsk(true)}>Annuler cette commande</button>;
   return (
     <div className="rounded-2xl bg-coral-50 p-4" role="group" aria-label={`Annuler la commande ${order.number}`}>
-      <p className="text-[0.9375rem] font-semibold text-navy-900">Annuler la commande {order.number} ?</p>
+      <p className="text-[0.9375rem] font-semibold text-navy-900">Annuler la commande <span className="whitespace-nowrap">{order.number} ?</span></p>
       <p className="mt-1 text-sm text-navy-700">Elle ne sera pas préparée et vous n'aurez rien à payer.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className="btn btn-navy btn-sm" onClick={cancel} disabled={busy}>{busy ? "Annulation…" : "Oui, annuler"}</button>

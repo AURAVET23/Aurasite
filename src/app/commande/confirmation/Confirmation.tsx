@@ -55,7 +55,7 @@ export function Confirmation() {
       <div className="text-center">
         <span className="check-drawn mx-auto grid h-16 w-16 place-items-center rounded-full bg-leaf-50 text-leaf-600"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="10" pathLength={1} /><path d="m8 12.4 2.8 2.8L16.2 9.6" pathLength={1} /></svg></span>
         <h1 className="mt-4 text-3xl font-extrabold">{who ? `Merci ${who.firstName}, votre commande est enregistrée` : "Votre commande était déjà enregistrée"}</h1>
-        <p className="mt-2 text-lg text-navy-700">Numéro de commande : <strong className="font-display font-extrabold text-navy-900">{last.number}</strong></p>
+        <p className="mt-2 text-lg text-navy-700">Numéro de commande : <strong className="whitespace-nowrap font-display font-extrabold text-navy-900">{last.number}</strong></p>
         {backend.demo && <p className="mt-2 text-sm font-semibold text-amber-600">Commande de test : elle n'a été envoyée à personne.</p>}
       </div>
 
@@ -75,7 +75,7 @@ export function Confirmation() {
       {!cancelled && <section className="mt-8 rounded-[var(--radius-card)] bg-sand p-6" aria-labelledby="t-next">
         <h2 id="t-next" className="font-display text-lg font-extrabold">La suite</h2>
         <ol className="mt-3 space-y-3 text-[0.9375rem] text-navy-800">
-          <li className="flex gap-3"><PhoneCall size={19} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /> Nous vous appelons{who ? ` au ${formatTnPhone(who.phone)}` : ""} pour confirmer la commande{last.shippingToConfirm ? " et les frais de livraison" : ""}.</li>
+          <li className="flex gap-3"><PhoneCall size={19} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /> <span>Nous vous appelons{who && <> au <span className="whitespace-nowrap">{formatTnPhone(who.phone)}</span></>} pour confirmer la commande{last.shippingToConfirm ? " et les frais de livraison" : ""}.</span></li>
           {pickup != null && <li className="flex gap-3"><CheckCircle2 size={19} aria-hidden className="mt-0.5 shrink-0 text-coral-600" /> {pickup ? "Nous vous prévenons dès qu'elle est prête à être retirée à la clinique vétérinaire AURA. Vous réglez sur place." : "Nous préparons votre colis et vous réglez en espèces au livreur."}</li>}
         </ol>
         <div className="mt-5 flex flex-wrap gap-3">

@@ -133,7 +133,7 @@ export default function HomePage() {
       {/* ───── Grands rayons : chaque rayon dans son arche ───── */}
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-cats">
         <SectionHead id="t-cats" title="Les grands rayons de la boutique" />
-        <ul className="scroll-row -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:gap-4 lg:overflow-visible lg:px-0">
+        <ul className="scroll-row scroll-row-bleed lg:grid lg:grid-cols-8 lg:gap-4 lg:overflow-visible">
           {d.popular.map((c, i) => (
             <Reveal as="li" key={c.path} delay={i * 50} className="w-[7.5rem] lg:w-auto">
               <Link href={`/${c.path}/`} className="group block text-center">
@@ -192,8 +192,8 @@ export default function HomePage() {
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-vet">
         <Reveal className="relative overflow-hidden rounded-[var(--radius-tile)] bg-navy-900 p-6 sm:p-10">
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[18px] border-navy-800" />
-          <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.6fr] lg:items-center">
-            <div>
+          <div className="relative grid gap-8 xl:grid-cols-[0.9fr_1.6fr] xl:items-center">
+            <div className="max-w-2xl">
               <h2 id="t-vet" className="title-xl text-white">Nutrition vétérinaire</h2>
               <p className="mt-3 text-[0.9375rem] leading-relaxed text-navy-200">Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s&apos;utilisent sur recommandation de votre vétérinaire.</p>
               <p className="mt-3 font-display text-lg font-semibold leading-snug text-coral-300">{site.vetMention}</p>
@@ -231,7 +231,7 @@ export default function HomePage() {
       {/* ───── Guides ───── */}
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-guides">
         <SectionHead id="t-guides" title="Bien choisir, bien utiliser" href="/guides/" link="Tous les guides" />
-        <ul className="scroll-row -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0">
+        <ul className="scroll-row scroll-row-bleed lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible">
           {guides.slice(0, 4).map((g, i) => (
             <Reveal as="li" key={g.slug} delay={i * 70} className="w-[70vw] max-w-xs lg:w-auto lg:max-w-none">
               <Link href={`/guides/${g.slug}/`} className="group block h-full overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-pop)]">

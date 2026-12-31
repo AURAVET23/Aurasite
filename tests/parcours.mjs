@@ -1,11 +1,12 @@
 // Parcours exhaustif du site exporté (mode démonstration) : node tests/parcours.mjs
 //   1. Liens      : chaque lien interne et chaque image du site répondent.
 //   2. Appareils  : iPhone, iPad, Android, tablettes, ordinateurs — pas de défilement horizontal, un seul titre,
-//                   pas d'image cassée, zones tactiles assez grandes, aucune erreur JavaScript.
+//                   pas d'image cassée, zones tactiles assez grandes, aucun texte hors de sa case, aucune erreur JavaScript.
 //   3. Boutons    : chaque bouton visible des pages clés est pressé ; rien ne casse.
 //   4. Retour     : les boutons « précédent » et « suivant » du navigateur ramènent au bon endroit, filtres compris.
 // Prérequis : `npm run build` (sans clés Supabase) puis `python3 tests/serve.py 4173`.
 import { createRequire } from "node:module";
+import { textsOut } from "./cases.mjs";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const BASE = (process.env.BASE || "http://localhost:4173").replace(/\/$/, "");
@@ -65,13 +66,14 @@ const DEVICES = [
   ["Android Pixel 7 (412)", dev("Pixel 7", { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2.6 })],
   ["Petit Android (360)", dev("Galaxy S8", { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 })],
   ["iPad Mini portrait (768)", dev("iPad Mini", { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })],
+  ["iPad couché (1024)", { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
   ["iPad Pro 11 paysage (1194)", dev("iPad Pro 11 landscape", { viewport: { width: 1194, height: 834 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })],
   ["Tablette Android (712)", dev("Galaxy Tab S4", { viewport: { width: 712, height: 1138 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2.25 })],
   ["Ordinateur portable (1366)", { viewport: { width: 1366, height: 768 } }],
   ["Grand écran (1920)", { viewport: { width: 1920, height: 1080 } }],
 ];
 const PAGES = [
-  "/", "/chat/", "/chat/alimentation/croquettes/", `/p/${multi.slug}/`, `/p/${single.slug}/`, "/panier/", "/commande/", "/connexion/", "/connexion/?mode=inscription",
+  "/", "/chat/", "/chien/", "/oiseaux-et-rongeurs/", "/hygiene-et-soins/", "/sante/", "/transport/", "/chat/alimentation/croquettes/", `/p/${multi.slug}/`, `/p/${single.slug}/`, "/panier/", "/commande/", "/connexion/", "/connexion/?mode=inscription",
   "/trouver-son-alimentation/", "/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=non&type=tout&besoin=aucun", "/recherche/?q=croquettes", "/promotions/", "/comparer/", "/favoris/",
   "/infolettre/", `/desabonnement/?t=${DEMO_TOKEN}`, "/suivi-commande/", "/nutrition-veterinaire/", "/marques/", "/guides/", "/guides/trouver-la-bonne-taille-de-collier-et-de-harnais/", "/faq/", "/livraison/", "/retrait-hammamet/", "/contact/", "/a-propos/", "/cgv/", "/page-qui-n-existe-pas/",
 ];
@@ -129,7 +131,7 @@ for (const [name, descriptor] of DEVICES) {
     const visit = async (path) => {
       await page.goto(BASE + path, { waitUntil: "networkidle" });
       await page.waitForTimeout(250);
-      for (const p of await page.evaluate(audit, touch)) problems.push(`${path} : ${p}`);
+      for (const p of [...await page.evaluate(audit, touch), ...await page.evaluate(textsOut)]) problems.push(`${path} : ${p}`);
     };
     for (const path of PAGES) await visit(path);
     await signUp(page, name.replace(/\W+/g, ""));

@@ -37,7 +37,7 @@ export function ProductRow({ items: all, label, limit }: { items: ShopCard[]; la
   return (
     <div className="relative">
       {can.prev && <button type="button" className={`${arrow} -left-5`} onClick={() => move(-1)} aria-label={`${label} : produits précédents`}><ChevronLeft size={22} aria-hidden /></button>}
-      <div ref={ref} className="scroll-row -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0" role="list" aria-label={label}>
+      <div ref={ref} className="scroll-row scroll-row-bleed" role="list" aria-label={label}>
         {items.map((p) => (
           <div key={p.id} role="listitem" className="w-[46vw] max-w-[15.5rem] sm:w-[15.5rem]">
             <ProductCard p={p} compact />

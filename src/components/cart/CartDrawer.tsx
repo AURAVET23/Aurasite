@@ -3,6 +3,7 @@
 import { asset } from "@/lib/config";
 import { useEffect, useRef } from "react";
 import Link from "@/components/ui/Link";
+import { ProductName } from "@/components/product/ProductName";
 import { usePathname } from "next/navigation";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { MAX_QTY, useCart } from "@/store/cart";
@@ -86,7 +87,7 @@ export function CartDrawer() {
                 <li key={l.sku} data-cart-line={l.sku} className="flex gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)]">
                   <Link href={`/p/${l.entry.s}/`} className="shrink-0"><img src={thumb(l.entry.i)} alt="" width={76} height={76} className="h-[4.75rem] w-[4.75rem] rounded-xl object-contain" /></Link>
                   <div className="min-w-0 flex-1">
-                    <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 text-sm font-medium leading-snug text-navy-900 hover:underline">{l.entry.n}</Link>
+                    <Link href={`/p/${l.entry.s}/`} className="block text-sm font-medium leading-snug text-navy-900 hover:underline"><ProductName name={l.entry.n} /></Link>
                     {l.entry.l !== "Format unique" && <p className="mt-0.5 text-xs text-navy-500">{l.entry.l}</p>}
                     {l.entry.o && <p className="mt-0.5 text-xs text-navy-500">Photo d'un autre modèle de la gamme.</p>}
                     {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}

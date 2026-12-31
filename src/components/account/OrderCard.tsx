@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
 import Link from "@/components/ui/Link";
+import { ProductName } from "@/components/product/ProductName";
 import { Check } from "lucide-react";
 import { ORDER_STATUS, type Order } from "@/lib/backend/types";
 import { formatPrice } from "@/lib/format";
@@ -27,7 +28,7 @@ export function OrderCard({ order, expanded = true }: { order: Order; expanded?:
     <article className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-extrabold">Commande {order.number}</h2>
+          <h2 className="font-display text-lg font-extrabold">Commande <span className="whitespace-nowrap">{order.number}</span></h2>
           <p className="text-sm text-navy-600">Passée le {dateFr(order.createdAt)} · {pickup ? "Retrait à la clinique vétérinaire AURA" : "Livraison à domicile"}</p>
         </div>
         <StatusBadge status={order.status} />
@@ -55,10 +56,12 @@ export function OrderCard({ order, expanded = true }: { order: Order; expanded?:
               <li key={l.sku} className="flex items-center gap-3 py-3 text-sm">
                 <img src={thumb(l.image)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-lg object-contain ring-1 ring-navy-100" />
                 <span className="min-w-0 flex-1">
-                  {l.slug ? <Link href={`/p/${l.slug}/`} className="line-clamp-1 font-medium hover:underline">{l.name}</Link> : <span className="line-clamp-1 font-medium">{l.name}</span>}
-                  <span className="text-xs text-navy-500">{l.label !== "Format unique" ? `${l.label} · ` : ""}Quantité {l.qty}</span>
+                  {l.slug ? <Link href={`/p/${l.slug}/`} className="block font-medium leading-snug hover:underline"><ProductName name={l.name} /></Link> : <span className="block font-medium leading-snug"><ProductName name={l.name} /></span>}
+                  <span className="mt-0.5 flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 text-xs text-navy-500">{l.label !== "Format unique" ? `${l.label} · ` : ""}Quantité {l.qty}</span>
+                    <span className="shrink-0 font-semibold tabular-nums">{formatPrice(l.total)}</span>
+                  </span>
                 </span>
-                <span className="shrink-0 font-semibold tabular-nums">{formatPrice(l.total)}</span>
               </li>
             ))}
           </ul>

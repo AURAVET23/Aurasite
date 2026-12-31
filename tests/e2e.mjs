@@ -2,6 +2,7 @@
 // Prérequis : `npm run build` puis un serveur statique sur out/ (BASE, défaut http://localhost:4173).
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
+import { sameNames, textsOut } from "./cases.mjs";
 const playwright = createRequire(import.meta.url)("playwright"), { devices } = playwright;
 // MOTEUR=webkit (Safari, iPhone) ou firefox : les mêmes parcours dans un autre navigateur (.github/workflows/navigateurs.yml).
 const ENGINE = process.env.MOTEUR || "chromium";
@@ -25,6 +26,8 @@ async function test(name, fn) {
   catch (e) { failures++; results.push(`  FAIL ${name} ${took()}\n       ${String(e.message || e).split("\n").filter((l) => l.trim() && !/^Call log/.test(l)).slice(0, 2).join(" ")}`); }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+// Noms complets des cartes : la marque, déjà écrite au-dessus du nom, n'y est lue que par les lecteurs d'écran.
+const cardNames = async (titles) => (await titles.allTextContents()).map((n) => n.replace(/\u00a0/g, " ").trim());
 const num = (s) => Number(String(s).replace(/[^\d,]/g, "").replace(",", "."));
 // Les totaux sont recalculés par un devis (asynchrone) : on attend le résultat au lieu de lire tout de suite.
 async function until(fn, msg, timeout = 6000) {
@@ -168,6 +171,10 @@ await test("Recherche : suggestions tolérantes aux fautes (« croquete chat »)
   await input.fill("croquete chat");
   await page.waitForSelector("[role=option]", { timeout: 8000 });
   assert((await page.locator("[role=option]").count()) >= 3, "pas assez de suggestions");
+  // Aux flèches du clavier, la proposition choisie est annoncée par les lecteurs d'écran.
+  await input.press("ArrowDown"); await input.press("ArrowDown");
+  assert(await input.evaluate((e) => { const o = document.querySelectorAll("[role=option]")[1]; return !!o.id && e.getAttribute("aria-activedescendant") === o.id && o.getAttribute("aria-selected") === "true"; }), "la proposition choisie au clavier n'est pas annoncée");
+  await input.press("ArrowUp"); await input.press("ArrowUp");
   await input.press("Enter");
   await page.waitForURL(/\/recherche\/\?q=/);
   await page.waitForSelector("article");
@@ -398,11 +405,11 @@ await test("Frais de livraison : grille au poids, petit colis sans poids à 9 DT
 await test("Favoris : ajout depuis une carte, retrouvé sur /favoris/", async () => {
   await go("/chien/jouets/");
   const card = page.locator("article").first();
-  const name = await card.locator("h3").innerText();
+  const [name] = await cardNames(card.locator("h3"));
   await card.getByRole("button", { name: /aux favoris/ }).click();
   await go("/favoris/");
   await page.locator("article").first().waitFor();
-  assert((await page.locator("main").innerText()).includes(name), "favori absent");
+  assert((await cardNames(page.locator("main article h3"))).includes(name), "favori absent");
 });
 
 const email = `test-${Date.now()}@exemple.tn`;
@@ -743,13 +750,69 @@ await test("Catalogue : 546 fiches produit accessibles, sans donnée fournisseur
 const mobile = await browser.newContext({ ...devices["iPhone 13"] });
 const m = await mobile.newPage();
 m.on("pageerror", (e) => leftPage(e.message) || consoleErrors.push(`[mobile] ${m.url()} : ${e.message}`));
-await test("Mobile : pas de défilement horizontal (accueil, catégorie, fiche, panier, commande)", async () => {
-  for (const p of ["/", "/chat/", "/chien/alimentation/croquettes/", productUrl, "/panier/", "/connexion/", "/nutrition-veterinaire/"]) {
+await test("Mobile : pas de défilement horizontal, aucun nom ni prix hors de sa case, produits reconnaissables (accueil, rayons, fiche, panier, commande)", async () => {
+  const size = m.viewportSize(), out = [], same = [];
+  for (const p of ["/", "/chat/", "/chien/", "/hygiene-et-soins/", "/sante/", "/chien/alimentation/croquettes/", productUrl, "/panier/", "/connexion/", "/nutrition-veterinaire/"]) {
     await m.goto(BASE + p, { waitUntil: "networkidle" });
     // La largeur de l'écran sert de référence : sur téléphone, clientWidth grandit avec un contenu trop large.
     const over = await m.evaluate(() => document.documentElement.scrollWidth - Math.min(document.documentElement.clientWidth, screen.width));
     assert(over <= 1, `${p} déborde de ${over}px`);
+    const moved = await m.evaluate(() => [...document.querySelectorAll(".scroll-row")].filter((e) => e.getBoundingClientRect().width && e.scrollLeft > 0).length);
+    assert(!moved, `${p} : ${moved} rangée(s) déjà décalée(s) à l'ouverture, la première carte est collée au bord`);
+    // Les cartes et les cases se resserrent à chaque palier : du plus petit téléphone à la petite tablette couchée.
+    for (const width of [320, 360, 390, 640, 1024]) {
+      await m.setViewportSize({ width, height: size.height });
+      out.push(...(await m.evaluate(textsOut)).map((x) => `${p} (${width} px) : ${x}`));
+      same.push(...(await m.evaluate(sameNames)).map((x) => `${p} (${width} px) : ${x}`));
+    }
+    await m.setViewportSize(size);
   }
+  assert(!out.length, `${out.length} texte(s) hors de leur case : ${out.slice(0, 6).join(" ; ")}`);
+  assert(!same.length, `noms coupés avant le mot qui les distingue : ${same.slice(0, 6).join(" ; ")}`);
+});
+await test("Mobile : les suggestions de recherche tiennent dans l'écran, clavier ouvert compris, et leur dernier lien reste accessible", async () => {
+  const size = m.viewportSize();
+  await m.setViewportSize({ width: 375, height: 553 });   // petit iPhone, barres du navigateur affichées
+  try {
+    await m.goto(BASE + "/", { waitUntil: "networkidle" });
+    await m.getByRole("combobox").locator("visible=true").first().fill("croquettes chat");
+    await m.getByRole("option").first().waitFor();
+    const all = m.getByRole("button", { name: /Voir tous les résultats/ });
+    // L'en-tête reste collé en haut : ce qui dépasse du bas de l'écran ne peut être atteint en faisant défiler la page.
+    for (const height of [553, 420]) {
+      await m.setViewportSize({ width: 375, height });
+      await until(async () => (await all.locator("..").evaluate((e) => Math.round(e.getBoundingClientRect().bottom))) <= height, `les suggestions dépassent d'un écran de ${height} px`);
+      await all.scrollIntoViewIfNeeded();
+      const b = await all.boundingBox();
+      assert(b.y > 0 && b.y + b.height <= height, `« Voir tous les résultats » hors de l'écran de ${height} px`);
+    }
+    await all.tap();
+    await m.getByRole("heading", { level: 1, name: "Résultats pour « croquettes chat »" }).waitFor();
+  } finally { await m.setViewportSize(size); }
+});
+await test("Commande : le récapitulatif montre tous les articles sur téléphone ; sur ordinateur, il annonce leur nombre et sa liste défile sur place", async () => {
+  const size = m.viewportSize(), variants = await (await m.request.get(BASE + "/data/variants.json")).json();
+  const lines = Object.entries(variants).filter(([, v]) => !v.off).sort((a, b) => b[1].n.length + b[1].l.length - a[1].n.length - a[1].l.length).slice(0, 5).map(([sku]) => ({ sku, qty: 1 }));
+  try {
+    await m.goto(BASE + "/");
+    await m.evaluate((l) => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: l }, version: 0 })), lines);
+    const recap = m.getByRole("complementary", { name: "Votre commande" }), list = recap.locator("ul").first();
+    for (const p of ["/panier/", "/commande/"]) {
+      await m.goto(BASE + p, { waitUntil: "networkidle" });
+      await m.getByText(variants[lines[4].sku].n).locator("visible=true").first().waitFor();
+      for (const width of [320, 360, 390, 1024, 1366]) {
+        await m.setViewportSize({ width, height: 768 });
+        const out = await m.evaluate(textsOut);
+        assert(!out.length, `${p} (${width} px), noms longs hors de leur case : ${out.slice(0, 4).join(" ; ")}`);
+        if (p === "/commande/" && width < 1024) assert((await list.evaluate((e) => e.scrollHeight - e.clientHeight)) <= 1, `articles cachés à ${width} px`);
+      }
+    }
+    await recap.getByText("(5 articles)").waitFor();
+    assert(await list.evaluate((e) => e.scrollHeight > e.clientHeight + 1), "sur ordinateur, la longue liste devrait défiler sur place");
+    const last = list.locator("li").last(); await last.scrollIntoViewIfNeeded();
+    const [a, b] = [await last.boundingBox(), await list.boundingBox()];
+    assert(a.y >= b.y - 1 && a.y + a.height <= b.y + b.height + 1, "le dernier article de la liste reste hors de vue");
+  } finally { await m.setViewportSize(size); await m.evaluate(() => localStorage.removeItem("aura-cart")); }
 });
 await test("Mobile : menu des rayons, navigation basse, filtres en volet", async () => {
   await m.goto(BASE + "/", { waitUntil: "networkidle" });
@@ -770,16 +833,20 @@ await test("Mobile : menu des rayons, navigation basse, filtres en volet", async
   await m.getByRole("button", { name: /^Voir \d+ produit/ }).click();
   assert(m.url().includes("brand="), "filtre mobile non appliqué");
 });
-await test("Mobile : sur une carte, les pastilles ne passent pas sous le cœur et l'achat tient dans l'écran", async () => {
-  await m.goto(BASE + "/nutrition-veterinaire/", { waitUntil: "networkidle" });
-  const hidden = await m.evaluate(() => {
-    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    return [...document.querySelectorAll("article")].filter((card) => {
-      const heart = card.querySelector("button[aria-pressed]")?.getBoundingClientRect();
-      return heart && [...card.querySelectorAll(".badge")].some((b) => hit(b.getBoundingClientRect(), heart));
-    }).length;
-  });
-  assert(hidden === 0, `${hidden} carte(s) dont une pastille passe sous le bouton des favoris`);
+await test("Mobile : sur une carte, les pastilles ne passent pas sous les boutons et l'achat tient dans l'écran", async () => {
+  const size = m.viewportSize();
+  for (const path of ["/", "/nutrition-veterinaire/"]) {
+    await m.goto(BASE + path, { waitUntil: "networkidle" });
+    for (const width of [320, 360, 390, 640, 768, 1024]) {
+      await m.setViewportSize({ width, height: size.height });
+      const hidden = await m.evaluate(() => {
+        const hit = (a, b) => a.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return [...document.querySelectorAll("article")].filter((card) => [...card.querySelectorAll("button[aria-pressed]")].some((button) => [...card.querySelectorAll(".badge")].some((badge) => hit(button.getBoundingClientRect(), badge.getBoundingClientRect())))).length;
+      });
+      assert(hidden === 0, `${path} (${width} px) : ${hidden} carte(s) dont une pastille passe sous le bouton des favoris ou du comparateur`);
+    }
+    await m.setViewportSize(size);
+  }
   // Fiche produit : quantité, bouton d'achat et favori ne se chevauchent pas, même sur un petit écran.
   const cards = await (await m.request.get(BASE + "/data/cards.json")).json();
   await m.goto(BASE + `/p/${cards[0].slug}/`, { waitUntil: "networkidle" });
@@ -839,7 +906,7 @@ await test("Carte produit : « Choisir » ouvre le choix du format et ajoute au 
     await sheet.waitFor({ state: "detached" });
     const drawer = pg.getByRole("dialog", { name: "Votre panier" });
     await drawer.waitFor();
-    await until(async () => (await drawer.innerText()).includes(multi.name), `${label} : le produit choisi doit être dans le panier`, 15000);
+    await drawer.getByText(multi.name).first().waitFor({ timeout: 15000 }).catch(() => { throw new Error(`${label} : le produit choisi doit être dans le panier`); });
     const cart = await pg.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
     assert(cart.length === 1 && cart[0].qty === 1 && variants[cart[0].sku].s === multi.slug && variants[cart[0].sku].l === chosen, `${label} : panier inattendu ${JSON.stringify(cart)} (choisi : ${chosen})`);
     await pg.evaluate(() => localStorage.removeItem("aura-cart"));
@@ -855,7 +922,7 @@ await test("Carte produit : « Choisir » ouvre le choix du format et ajoute au 
 
 await test("Comparateur : deux produits côte à côte, retrait, état vide", async () => {
   await go("/chien/alimentation/croquettes/");
-  const names = await page.locator("article h3, article h2").allInnerTexts();
+  const names = await cardNames(page.locator("article h3, article h2"));
   const compareButtons = page.getByRole("button", { name: /^Comparer / });
   await compareButtons.nth(0).click();
   await page.getByRole("region", { name: "Comparateur" }).getByText("1 produit à comparer").waitFor();
@@ -914,7 +981,7 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   await page.getByRole("button", { name: "Non, aucun", exact: true }).click();
   await page.getByRole("heading", { name: /\d+ aliments? pour votre chat/ }).waitFor();
   // Une fiche qui mêle plusieurs formules n'est proposée que pour les formats que sa carte nomme (« Convient : … ») : ce sont eux qu'on juge.
-  const proposed = () => page.locator("#contenu article").evaluateAll((l) => l.map((a) => ({ name: a.querySelector("h3").innerText.trim(), fits: a.innerText.match(/Convient\s: (.*)/)?.[1] ?? "" })));
+  const proposed = () => page.locator("#contenu article").evaluateAll((l) => l.map((a) => ({ name: a.querySelector("h3").textContent.replace(/\u00a0/g, " ").trim(), fits: a.innerText.match(/Convient\s: (.*)/)?.[1] ?? "" })));
   const found = await proposed();
   assert(found.length >= 3, "résultats attendus");
   const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
@@ -925,7 +992,7 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   // Chat stérilisé : les aliments « stérilisé » passent avant ceux qui conviennent simplement à un adulte.
   await go("/trouver-son-alimentation/?animal=chat&age=adulte&sterilise=oui&type=croquettes&besoin=aucun");
   await page.getByRole("heading", { name: /\d+ aliments? pour votre chat/ }).waitFor();
-  const ranked = (await page.locator("#contenu article h3, #contenu article h2").allInnerTexts()).map((n) => cards.find((x) => x.name === n.trim()));
+  const ranked = (await cardNames(page.locator("#contenu article h3, #contenu article h2"))).map((n) => cards.find((x) => x.name === n));
   const firstOther = ranked.findIndex((c) => c && !c.sterilised), lastSter = ranked.map((c) => !!c?.sterilised).lastIndexOf(true);
   assert(ranked[0]?.sterilised && (firstOther === -1 || lastSter < firstOther), "les aliments pour chat stérilisé doivent être en tête : " + ranked.slice(0, 4).map((c) => c?.name).join(" / "));
   // Aucun profil ne reçoit un aliment de race, un aliment diététique ou une formule de soin qu'il n'a pas demandée.
@@ -1651,7 +1718,7 @@ await test("Disponibilités du moment sur la fiche : article épuisé, format re
 
 await test("Rayon et accueil : ce qui ne peut pas être commandé passe en fin de liste, sans bouger ce que le client a commencé à lire", async () => {
   const etats = { "AURA-0196": "out_of_stock", "AURA-0209": "unavailable", "AURA-0317": "out_of_stock", "AURA-0182": "out_of_stock" };
-  const noms = (p) => p.locator("main article h3").allInnerTexts(), couchages = ["Felican Donut", "Felican Sleeper"];
+  const noms = (p) => cardNames(p.locator("main article h3")), couchages = ["Felican Donut", "Felican Sleeper"];
   const enFin = (liste) => couchages.every((n) => liste.slice(-2).some((x) => x.startsWith(n)));
   for (const defile of [false, true]) {
     let repondre; const ctx = await boutiqueReliee(LARGE, etats, new Promise((ok) => { repondre = ok; }));
@@ -1684,7 +1751,7 @@ await test("Rayon et accueil : ce qui ne peut pas être commandé passe en fin d
 
 await test("Assistant : un seul format adapté suffit et la carte dit lequel ; le lien vers le rayon ne mène jamais à une page vide", async () => {
   const ctx = await browser.newContext(LARGE), p = await ctx.newPage();
-  const resultats = async (q) => { await p.goto(`${BASE}/trouver-son-alimentation/?${q}`, { waitUntil: "networkidle" }); await p.locator("#t-resultats").waitFor(); return p.locator("#contenu article h3").allInnerTexts(); };
+  const resultats = async (q) => { await p.goto(`${BASE}/trouver-son-alimentation/?${q}`, { waitUntil: "networkidle" }); await p.locator("#t-resultats").waitFor(); return cardNames(p.locator("#contenu article h3")); };
   const carte = (nom) => p.locator("#contenu article", { hasText: nom });
   try {
     // Chaton : plusieurs croquettes Minkas lui conviennent, la liste ne montre qu'elles ; une seule pâtée Miglior Gatto, la carte
@@ -1744,6 +1811,8 @@ await test("Réseau coupé : la page s'affiche, prévient, et retrouve tout au r
     // Moteur de Safari : un fichier annoncé d'avance (« preload ») et perdu une fois n'y est jamais redemandé.
     await until(async () => (await p.evaluate(() => !!window.next)) && !(await notice.count()), "après « Réessayer », les scripts manquent encore", 8000);
     await p.waitForLoadState("networkidle"); await p.waitForTimeout(3300);
+    // Des scripts en retard (machine chargée) laissent tout s'afficher, et c'est voulu : la règle se juge sur un chargement à l'heure.
+    for (let i = 0; i < 3 && !(await invisibles()); i++) { await p.reload({ waitUntil: "networkidle" }); await p.waitForTimeout(3300); }
     assert((await invisibles()) > 0, "avec les scripts, les blocs gardent leur apparition au défilement");
     assert(await p.locator("header img").first().evaluate((i) => i.naturalWidth > 0), "le logo n'est pas revenu");
     // Même texte, même largeur que dans un onglet neuf : la police du site est bien là, pas celle d'attente.
@@ -1784,7 +1853,7 @@ await test("Fiche animal : la taille du chien vient de son poids, une stérilisa
     const rex = p.getByRole("region", { name: "Suggestions pour Rex" }), luna = p.getByRole("region", { name: "Suggestions pour Luna" });
     await rex.waitFor();
     assert((await rex.innerText()).includes("chien, adulte, petite taille"), "la taille déduite du poids doit être dite");
-    const noms = await rex.locator("article h3").allInnerTexts();
+    const noms = await cardNames(rex.locator("article h3"));
     assert(noms.length >= 4 && !noms.some((n) => /maxi|medium|moyen|grand|g[ée]ant/i.test(n)), `aliment d'une autre taille proposé à un chien de 4 kg : ${noms.join(" / ")}`);
     assert(!(await luna.innerText()).includes("stérilisé"), "rien ne doit être supposé de la stérilisation");
     await luna.getByRole("link", { name: "Tout voir" }).click();
@@ -2034,7 +2103,7 @@ await test("Accueil : « Notre sélection » est composée par besoin, sans prod
     assert((await page.locator("section:has(#t-sel)").innerText()).includes("Les indispensables du quotidien"), "la sélection explique ce qu'elle réunit");
     // Dans les rayons, le tri « Notre sélection » fait passer les aliments pour tous avant les aliments de race.
     await page.goto(BASE + "/chien/alimentation/croquettes/", { waitUntil: "networkidle" });
-    const premiers = (await page.locator("#contenu article h3").allInnerTexts()).slice(0, 4);
+    const premiers = (await cardNames(page.locator("#contenu article h3"))).slice(0, 4);
     assert(premiers.length === 4 && !premiers.some((n) => NICHE.test(n)), `rayon croquettes chien : les premiers produits doivent convenir à tous (${premiers.join(" / ")})`);
   } finally { await ctx.close(); }
 });

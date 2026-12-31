@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Heart, MailCheck, PawPrint, RotateCcw } from "lucide-react";
+import Link from "@/components/ui/Link";
 import { backend, BackendError, useAccount } from "@/lib/backend";
 import { normalizeTnPhone } from "@/lib/format";
 import { track } from "@/lib/analytics";
@@ -124,7 +125,7 @@ export function AuthForm() {
         <h1 className="text-2xl font-extrabold">{title}</h1>
         {mode === "verify" && (
           <p className="mt-3 text-[0.9375rem] leading-relaxed text-navy-700">
-            Nous avons envoyé un code à <strong className="break-all">{f.email}</strong>. Saisissez-le ci-dessous, ou ouvrez le lien du message : votre compte s'active aussitôt.
+            Nous avons envoyé un code à <strong className="wrap-anywhere">{f.email}</strong>. Saisissez-le ci-dessous, ou ouvrez le lien du message : votre compte s'active aussitôt.
             {backend.demo && <span className="mt-2 block rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600">Version de test : aucun e-mail n'est envoyé. Le code est 123456.</span>}
           </p>
         )}
@@ -173,7 +174,7 @@ export function AuthForm() {
             </span>
           )}
         </p>
-        {mode === "signup" && <p className="mt-3 text-center text-xs text-navy-500">En créant un compte, vous acceptez nos conditions générales de vente et notre politique de confidentialité.</p>}
+        {mode === "signup" && <p className="mt-3 text-center text-xs text-navy-500">En créant un compte, vous acceptez nos <Link href="/cgv/" target="_blank" className="underline underline-offset-2 hover:text-navy-900">conditions générales de vente</Link> et notre <Link href="/confidentialite/" target="_blank" className="underline underline-offset-2 hover:text-navy-900">politique de confidentialité</Link>.</p>}
       </div>
 
       <div className="mx-auto w-full max-w-md lg:pt-6">

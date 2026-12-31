@@ -76,15 +76,16 @@ export default async function CategoryPage({ params }: Props) {
       {kids.length > 0 && (
         <nav aria-label={`Sous-rayons de ${cat.name}`} className="mt-6">
           {isRoot ? (
-            <ul className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {kids.map((k) => {
                 const first = cards(productsInCategory(k.path).filter((p) => hasImage(p.image)))[0];
                 return (
                   <li key={k.path} className="min-w-0">
-                    <Link href={`/${k.path}/`} className="group flex h-full items-center gap-3 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">
-                      <img src={thumb(first?.image ?? null)} alt="" width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 object-contain" />
-                      <span className="min-w-0">
-                        <span className="block font-display text-sm font-bold leading-tight group-hover:text-coral-700">{k.name}</span>
+                    {/* Téléphone : le nom prend toute la largeur, l'image passe dessous. À côté d'elle, « Antiparasitaires » sortait de la case. */}
+                    <Link href={`/${k.path}/`} className="group grid h-full grid-cols-[1fr_auto] content-between items-end gap-x-1 gap-y-1 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)] md:flex md:items-center md:gap-3">
+                      <img src={thumb(first?.image ?? null)} alt="" width={56} height={56} loading="lazy" className="order-last h-11 w-11 shrink-0 object-contain md:order-none md:h-14 md:w-14" />
+                      <span className="contents md:block md:min-w-0">
+                        <span className="col-span-2 block self-start font-display text-sm font-bold leading-tight group-hover:text-coral-700">{k.name}</span>
                         <span className="text-xs text-navy-500">{k.count} produit{k.count > 1 ? "s" : ""}</span>
                       </span>
                     </Link>

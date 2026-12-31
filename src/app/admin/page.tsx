@@ -67,7 +67,7 @@ export default function AdminHome() {
           <h2 id="k-top" className="font-display text-lg font-extrabold">Produits les plus commandés (30 jours)</h2>
           {d.top_products.length === 0 ? <p className="mt-3 text-sm text-navy-600">Aucune commande sur la période.</p> : (
             <ol className="mt-3 divide-y divide-line text-sm">
-              {d.top_products.map((t) => <li key={t.name} className="flex items-center justify-between gap-4 py-2"><span className="line-clamp-1">{t.name}</span><span className="shrink-0 font-semibold tabular-nums">{t.quantity} · {formatPrice(t.total)}</span></li>)}
+              {d.top_products.map((t) => <li key={t.name} className="flex items-center justify-between gap-4 py-2"><span className="min-w-0">{t.name}</span><span className="shrink-0 font-semibold tabular-nums">{t.quantity} · {formatPrice(t.total)}</span></li>)}
             </ol>
           )}
         </section>

@@ -16,6 +16,7 @@ import { flyToCart } from "@/lib/fly";
 import { scrollToElement } from "@/lib/smooth-scroll";
 import { track } from "@/lib/analytics";
 import { Price } from "@/components/ui/Price";
+import { ProductName } from "./ProductName";
 import { QuickPick } from "./QuickPick";
 import { VetAdvice } from "@/components/ui/VetAdvice";
 import { QtyStepper } from "@/components/cart/CartDrawer";
@@ -204,7 +205,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
       {/* Achat */}
       <div>
         {product.brand && <Link href={`/marques/${product.brandSlug}/`} className="-my-2 inline-flex min-h-10 min-w-10 items-center text-sm font-bold text-coral-700 hover:underline">{product.brand}</Link>}
-        <h1 className="mt-1 text-[1.75rem] font-extrabold leading-tight sm:text-[2.125rem]">{product.name}</h1>
+        <h1 className="mt-1 text-[1.75rem] font-extrabold leading-tight sm:text-[2.125rem]"><ProductName name={product.name} /></h1>
 
         <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           {!selected && variants.length > 1 && <span className="text-sm font-medium text-navy-600">À partir de</span>}
@@ -257,7 +258,8 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
               {optionTitle} : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected ? selected.label : "à choisir"}</span>
             </legend>
             {needChoice && <p className="field-error clear-both !mt-0 mb-2.5" role="alert">Choisissez une option avant d'ajouter au panier.</p>}
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={optionTitle}>
+            {/* Avec le prix au kilo, un choix occupe plus d'une demi-largeur de téléphone : deux colonnes égales plutôt qu'une longue liste. */}
+            <div className={variants.some((v) => unitOf(v) != null) ? "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" : "flex flex-wrap gap-2"} role="radiogroup" aria-label={optionTitle}>
               {variants.map((v) => {
                 const on = v.sku === sku;
                 const off = offOf([v]);
@@ -273,7 +275,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
                     {useSwatches && <span className="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/15" style={{ background: v.color }} aria-hidden />}
                     <span>
                       <span className="block font-semibold leading-tight">{v.label}</span>
-                      <PriceLine on={on} off={off}>{formatPrice(priceOf(v))}{unitOf(v) != null ? ` · ${formatPrice(unitOf(v)!)}/${v.qty?.unit === "ml" ? "L" : "kg"}` : ""}</PriceLine>
+                      <PriceLine on={on} off={off}>{formatPrice(priceOf(v))}{unitOf(v) != null && <><span className="max-sm:hidden"> · </span><span className="max-sm:block">{formatPrice(unitOf(v)!)}/{v.qty?.unit === "ml" ? "L" : "kg"}</span></>}</PriceLine>
                     </span>
                     {bestUnit?.sku === v.sku && <span className="badge badge-ok absolute -top-2.5 right-2 whitespace-nowrap">{bestUnit.text}</span>}
                   </button>
@@ -352,7 +354,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
       {hydrated && ctaHidden && avail.orderable && (
         <div className="fixed inset-x-0 bottom-16 z-20 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2.5 shadow-[0_-8px_24px_rgba(15,42,77,0.08)] backdrop-blur lg:hidden" role="region" aria-label="Ajout rapide au panier">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs text-navy-600">{selected ? (selected.label === "Format unique" ? product.name : selected.label) : `${variants.length} choix`}</p>
+            <p className="line-clamp-2 text-xs leading-tight text-navy-600">{selected ? (selected.label === "Format unique" ? product.name : selected.label) : `${variants.length} choix`}</p>
             <Price value={price} size="md" />
           </div>
           {/* Sans format choisi, « Choisir » ouvre la liste des formats : un appui choisit et ajoute.
