@@ -44,7 +44,7 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
 
       {!s ? <p className="mt-4 text-sm text-navy-500">Chargement…</p> : (
         <>
-          <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               ["Articles suivis", String(s.followed)],
               ["En stock", String(s.available)],
@@ -146,16 +146,18 @@ function StockList({ onError }: { onError: (m: string | null) => void }) {
       {rows == null ? <p className="mt-4 text-sm text-navy-500">Chargement…</p> : rows.length === 0 ? <p className="mt-4 text-sm text-navy-600">Aucun article ne correspond.</p> : (
         <div className="relative mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead><tr className="border-b border-line text-xs text-navy-600"><th className="py-2 pr-3 font-semibold">Article</th><th className="px-3 py-2 text-right font-semibold">Quantité</th><th className="px-3 py-2 font-semibold">Relevé</th><th className="py-2 pl-3 font-semibold"><span className="sr-only">Fiche</span></th></tr></thead>
+            <thead><tr className="border-b border-line text-xs text-navy-600"><th className="py-2 pr-3 font-semibold">Article</th><th className="py-2 pl-3 text-right font-semibold sm:pr-3">Quantité</th><th className="hidden px-3 py-2 font-semibold sm:table-cell">Relevé</th><th className="hidden py-2 pl-3 font-semibold sm:table-cell"><span className="sr-only">Fiche</span></th></tr></thead>
             <tbody>
               {rows.map((r) => {
                 const v = r.product_variants;
+                const sheet = r.supplier_url && <a href={r.supplier_url} target="_blank" rel="noreferrer noopener" className="-my-1 inline-block whitespace-nowrap py-1 font-semibold underline underline-offset-2">Voir sa fiche</a>;
                 return (
                   <tr key={r.id} className="border-b border-line align-top">
-                    <td className="py-2 pr-3"><span className="font-medium">{v.products.name}</span>{v.label !== "Format unique" && <span className="text-navy-600"> · {v.label}</span>}<span className="block text-xs text-navy-500">{v.sku}</span></td>
-                    <td className="px-3 py-2 text-right font-bold tabular-nums">{r.stock_seen_qty > 0 ? r.stock_seen_qty : <span className="badge badge-mute">Rupture</span>}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-navy-600">{when(r.stock_checked_at)}</td>
-                    <td className="py-2 pl-3">{r.supplier_url && <a href={r.supplier_url} target="_blank" rel="noreferrer noopener" className="whitespace-nowrap font-semibold underline underline-offset-2">Voir sa fiche</a>}</td>
+                    <td className="py-2 pr-3"><span className="font-medium">{v.products.name}</span>{v.label !== "Format unique" && <span className="text-navy-600"> · {v.label}</span>}<span className="block text-xs text-navy-500">{v.sku}</span>
+                      <span className="mt-1 flex flex-wrap gap-x-3 text-navy-600 sm:hidden">{when(r.stock_checked_at)} {sheet}</span></td>
+                    <td className="py-2 pl-3 text-right font-bold tabular-nums sm:pr-3">{r.stock_seen_qty > 0 ? r.stock_seen_qty : <span className="badge badge-mute">Rupture</span>}</td>
+                    <td className="hidden whitespace-nowrap px-3 py-2 text-navy-600 sm:table-cell">{when(r.stock_checked_at)}</td>
+                    <td className="hidden py-2 pl-3 sm:table-cell">{sheet}</td>
                   </tr>
                 );
               })}
