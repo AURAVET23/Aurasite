@@ -1,0 +1,47 @@
+# Les parcours client dans les moteurs de Safari (iPhone, iPad, Mac) et de Firefox, sur le site construit en mode démonstration.
+# Le contrôle qualité, lui, utilise le moteur de Chrome (Android, Edge, Opera, Samsung Internet).
+# À lancer à la main (Actions > Autres navigateurs > Run workflow), après un changement important de l'affichage ou des gestes.
+name: Autres navigateurs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parcours:
+    name: ${{ matrix.nom }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: "Safari (WebKit)", moteur: webkit }
+          - { nom: "Firefox", moteur: firefox }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Navigateur de test
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps ${{ matrix.moteur }}
+      - name: Construire le site (mode démonstration, sans base)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ""
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      - name: Servir le site construit
+        run: |
+          python3 tests/serve.py 4173 > serveur.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4173/ && exit 0; sleep 1; done
+          echo "Le serveur de test ne répond pas." && exit 1
+      - name: Parcours client
+        env:
+          MOTEUR: ${{ matrix.moteur }}
+        run: npm run test:e2e

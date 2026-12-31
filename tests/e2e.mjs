@@ -2,7 +2,9 @@
 // Prérequis : `npm run build` puis un serveur statique sur out/ (BASE, défaut http://localhost:4173).
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
-const { chromium, devices } = createRequire(import.meta.url)("playwright");
+const playwright = createRequire(import.meta.url)("playwright"), { devices } = playwright;
+// MOTEUR=webkit (Safari, iPhone) ou firefox : les mêmes parcours dans un autre navigateur (.github/workflows/navigateurs.yml).
+const ENGINE = process.env.MOTEUR || "chromium";
 
 const BASE = (process.env.BASE || "http://localhost:4173").replace(/\/$/, "");
 // Site servi dans un sous-dossier (BASE=http://localhost:4173/aurasite) : les liens lus dans la page le contiennent déjà.
@@ -31,7 +33,8 @@ async function until(fn, msg, timeout = 6000) {
   throw new Error(typeof msg === "function" ? msg(last) : msg);
 }
 
-const browser = await chromium.launch();
+const browser = await playwright[ENGINE].launch();
+if (ENGINE === "firefox") { const open = browser.newContext.bind(browser); browser.newContext = ({ isMobile, ...o } = {}) => open(o); }   // Firefox ne sait pas imiter un téléphone
 const desktop = await browser.newContext({ viewport: { width: 1366, height: 850 } });
 const page = await desktop.newPage();
 const consoleErrors = [];
