@@ -53,8 +53,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" suppressHydrationWarning className={`${display.variable} ${text.variable} ${hand.variable}`}>
       <head>
-        {/* Signale la présence du script avant le premier affichage : les apparitions au défilement n'existent qu'avec lui. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Signale la présence du script avant le premier affichage : les apparitions au défilement n'existent qu'avec lui.
+            Si, après 3 secondes, aucun bloc ne s'est signalé (scripts perdus ou très lents), tout s'affiche sans attendre. */}
+        <script dangerouslySetInnerHTML={{ __html: "(function(d){d.classList.add('js');setTimeout(function(){if(!d.dataset.reveal&&(document.readyState==='loading'||document.querySelector('.reveal')))d.classList.remove('js')},3000)})(document.documentElement)" }} />
       </head>
       <body className="min-h-dvh">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-white">Aller au contenu</a>

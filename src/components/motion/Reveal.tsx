@@ -4,6 +4,7 @@ import { createElement, useEffect, useRef, type CSSProperties, type ReactNode } 
 /** Un seul observateur pour toute la page : chaque bloc apparaît une fois, quand il entre dans l'écran. */
 let observer: IntersectionObserver | null = null;
 function observe(el: Element) {
+  document.documentElement.dataset.reveal = "on";   // les scripts sont là : la page garde ses apparitions (voir layout.tsx)
   if (typeof IntersectionObserver === "undefined") { el.classList.add("is-in"); return; }
   observer ??= new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); observer!.unobserve(e.target); }
