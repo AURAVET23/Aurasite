@@ -64,7 +64,7 @@ modification poussée sur GitHub (branche main)
 ```
 
 **Rien ne part sur aura-petshop.com par surprise** : Hostinger prend la branche `hostinger-site` quand on le lui demande (Claude le fait, à votre demande,
-par le connecteur Hostinger), puis la chaîne « État du site d'essai » contrôle le site en ligne.
+par le connecteur Hostinger), puis la chaîne « État du site d'essai » contrôle le site en ligne et dit s'il montre bien la dernière version construite.
 Après un simple changement de variable : GitHub → Actions → **Essai Hostinger** → Run workflow, puis la même demande de publication.
 
 Ne visez jamais le site d'AURA Clinique Vétérinaire, hébergé sur le même compte.

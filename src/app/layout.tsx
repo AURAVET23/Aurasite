@@ -19,6 +19,8 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 // Texte courant : Figtree (lisible, plus ronde qu'une police système). Annotations manuscrites : voir components/ui/hand.
 const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-display-face", display: "swap" });
 const text = Figtree({ subsets: ["latin"], variable: "--font-text-face", display: "swap" });
+// La police des titres seule, sans sa police d'attente générale : globals.css en donne une mieux ajustée aux grands titres.
+const titleFace = { "--font-title": display.style.fontFamily.split(",")[0] } as React.CSSProperties;
 
 export const metadata: Metadata = {
   metadataBase: site.url ? new URL(site.url) : undefined,
@@ -50,7 +52,7 @@ const orgJsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const nav = buildNav();
   return (
-    <html lang="fr" suppressHydrationWarning className={`${display.variable} ${text.variable}`}>
+    <html lang="fr" suppressHydrationWarning className={`${display.variable} ${text.variable}`} style={titleFace}>
       <head>
         {/* Signale la présence du script avant le premier affichage : les apparitions au défilement n'existent qu'avec lui.
             Si, après 3 secondes, aucun bloc ne s'est signalé (scripts perdus ou très lents), tout s'affiche sans attendre. */}

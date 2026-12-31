@@ -55,7 +55,7 @@ export default function HomePage() {
         <Parallax decorative speed={0.26} className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-saffron-100" />
         <div className="container-page relative grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[1.08fr_1fr] lg:gap-14 lg:pb-24 lg:pt-16">
           <div className="max-w-2xl">
-            <h1 className="animate-rise text-[2.75rem] font-extrabold leading-[0.98] sm:text-6xl lg:text-[4.5rem]" style={{ fontVariationSettings: '"wdth" 86' }}>
+            <h1 className="hero-title animate-rise text-[2.75rem] font-extrabold leading-[0.98] sm:text-6xl lg:text-[4.5rem]">
               Tout pour votre chat et votre chien, <span className="crescent-underline">livré partout<Underline /></span> en Tunisie
             </h1>
             <p className="animate-rise mt-7 max-w-lg text-lg leading-relaxed text-navy-700" style={{ animationDelay: "140ms" }}>

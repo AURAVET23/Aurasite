@@ -1,7 +1,7 @@
 // Tests de bout en bout sur le site exporté (mode démonstration) : node tests/e2e.mjs
 // Prérequis : `npm run build` puis un serveur statique sur out/ (BASE, défaut http://localhost:4173).
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const BASE = (process.env.BASE || "http://localhost:4173").replace(/\/$/, "");
@@ -61,6 +61,39 @@ await test("Accueil : la clinique n'y est citée que pour le retrait et la menti
   assert(body.includes("Retrait gratuit à la clinique vétérinaire AURA") && !/Retrait (gratuit )?à Hammamet/.test(body), "accueil : le retrait se fait « à la clinique vétérinaire AURA »");
   assert(!/clini/i.test(body.replace(/à la clinique vétérinaire AURA/g, "").split(MENTION).join("")), "accueil : la clinique n'est nommée que pour le retrait et la mention obligatoire");
   assert(body.includes("Commandez en quelques clics") && !body.includes("sans compte, et vous payez à la réception"), "accroche manuscrite attendue sous les boutons");
+});
+
+await test("Titres : accueil et fiche gardent leur nombre de lignes quand la police arrive (la page ne bouge pas)", async () => {
+  // Liberation Sans a exactement les largeurs d'Arial, la police d'attente des iPhone, Mac et Windows ; elle vient avec le navigateur de test.
+  const arial = ["liberation", "liberation2"].map((d) => `/usr/share/fonts/truetype/${d}/LiberationSans-Regular.ttf`).find((f) => existsSync(f));
+  assert(arial, "police Liberation Sans absente de cette machine (paquet fonts-liberation)");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }), p = await ctx.newPage(), bad = [];
+  try {
+    for (const [path, widths] of [["/", [360, 375, 390, 412, 430, 768, 1024, 1366, 1440]], ["/p/royal-canin-mini-adult-croquettes-et-patee-pour-petit-chien/", [360, 390, 412, 1366]]]) {
+      await p.goto(BASE + path, { waitUntil: "networkidle" });
+      const real = await p.evaluate(async (data) => {
+        const first = getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0].replace(/["']/g, "");
+        // Les polices d'attente qui cherchent Arial sur l'appareil sont refaites ici avec la police équivalente, à leur réglage.
+        const faces = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSFontFaceRule && /local\("?Arial"?\)/.test(r.style.getPropertyValue("src")));
+        const sheet = document.head.appendChild(document.createElement("style"));
+        sheet.textContent = faces.map((f) => `@font-face{font-family:${f.style.getPropertyValue("font-family")};src:url(data:font/ttf;base64,${data});size-adjust:${f.style.getPropertyValue("size-adjust")}}`).join("");
+        await document.fonts.ready;
+        return [...document.fonts].some((f) => f.family.replace(/["']/g, "") === first && f.status === "loaded");
+      }, readFileSync(arial).toString("base64"));
+      assert(real, `${path} : le titre n'utilise pas la police du site`);
+      for (const width of widths) {
+        await p.setViewportSize({ width, height: 844 });
+        const [before, after] = await p.evaluate(async () => {
+          const h = document.querySelector("h1"), lines = () => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)), after = lines();
+          const wait = getComputedStyle(h).fontFamily.split(",").slice(1).join(","); h.style.fontFamily = wait;
+          await Promise.allSettled([...document.fonts].filter((f) => /^["']?Attente /.test(f.family)).map((f) => f.load()));   // Roboto n'existe pas ici : refus sans conséquence
+          const before = lines(); h.style.fontFamily = ""; return [before, after];
+        });
+        if (before !== after) bad.push(`${path} à ${width} px : ${before} lignes puis ${after}`);
+      }
+    }
+  } finally { await ctx.close(); }
+  assert(bad.length === 0, bad.join(" ; "));
 });
 
 await test("Bandeaux défilants : ils défilent, même en « animations réduites », et se mettent en pause", async () => {

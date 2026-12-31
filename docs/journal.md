@@ -796,3 +796,51 @@ Consigne du propriétaire : effacer le site WordPress, sans toucher au site de l
 - **« L'ancien site est revenu »** (31/12, 2 h) : la boutique est restée en ligne, fichiers intacts, WordPress non restauré. Le propriétaire a revu la boutique de l'ancienne plateforme : les serveurs de noms ont changé le 30/12 après-midi, les fournisseurs d'accès peuvent garder les anciens jusqu'à 48 h (1er janvier vers 17 h), et l'ancienne plateforme répond encore pour le domaine. Huit annuaires publics mènent tous à la nouvelle boutique. Le propriétaire retire le domaine de l'ancienne plateforme.
 - **Protection de l'hébergeur** : le contrôle en ligne ouvrait 646 pages d'un coup et se faisait bloquer par Hostinger (429, puis plus de réponse) ; il va maintenant au rythme d'une visite. Vérifié : une visite de 14 pages (1 891 fichiers) avec ajout au panier n'est jamais bloquée. À alléger : environ 125 fichiers demandés par page, surtout des préchargements de liens.
 - **En ligne** : consigne au-dessus du bouton d'ajout au panier, et messages toujours visibles dans l'administration.
+
+### Relevé du stock : rythme doux, essai, puis de nouveau en pause (31/12, nuit)
+Le relevé avait été mis en pause par l'équipe le 30/12 : au rythme d'une heure, il faisait trop de visites et pouvait gêner le site consulté. Le propriétaire a permis de l'activer pour un essai.
+- **Constat** : le 30/12, 508 passages ont fait 40 640 lectures pour trouver 6 changements réels.
+- **Corrigé** : lectures une par une avec une pause entre deux ; une commande de plusieurs articles ne demande qu'un petit passage ; si le site ne répond pas, une demi-heure d'attente ; une fiche abîmée ne bloque plus un passage ; la réponse publique de la fonction ne donne que des nombres.
+- **Nouveau** : le rythme se choisit dans les réglages (d'une heure à une semaine), avec le nombre de lectures par jour. Il est réglé sur « une fois par jour » (2 400 lectures au lieu de 57 600).
+- **Essai réel** : un passage, 80 articles lus sur 80 en 70 secondes, aucun changement de disponibilité. Relevé remis **en pause** aussitôt après.
+- **Conseil au propriétaire** : prévenir le fournisseur, ou lui demander un fichier de stock.
+
+### Défilement fluide (31/12)
+Demande du propriétaire : défilement adouci et animations synchronisées, avec [Lenis](https://github.com/darkroomengineering/lenis).
+- **Où** : molette et pavé tactile d'un ordinateur. Au doigt, le défilement du téléphone est gardé tel quel (déjà fluide) ; en « animations réduites », rien n'est chargé.
+- **Synchronisé** : décor de l'accueil, bandeaux de marques et sommaire des guides suivent la même horloge. Panier, menu et filtres ouverts : la page derrière ne bouge plus.
+- **Trouvé en route** : une fiche ouverte depuis le milieu d'une liste s'affichait 186 pixels trop bas, titre caché sous l'en-tête. Corrigé, avec un essai.
+- **Pages plus légères** : une page ne prépare plus d'avance toutes celles qu'elle relie, seulement celle qu'on s'apprête à ouvrir : quatre fois moins de fichiers demandés. Sur un réseau lent, un filet corail en haut de l'écran montre l'attente dès l'appui.
+
+### Revue de code complète (31/12)
+Demande du propriétaire : vérifier la qualité du code avec la méthode [code-review-skill](https://github.com/awesome-skills/code-review-skill) et chercher les erreurs.
+- **Méthode** : tout le code relu en quatre lots (base et fonctions ; panier, commande et compte ; vitrine ; administration, essais et publication), avec les niveaux « bloquant / à corriger / détail ». Chaque lot a gardé ses 15 défauts les plus graves, vérifiés un par un avant correction. Les 60 sont corrigés, chacun avec un essai quand il pouvait en avoir un.
+- **Commande** : un envoi répété (réseau coupé, double appui, deux onglets) ne crée plus deux commandes ; le total affiché est celui qui est enregistré, sinon le client le revoit avant d'envoyer ; un panier déjà commandé ne revient plus d'un autre appareil ; à la déconnexion, rien du client ne reste sur l'appareil.
+- **Base** : formulaires, recherches et connexions limités ; une commande « de test » ne se décide plus que par un administrateur ; montants et textes bornés dans la base, pas seulement à l'écran.
+- **Vitrine** : « En rupture » annoncé dès la carte, articles indisponibles en fin de liste, « À partir de » calculé sur ce qui peut être commandé ; l'assistant alimentation lit chaque format au lieu du seul nom de la fiche.
+- **Administration** : deux personnes ne peuvent plus écraser le travail l'une de l'autre ; frais et suivi enregistrés avant l'e-mail au client ; montant improbable signalé ; les essais automatiques refusent d'écrire dans la base en ligne.
+- **Publication** : le site, la copie d'essai et la base n'avancent plus que si le contrôle qualité a réussi.
+- **Contre-lecture** : chaque lot a été relu une seconde fois par quelqu'un qui ne l'avait pas écrit. Pour la base, elle a trouvé onze points de plus, tous repris avant la mise en service (par exemple : se désabonner puis se réinscrire le même jour ; un code « une fois par client » tenu même si plusieurs commandes partent au même instant ; une alerte de retour en stock oubliée quand une fiche retirée revenait en ligne).
+- **Dernière contre-lecture (parties visibles)** : deux nouveaux lecteurs, sur la version réunie. Verdict : publiable après huit petites corrections, faites et vérifiées :
+  - appareil partagé : les coordonnées d'un client ne sont plus montrées au suivant, même si sa session a été fermée depuis un autre onglet ;
+  - page restée ouverte pendant une mise à jour du site : la confirmation s'affiche, le panier du compte se vide, un envoi répété retrouve la même commande ;
+  - une fiche ouverte dans un second onglet ne remet plus le panier d'avant l'ajout fait dans le premier ;
+  - une coupure du réseau pendant le renouvellement de la connexion n'efface plus la saisie de la commande ;
+  - une 31e adresse refusée ne retire plus la mention « Par défaut » à l'ancienne ;
+  - une note complétée pendant son enregistrement n'est plus perdue (messages, administration) ;
+  - l'assistant alimentation ne propose plus un aliment dont tous les formats sont en rupture ;
+  - un lien de confirmation d'infolettre coupé en route est annoncé comme tel.
+- **Rayons immobiles** : la liste était d'abord affichée, puis remaniée dès que la base donnait les ruptures ; les cartes changeaient de place sous les yeux du client. La disponibilité est maintenant lue juste avant chaque construction du site : décalage mesuré 0 sur les rayons, au lieu de 0,05 à 0,15.
+- **Fiches corrigées dans la base** : deux noms qui annonçaient un seul format alors que la fiche en contient plusieurs (AURA-0162, AURA-0246) et leurs descriptions de photos ; âge ou taille de l'animal sur cinq fiches (AURA-0069, AURA-0238, AURA-0314, AURA-0314H, AURA-N0121), d'après leur nom et celui de leurs formats.
+- **Typographie** : une espace insécable devant « : ; ! ? » et dans les guillemets, pour qu'un signe ne se retrouve jamais seul en début de ligne sur un téléphone (`scripts/typographie.mjs`).
+- **Analyse automatique** : aucun défaut sérieux dans le code, aucune faille connue dans les bibliothèques utilisées (`npm audit`).
+- **Incident sans suite** : pendant la relecture, un essai automatique mal réglé a envoyé une seule demande de commande à la vraie base ; elle a été refusée (téléphone invalide), rien n'a été créé. Les essais refusent désormais de s'adresser à la base en ligne sans autorisation expresse.
+
+### La nouvelle version est en ligne (31/12, après-midi)
+- **Contrôles avant la mise en ligne, tous réussis** : 90 parcours client, 13 907 liens et boutons sur 6 appareils, 23 contrôles du grand parcours sur 11 appareils, 702 vérifications de la base, 42 des e-mails, 22 du relevé, 7 de l'état du moment ; répétition générale (6 pour les rayons, 22 pour la boutique et l'administration, 46 pour les pages de l'administration, 32 pour l'espace client) ; 14 sur la boutique reliée à une base. Les cinq contrôles de GitHub aussi.
+- **Base en ligne** : trois migrations appliquées une par une ; structure, règles et droits comparés ensuite avec ceux de la base d'essai, identiques.
+- **Installée** sur aura-petshop.com et sur `test.aura-petshop.com`. « État du site d'essai » dit maintenant si le site montre la dernière version construite : oui. Contrôle complet d'aura-petshop.com : 10 sur 10.
+- **Vitesse mesurée en ligne** (téléphone moyen, réseau lent) : contenu principal d'un rayon en 1,5 s, d'une fiche en 2,1 s, de l'accueil en 3 s ; sur ordinateur, entre 0,8 et 1,7 s. Plus aucun décalage dans les rayons ni sur les fiches.
+- **Titre de l'accueil** : la mesure en ligne montrait le bas de la page remonter d'une ligne quand la police du titre arrivait (43 pixels sur un téléphone lent, 70 sur un ordinateur). En attendant, la police de l'appareil est maintenant mise à la même largeur : même nombre de lignes avant et après, titre final identique au pixel près. Essai ajouté : l'ancienne version y échoue sur sept tailles d'écran, la nouvelle sur aucune.
+- **Pas vérifié** : Safari, Firefox, un vrai téléphone et un lecteur d'écran ; un vrai e-mail « mot de passe oublié » reçu par un client.
+- **Limites connues** : la clé qui évite une commande en double est propre à l'appareil ; entre deux appareils, le panier gardé est le dernier modifié, d'après leur horloge.

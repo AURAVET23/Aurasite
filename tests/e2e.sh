@@ -4,7 +4,7 @@
 # Un scénario oublié par le découpage fait échouer l'ensemble : le total exécuté doit égaler le total écrit.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-LOG="$(mktemp -d)"; PARTS=(1-33 34-59 60-71 72-9999); PIDS=()
+LOG="$(mktemp -d)"; PARTS=(1-34 35-60 61-72 73-9999); PIDS=()
 for part in "${PARTS[@]}"; do PART="$part" node tests/e2e.mjs > "$LOG/$part" 2>&1 & PIDS+=($!); done
 status=0
 for pid in "${PIDS[@]}"; do wait "$pid" || status=1; done

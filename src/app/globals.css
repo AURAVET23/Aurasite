@@ -65,6 +65,15 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* En attendant la police des titres, celle de l'appareil est mise à la même largeur : un titre garde son nombre de lignes
+   quand la vraie police arrive, et la page ne bouge pas. Arial : iPhone, Mac, Windows ; Roboto : Android. Pourcentages
+   mesurés sur toutes les largeurs d'écran (tests/e2e.mjs, « Titres : … », les vérifie avec Arial). */
+@font-face { font-family: "Attente titres"; src: local("Arial"); size-adjust: 101.5%; }
+@font-face { font-family: "Attente accueil"; src: local("Arial"); size-adjust: 95%; }
+@font-face { font-family: "Attente accueil Android"; src: local("Roboto"), local("Roboto-Regular"); size-adjust: 97.5%; }
+@font-face { font-family: "Attente accueil large"; src: local("Arial"); size-adjust: 91%; }
+@font-face { font-family: "Attente accueil large Android"; src: local("Roboto"), local("Roboto-Regular"); size-adjust: 93.5%; }
+
 @layer base {
   /* Pas de « scroll-behavior: smooth » ici : il s'appliquerait aussi aux changements de page, qui remontaient en
      glissant et s'arrêtaient avant le haut, le titre caché sous l'en-tête. Le défilement est piloté par lib/smooth-scroll. */
@@ -84,6 +93,7 @@
     line-height: 1.08;
     text-wrap: balance;
   }
+  h1, h2 { font-family: var(--font-title, "Bricolage Grotesque"), "Attente titres", var(--font-display); }
   h3, h4 { font-variation-settings: "wdth" 96; letter-spacing: -0.018em; line-height: 1.2; }
   p { text-wrap: pretty; }
   :focus-visible {
@@ -112,6 +122,10 @@
   }
   @media (min-width: 640px) { .container-page { padding-inline: 1.5rem; } }
   @media (min-width: 1024px) { .container-page { padding-inline: 2rem; } }
+
+  /* Grand titre de l'accueil, plus resserré que les autres : ses polices d'attente le sont aussi. */
+  .hero-title { font-family: var(--font-title, "Bricolage Grotesque"), "Attente accueil", "Attente accueil Android", var(--font-display); font-variation-settings: "wdth" 86; }
+  @media (min-width: 40rem) { .hero-title { font-family: var(--font-title, "Bricolage Grotesque"), "Attente accueil large", "Attente accueil large Android", var(--font-display); } }
 
   /* Boutons — le corail porte l'action d'achat, le bleu nuit les actions secondaires. */
   .btn {
