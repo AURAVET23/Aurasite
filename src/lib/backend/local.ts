@@ -3,26 +3,57 @@
  *  (commande, compte, animaux, notifications) avant le branchement de Supabase. */
 import { loadVariants } from "../hooks";
 import { computeCart, quoteShipping } from "../cart-math";
-import { normalizeTnPhone } from "../format";
-import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type Pet, type Quote, type QuoteInput, type StockAlertItem } from "./types";
+import { asset } from "../config";
+import { formatPrice, normalizeTnPhone } from "../format";
+import { fetchJson } from "../net";
+import type { VariantIndexEntry } from "../types";
+import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type Pet, type PlacedOrder, type Quote, type QuoteInput, type StockAlertItem } from "./types";
 
 const KEY = "aura-demo";
 /** Code de vérification du mode démonstration (affiché à l'écran : aucun e-mail n'est envoyé). */
 export const DEMO_CODE = "123456";
 /** Jeton accepté par les pages de désabonnement et de confirmation en démonstration. */
 export const DEMO_TOKEN = "00000000-0000-4000-8000-000000000001";
-interface Db { accounts: (Account & { password: string; verified?: boolean })[]; session: string | null; orders: (Order & { owner: string | null })[]; pets: Record<string, Pet[]>; addresses: Record<string, Address[]>; notices: Record<string, Notice[]>; favorites: Record<string, string[]>; alerts: Record<string, StockAlertItem[]> }
+/** key, sent : clé de l'achat et contenu du premier envoi (voir `placeOrder`). */
+type DemoOrder = Order & { owner: string | null; key: string; sent: string };
+interface Db { accounts: (Account & { password: string; verified?: boolean })[]; session: string | null; orders: DemoOrder[]; pets: Record<string, Pet[]>; addresses: Record<string, Address[]>; notices: Record<string, Notice[]>; favorites: Record<string, string[]>; alerts: Record<string, StockAlertItem[]> }
 const empty: Db = { accounts: [], session: null, orders: [], pets: {}, addresses: {}, notices: {}, favorites: {}, alerts: {} };
-const read = (): Db => { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { ...empty }; } };
-const write = (db: Db) => { localStorage.setItem(KEY, JSON.stringify(db)); window.dispatchEvent(new Event("aura:auth")); };
+let memory: string | null = null; // stockage bloqué par le navigateur : la démonstration dure le temps de la page
+const read = (): Db => { try { return { ...empty, ...JSON.parse(memory ?? localStorage.getItem(KEY) ?? "{}") }; } catch { return { ...empty }; } };
+const store = (db: Db) => { const s = JSON.stringify(db); try { localStorage.setItem(KEY, s); } catch { memory = s; } };
+const write = (db: Db) => { store(db); window.dispatchEvent(new Event("aura:auth")); };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
 const me = (db: Db) => db.accounts.find((a) => a.id === db.session) ?? null;
 const need = (db: Db) => { const a = me(db); if (!a) throw new BackendError("Connectez-vous pour continuer.", "auth"); return a; };
+
+/** Devis selon les règles de la base (quote_cart). Le catalogue est relu à chaque demande, comme elle le fait : un prix changé
+ *  pendant la visite se voit donc aussi en démonstration. Un article indisponible est signalé et n'est pas compté. */
+async function compute(input: QuoteInput) {
+  const index = await fetchJson<Record<string, VariantIndexEntry>>(asset("/data/variants.json"), 1);
+  const tooMany = input.items.length > 30;
+  const off = tooMany ? [] : input.items.filter((i) => index[i.sku]?.off);
+  const totals = computeCart(tooMany ? [] : input.items.filter((i) => !off.includes(i)), index);
+  const ship = totals.lines.length ? quoteShipping(input.deliveryMethod, totals) : null;
+  const code = input.promoCode.trim();
+  const quote: Quote = {
+    subtotal: totals.subtotal, discount: 0, shipping: ship?.amount ?? null, shippingReason: ship?.kind === "to-confirm" ? ship.reason : null, shippingLabel: null,
+    total: totals.subtotal + (ship?.amount ?? 0),
+    promo: code ? { code, valid: false, message: "Ce code promo n'est pas reconnu.", freeShipping: false } : null,
+    errors: tooMany ? ["Un panier est limité à 30 lignes."] : off.map((i) => `« ${index[i.sku].n} – ${index[i.sku].l} » n'est pas disponible à la commande actuellement.`),
+  };
+  return { totals, quote };
+}
+const placed = (o: DemoOrder, alreadyCreated: boolean, changed: boolean): PlacedOrder =>
+  ({ number: o.number, token: o.token!, status: o.status, shippingToConfirm: o.deliveryMethod === "delivery" && o.shipping == null, alreadyCreated, changed });
 
 export const localBackend: Backend = {
   demo: true,
   async currentAccount() { const a = me(read()); if (!a) return null; const { password: _p, verified: _v, ...rest } = a; void _p; void _v; return rest; },
   onAuthChange(cb) { window.addEventListener("aura:auth", cb); window.addEventListener("storage", cb); return () => { window.removeEventListener("aura:auth", cb); window.removeEventListener("storage", cb); }; },
+  onSignedOut(cb) {
+    let open = !!read().session;
+    return this.onAuthChange(() => { const before = open; open = !!read().session; if (before && !open) cb(); });
+  },
   async signUp(i) {
     const db = read();
     const email = i.email.trim().toLowerCase();
@@ -51,6 +82,7 @@ export const localBackend: Backend = {
   async signOut() { const db = read(); db.session = null; write(db); },
   async resetPassword() { /* rien à envoyer en démonstration */ },
   async updatePassword(password) { const db = read(); const a = need(db); (a as typeof a & { password: string }).password = password; write(db); },
+  async recoverySession() { return !!read().session && /(^#|&)type=recovery(&|$)/.test(window.location.hash); },
   async changePassword(current, next) {
     const db = read(); const a = need(db) as Account & { password: string };
     if (a.password !== current) throw new BackendError("Le mot de passe actuel est incorrect.", "credentials");
@@ -59,38 +91,34 @@ export const localBackend: Backend = {
   async signOutEverywhere() { const db = read(); db.session = null; write(db); },
   async updateAccount(patch) { const db = read(); const a = need(db); Object.assign(a, patch); write(db); },
 
-  async quote(input: QuoteInput): Promise<Quote> {
-    const totals = computeCart(input.items.map((i) => ({ sku: i.sku, qty: i.qty })), await loadVariants());
-    const ship = quoteShipping(input.deliveryMethod, totals);
-    const code = input.promoCode.trim();
-    return {
-      subtotal: totals.subtotal, discount: 0, shipping: ship.amount, shippingReason: ship.kind === "to-confirm" ? ship.reason : null, shippingLabel: null,
-      total: totals.subtotal + (ship.amount ?? 0),
-      promo: code ? { code, valid: false, message: "Ce code promo n'est pas reconnu.", freeShipping: false } : null, errors: [],
-    };
-  },
+  async quote(input: QuoteInput): Promise<Quote> { return (await compute(input)).quote; },
+  /** Même contrat que create_order : une seule commande par clé ; un total qui a changé depuis l'affichage est refusé. */
   async placeOrder(input: OrderInput) {
-    const index = await loadVariants();
-    const totals = computeCart(input.items.map((i) => ({ sku: i.sku, qty: i.qty })), index);
-    if (!totals.lines.length) throw new BackendError("Votre panier est vide.", "empty");
+    const { totals, quote } = await compute(input);
     const phone = normalizeTnPhone(input.phone);
-    if (!phone) throw new BackendError("Numéro de téléphone invalide.", "phone");
-    if (input.promoCode.trim()) throw new BackendError("Ce code promo n'est pas reconnu.", "promo");
-    const ship = quoteShipping(input.deliveryMethod, totals);
+    const where = input.deliveryMethod === "delivery" ? [input.governorate, input.city, input.postalCode, input.address] : [];
+    const sent = JSON.stringify([input.items, input.deliveryMethod, phone, ...[input.firstName, input.lastName, input.email, input.notes, input.promoCode, ...where].map((x) => x.trim().replace(/\s+/g, " "))]);
     const db = read();
+    const known = db.orders.find((o) => o.key === input.key);
+    if (known) return placed(known, true, known.sent !== sent);
+    if (!phone) throw new BackendError("Numéro de téléphone invalide.", "phone");
+    if (quote.errors.length) throw new BackendError(quote.errors[0], "variant_unavailable");
+    if (quote.promo) throw new BackendError(quote.promo.message!, "promo");
+    if (!totals.lines.length) throw new BackendError("Votre panier est vide.", "empty");
+    if (quote.total !== input.expectedTotal) throw new BackendError(`Le total a changé : il est maintenant de ${formatPrice(quote.total)}. Vérifiez-le, puis confirmez de nouveau.`, "total_changed");
     const now = new Date();
     const number = `TEST-${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(db.orders.length + 1).padStart(4, "0")}`;
-    const order: Order & { owner: string | null } = {
+    const order: DemoOrder = {
       number, token: uid(), createdAt: now.toISOString(), status: "new", deliveryMethod: input.deliveryMethod,
-      subtotal: totals.subtotal, discount: 0, shipping: ship.amount, total: totals.subtotal + (ship.amount ?? 0),
+      subtotal: quote.subtotal, discount: 0, shipping: quote.shipping, total: quote.total,
       lines: totals.lines.map((l) => ({ sku: l.sku, name: l.entry.n, label: l.entry.l, qty: l.qty, unitPrice: l.entry.p, total: l.total, image: l.entry.i, slug: l.entry.s })),
       customer: { firstName: input.firstName.trim(), lastName: input.lastName.trim(), phone, governorate: input.governorate, city: input.city.trim(), address: input.address.trim() },
-      history: [{ status: "new", at: now.toISOString(), note: null }], isDemo: true, owner: db.session,
+      history: [{ status: "new", at: now.toISOString(), note: null }], isDemo: true, owner: db.session, key: input.key, sent,
     };
     db.orders.unshift(order);
     if (db.session) (db.notices[db.session] ??= []).unshift({ id: uid(), title: `Commande ${number} reçue`, body: "Nous vous appelons pour la confirmer.", url: "/compte/commandes/", createdAt: now.toISOString(), readAt: null });
     write(db);
-    return order;
+    return placed(order, false, false);
   },
   async trackOrder(number, tokenOrPhone) {
     const o = read().orders.find((x) => x.number.toLowerCase() === number.trim().toLowerCase());
@@ -152,8 +180,9 @@ export const localBackend: Backend = {
   async confirmNewsletter(token) { if (token !== DEMO_TOKEN) throw new BackendError("Ce lien de confirmation n'est plus valable. Inscrivez-vous de nouveau depuis le site.", "invalid_token"); return "v•••@exemple.tn"; },
   async unsubscribe(token) { if (token !== DEMO_TOKEN) throw new BackendError("Ce lien de désabonnement n'est plus valable.", "invalid_token"); return "v•••@exemple.tn"; },
   async resubscribe(token) { if (token !== DEMO_TOKEN) throw new BackendError("Ce lien n'est plus valable.", "invalid_token"); return "v•••@exemple.tn"; },
-  async loadCart() { return []; },
-  async saveCart() { /* le panier de démonstration reste sur l'appareil */ },
-  async syncFavorites(local) { const db = read(); const a = me(db); if (!a) return local; const merged = [...new Set([...(db.favorites[a.id] ?? []), ...local])]; db.favorites[a.id] = merged; localStorage.setItem(KEY, JSON.stringify(db)); return merged; },
-  async setFavorite(productId, on) { const db = read(); const a = me(db); if (!a) return; const s = new Set(db.favorites[a.id] ?? []); if (on) s.add(productId); else s.delete(productId); db.favorites[a.id] = [...s]; localStorage.setItem(KEY, JSON.stringify(db)); },
+  // Le panier de démonstration reste sur l'appareil.
+  async loadCart() { return null; },
+  async saveCart() { return null; },
+  async syncFavorites(local) { const db = read(); const a = me(db); if (!a) return null; const merged = [...new Set([...(db.favorites[a.id] ?? []), ...local])]; db.favorites[a.id] = merged; store(db); return { account: a.id, refs: merged }; },
+  async setFavorite(productId, on) { const db = read(); const a = me(db); if (!a) return; const s = new Set(db.favorites[a.id] ?? []); if (on) s.add(productId); else s.delete(productId); db.favorites[a.id] = [...s]; store(db); },
 };

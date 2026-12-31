@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "@/components/ui/Link";
 import { PawPrint, Pencil, Plus, Trash2 } from "lucide-react";
-import { backend, type Pet } from "@/lib/backend";
+import { backend, BackendError, type Pet } from "@/lib/backend";
 import { LoadError } from "@/components/account/LoadError";
 
 const blank: Omit<Pet, "id"> & { id?: string } = { name: "", species: "chat", breed: "", birthDate: null, weightKg: null, sterilised: null, notes: "" };
@@ -39,7 +39,7 @@ export default function PetsPage() {
     if (edit.weightKg != null && (edit.weightKg <= 0 || edit.weightKg > 120)) return setError("Le poids doit être compris entre 0,1 et 120 kg.");
     saving.current = true;
     try { await backend.savePet({ ...edit, name: edit.name.trim() }); setEdit(null); setError(null); load(); }
-    catch { setError("L'enregistrement n'a pas abouti. Réessayez."); }
+    catch (err) { setError(err instanceof BackendError && err.code !== "network" ? err.message : "L'enregistrement n'a pas abouti. Vérifiez votre connexion, puis réessayez."); }
     finally { saving.current = false; }
   }
 

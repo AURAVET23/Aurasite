@@ -13,6 +13,7 @@ import { useHydrated, useLockBody } from "@/lib/hooks";
 import { Logo } from "@/components/ui/Logo";
 import { SitePhoto } from "@/components/ui/SitePhoto";
 import { SearchBox } from "./SearchBox";
+import { useDialogFocus } from "./useDialogFocus";
 
 const EXTRA = [
   { name: "Marques", href: "/marques/" },
@@ -31,7 +32,9 @@ export function Header({ nav }: { nav: NavNode[] }) {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wa = whatsappLink("Bonjour AURA PET SHOP, j'ai besoin d'un conseil.");
   const hasPromos = (useLive()?.promoRefs.length ?? 0) > 0;
+  const panel = useRef<HTMLDivElement>(null);
   useLockBody(drawer);
+  useDialogFocus(drawer, panel);
 
   useEffect(() => { setMega(null); setDrawer(false); }, [pathname]);
   useEffect(() => {
@@ -173,7 +176,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
       {drawer && createPortal(
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Rayons">
           <button className="absolute inset-0 bg-navy-950/50" aria-label="Fermer le menu" onClick={() => setDrawer(false)} style={{ animation: "fade-in 0.2s" }} />
-          <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-left 0.25s var(--ease-out-soft)" }}>
+          <div ref={panel} className="absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-left 0.25s var(--ease-out-soft)" }}>
             <div className="flex items-center justify-between px-4 py-3">
               <Logo className="h-10 w-auto" />
               <button className="grid h-11 w-11 place-items-center rounded-full hover:bg-navy-50" aria-label="Fermer le menu" onClick={() => setDrawer(false)}><X size={22} aria-hidden /></button>

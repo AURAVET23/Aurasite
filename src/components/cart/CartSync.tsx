@@ -2,41 +2,54 @@
 import { useEffect } from "react";
 import { backend } from "@/lib/backend";
 import { useCart } from "@/store/cart";
+import { useCheckout } from "@/store/checkout";
+import { usePrefs } from "@/store/prefs";
+
+/** Session fermée : l'appareil peut servir à quelqu'un d'autre. Panier, favoris, saisie et dernière commande n'y restent pas ;
+ *  le compte garde les siens. */
+function forgetCustomer() {
+  useCart.setState({ lines: [], lastAdded: null, orderKey: null, synced: null, changedAt: null });
+  usePrefs.setState({ favorites: [], favOwner: null });
+  useCheckout.getState().forget();
+}
 
 /** Panier et compte client :
- *  - à la connexion, un panier vide sur cet appareil reprend celui du compte (commencé sur un autre appareil) ;
- *  - ensuite, chaque changement est enregistré dans le compte, avec un léger délai.
+ *  - à la connexion, un panier déjà rempli sur cet appareil est gardé, un panier vide reprend celui du compte ;
+ *  - ensuite, le changement le plus récent l'emporte, d'un appareil à l'autre : un panier commandé sur le téléphone
+ *    se vide aussi sur l'ordinateur au lieu de revenir.
  *  Sans compte, le panier reste uniquement sur l'appareil. */
 export function CartSync() {
+  useEffect(() => backend.onSignedOut(forgetCustomer), []);
   useEffect(() => {
     if (backend.demo) return;
-    let signedIn = false, timer: ReturnType<typeof setTimeout> | null = null, last = "";
-    const push = () => {
-      if (!signedIn) return;
-      const lines = useCart.getState().lines, key = JSON.stringify(lines);
-      if (key === last) return;
-      last = key;
-      backend.saveCart(lines).catch(() => { last = ""; });
-    };
-    const onSession = async () => {
+    let busy = false, again = false, timer: ReturnType<typeof setTimeout> | null = null;
+    const exchange = async () => {
+      if (busy) { again = true; return; }
+      busy = true;
       try {
-        const account = await backend.currentAccount();
-        if (!account) { signedIn = false; last = ""; return; }
-        if (signedIn) return;
-        signedIn = true;
-        if (useCart.getState().lines.length === 0) {
-          const saved = await backend.loadCart();
-          if (saved.length && useCart.getState().lines.length === 0) useCart.getState().restore(saved);
-        }
-        push();
-      } catch { /* hors ligne : on réessaiera au prochain changement */ }
+        do {
+          again = false;
+          const saved = await backend.loadCart();   // si la lecture échoue, rien n'est écrit : on ne remplace pas ce qu'on n'a pas lu
+          if (!saved) break;
+          const { lines, synced, changedAt } = useCart.getState(), account = saved.account;
+          const mine = synced ? changedAt ?? 0 : lines.length ? Infinity : 0;
+          const newer = saved.at != null && saved.at !== synced?.at && Date.parse(saved.at) > mine;
+          const other = synced != null && synced.account !== account;   // lien reçu par e-mail : ce compte a remplacé celui qui était ouvert
+          if (other) { useCart.setState({ orderKey: null }); useCheckout.getState().forget(); }
+          if (newer || other) useCart.setState({ lines: saved.lines, synced: { account, at: saved.at }, changedAt: null });
+          else if (mine) {
+            const at = await backend.saveCart(account, lines);
+            if (at) useCart.setState((s) => ({ synced: { account, at }, changedAt: s.lines === lines ? null : s.changedAt }));
+          }
+        } while (again);
+      } catch { /* hors ligne : on réessaiera au prochain changement */ } finally { busy = false; }
     };
-    onSession();
-    const offAuth = backend.onAuthChange(onSession);
+    const offAuth = backend.onAuthChange(exchange);   // annonce aussi, au départ, la session déjà ouverte
     const offStore = useCart.subscribe((s, prev) => {
-      if (s.lines === prev.lines) return;
+      if (s.changedAt == null || s.changedAt === prev.changedAt) return;
       if (timer) clearTimeout(timer);
-      timer = setTimeout(push, 1500);
+      // Panier vidé (souvent : commandé) : le compte l'apprend tout de suite, avant que la page ne soit fermée.
+      timer = setTimeout(exchange, s.lines.length ? 1500 : 0);
     });
     return () => { offAuth(); offStore(); if (timer) clearTimeout(timer); };
   }, []);

@@ -3,8 +3,15 @@ import { useState } from "react";
 import { backend } from "@/lib/backend";
 import { normalizeTnPhone } from "@/lib/format";
 import { useMe } from "@/components/account/AccountShell";
+import { LoadError } from "@/components/account/LoadError";
 
+/** Profil non lu : pas de formulaire vide, que le client enregistrerait par-dessus ses vraies coordonnées. */
 export default function ProfilePage() {
+  const { account, refresh } = useMe();
+  return account.partial ? <div><h1 className="text-3xl font-extrabold">Mon profil</h1><LoadError onRetry={refresh} /></div> : <ProfileForm />;
+}
+
+function ProfileForm() {
   const { account, refresh } = useMe();
   const [f, setF] = useState({ firstName: account.firstName, lastName: account.lastName, phone: account.phone, marketingEmail: account.marketingEmail, marketingWhatsapp: account.marketingWhatsapp });
   const [state, setState] = useState<"idle" | "saved" | "error">("idle");
@@ -22,10 +29,10 @@ export default function ProfilePage() {
       <h1 className="text-3xl font-extrabold">Mon profil</h1>
       <form onSubmit={save} className="mt-6 max-w-2xl rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><label className="field-label" htmlFor="pr-first">Prénom</label><input id="pr-first" className="field" value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} autoComplete="given-name" /></div>
-          <div><label className="field-label" htmlFor="pr-last">Nom</label><input id="pr-last" className="field" value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} autoComplete="family-name" /></div>
+          <div><label className="field-label" htmlFor="pr-first">Prénom</label><input id="pr-first" className="field" maxLength={80} value={f.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} autoComplete="given-name" /></div>
+          <div><label className="field-label" htmlFor="pr-last">Nom</label><input id="pr-last" className="field" maxLength={80} value={f.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} autoComplete="family-name" /></div>
           <div><label className="field-label" htmlFor="pr-email">E-mail</label><input id="pr-email" className="field bg-navy-50" value={account.email} readOnly /></div>
-          <div><label className="field-label" htmlFor="pr-phone">Téléphone</label><input id="pr-phone" className="field" type="tel" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="20 123 456" /></div>
+          <div><label className="field-label" htmlFor="pr-phone">Téléphone</label><input id="pr-phone" className="field" type="tel" inputMode="tel" maxLength={30} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="20 123 456" /></div>
         </div>
         <fieldset className="mt-6">
           <legend className="font-display text-base font-bold">Mes préférences de contact</legend>

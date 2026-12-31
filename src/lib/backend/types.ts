@@ -28,6 +28,23 @@ export interface OrderInput {
   address: string;
   notes: string;
   promoCode: string;
+  /** Clé de l'achat, rangée avec le panier : un second envoi avec la même clé retrouve la commande au lieu d'en créer une autre. */
+  key: string;
+  /** Total que le client a sous les yeux (millimes) : s'il a changé entre-temps, la commande est refusée et il le revoit. */
+  expectedTotal: number;
+}
+
+/** Réponse à l'envoi d'une commande : elle est enregistrée. Son détail se relit ensuite avec `trackOrder`. */
+export interface PlacedOrder {
+  number: string;
+  token: string;
+  status: OrderStatus;
+  /** Frais de livraison à confirmer par l'équipe. */
+  shippingToConfirm: boolean;
+  /** Un envoi précédent (réponse perdue, autre onglet) avait déjà enregistré cet achat : c'est cette commande-là. */
+  alreadyCreated: boolean;
+  /** Ce que le client vient d'envoyer diffère de ce premier envoi : ses derniers changements n'y sont pas. */
+  changed: boolean;
 }
 
 export interface OrderLine { sku: string; name: string; label: string; qty: number; unitPrice: number; total: number; image: string | null; slug: string | null; itemId?: string; review?: "pending" | "approved" | "rejected" | null }
@@ -48,8 +65,6 @@ export interface Order {
   customer: { firstName: string; lastName: string; phone: string; governorate: string; city: string; address: string };
   history: { status: OrderStatus; at: string; note: string | null }[];
   isDemo?: boolean;
-  /** Commande enregistrée dont le détail n'a pas pu être relu (réseau coupé juste après l'envoi) : numéro et client seulement. */
-  partial?: boolean;
 }
 
 /** Devis d'un panier. Avec la base reliée, il est calculé par la base (prix, frais, code promo) : c'est lui qui fait foi. */
@@ -67,7 +82,11 @@ export interface Quote {
 }
 export interface QuoteInput { items: { sku: string; qty: number }[]; deliveryMethod: DeliveryMethod; governorate: string; promoCode: string }
 
-export interface Account { id: string; email: string; firstName: string; lastName: string; phone: string; marketingEmail: boolean; marketingWhatsapp: boolean }
+export interface Account {
+  id: string; email: string; firstName: string; lastName: string; phone: string; marketingEmail: boolean; marketingWhatsapp: boolean;
+  /** Session ouverte, mais profil non lu (réseau) : les champs vides ne veulent rien dire, il ne faut pas les réenregistrer. */
+  partial?: boolean;
+}
 export interface Pet { id: string; name: string; species: "chat" | "chien"; breed: string; birthDate: string | null; weightKg: number | null; sterilised: boolean | null; notes: string }
 export interface Address { id: string; label: string; fullName: string; phone: string; governorate: string; city: string; postalCode: string; street: string; isDefault: boolean }
 export interface Notice { id: string; title: string; body: string; url: string | null; createdAt: string; readAt: string | null }
@@ -80,7 +99,7 @@ export interface StockAlertItem { id: string; sku: string; productName: string; 
 export type ContactTopic = "question" | "commande" | "produit" | "autre";
 export interface ContactInput { name: string; contact: string; message: string; topic: ContactTopic; orderNumber: string }
 /** Le client peut annuler lui-même tant que l'équipe n'a pas confirmé la commande. */
-export const canCancel = (o: Pick<Order, "status" | "partial">) => !o.partial && (o.status === "new" || o.status === "pending_confirmation");
+export const canCancel = (o: Pick<Order, "status">) => o.status === "new" || o.status === "pending_confirmation";
 
 export class BackendError extends Error {
   constructor(message: string, public code?: string) { super(message); }
@@ -91,6 +110,8 @@ export interface Backend {
   // session
   currentAccount(): Promise<Account | null>;
   onAuthChange(cb: () => void): () => void;
+  /** Session fermée : par le bouton, dans un autre onglet ou à distance. */
+  onSignedOut(cb: () => void): () => void;
   signUp(input: { email: string; password: string; firstName: string; lastName: string; phone: string; marketing: boolean }): Promise<{ needsEmailConfirmation: boolean }>;
   /** Confirme l'adresse avec le code reçu par e-mail, puis connecte le client. */
   verifyEmail(email: string, code: string): Promise<void>;
@@ -101,6 +122,8 @@ export interface Backend {
   resetPassword(email: string): Promise<void>;
   /** Change le mot de passe du compte connecté (après un lien de réinitialisation, ou depuis le profil). */
   updatePassword(password: string): Promise<void>;
+  /** Vrai si la session ouverte vient du lien « mot de passe oublié » reçu par e-mail. */
+  recoverySession(): Promise<boolean>;
   /** Depuis le compte : le mot de passe actuel est vérifié avant le changement. */
   changePassword(current: string, next: string): Promise<void>;
   /** Ferme la session sur tous les appareils, celui-ci compris. */
@@ -108,7 +131,7 @@ export interface Backend {
   updateAccount(patch: Partial<Omit<Account, "id" | "email">>): Promise<void>;
   // commandes
   quote(input: QuoteInput): Promise<Quote>;
-  placeOrder(input: OrderInput): Promise<Order>;
+  placeOrder(input: OrderInput): Promise<PlacedOrder>;
   trackOrder(number: string, tokenOrPhone: string): Promise<Order | null>;
   myOrders(): Promise<Order[]>;
   // avis (réservés aux achats livrés, publiés après modération) et alertes de retour en stock
@@ -137,9 +160,13 @@ export interface Backend {
   confirmNewsletter(token: string): Promise<string>;
   unsubscribe(token: string): Promise<string>;
   resubscribe(token: string): Promise<string>;
-  // panier du client connecté : il le retrouve sur ses autres appareils
-  loadCart(): Promise<{ sku: string; qty: number }[]>;
-  saveCart(lines: { sku: string; qty: number }[]): Promise<void>;
-  syncFavorites(local: string[]): Promise<string[]>;
+  // panier et favoris du client connecté : il les retrouve sur ses autres appareils. Une demande qui échoue lève une erreur ;
+  // null : pas de session, ou session fermée entre-temps (la réponse ne concerne plus la personne devant l'écran).
+  /** `at` : date du dernier enregistrement, donnée par la base. */
+  loadCart(): Promise<{ account: string; lines: { sku: string; qty: number }[]; at: string | null } | null>;
+  /** Renvoie la date de l'enregistrement. */
+  saveCart(account: string, lines: { sku: string; qty: number }[]): Promise<string | null>;
+  /** Ajoute au compte les favoris donnés, puis renvoie tous ceux du compte. */
+  syncFavorites(local: string[]): Promise<{ account: string; refs: string[] } | null>;
   setFavorite(productId: string, on: boolean): Promise<void>;
 }
