@@ -5,11 +5,22 @@
 --   2. Désabonnement : seul le titulaire de l'adresse peut l'annuler (lien reçu par e-mail, ou son compte).
 --   3. Recherches : écriture par une fonction limitée, plus d'accès direct à la table ; conservées 90 jours.
 --   4. Taille et nombre des données d'un compte bornés.
---   5. Alertes de stock : un compte ne peut plus faire écrire à une autre adresse ; pas d'alerte pour un article retiré.
+--   5. Alertes de stock : un compte ne peut plus faire écrire à une autre adresse ; pas d'alerte pour un article retiré
+--      (elle attend, et part quand l'article ou la fiche revient).
 --   6. E-mails : un incident d'envoi de quelques minutes ne fait plus perdre un message, ni partir deux fois le même.
 --   7. Avis : nom figé au moment de l'avis, même si le compte change ou disparaît.
 -- Les limites par connexion restent larges : en Tunisie, beaucoup de téléphones partagent la même adresse.
 -- ============================================================================
+
+-- Limites de ce fichier, modifiables sans nouvelle migration.
+insert into public.settings (key, value, is_public, description) values
+  ('newsletter.max_per_ip_per_hour',  '10',  false, 'Infolettre : demandes par connexion et par heure'),
+  ('newsletter.max_per_hour',         '20',  false, 'Infolettre : e-mails de confirmation par heure, tout le site'),
+  ('newsletter.max_per_day',          '60',  false, 'Infolettre : e-mails de confirmation par jour, tout le site'),
+  ('search.max_per_ip_per_hour',      '120', false, 'Recherches notées par connexion et par heure'),
+  ('search.max_per_hour',             '600', false, 'Recherches notées par heure, tout le site'),
+  ('contact.max_per_account_per_day', '20',  false, 'Messages par compte et par jour')
+on conflict (key) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- 1 et 2. Infolettre et consentement
@@ -25,6 +36,7 @@ declare
   v_sub   public.newsletter_subscribers;
   v_own   boolean;
   v_ip    text;
+  v_key   text;
 begin
   if char_length(v_email) > 254 or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
     perform private.fail('invalid_email', 'Adresse e-mail invalide.');
@@ -42,7 +54,7 @@ begin
                             >= private.setting_int('newsletter.max_per_ip_per_hour', 10) then
       perform private.fail('too_many_requests', 'Plusieurs inscriptions viennent d''être demandées. Réessayez dans une heure.');
     end if;
-    -- Plafond pour tout le site : la boîte d'envoi a une limite par jour, à garder pour les commandes.
+    -- Plafond des e-mails de confirmation, pour tout le site : la boîte d'envoi a une limite par jour, à garder pour les commandes.
     if private.rate_count('newsletter', '*', interval '1 hour') >= private.setting_int('newsletter.max_per_hour', 20)
        or private.rate_count('newsletter', '*', interval '1 day') >= private.setting_int('newsletter.max_per_day', 60) then
       perform private.fail('too_many_requests', 'Les inscriptions sont momentanément fermées. Réessayez un peu plus tard.');
@@ -50,7 +62,6 @@ begin
     if v_ip is not null then
       perform private.rate_add('newsletter', v_ip);
     end if;
-    perform private.rate_add('newsletter', '*');
   end if;
 
   insert into public.newsletter_subscribers (email, source, consent_at)
@@ -68,10 +79,15 @@ begin
          or exists (select 1 from public.email_contacts c where c.email = v_email and c.unsubscribed_at is not null))
         and private.site_url() is not null then
     -- Rien ne change tant que le titulaire n'a pas cliqué : un désabonnement passé reste valable.
+    -- Un e-mail par jour et par lien : après un désabonnement le lien change, on peut donc se réinscrire le jour même.
+    v_key := 'newsletter:' || v_sub.id || ':' || to_char(now(), 'YYYYMMDD') || ':' || left(v_sub.token::text, 8);
+    if not exists (select 1 from public.email_outbox e where e.dedupe_key = v_key) then
+      perform private.rate_add('newsletter', '*');
+    end if;
     perform private.queue_email(
       'newsletter_confirm', v_email, 'Confirmez votre inscription à nos conseils',
       jsonb_build_object('site_url', private.site_url(), 'confirm_path', '/infolettre/?confirmer=' || v_sub.token),
-      null, 'newsletter:' || v_sub.id || ':' || to_char(now(), 'YYYYMMDD'));
+      null, v_key);
   end if;
 
   return true;
@@ -111,6 +127,9 @@ as $$
 declare
   v_email text;
 begin
+  -- Même ordre de verrous que la case « offres » du compte : le profil d'abord.
+  perform 1 from public.email_contacts c join auth.users u on lower(u.email) = c.email join public.profiles p on p.id = u.id
+   where c.token = p_token for no key update of p;
   update public.email_contacts c
      set unsubscribed_at = coalesce(c.unsubscribed_at, now())
    where c.token = p_token
@@ -128,6 +147,34 @@ begin
   return private.mask_email(v_email);
 end;
 $$;
+
+-- Inchangée, sauf l'ordre des verrous.
+create or replace function public.resubscribe_email(p_token uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_email text;
+begin
+  perform 1 from public.email_contacts c join auth.users u on lower(u.email) = c.email join public.profiles p on p.id = u.id
+   where c.token = p_token for no key update of p;
+  update public.email_contacts c set unsubscribed_at = null where c.token = p_token returning c.email into v_email;
+  if v_email is null then
+    perform private.fail('invalid_token', 'Ce lien n''est plus valable.');
+  end if;
+  update public.profiles p set marketing_email = true
+    from auth.users u where u.id = p.id and lower(u.email) = v_email and u.email_confirmed_at is not null;
+  update public.newsletter_subscribers set unsubscribed_at = null where lower(email) = v_email;
+  return private.mask_email(v_email);
+end;
+$$;
+
+-- Personnes désabonnées avant cette migration : leur ancien lien de confirmation ne vaut plus rien.
+update public.newsletter_subscribers s set token = gen_random_uuid()
+ where s.unsubscribed_at is not null
+   and not exists (select 1 from public.email_outbox e where e.kind = 'newsletter_confirm' and lower(e.to_email) = lower(s.email) and e.created_at > s.unsubscribed_at);
 
 -- La case « offres par e-mail » du compte vaut pour l'adresse entière : la décocher arrête aussi l'infolettre,
 -- la recocher soi-même (compte à l'adresse vérifiée) lève un ancien désabonnement. Rien à la création du compte :
@@ -449,8 +496,8 @@ begin
 end;
 $$;
 
-create or replace function private.notify_back_in_stock()
-returns trigger
+create or replace function private.serve_stock_alerts(p_variant public.product_variants)
+returns void
 language plpgsql
 security definer
 set search_path = ''
@@ -458,19 +505,19 @@ as $$
 declare
   v_product record;
   r         record;
-  v_title   text := case when new.availability in ('in_stock', 'consignment') then 'De retour en stock' else 'De nouveau disponible' end;
+  v_title   text := case when p_variant.availability in ('in_stock', 'consignment') then 'De retour en stock' else 'De nouveau disponible' end;
 begin
   -- Fiche retirée du site : l'alerte attend, le lien ne mènerait nulle part.
-  select p.id, p.name, p.slug into v_product from public.products p where p.id = new.product_id and p.status = 'published';
+  select p.id, p.name, p.slug into v_product from public.products p where p.id = p_variant.product_id and p.status = 'published';
   if not found then
-    return null;
+    return;
   end if;
 
   for r in
     with due as (
       update public.stock_alerts sa
          set notified_at = now()
-       where sa.variant_id = new.id
+       where sa.variant_id = p_variant.id
          and sa.kind = 'back_in_stock'
          and sa.notified_at is null
          and (sa.user_id is not null or sa.email is not null)   -- téléphone seul : à traiter par l'équipe
@@ -483,22 +530,33 @@ begin
     if r.user_id is not null then
       insert into public.notifications (user_id, kind, title, body, url, data)
       values (r.user_id, 'back_in_stock', v_title,
-              v_product.name || ' – ' || new.label || ' est de nouveau disponible.',
+              v_product.name || ' – ' || p_variant.label || ' est de nouveau disponible.',
               '/p/' || v_product.slug || '/',
               jsonb_build_object('product_id', v_product.id, 'product_slug', v_product.slug,
-                                 'variant_id', new.id, 'sku', new.sku));
+                                 'variant_id', p_variant.id, 'sku', p_variant.sku));
     end if;
     perform private.queue_email(
       'back_in_stock', r.email,
       format('%s : %s', v_title, v_product.name),
       jsonb_build_object(
         'title', v_title,
-        'product_name', v_product.name, 'variant_label', new.label, 'price', new.price_millimes,
+        'product_name', v_product.name, 'variant_label', p_variant.label, 'price', p_variant.price_millimes,
         'product_path', '/p/' || v_product.slug || '/',
         'site_url', nullif(rtrim(private.setting('site.url') #>> '{}', '/'), '')),
       null, 'stock:' || r.id::text);
   end loop;
+end;
+$$;
+revoke all on function private.serve_stock_alerts(public.product_variants) from public, anon, authenticated;
 
+create or replace function private.notify_back_in_stock()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.serve_stock_alerts(new);
   return null;
 end;
 $$;
@@ -516,6 +574,33 @@ create trigger product_variants_back_in_stock
         or (not old.is_active and new.availability in ('in_stock', 'consignment', 'supplier', 'on_order'))))
   execute function private.notify_back_in_stock();
 
+-- Et quand une fiche retirée revient en ligne : ses articles ont pu être de nouveau disponibles entre-temps.
+create or replace function private.products_republished()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v public.product_variants;
+begin
+  for v in
+    select pv.* from public.product_variants pv
+    where pv.product_id = new.id and pv.is_active and pv.availability in ('in_stock', 'consignment', 'supplier', 'on_order')
+      and exists (select 1 from public.stock_alerts a where a.variant_id = pv.id and a.kind = 'back_in_stock' and a.notified_at is null)
+  loop
+    perform private.serve_stock_alerts(v);
+  end loop;
+  return null;
+end;
+$$;
+revoke all on function private.products_republished() from public, anon, authenticated;
+drop trigger if exists products_republished on public.products;
+create trigger products_republished
+  after update of status on public.products
+  for each row when (new.status = 'published' and old.status is distinct from new.status)
+  execute function private.products_republished();
+
 -- ---------------------------------------------------------------------------
 -- 6. File d'e-mails : heure du dernier essai, nouvelles tentatives espacées
 -- ---------------------------------------------------------------------------
@@ -525,6 +610,7 @@ comment on column public.email_outbox.tried_at is 'Dernière remise à la foncti
 -- Une seule règle, partagée par le réveil de la fonction d'envoi et par la prise d'un lot.
 -- Échec : six essais, espacés de 10, 20, 30… minutes (une panne de messagerie dure rarement quelques secondes).
 -- « En cours » depuis plus de 10 minutes : la fonction s'est arrêtée en route, le message est repris.
+-- Les e-mails de connexion (auth_…) partent par un autre chemin : la file n'en garde que la trace, avec la cause d'un échec.
 create or replace function private.email_ready(p public.email_outbox)
 returns boolean
 language sql
@@ -532,7 +618,7 @@ stable
 set search_path = ''
 as $$
   select p.status = 'pending'
-      or (p.attempts < 6 and (
+      or (p.attempts < 6 and p.kind !~ '^auth_' and (
             (p.status = 'failed' and coalesce(p.tried_at, p.created_at) < now() - make_interval(mins => 10 * p.attempts))
          or (p.status = 'sending' and coalesce(p.tried_at, p.created_at) < now() - interval '10 minutes')));
 $$;
@@ -664,6 +750,10 @@ begin
   return new;
 end;
 $$;
+
+-- Un visiteur ne lit que ce que la fiche montre : ni l'identifiant du compte, ni la ligne de commande.
+revoke select on public.reviews from anon;
+grant select (id, product_id, rating, title, body, status, author_name, created_at) on public.reviews to anon;
 
 -- ---------------------------------------------------------------------------
 -- Index manquants sur deux clés étrangères (signalés par le contrôle de la base)

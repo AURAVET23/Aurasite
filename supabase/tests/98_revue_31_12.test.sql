@@ -41,6 +41,7 @@ do $$ declare a jsonb; b jsonb; p jsonb := '{"idempotency_key":"a1111111-2222-43
   perform test.ok(b ->> 'number' = a ->> 'number' and not (b ->> 'changed')::boolean, 'renvoi avec un autre total attendu : la commande existante est rendue');
   reset role;
   perform test.ok((select count(*) from public.orders where phone = '+21625111333') = 1, 'une seule commande enregistrée');
+  perform test.expect_error($q$select public.create_order('[]')$q$, 'invalid_payload');
 end $$;
 
 -- 2. Le client confirme un montant : s'il a bougé, rien n'est enregistré et le nouveau total est annoncé -----
@@ -157,13 +158,28 @@ do $$ begin
   perform test.expect_error($q$select public.subscribe_newsletter('quelquun@exemple.tn', 'compte')$q$, 'too_many_requests');
   reset role;
   perform test.ok(private.has_marketing_consent('cliente-rv@test.tn') and (select marketing_email from public.profiles where id = '00000000-0000-4000-8000-0000000000e1'), 'inscrit d''office, et la case de son compte suit');
+  -- seuls les e-mails qui partent comptent dans le plafond : 25 demandes pour une adresse déjà confirmée ne ferment rien
+  delete from private.rate_events; delete from public.email_outbox;
+  insert into public.newsletter_subscribers (email, consent_at, confirmed_at) values ('fidele@exemple.tn', now(), now());
+  perform test.login();
+  for i in 1..25 loop perform pg_temp.depuis('41.230.1.' || i); perform public.subscribe_newsletter('fidele@exemple.tn', 'essai'); end loop;
+  perform test.ok(public.subscribe_newsletter('nouvelle@exemple.tn', 'essai') and public.subscribe_newsletter('nouvelle@exemple.tn', 'essai'), 'le visiteur suivant est accepté');
+  reset role;
+  perform test.ok((select array_agg(to_email) from public.email_outbox) = array['nouvelle@exemple.tn'] and private.rate_count('newsletter', '*', interval '1 hour') = 1, 'un seul e-mail parti, un seul compté');
+  -- le plafond se règle sans nouvelle migration
+  perform test.login('00000000-0000-4000-8000-0000000000e5');
+  perform public.set_setting('newsletter.max_per_hour', '1');
+  perform test.login();
+  perform test.expect_error($q$select public.subscribe_newsletter('derniere@exemple.tn', 'essai')$q$, 'too_many_requests');
+  reset role;
+  update public.settings set value = '20'::jsonb where key = 'newsletter.max_per_hour';
   perform pg_temp.depuis(null);
   delete from private.rate_events; delete from public.newsletter_subscribers; delete from public.email_outbox;
   update public.profiles set marketing_email = false where id = '00000000-0000-4000-8000-0000000000e1';
 end $$;
 
 -- 7. Désabonnement : personne d'autre ne peut l'annuler -------------------------------------------------------
-do $$ declare t0 uuid := gen_random_uuid(); t1 uuid; c uuid; begin
+do $$ declare t0 uuid := gen_random_uuid(); t1 uuid; t2 uuid; c uuid; begin
   reset role;
   delete from public.email_outbox; delete from public.newsletter_subscribers; delete from public.email_contacts where email = 'lectrice@exemple.tn';
   insert into public.newsletter_subscribers (email, token, consent_at, confirmed_at) values ('lectrice@exemple.tn', t0, now(), now());
@@ -184,6 +200,20 @@ do $$ declare t0 uuid := gen_random_uuid(); t1 uuid; c uuid; begin
   perform public.confirm_newsletter(t1);
   reset role;
   perform test.ok(private.has_marketing_consent('lectrice@exemple.tn'), 'la titulaire confirme : réabonnée');
+  -- désabonnée puis réinscrite le même jour : le nouveau lien part quand même
+  perform test.login();
+  perform public.unsubscribe_email(c);
+  perform public.subscribe_newsletter('lectrice@exemple.tn', 'essai');
+  perform public.subscribe_newsletter('lectrice@exemple.tn', 'essai');
+  perform test.expect_error(format('select public.confirm_newsletter(%L)', t1), 'invalid_token');
+  reset role;
+  select token into t2 from public.newsletter_subscribers where email = 'lectrice@exemple.tn';
+  perform test.ok((select array_agg(payload ->> 'confirm_path') from public.email_outbox where kind = 'newsletter_confirm' and to_email = 'lectrice@exemple.tn' and payload ->> 'confirm_path' <> '/infolettre/?confirmer=' || t1)
+                  = array['/infolettre/?confirmer=' || t2], 'réinscription le jour même : un nouvel e-mail, un seul');
+  perform test.login();
+  perform public.confirm_newsletter(t2);
+  reset role;
+  perform test.ok(private.has_marketing_consent('lectrice@exemple.tn'), 'et son lien réabonne');
   delete from public.email_outbox;
 end $$;
 
@@ -276,7 +306,16 @@ do $$ declare vid uuid; pid uuid; begin
   update public.product_variants set availability = 'supplier' where id = vid;
   perform test.ok((select notified_at is null from public.stock_alerts where variant_id = vid) and (select count(*) from public.email_outbox) = 0, 'fiche retirée du site : l''alerte attend');
   update public.products set status = 'published' where id = pid;
+  perform test.ok((select notified_at is not null from public.stock_alerts where variant_id = vid)
+                  and (select array_agg(to_email) from public.email_outbox where kind = 'back_in_stock') = array['cliente-rv@test.tn'], 'fiche remise en ligne : l''article est revenu entre-temps, le client est prévenu');
+  update public.products set status = 'archived' where id = pid;
+  update public.products set status = 'published' where id = pid;
+  perform test.ok((select count(*) from public.email_outbox) = 1, 'une seule fois');
+  delete from public.email_outbox; delete from public.stock_alerts where variant_id = vid;
   update public.product_variants set is_active = false, availability = 'out_of_stock' where id = vid;
+  perform test.login('00000000-0000-4000-8000-0000000000e1');
+  insert into public.stock_alerts (variant_id, kind) values (vid, 'back_in_stock');
+  reset role;
   update public.product_variants set availability = 'supplier' where id = vid;
   perform test.ok((select notified_at is null from public.stock_alerts where variant_id = vid), 'format retiré de la vente : l''alerte attend');
   update public.product_variants set is_active = true where id = vid;
@@ -299,6 +338,13 @@ do $$ declare a uuid; ids uuid[]; begin
   perform test.ok((select array_agg(id) from public.email_claim(50, true)) = array[a], 'fonction arrêtée en route : repris après 10 minutes');
   reset role;
   delete from public.email_outbox;
+  -- e-mail de connexion refusé par la messagerie : la file en garde la vraie cause, elle ne le renvoie pas
+  insert into public.email_outbox (kind, to_email, subject, status, attempts, last_error, created_at) values ('auth_signup', 'c@exemple.tn', 'Vérifiez votre adresse', 'failed', 1, 'Boîte pleine (552)', now() - interval '2 hours');
+  set local role service_role;
+  perform test.ok((select count(*) from public.email_claim(50, true)) = 0, 'e-mail de connexion en échec : pas repris');
+  reset role;
+  perform test.ok((select status = 'failed' and last_error = 'Boîte pleine (552)' from public.email_outbox), 'sa cause reste lisible dans l''administration');
+  delete from public.email_outbox;
 end $$;
 
 -- 14. Avis : le nom reste celui du jour de l'avis -----------------------------------------------------------------
@@ -316,6 +362,9 @@ do $$ declare r jsonb; oid uuid; item uuid; ref text; begin
   update public.reviews set status = 'approved' where order_item_id = item;
   perform test.login();
   perform test.ok(public.product_reviews(ref) -> 'items' -> 0 ->> 'author' = 'Salma B.', 'un compte renommé après la validation ne change pas l''avis publié');
+  perform test.ok((select author_name from public.reviews where status = 'approved') = 'Salma B.', 'un visiteur lit l''avis publié');
+  perform test.expect_error('select user_id from public.reviews', '42501');
+  perform test.expect_error('select order_item_id from public.reviews', '42501');
   reset role;
   update public.profiles set first_name = 'Salma', last_name = '' where id = '00000000-0000-4000-8000-0000000000e1';
   delete from public.reviews where order_item_id = item;
@@ -346,10 +395,14 @@ end $$;
 -- 16. Clients : recherche par mots, total annoncé ------------------------------------------------------------------
 do $$ declare n bigint; begin
   update public.profiles set first_name = 'Salma', last_name = 'Ben Amor', phone = '+21620111222' where id = '00000000-0000-4000-8000-0000000000e1';
+  update public.profiles set first_name = 'أميرة' where id = '00000000-0000-4000-8000-0000000000e2';
   perform test.login('00000000-0000-4000-8000-0000000000e4');
   perform test.ok((select array_agg(email) from public.admin_customers('amor salma')) = array['cliente-rv@test.tn'], 'mots dans le désordre');
   perform test.ok((select count(*) from public.admin_customers('SÀLMA')) = 1, 'majuscules et accents indifférents');
   perform test.ok((select array_agg(email) from public.admin_customers('20 111')) = array['cliente-rv@test.tn'], 'numéro de téléphone écrit avec des espaces');
+  perform test.ok((select array_agg(email) from public.admin_customers('+216 20 111 222')) = array['cliente-rv@test.tn']
+                  and (select array_agg(email) from public.admin_customers('0021620111222')) = array['cliente-rv@test.tn'], 'numéro collé avec son indicatif');
+  perform test.ok((select array_agg(email) from public.admin_customers('أميرة')) = array['autre-rv@test.tn'], 'nom écrit en arabe');
   perform test.ok((select array_agg(email) from public.admin_customers('cliente-rv@test.tn')) = array['cliente-rv@test.tn'], 'adresse e-mail');
   perform test.ok((select count(*) from public.admin_customers('zouari salma')) = 0, 'tous les mots doivent correspondre à la même personne');
   select count(*) into n from public.admin_customers();

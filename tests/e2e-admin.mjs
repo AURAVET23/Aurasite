@@ -162,7 +162,7 @@ await test("Livraison : les frais saisis partent avec le changement d'état, un 
   assert((await readOrder(deliveryNumber)).status === "new", "l'état a changé malgré des frais illisibles");
   await panel.locator("#o-ship").fill("12500"); dialogs.length = 0;
   await advance(panel, "J'appelle le client", "En attente de confirmation");
-  assert(dialogs.length === 1 && dialogs[0].includes("Vouliez-vous dire 12,500 DT ?"), "question attendue pour 12 500 DT de frais : " + dialogs.join(" | "));
+  assert(dialogs.length === 1 && /Vouliez-vous dire 12,500 DT\s\?/.test(dialogs[0]), "question attendue pour 12 500 DT de frais : " + dialogs.join(" | "));
   const o = await readOrder(deliveryNumber);
   assert(o.status === "pending_confirmation" && o.shipping_millimes === 12500 && o.total_millimes === o.subtotal_millimes + 12500, "frais ou total non enregistrés : " + JSON.stringify(o));
 });
@@ -204,7 +204,7 @@ await test("Employé : ne peut pas marquer une commande « de test », l'adminis
 await test("Administration : un prix improbable est questionné, la valeur probable est enregistrée", async () => {
   const row = await openVariant(); dialogs.length = 0;
   await row.getByLabel(`Prix de vente ${SKU}`).fill("16000"); await saveRow(row);
-  assert(dialogs.length === 1 && dialogs[0].includes("Vouliez-vous dire 16,000 DT ?"), "question attendue pour 16 000 DT : " + dialogs.join(" | "));
+  assert(dialogs.length === 1 && /Vouliez-vous dire 16,000 DT\s\?/.test(dialogs[0]), "question attendue pour 16 000 DT : " + dialogs.join(" | "));
   assert((await readVariant()).price_millimes === 16000, "prix enregistré : " + (await readVariant()).price_millimes);
 });
 
@@ -278,7 +278,7 @@ await test("Administration : rythme du relevé du stock, enregistré, retrouvé 
   await choice.waitFor({ timeout: 15000 });
   const was = await choice.inputValue(), other = was === "20140" ? "2860" : "20140";
   assert(await save.isDisabled(), "rythme inchangé : le bouton doit rester éteint");
-  const set = async (seconds) => { await choice.selectOption(seconds); await save.click(); await staff.page.getByText(/Rythme du relevé enregistré : /).waitFor({ timeout: 15000 }); };
+  const set = async (seconds) => { await choice.selectOption(seconds); await save.click(); await staff.page.getByText(/Rythme du relevé enregistré\s: /).waitFor({ timeout: 15000 }); };
   await set(other);
   await staff.go("/admin/reglages/");
   await choice.waitFor({ timeout: 15000 });

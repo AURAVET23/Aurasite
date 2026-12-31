@@ -60,7 +60,7 @@ declare
   v_notes     text;
   v_is_test   boolean := false;
   v_idem      uuid;
-  v_hash      text := private.order_request_hash(coalesce(p_payload, '{}'::jsonb));
+  v_hash      text;
   v_raw       text;
   v_cart      jsonb;
   v_msg       jsonb;
@@ -72,6 +72,7 @@ begin
   if p_payload is null or jsonb_typeof(p_payload) <> 'object' then
     perform private.fail('invalid_payload', 'Requête invalide : un objet JSON est attendu.');
   end if;
+  v_hash := private.order_request_hash(p_payload);
 
   if v_uid is not null then
     v_is_staff := (select public.is_staff());
@@ -262,6 +263,12 @@ begin
     if not found then
       perform private.fail('promo_invalid',
         'Ce code promo a atteint son nombre maximal d''utilisations.', 'usage_limit_reached');
+    end if;
+    -- Limite par client, revérifiée une fois le code verrouillé : deux commandes envoyées au même instant l'auraient passée toutes les deux.
+    if exists (select 1 from public.promo_codes pc where pc.id = v_promo_id and pc.per_customer_limit <=
+        (select count(*) from public.orders o where o.promo_code_id = pc.id and o.status <> 'cancelled'
+            and (o.phone = v_phone or o.user_id = v_user_id))) then
+      perform private.fail('promo_invalid', 'Vous avez déjà utilisé ce code promo.', 'per_customer_limit_reached');
     end if;
   end if;
 

@@ -72,7 +72,10 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_words text[] := regexp_split_to_array(coalesce(private.normalize_search(left(p_search, 100)), ''), ' ');
+  v_tel   text := right(private.normalize_tn_phone(p_search), 8);   -- « +216 20 123 456 » = « 20 123 456 »
+  -- La recherche ordinaire ne garde que les lettres latines : un nom écrit en arabe est cherché tel quel.
+  v_words text[] := case when v_tel is not null then array[v_tel]
+    else regexp_split_to_array(coalesce(nullif(private.normalize_search(left(p_search, 100)), ''), lower(btrim(left(p_search, 100))), ''), '\s+') end;
 begin
   if not (select public.is_manager()) then
     raise exception using errcode = '42501', message = 'Réservé à l''équipe.';
@@ -86,6 +89,7 @@ begin
         select 1 from unnest(v_words) as w(word)
         where w.word <> ''
           and strpos(coalesce(private.normalize_search(concat_ws(' ', pr.first_name, pr.last_name, u.email)), '')
+                     || ' ' || lower(concat_ws(' ', pr.first_name, pr.last_name))
                      || ' ' || regexp_replace(coalesce(pr.phone, ''), '\D', '', 'g'), w.word) = 0)
     )
     select f.id, f.first_name, f.last_name, f.phone, f.email, f.created_at, f.marketing_email,

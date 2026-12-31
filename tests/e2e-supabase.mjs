@@ -58,7 +58,7 @@ await test("Commande invitée en livraison : numéro AP-…, total calculé par 
   const text = await page.locator("main").innerText();
   guestNumber = text.match(/AP-\d{6}-[0-9A-Z]{4,}/)?.[0] ?? "";
   assert(guestNumber, "numéro AP- absent : " + text.slice(0, 120));
-  assert(!text.includes("Commande de test :"), "la mention de démonstration ne doit plus apparaître");
+  assert(!/Commande de test\s:/.test(text), "la mention de démonstration ne doit plus apparaître");
   const nabeul = (await db("governorates?name=eq.Nabeul&select=id")).body[0].id;
   const { body: quote } = await db("rpc/quote_cart", { p_items: [{ sku: light, quantity: 2 }], p_delivery_method: "delivery", p_governorate_id: nabeul });
   assert(quote.subtotal_millimes === 2 * sold[light].price_millimes && quote.shipping_millimes != null, "devis de la base inattendu : " + JSON.stringify(quote).slice(0, 160));
