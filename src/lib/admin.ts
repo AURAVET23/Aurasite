@@ -125,8 +125,8 @@ export const admin = {
   async products(): Promise<AdminProduct[]> {
     return ok(await db().from("products").select("id,ref,name,slug,status,is_vet,merch_rank,brands(name),categories(path,name),product_variants(id,sku,label,price_millimes,compare_at_price_millimes,availability,stock_qty,is_active,position)").order("ref")) as unknown as AdminProduct[];
   },
-  async updateVariant(id: string, patch: Partial<Pick<AdminVariant, "price_millimes" | "compare_at_price_millimes" | "availability" | "stock_qty" | "is_active">>) { ok(await db().from("product_variants").update(patch).eq("id", id).select("id")); },
-  async updateProduct(id: string, patch: Partial<Pick<AdminProduct, "status" | "merch_rank">>) { ok(await db().from("products").update(patch).eq("id", id).select("id")); },
+  updateVariant: (id: string, patch: VariantPatch, seen: VariantPatch) => saveIfUnchanged("product_variants", id, patch, seen),
+  async updateProduct(id: string, patch: Partial<Pick<AdminProduct, "status" | "merch_rank">>) { saved(await db().from("products").update(patch).eq("id", id).select("id")); },
 
   async promoCodes(): Promise<PromoCode[]> { return ok(await db().from("promo_codes").select("*").order("created_at", { ascending: false })) as PromoCode[]; },
   async savePromo(p: Partial<PromoCode> & { code: string; kind: PromoCode["kind"] }) {
@@ -277,6 +277,7 @@ export interface Dashboard {
   top_products: { name: string; quantity: number; total: number }[];
   pending_reviews: number; open_stock_alerts: number; customers: number; newsletter: number;
 }
+export type VariantPatch = Partial<Pick<AdminVariant, "price_millimes" | "compare_at_price_millimes" | "availability" | "stock_qty" | "is_active">>;
 export interface AdminVariant { id: string; sku: string; label: string; price_millimes: number; compare_at_price_millimes: number | null; availability: Availability; stock_qty: number; is_active: boolean; position: number }
 export interface AdminProduct { id: string; ref: string; name: string; slug: string; status: "draft" | "published" | "archived"; is_vet: boolean; merch_rank: number | null; brands: { name: string } | null; categories: { path: string; name: string } | null; product_variants: AdminVariant[] }
 export interface PromoCode { id: string; code: string; kind: "percent" | "fixed" | "free_shipping"; value: number; min_order_millimes: number; starts_at: string | null; ends_at: string | null; usage_limit: number | null; used_count: number; per_customer_limit: number | null; is_active: boolean; created_at: string }
