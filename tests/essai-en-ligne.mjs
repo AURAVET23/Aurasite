@@ -24,8 +24,10 @@ await test("plan du site : lisible, à la bonne adresse", async () => {
   assert(urls.every((u) => u.startsWith(BASE + "/")), "adresse d'un autre site dans le plan : " + urls.find((u) => !u.startsWith(BASE + "/")));
 });
 await test("toutes les pages du plan répondent (aucune page manquante sur le serveur)", async () => {
+  assert(urls.length, "plan du site non lu : aucune page contrôlée");
+  // Au rythme d'une visite, pas d'une attaque : au-delà, la protection de l'hébergeur bloque le contrôle (429, puis plus de réponse).
   const bad = []; const queue = [...urls];
-  await Promise.all(Array.from({ length: 8 }, async () => { for (let u; (u = queue.shift());) { const r = await api.get(u, { maxRedirects: 0, failOnStatusCode: false, timeout: 30000 }); if (r.status() !== 200) bad.push(`${r.status()} ${u.slice(BASE.length)}`); } }));
+  await Promise.all(Array.from({ length: 2 }, async () => { for (let u; (u = queue.shift());) { const r = await api.get(u, { maxRedirects: 0, failOnStatusCode: false, timeout: 30000 }); if (r.status() !== 200) bad.push(`${r.status()} ${u.slice(BASE.length)}`); await new Promise((ok) => setTimeout(ok, 200)); } }));
   assert(!bad.length, `${bad.length} page(s) en défaut : ${bad.slice(0, 8).join(" ; ")}`);
 });
 await test("pages hors plan (panier, commande, compte, connexion, suivi, administration) : présentes", async () => {
