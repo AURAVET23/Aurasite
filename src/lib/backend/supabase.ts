@@ -5,7 +5,7 @@ import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "../supabase";
 import { loadVariants } from "../hooks";
 import { normalizeTnPhone } from "../format";
-import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type MyReview, type OrderStatus, type Pet, type Quote, type QuoteInput, type StockAlertItem } from "./types";
+import { BackendError, type Account, type Address, type Backend, type Notice, type Order, type OrderInput, type MyReview, type OrderStatus, type Pet, type PlacedOrder, type Quote, type QuoteInput, type StockAlertItem } from "./types";
 
 const sb = (): SupabaseClient => {
   const c = getSupabase();
@@ -32,7 +32,22 @@ const AUTH_MESSAGES: [RegExp, string][] = [
   [/signups? not allowed|signup is disabled/i, "Les inscriptions sont momentanément fermées."],
 ];
 const RATE = /rate limit|too many|security purposes/i;
-const authFail = (message: string): never => { throw new BackendError(AUTH_MESSAGES.find(([rx]) => rx.test(message))?.[1] ?? "La connexion n'a pas abouti. Vérifiez vos informations et réessayez.", "auth"); };
+type AuthFailure = { message: string; status?: number };
+/** Réseau coupé ou service en panne : ce n'est pas une réponse, il ne faut donc rien reprocher à ce que le client a saisi. */
+const unreachable = (e: AuthFailure) => !e.status || e.status >= 500;
+const NO_ANSWER = "Le service n'a pas répondu. Vérifiez votre connexion, puis réessayez.";
+const authFail = (e: AuthFailure): never => {
+  throw new BackendError(AUTH_MESSAGES.find(([rx]) => rx.test(e.message))?.[1] ?? (unreachable(e) ? NO_ANSWER : "La connexion n'a pas abouti. Vérifiez vos informations et réessayez."), "auth");
+};
+
+/** Adresse d'arrivée, lue avant que le client Supabase n'efface les jetons du lien reçu par e-mail. */
+const arrival = new URLSearchParams(typeof window === "undefined" ? "" : window.location.hash.slice(1));
+const RECOVERY = "aura-recovery";
+let recoveryOf: string | null = null; // compte dont le lien « mot de passe oublié » a ouvert la session, le temps de l'onglet
+const setRecovery = (id: string | null) => {
+  recoveryOf = id;
+  try { if (id) sessionStorage.setItem(RECOVERY, id); else sessionStorage.removeItem(RECOVERY); } catch { /* stockage indisponible */ }
+};
 
 let govCache: Promise<{ id: number; name: string }[]> | null = null;
 const governorates = () => (govCache ??= Promise.resolve(sb().from("governorates").select("id,name").order("id")).then(({ data, error }) => { if (error) { govCache = null; fail(error); } return data ?? []; }));
@@ -62,9 +77,9 @@ async function toOrder(r: OrderRow, reviews: Map<string, "pending" | "approved" 
   };
 }
 
+const sessionId = async () => (await sb().auth.getSession()).data.session?.user.id ?? null;
 async function userId(): Promise<string> {
-  const { data } = await sb().auth.getSession();
-  const id = data.session?.user.id;
+  const id = await sessionId();
   if (!id) throw new BackendError("Connectez-vous pour continuer.", "auth");
   return id;
 }
@@ -75,12 +90,16 @@ export const supabaseBackend: Backend = {
     const { data } = await sb().auth.getSession();
     const user = data.session?.user;
     if (!user) return null;
-    const { data: p } = await sb().from("profiles").select("first_name,last_name,phone,marketing_email,marketing_whatsapp").eq("id", user.id).maybeSingle();
-    return { id: user.id, email: user.email ?? "", firstName: p?.first_name ?? "", lastName: p?.last_name ?? "", phone: p?.phone ?? "", marketingEmail: !!p?.marketing_email, marketingWhatsapp: !!p?.marketing_whatsapp };
+    const { data: p, error } = await sb().from("profiles").select("first_name,last_name,phone,marketing_email,marketing_whatsapp").eq("id", user.id).maybeSingle();
+    return { id: user.id, email: user.email ?? "", firstName: p?.first_name ?? "", lastName: p?.last_name ?? "", phone: p?.phone ?? "", marketingEmail: !!p?.marketing_email, marketingWhatsapp: !!p?.marketing_whatsapp, partial: !!error };
   },
   onAuthChange(cb) {
     // Différé : la doc Supabase déconseille d'appeler d'autres méthodes du client pendant la notification elle-même.
     const { data } = sb().auth.onAuthStateChange(() => { setTimeout(cb, 0); });
+    return () => data.subscription.unsubscribe();
+  },
+  onSignedOut(cb) {
+    const { data } = sb().auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") { setRecovery(null); cb(); } });
     return () => data.subscription.unsubscribe();
   },
   async signUp(i) {
@@ -88,7 +107,7 @@ export const supabaseBackend: Backend = {
       email: i.email.trim(), password: i.password,
       options: { data: { first_name: i.firstName.trim(), last_name: i.lastName.trim(), phone: i.phone || null, marketing_email: i.marketing }, emailRedirectTo: `${window.location.origin}${basePath}/compte/` },
     });
-    if (error) authFail(error.message);
+    if (error) authFail(error);
     // Adresse déjà inscrite et confirmée : Supabase répond sans erreur, avec un compte vide de toute identité.
     if (data.user && !data.session && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new BackendError("Un compte existe déjà avec cet e-mail. Connectez-vous.", "exists");
     return { needsEmailConfirmation: !data.session };
@@ -97,26 +116,36 @@ export const supabaseBackend: Backend = {
     const e = email.trim(), token = code.replace(/\s/g, "");
     let { error } = await sb().auth.verifyOtp({ email: e, token, type: "signup" });
     // Selon la version du service, le code d'inscription se valide sous le type « signup » ou « email ».
-    if (error && !RATE.test(error.message)) ({ error } = await sb().auth.verifyOtp({ email: e, token, type: "email" }));
-    if (error) throw new BackendError(RATE.test(error.message) ? "Trop de tentatives. Patientez quelques minutes avant de réessayer." : "Ce code est incorrect ou a expiré. Demandez-en un nouveau.", "code");
+    if (error && !RATE.test(error.message) && !unreachable(error)) ({ error } = await sb().auth.verifyOtp({ email: e, token, type: "email" }));
+    if (error) throw new BackendError(RATE.test(error.message) ? "Trop de tentatives. Patientez quelques minutes avant de réessayer." : unreachable(error) ? NO_ANSWER : "Ce code est incorrect ou a expiré. Demandez-en un nouveau.", "code");
   },
   async resendVerification(email) {
     const { error } = await sb().auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${window.location.origin}${basePath}/compte/` } });
-    if (error) authFail(error.message);
+    if (error) authFail(error);
   },
   async signIn(email, password) {
     const { error } = await sb().auth.signInWithPassword({ email: email.trim(), password });
     if (error && /email not confirmed/i.test(error.message)) throw new BackendError("Votre adresse e-mail n'est pas encore confirmée. Saisissez le code reçu par e-mail.", "unverified");
-    if (error) authFail(error.message);
+    if (error) authFail(error);
   },
-  async signOut() { await sb().auth.signOut(); },
+  // Cet appareil seulement : la session y est retirée d'abord, le serveur la révoque ensuite (sur un réseau muet, on n'attend pas sa réponse).
+  async signOut() { await Promise.race([sb().auth.signOut({ scope: "local" }), new Promise((done) => setTimeout(done, 3000))]); },
   async resetPassword(email) {
     const { error } = await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}${basePath}/connexion/?mode=nouveau-mot-de-passe` });
-    if (error && /rate limit|too many/i.test(error.message)) authFail(error.message);
+    if (error && RATE.test(error.message)) authFail(error);
+    if (error) throw new BackendError("Le lien n'a pas pu être envoyé. Vérifiez votre connexion, puis réessayez.", "auth");
   },
   async updatePassword(password) {
     const { error } = await sb().auth.updateUser({ password });
-    if (error) authFail(error.message);
+    if (error) authFail(error);
+    setRecovery(null);
+  },
+  async recoverySession() {
+    const { data } = await sb().auth.getSession(); // attend que le lien reçu soit échangé contre une session
+    if (!data.session) return false;
+    if (arrival.get("type") === "recovery" && arrival.get("access_token") === data.session.access_token) { arrival.delete("type"); setRecovery(data.session.user.id); }
+    try { recoveryOf ??= sessionStorage.getItem(RECOVERY); } catch { /* stockage indisponible */ }
+    return recoveryOf === data.session.user.id;
   },
   async changePassword(current, next) {
     const { data } = await sb().auth.getSession();
@@ -126,14 +155,14 @@ export const supabaseBackend: Backend = {
     const check = await sb().auth.signInWithPassword({ email, password: current });
     if (check.error) {
       if (/invalid login credentials/i.test(check.error.message)) throw new BackendError("Le mot de passe actuel est incorrect.", "credentials");
-      authFail(check.error.message);
+      authFail(check.error);
     }
     const { error } = await sb().auth.updateUser({ password: next });
-    if (error) authFail(error.message);
+    if (error) authFail(error);
   },
   async signOutEverywhere() {
     const { error } = await sb().auth.signOut({ scope: "global" });
-    if (error) authFail(error.message);
+    if (error) authFail(error);
   },
   async updateAccount(patch) {
     const id = await userId();
@@ -159,14 +188,12 @@ export const supabaseBackend: Backend = {
       errors: ((data.messages ?? []) as { level: string; code: string; message: string }[]).filter((m) => m.level === "error" && m.code !== "promo_invalid").map((m) => m.message),
     };
   },
-  async placeOrder(input: OrderInput) {
+  async placeOrder(input: OrderInput): Promise<PlacedOrder> {
     const delivery = input.deliveryMethod === "delivery";
     const gov = delivery ? (await governorates()).find((g) => g.name === input.governorate)?.id ?? null : null;
-    const key = sessionStorage.getItem("aura-order-key") ?? crypto.randomUUID();
-    sessionStorage.setItem("aura-order-key", key); // un double clic ou un nouvel essai ne crée pas deux commandes
     const { data, error } = await sb().rpc("create_order", {
       p_payload: {
-        idempotency_key: key, items: input.items.map((i) => ({ sku: i.sku, quantity: i.qty })),
+        idempotency_key: input.key, expected_total_millimes: input.expectedTotal, items: input.items.map((i) => ({ sku: i.sku, quantity: i.qty })),
         // Le téléphone part sous la forme que la base attend (8 chiffres). En retrait, l'adresse n'est pas envoyée :
         // un code postal commencé puis laissé dans un champ masqué ne doit pas faire refuser la commande.
         delivery_method: input.deliveryMethod, first_name: input.firstName.trim(), last_name: input.lastName.trim(), phone: normalizeTnPhone(input.phone) ?? input.phone, email: input.email.trim() || null,
@@ -176,17 +203,7 @@ export const supabaseBackend: Backend = {
       },
     });
     if (error) fail(error);
-    // À partir d'ici la commande existe : quoi qu'il arrive ensuite (réseau qui décroche pendant le chargement du
-    // récapitulatif), le client est conduit à la confirmation. Un nouvel essai créerait une seconde commande.
-    try { sessionStorage.removeItem("aura-order-key"); } catch { /* stockage indisponible */ }
-    const customer = { firstName: input.firstName.trim(), lastName: input.lastName.trim(), phone: normalizeTnPhone(input.phone) ?? input.phone, governorate: input.governorate, city: input.city, address: input.address };
-    const tracked = await this.trackOrder(data.number, data.public_token).catch(() => null);
-    if (tracked) return { ...tracked, customer };
-    const now = new Date().toISOString();
-    return {
-      number: data.number, token: data.public_token ?? null, createdAt: now, status: "new", deliveryMethod: input.deliveryMethod,
-      lines: [], subtotal: 0, discount: 0, shipping: null, total: 0, history: [{ status: "new", at: now, note: null }], partial: true, customer,
-    };
+    return { number: data.number, token: data.public_token, status: data.status, shippingToConfirm: !!data.shipping_to_confirm, alreadyCreated: data.already_created === true, changed: data.changed === true };
   },
   async trackOrder(number, tokenOrPhone) {
     const isToken = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tokenOrPhone.trim());
@@ -327,28 +344,33 @@ export const supabaseBackend: Backend = {
   async unsubscribe(token) { const { data, error } = await sb().rpc("unsubscribe_email", { p_token: token }); if (error) fail(error); return data as string; },
   async resubscribe(token) { const { data, error } = await sb().rpc("resubscribe_email", { p_token: token }); if (error) fail(error); return data as string; },
   async loadCart() {
-    const { data: s } = await sb().auth.getSession();
-    if (!s.session) return [];
-    const { data } = await sb().from("carts").select("items").eq("user_id", s.session.user.id).maybeSingle();
+    const account = await sessionId();
+    if (!account) return null;
+    const { data, error } = await sb().from("carts").select("items,updated_at").eq("user_id", account).maybeSingle();
+    if (error) fail(error);
+    if ((await sessionId()) !== account) return null;
     const items = Array.isArray(data?.items) ? (data.items as { sku?: unknown; qty?: unknown }[]) : [];
-    return items.filter((i) => typeof i?.sku === "string" && Number.isInteger(i.qty) && (i.qty as number) > 0).map((i) => ({ sku: i.sku as string, qty: Math.min(i.qty as number, 20) }));
+    return { account, at: data?.updated_at ?? null, lines: items.filter((i) => typeof i?.sku === "string" && Number.isInteger(i.qty) && (i.qty as number) > 0).map((i) => ({ sku: i.sku as string, qty: Math.min(i.qty as number, 20) })) };
   },
-  async saveCart(lines) {
-    const { data: s } = await sb().auth.getSession();
-    if (!s.session) return;
-    await sb().from("carts").upsert({ user_id: s.session.user.id, items: lines.slice(0, 40).map((l) => ({ sku: l.sku, qty: l.qty })) }, { onConflict: "user_id" });
+  async saveCart(account, lines) {
+    const { data, error } = await sb().from("carts").upsert({ user_id: account, items: lines.slice(0, 40).map((l) => ({ sku: l.sku, qty: l.qty })) }, { onConflict: "user_id" }).select("updated_at").single();
+    if (error) fail(error);
+    return (await sessionId()) === account ? data.updated_at : null;
   },
   async syncFavorites(local) {
-    const { data: s } = await sb().auth.getSession();
-    if (!s.session) return local;
+    const account = await sessionId();
+    if (!account) return null;
     const ids = await productIds();
     const refs = new Map([...ids].map(([ref, id]) => [id, ref]));
-    const { data, error } = await sb().from("favorites").select("product_id").eq("user_id", s.session.user.id);
+    const { data, error } = await sb().from("favorites").select("product_id").eq("user_id", account);
     if (error) fail(error);
     const remote = (data ?? []).map((f) => refs.get(f.product_id)).filter(Boolean) as string[];
     const missing = local.filter((ref) => !remote.includes(ref) && ids.has(ref));
-    if (missing.length) await sb().from("favorites").upsert(missing.map((ref) => ({ product_id: ids.get(ref)! })), { onConflict: "user_id,product_id", ignoreDuplicates: true });
-    return [...new Set([...remote, ...local])];
+    if (missing.length) {
+      const { error: refused } = await sb().from("favorites").upsert(missing.map((ref) => ({ user_id: account, product_id: ids.get(ref)! })), { onConflict: "user_id,product_id", ignoreDuplicates: true });
+      if (refused) fail(refused);
+    }
+    return (await sessionId()) === account ? { account, refs: [...new Set([...remote, ...local])] } : null;
   },
   async setFavorite(productRef, on) {
     const { data: s } = await sb().auth.getSession();

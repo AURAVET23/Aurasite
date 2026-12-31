@@ -6,7 +6,7 @@ import { Banknote, Check, MapPin, MessageCircle, ShoppingBag, Trash2, Truck } fr
 import { useCart } from "@/store/cart";
 import { useHydrated, useVariants } from "@/lib/hooks";
 import { computeCart } from "@/lib/cart-math";
-import { useQuote } from "@/lib/use-quote";
+import { shownSubtotal, useQuote } from "@/lib/use-quote";
 import { formatPrice, formatWeight } from "@/lib/format";
 import { COMPLEMENTS } from "@/lib/complements";
 import { allCards, type SearchDoc } from "@/lib/search";
@@ -37,9 +37,9 @@ export function CartPage() {
     window.history.replaceState(null, "", window.location.pathname + (q.toString() ? `?${q}` : ""));
   }, [hydrated, index, restore]);
   const [cardsData, setCardsData] = useState<SearchDoc[]>([]);
-  useEffect(() => { allCards().then(setCardsData); }, []);
+  useEffect(() => { allCards().then(setCardsData).catch(() => {}); }, []);
   const totals = index ? computeCart(lines, index) : null;
-  const { quote } = useQuote(hydrated ? lines : [], "delivery", "", "");
+  const { quote, loading: quoting, failed, retry } = useQuote(hydrated ? lines : [], totals, "delivery", "", "");
 
   // Vente complémentaire : produits des rayons associés à ceux du panier, absents du panier.
   const suggestions = useMemo(() => {
@@ -71,6 +71,11 @@ export function CartPage() {
         </div>
       </div>
     );
+
+  // Un article qui bloque la commande n'est pas compté dans le devis : ses frais ne veulent alors rien dire.
+  const settled = quote && !quote.errors.length ? quote : null;
+  const subtotal = shownSubtotal(quote, totals);
+  const flagged = totals.lines.some((l) => l.entry.off || (l.entry.q != null && l.qty > l.entry.q));   // déjà signalé sur sa ligne
 
   return (
     <div className="container-page pb-8 pt-8">
@@ -109,38 +114,45 @@ export function CartPage() {
           <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
             <h2 className="font-display text-lg font-extrabold">Récapitulatif</h2>
             {/* La livraison n'est offerte que si un tarif s'applique : pas de promesse quand les frais sont à confirmer. */}
-            {threshold != null && !(quote != null && quote.shipping == null) && (() => {
-              const sub = quote?.subtotal ?? totals.subtotal, left = threshold - sub;
+            {threshold != null && (quote ? settled?.shipping != null : !failed) && (() => {
+              const left = threshold - subtotal;
               return (
                 <div className="mt-4 rounded-xl bg-sand p-3" role="status">
                   <p className="text-sm font-semibold text-navy-900">{left > 0 ? <>Plus que {formatPrice(left)} pour la livraison offerte</> : "Livraison offerte sur cette commande"}</p>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-white" aria-hidden><div className="h-full rounded-full bg-coral-500" style={{ width: `${Math.min(100, Math.round((sub / threshold) * 100))}%` }} /></div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-white" aria-hidden><div className="h-full rounded-full bg-coral-500" style={{ width: `${Math.min(100, Math.round((subtotal / threshold) * 100))}%` }} /></div>
                 </div>
               );
             })()}
             <dl className="mt-4 space-y-2.5 text-[0.9375rem]">
-              <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="font-semibold tabular-nums">{formatPrice(quote?.subtotal ?? totals.subtotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-navy-600">Sous-total</dt><dd className="font-semibold tabular-nums">{formatPrice(subtotal)}</dd></div>
               <div className="flex justify-between gap-4">
                 <dt className="text-navy-600">Livraison à domicile</dt>
-                <dd className="text-right font-semibold tabular-nums">{quote == null ? "…" : quote.shipping == null ? "À confirmer" : quote.shipping === 0 ? "Offerte" : formatPrice(quote.shipping)}</dd>
+                <dd className="text-right font-semibold tabular-nums">{!settled ? (quoting ? "…" : "Non calculée") : settled.shipping == null ? "À confirmer" : settled.shipping === 0 ? "Offerte" : formatPrice(settled.shipping)}</dd>
               </div>
               <div className="flex justify-between"><dt className="text-navy-600">Retrait à la clinique vétérinaire AURA</dt><dd className="font-semibold text-leaf-600">Gratuit</dd></div>
             </dl>
-            {quote != null && quote.shipping == null && (
+            {failed && (
+              <p className="mt-3 rounded-xl bg-coral-50 p-3 text-xs font-medium leading-relaxed text-coral-800" role="alert">
+                Les frais de livraison n'ont pas pu être calculés. Vérifiez votre connexion.
+                <button type="button" className="mt-1 flex min-h-11 items-center text-sm font-semibold underline underline-offset-2" onClick={retry}>Réessayer</button>
+              </p>
+            )}
+            {!flagged && quote?.errors[0] && <p className="mt-3 rounded-xl bg-coral-50 p-3 text-sm font-medium text-coral-800" role="alert">{quote.errors[0]}</p>}
+            {settled && settled.shipping == null && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-600">
-                {quote.shippingReason === "heavy" ? `Votre colis dépasse 50 kg${totals.weight && totals.weightExact ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Un article de votre panier est volumineux, ou son poids reste à vérifier : "}
+                {settled.shippingReason === "heavy" ? `Votre colis dépasse 50 kg${totals.weight && totals.weightExact ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Un article de votre panier est volumineux, ou son poids reste à vérifier : "}
                 nous vous confirmons les frais de livraison par téléphone avant l'envoi. Rien n'est facturé sans votre accord.
               </p>
             )}
             <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
               <span className="font-display font-bold">Total hors livraison</span>
-              <Price value={quote?.subtotal ?? totals.subtotal} size="lg" />
+              <Price value={subtotal} size="lg" />
             </div>
             <Link href="/commande/" className="btn btn-primary btn-lg btn-block mt-5" onClick={() => track("begin_checkout", { value: totals.subtotal / 1000, currency: "TND" })}>Passer la commande</Link>
             <p className="mt-3 text-center text-xs text-navy-500">Sans création de compte. Vous payez à la réception.</p>
             {(() => {
               // Commande par WhatsApp : proposée seulement si la boutique a renseigné son numéro.
-              const wa = whatsappLink(["Bonjour AURA PET SHOP, je souhaite commander :", ...totals.lines.map((l) => `- ${l.qty} × ${l.entry.n}${l.entry.l !== "Format unique" ? ` (${l.entry.l})` : ""}`), `Total hors livraison : ${formatPrice(quote?.subtotal ?? totals.subtotal)}`].join("\n"));
+              const wa = whatsappLink(["Bonjour AURA PET SHOP, je souhaite commander :", ...totals.lines.filter((l) => !l.entry.off).map((l) => `- ${l.qty} × ${l.entry.n}${l.entry.l !== "Format unique" ? ` (${l.entry.l})` : ""}`), `Total hors livraison : ${formatPrice(subtotal)}`].join("\n"));
               return wa ? <a href={wa} target="_blank" rel="noopener" className="btn btn-outline btn-block mt-3" onClick={() => track("whatsapp_order", { value: totals.subtotal / 1000 })}><MessageCircle size={18} aria-hidden /> Commander sur WhatsApp</a> : null;
             })()}
           </div>

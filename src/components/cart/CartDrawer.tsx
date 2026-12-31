@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
@@ -9,8 +9,11 @@ import { MAX_QTY, useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody, useVariants } from "@/lib/hooks";
 import { computeCart } from "@/lib/cart-math";
+import { loadLive } from "@/lib/live";
+import { shownSubtotal } from "@/lib/use-quote";
 import { formatPrice } from "@/lib/format";
 import { Price } from "@/components/ui/Price";
+import { useDialogFocus } from "@/components/layout/useDialogFocus";
 
 export const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
@@ -35,14 +38,17 @@ export function CartDrawer() {
   const index = useVariants(hydrated && lines.length > 0);
   // Sur le panier et la commande, le tiroir n'existe pas : il ne doit ni s'ouvrir ni bloquer le défilement de la page.
   const hidden = pathname.startsWith("/panier") || pathname.startsWith("/commande");
+  const panel = useRef<HTMLDivElement>(null);
   useLockBody(open && !hidden);
+  useDialogFocus(open && !hidden, panel);
+  useEffect(() => { if (open) loadLive(); }, [open]);   // page restée ouverte longtemps : prix et disponibilités du moment
   useEffect(() => { setOpen(false); }, [pathname, setOpen]);
   useEffect(() => { if (open && hidden) setOpen(false); }, [open, hidden, setOpen]);
   // Un article d'un ancien panier qui n'existe plus au catalogue serait compté sans pouvoir être retiré.
   useEffect(() => { if (index) dropUnknown((sku) => sku in index); }, [index, lines, dropUnknown]);
   // Deux onglets ouverts : le panier et les favoris restent les mêmes dans les deux.
   useEffect(() => {
-    const sync = (e: StorageEvent) => { if (e.key === "aura-cart") useCart.persist.rehydrate(); if (e.key === PREFS_KEY) usePrefs.persist.rehydrate(); };
+    const sync = (e: StorageEvent) => { if (e.key === "aura-cart") useCart.persist?.rehydrate(); if (e.key === PREFS_KEY) usePrefs.persist?.rehydrate(); };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
@@ -53,12 +59,12 @@ export function CartDrawer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
   if (!open || hidden) return null;
-  const totals = index ? computeCart(lines, index) : null;
+  const totals = index ? computeCart(lines, index) : null, subtotal = totals && shownSubtotal(null, totals);
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Votre panier">
       <button className="absolute inset-0 bg-navy-950/50" aria-label="Fermer le panier" onClick={() => setOpen(false)} style={{ animation: "fade-in 0.2s" }} />
-      <div data-cart-panel className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-in 0.28s var(--ease-out-soft)" }}>
+      <div ref={panel} data-cart-panel className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-cream shadow-[var(--shadow-pop)]" style={{ animation: "drawer-in 0.28s var(--ease-out-soft)" }}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-xl font-extrabold">Votre panier{totals && totals.count > 0 ? ` (${totals.count})` : ""}</h2>
           <button className="grid h-10 w-10 place-items-center rounded-full hover:bg-navy-50" aria-label="Fermer le panier" onClick={() => setOpen(false)}><X size={22} aria-hidden /></button>
@@ -92,7 +98,8 @@ export function CartDrawer() {
                     <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 text-sm font-medium leading-snug text-navy-900 hover:underline">{l.entry.n}</Link>
                     {l.entry.l !== "Format unique" && <p className="mt-0.5 text-xs text-navy-500">{l.entry.l}</p>}
                     {l.entry.o && <p className="mt-0.5 text-xs text-navy-500">Photo d'un autre modèle de la gamme.</p>}
-                    {l.entry.q != null && l.qty > l.entry.q && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">{l.entry.q} disponible{l.entry.q > 1 ? "s" : ""} pour le moment : réduisez la quantité.</p>}
+                    {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
+                    {!l.entry.off && l.entry.q != null && l.qty > l.entry.q && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">{l.entry.q} disponible{l.entry.q > 1 ? "s" : ""} pour le moment : réduisez la quantité.</p>}
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} max={l.entry.q} />
                       <Price value={l.total} size="sm" />
@@ -105,10 +112,10 @@ export function CartDrawer() {
             <div className="border-t border-line bg-white px-5 pb-6 pt-4">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm font-semibold text-navy-700">Sous-total</span>
-                {totals ? <Price value={totals.subtotal} size="lg" /> : <span className="h-7 w-24 animate-pulse rounded bg-navy-100" />}
+                {subtotal != null ? <Price value={subtotal} size="lg" /> : <span className="h-7 w-24 animate-pulse rounded bg-navy-100" />}
               </div>
               <p className="mt-1 text-xs text-navy-500">Livraison calculée à l'étape suivante. Retrait gratuit à la clinique vétérinaire AURA. Paiement à la livraison.</p>
-              <Link href="/commande/" className="btn btn-primary btn-lg btn-block mt-4 flex-wrap gap-x-1.5 gap-y-0 whitespace-normal px-4 text-center max-[359px]:text-base"><span>Passer la commande</span>{totals && <span className="whitespace-nowrap">· {formatPrice(totals.subtotal)}</span>}</Link>
+              <Link href="/commande/" className="btn btn-primary btn-lg btn-block mt-4 flex-wrap gap-x-1.5 gap-y-0 whitespace-normal px-4 text-center max-[359px]:text-base"><span>Passer la commande</span>{subtotal != null && <span className="whitespace-nowrap">· {formatPrice(subtotal)}</span>}</Link>
               <Link href="/panier/" className="btn btn-ghost btn-block mt-2">Voir le panier en détail</Link>
             </div>
           </>
