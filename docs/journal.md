@@ -855,5 +855,7 @@ Les essais tournaient jusqu'ici dans le moteur de Chrome. Les mêmes parcours pa
 - **« Déconnecter tous mes appareils »** : deux renvois vers la page de connexion se croisaient ; il n'y en a plus qu'un.
 - **Icône de l'onglet** : le fichier existait mais n'était pas annoncé ; l'onglet restait sans logo.
 - **Garde-fou** : la construction du site s'arrête si une tournure illisible en iOS 15 revient, ou si les annonces anticipées changent de forme (`scripts/apres_construction.mjs`).
-- **Disponibilité** : le contrôle en ligne interroge maintenant le site pendant une minute, serveur par serveur : 55 réponses sur 55, la plus lente en 0,4 s.
+- **Mise en ligne** (31/12, 17 h 30) : sur le site en ligne, avec le moteur de Safari 15.4, 0 bouton actif sur 111 avant, 117 sur 117 après ; après une coupure de réseau puis un rechargement, même résultat avec le moteur récent. Contrôle complet du site public : 10 sur 10.
+- **Disponibilité** : le contrôle en ligne interroge maintenant le site pendant une minute, serveur par serveur : 55 réponses sur 55, la plus lente en 0,3 s.
+- **À savoir pour les essais** : dans le moteur de Safari, une page quittée pendant qu'elle démarre encore peut agir sur la page suivante du même onglet. Un essai trop pressé échouait ainsi une fois sur dix sur une machine lente ; un client qui touche un lien pendant le chargement arrive au bon endroit (117 passages sur 117, machine ralentie exprès).
 - **Toujours pas vérifié** : un vrai iPhone, un lecteur d'écran, et un vrai e-mail « mot de passe oublié » reçu par un client.

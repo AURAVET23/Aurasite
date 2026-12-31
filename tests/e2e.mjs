@@ -964,6 +964,7 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
 await test("Accueil : « Acheter par besoin » ouvre le rayon déjà filtré", async () => {
   await go("/");
   const need = page.getByRole("link", { name: /^Chat stérilisé \d+$/ });
+  await need.scrollIntoViewIfNeeded(); await page.waitForTimeout(900);   // le bloc remonte de 22 px en apparaissant : on n'appuie qu'une fois en place
   const announced = Number((await need.innerText()).match(/\d+/)[0]);
   await need.click();
   await page.waitForURL(/\/chat\/alimentation\/\?flags=sterilise/);
@@ -982,6 +983,7 @@ await test("Lien d'e-mail « Reprendre mon panier » : articles restaurés, quan
   await page.reload({ waitUntil: "networkidle" });
   const again = await page.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines);
   assert(again.find((l) => l.sku === a).qty === 3, "recharger la page ne doit rien ajouter");
+  await page.locator("main li").first().waitFor();   // Safari : quittée pendant qu'elle démarre encore, une page agit sur la suivante et en nettoierait l'adresse
   await page.evaluate(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: [] }, version: 0 })));
   await go("/panier/?reprendre=INCONNU:1");
   await page.getByText("Les articles de ce lien ne sont plus disponibles.").waitFor();
