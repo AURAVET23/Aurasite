@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { site, telHref } from "@/lib/config";
 
 /** Conseil de la clinique : affiché là où il est question de la gamme vétérinaire ou d'un sujet de santé

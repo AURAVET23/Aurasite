@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { backend, type Order } from "@/lib/backend";
 import { OrderCard } from "@/components/account/OrderCard";
 import { ReviewPrompt } from "@/components/account/ReviewPrompt";

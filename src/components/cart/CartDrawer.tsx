@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { MAX_QTY, useCart } from "@/store/cart";

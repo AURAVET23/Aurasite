@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Eye, EyeOff } from "lucide-react";
 import { asset } from "@/lib/config";
 import { backend, BackendError } from "@/lib/backend";

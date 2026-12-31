@@ -54,7 +54,7 @@ export default function AdminNewItems() {
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex flex-wrap gap-2" role="tablist">
-          {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="chip" aria-pressed={tab === k} onClick={() => { setList(null); setTab(k); }}>{l} ({n(k)})</button>)}
+          {TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className="chip" onClick={() => { setList(null); setTab(k); }}>{l} ({n(k)})</button>)}
         </div>
         <div className="min-w-60 flex-1"><label className="field-label" htmlFor="n-q">Chercher dans cette liste</label><input id="n-q" className="field" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="présentoir, Royal Canin, collier…" /></div>
         {tab === "new" && search.trim() && list && list.length > 0 && (

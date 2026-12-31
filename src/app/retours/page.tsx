@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { InfoPage } from "@/components/ui/InfoPage";
 
 export const metadata: Metadata = { title: "Retours et échanges", description: "Conditions d'échange des produits achetés chez AURA PET SHOP.", alternates: { canonical: "/retours/" } };

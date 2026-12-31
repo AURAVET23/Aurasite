@@ -13,6 +13,7 @@ import { CartSync } from "@/components/cart/CartSync";
 import { NetworkNotice } from "@/components/layout/NetworkNotice";
 import { CompareBar } from "@/components/product/CompareBar";
 import { ShopOnly } from "@/components/layout/ShopOnly";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 
 // Titres : Bricolage Grotesque (grotesque expressive, à largeur et taille optique variables).
 // Texte courant : Figtree (lisible, plus ronde qu'une police système). Annotations : Caveat (manuscrite, avec parcimonie).
@@ -58,8 +59,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-white">Aller au contenu</a>
         <ShopOnly><DemoBanner /><Header nav={nav} /></ShopOnly>
-        <main id="contenu">{children}</main>
-        <ShopOnly><Footer /><BottomNav /><CartDrawer /><CompareBar /></ShopOnly>
+        <main id="contenu" className="scroll-mt-48">{children}</main>
+        <ShopOnly><Footer /><BottomNav /><CartDrawer /><CompareBar /><SmoothScroll /></ShopOnly>
         <FavoritesSync />
         <CartSync />
         <NetworkNotice />

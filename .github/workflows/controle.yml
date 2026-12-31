@@ -65,12 +65,14 @@ jobs:
           python3 tests/serve.py 4173 > serveur.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4173/ && exit 0; sleep 1; done
           echo "Le serveur de test ne répond pas." && exit 1
-      - name: Parcours d'achat, compte, e-mails (68 scénarios)
+      - name: Parcours d'achat, compte, e-mails (trois tranches à la fois)
         run: npm run test:e2e
-      - name: Tout ce qui a l'air cliquable l'est vraiment (six appareils)
-        run: npm run test:cliquable
-      - name: Tous les liens, tous les boutons, dix appareils, retour arrière
-        run: npm run test:parcours
+      - name: Tout ce qui a l'air cliquable l'est vraiment ; tous les liens et boutons, dix appareils, retour arrière
+        run: |
+          npm run -s test:cliquable > cliquable.log 2>&1 & c=$!
+          npm run -s test:parcours > parcours.log 2>&1 & p=$!
+          bien=0; wait $c || bien=1; wait $p || bien=1
+          cat cliquable.log parcours.log; exit $bien
 
   repetition:
     name: Répétition générale (boutique et administration, base locale)

@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Heart, Plus, Scale, Stethoscope } from "lucide-react";
 import type { ProductCardData } from "@/lib/types";
 import { formatPrice } from "@/lib/format";

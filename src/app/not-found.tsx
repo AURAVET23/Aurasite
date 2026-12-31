@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { SitePhoto } from "@/components/ui/SitePhoto";
 
 export default function NotFound() {

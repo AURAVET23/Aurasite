@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Check } from "lucide-react";
 import { ORDER_STATUS, type Order } from "@/lib/backend/types";
 import { formatPrice } from "@/lib/format";

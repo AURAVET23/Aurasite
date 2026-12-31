@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Scale, X } from "lucide-react";
 import { allCards, type SearchDoc } from "@/lib/search";
 import { speciesLabel } from "@/lib/types";

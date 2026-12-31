@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Clock } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
 import { GuideHeroFigure, GuideSectionBlock, VetNote, fr } from "@/components/guides/GuideParts";
+import { GuideToc } from "@/components/guides/GuideToc";
 import { getGuide, guideCover, guides, readingMinutes } from "@/lib/guides";
 import { cards, products, productsInCategory } from "@/lib/catalog";
 import { hasImage } from "@/lib/media";
@@ -59,11 +60,7 @@ export default async function GuidePage({ params }: Props) {
         <div className="mt-12 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
           <nav aria-labelledby="g-sommaire" className="hidden lg:sticky lg:top-44 lg:block lg:self-start">
             <h2 id="g-sommaire" className="font-display text-sm font-bold text-navy-500">Dans ce guide</h2>
-            <ul className="mt-3 grid gap-0.5 border-l-2 border-line">
-              {g.sections.map((s) => (
-                <li key={s.id}><a href={`#${s.id}`} className="-ml-0.5 block border-l-2 border-transparent py-1.5 pl-4 text-sm font-semibold leading-snug text-navy-700 hover:border-coral-500 hover:text-coral-700">{fr(s.heading)}</a></li>
-              ))}
-            </ul>
+            <GuideToc items={g.sections.map((x) => ({ id: x.id, label: fr(x.heading) }))} />
           </nav>
           <div className="grid min-w-0 max-w-[46rem] gap-10">
             {g.sections.map((s) => <GuideSectionBlock key={s.id} s={s} />)}

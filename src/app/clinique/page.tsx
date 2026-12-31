@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Activity, ArrowRight, BedDouble, Check, FlaskConical, HeartPulse, MapPin, MessageCircle, ScanLine, Siren, Smile, Stethoscope, Syringe } from "lucide-react";
 import { asset, telHref, whatsappLink } from "@/lib/config";
 import { clinic, clinicPhotos, clinicVideo } from "@/lib/clinic";

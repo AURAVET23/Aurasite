@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { admin, type Dashboard } from "@/lib/admin";
 import { ORDER_STATUS, type OrderStatus } from "@/lib/backend/types";
 import { formatPrice } from "@/lib/format";

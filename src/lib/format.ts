@@ -17,17 +17,6 @@ export function formatWeight(grams: number): string {
   return `${grams} g`;
 }
 
-export function slugify(s: string): string {
-  return s
-    .replace(/œ/g, "oe")
-    .replace(/&/g, " et ")
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-zA-Z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .toLowerCase();
-}
-
 /** Normalise un téléphone tunisien : renvoie 8 chiffres ou null. */
 export function normalizeTnPhone(input: string): string | null {
   const digits = input.replace(/[^\d+]/g, "").replace(/^(\+216|00216|216)(?=\d{8}$)/, "");

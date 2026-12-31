@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset, site } from "@/lib/config";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
 import { cards, categories, categoryTrail, childCategories, getCategory, productsInCategory } from "@/lib/catalog";
 import { CATEGORY_COPY } from "@/lib/category-copy";

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { CheckCircle2, MessageCircle, PhoneCall } from "lucide-react";
 import type { Order } from "@/lib/backend";
 import { whatsappLink } from "@/lib/config";

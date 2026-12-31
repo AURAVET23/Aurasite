@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { BadgePercent, Bell, KeyRound, Menu, X, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
 import { admin, type StaffRole } from "@/lib/admin";
-import { Logo } from "@/components/ui/Mascot";
+import { Logo } from "@/components/ui/Logo";
 
 /** `from` : premier niveau qui a accès à la page. La base applique les mêmes droits (migration « roles_equipe »). */
 /** Les rubriques du menu, dans l'ordre du travail : ce qui se traite chaque jour d'abord, les réglages à la fin. */

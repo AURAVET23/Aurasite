@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { MailX } from "lucide-react";
 import { backend, BackendError } from "@/lib/backend";
 

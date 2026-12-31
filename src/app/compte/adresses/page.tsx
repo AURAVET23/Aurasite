@@ -19,6 +19,13 @@ export default function AddressesPage() {
   const load = () => { setFailed(false); return backend.addresses().then(setList).catch(() => setFailed(true)); };
   useEffect(() => { load(); }, []);
 
+  const [notice, setNotice] = useState<string | null>(null);
+  const remove = async (a: Address) => {
+    if (!confirm(`Supprimer l'adresse « ${a.label} » ?`)) return;
+    setNotice(null);
+    try { await backend.deleteAddress(a.id); if (edit?.id === a.id) setEdit(null); await load(); }
+    catch { setNotice(`L'adresse « ${a.label} » n'a pas été supprimée. Vérifiez votre connexion, puis réessayez.`); }
+  };
   const saving = useRef(false);
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -59,6 +66,7 @@ export default function AddressesPage() {
           <div className="mt-5 flex gap-3"><button type="submit" className="btn btn-primary">Enregistrer</button><button type="button" className="btn btn-ghost" onClick={() => { setEdit(null); setError(null); }}>Annuler</button></div>
         </form>
       )}
+      {notice && <p className="mt-6 rounded-xl bg-coral-50 p-3 text-sm font-semibold text-coral-800" role="alert">{notice}</p>}
       {failed ? <LoadError onRetry={load} /> : list == null ? <div className="mt-6 h-32 animate-pulse rounded-[var(--radius-card)] bg-white" /> : list.length === 0 && !edit ? (
         <div className="mt-6 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]"><p className="font-display font-bold">Aucune adresse enregistrée</p><p className="mt-1 text-sm text-navy-600">Enregistrez votre adresse pour ne plus la saisir à chaque commande.</p></div>
       ) : (
@@ -73,7 +81,7 @@ export default function AddressesPage() {
                 </div>
                 <div className="flex gap-1">
                   <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-navy-50" aria-label={`Modifier l'adresse ${a.label}`} onClick={() => setEdit(a)}><Pencil size={16} aria-hidden /></button>
-                  <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" aria-label={`Supprimer l'adresse ${a.label}`} onClick={() => { if (confirm(`Supprimer l'adresse « ${a.label} » ?`)) backend.deleteAddress(a.id).then(load); }}><Trash2 size={16} aria-hidden /></button>
+                  <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" aria-label={`Supprimer l'adresse ${a.label}`} onClick={() => void remove(a)}><Trash2 size={16} aria-hidden /></button>
                 </div>
               </div>
             </li>

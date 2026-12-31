@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 // Les pièces d'un guide : la photo d'illustration de l'en-tête, les photos des fiches produit et les schémas tracés
 // à partir des données du catalogue. Composants serveur : aucun script côté navigateur.
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { asset } from "@/lib/config";
 import { VetAdvice } from "@/components/ui/VetAdvice";
 import { getProductById } from "@/lib/catalog";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { brands } from "@/lib/catalog";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 

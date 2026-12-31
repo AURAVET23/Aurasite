@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { InfoPage } from "@/components/ui/InfoPage";
 
 export const metadata: Metadata = { title: "Livraison en Tunisie et paiement à la livraison", description: "Livraison à domicile partout en Tunisie, paiement à la livraison, retrait gratuit à la clinique vétérinaire AURA. Tarifs et fonctionnement.", alternates: { canonical: "/livraison/" } };

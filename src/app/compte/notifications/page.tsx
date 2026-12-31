@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Bell } from "lucide-react";
 import { backend, type Notice } from "@/lib/backend";
 import { LoadError } from "@/components/account/LoadError";

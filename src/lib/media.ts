@@ -1,7 +1,7 @@
 import { asset } from "./config";
 import manifest from "../../data/images.json";
 
-const available = manifest as Record<string, { w: number; h: number }>;
+const available = manifest as Record<string, unknown>;
 export const PLACEHOLDER = asset("/brand/photo-a-venir.webp");
 
 export function hasImage(file: string | null | undefined): file is string {
@@ -14,7 +14,4 @@ export function imageBase(file: string): string {
 export function imageUrl(file: string | null | undefined, size: "s" | "l" = "l"): string {
   if (!hasImage(file)) return PLACEHOLDER;
   return asset(`/media/p/${size === "s" ? "s/" : ""}${imageBase(file)}.webp`);
-}
-export function imageSize(file: string | null | undefined): { w: number; h: number } | null {
-  return hasImage(file) ? available[file] : null;
 }

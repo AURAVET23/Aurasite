@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
 import { Banknote, ChevronDown, ChevronRight, Heart, MapPin, Menu, MessageCircle, Percent, ShoppingBag, Stethoscope, Truck, User, X } from "lucide-react";
 import { useLive } from "@/lib/live";
@@ -10,7 +10,7 @@ import { whatsappLink } from "@/lib/config";
 import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody } from "@/lib/hooks";
-import { Logo } from "@/components/ui/Mascot";
+import { Logo } from "@/components/ui/Logo";
 import { SitePhoto } from "@/components/ui/SitePhoto";
 import { SearchBox } from "./SearchBox";
 

@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useState, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Banknote, Check, Clock, Heart, MapPin, MessageCircle, ShoppingBag, Stethoscope, Truck, X, ZoomIn } from "lucide-react";
 import type { Variant } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
@@ -13,6 +13,7 @@ import { usePrefs } from "@/store/prefs";
 import { useEscape, useHydrated, useLockBody } from "@/lib/hooks";
 import { ShareButton } from "./ShareButton";
 import { flyToCart } from "@/lib/fly";
+import { scrollToElement } from "@/lib/smooth-scroll";
 import { track } from "@/lib/analytics";
 import { Price } from "@/components/ui/Price";
 import { QuickPick } from "./QuickPick";
@@ -121,9 +122,9 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
     return () => io.disconnect();
   }, []);
   const addToCart = () => {
-    if (!selected) { setNeedChoice(true); document.getElementById("choix-variante")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (!selected) { setNeedChoice(true); scrollToElement(document.getElementById("choix-variante")); return; }
     if (!avail.orderable) return;
-    if (product.isVet && !vetOk) { setNeedVet(true); document.getElementById("confirmation-veterinaire")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (product.isVet && !vetOk) { setNeedVet(true); scrollToElement(document.getElementById("confirmation-veterinaire"), "center"); return; }
     add(selected.sku, wanted);
     setAdded(true);
     flyToCart(document.querySelector("[data-fly-source]"), selected.sku);

@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Banknote, Check, MapPin, MessageCircle, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/store/cart";
 import { useHydrated, useVariants } from "@/lib/hooks";

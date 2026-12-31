@@ -1,7 +1,7 @@
 "use client";
 import { asset } from "@/lib/config";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, BellRing, Heart, LayoutDashboard, LifeBuoy, LogOut, MapPin, Package, PawPrint, ShieldCheck, Star, Store, UserRound } from "lucide-react";
 import { backend, useAccount, type Account } from "@/lib/backend";

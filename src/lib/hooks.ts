@@ -4,6 +4,7 @@ import { useLive } from "./live";
 import { asset } from "./config";
 import { fetchJson } from "./net";
 import { AVAILABILITY } from "./availability";
+import { lockPage } from "./smooth-scroll";
 import type { VariantIndexEntry } from "./types";
 
 const subscribe = () => () => {};
@@ -50,11 +51,7 @@ export function useEscape(active: boolean, onClose: () => void) {
   }, [active, onClose]);
 }
 
+/** Page immobile tant qu'un volet ou une fenêtre est ouvert (voir `lockPage`). */
 export function useLockBody(locked: boolean) {
-  useEffect(() => {
-    if (!locked) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
-  }, [locked]);
+  useEffect(() => (locked ? lockPage() : undefined), [locked]);
 }

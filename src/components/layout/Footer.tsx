@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Banknote, Mail, MapPin, MessageCircle, Phone, Truck } from "lucide-react";
 import { site, telHref, whatsappLink } from "@/lib/config";
 import { NewsletterForm } from "./NewsletterForm";

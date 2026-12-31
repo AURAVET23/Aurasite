@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowRight, Banknote, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { homeData } from "@/lib/home";
 import { guideCover, guides } from "@/lib/guides";
 import { asset, site } from "@/lib/config";
 import { Reveal } from "@/components/motion/Reveal";
 import { Marquee } from "@/components/motion/Marquee";
+import { Parallax } from "@/components/motion/Parallax";
 import { ProductRow } from "@/components/product/ProductRow";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ForYourPet } from "@/components/product/ForYourPet";
@@ -46,8 +47,8 @@ export default function HomePage() {
     <>
       {/* ───── Hero : deux portraits dans des arches, le croissant du logo derrière ───── */}
       <section className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute -left-48 top-[38%] h-[30rem] w-[30rem] rounded-full bg-mist/70" />
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-saffron-100" />
+        <Parallax decorative speed={0.14} className="pointer-events-none absolute -left-48 top-[38%] h-[30rem] w-[30rem] rounded-full bg-mist/70" />
+        <Parallax decorative speed={0.26} className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-saffron-100" />
         <div className="container-page relative grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[1.08fr_1fr] lg:gap-14 lg:pb-24 lg:pt-16">
           <div className="max-w-2xl">
             <h1 className="animate-rise text-[2.75rem] font-extrabold leading-[0.98] sm:text-6xl lg:text-[4.5rem]" style={{ fontVariationSettings: '"wdth" 86' }}>
@@ -69,10 +70,10 @@ export default function HomePage() {
           <div className="relative mx-auto aspect-[1/1.04] w-full max-w-[34rem]">
             <svg viewBox="0 0 100 100" aria-hidden className="hero-crescent absolute inset-0 h-full w-full text-coral-500"><path d="M5.1 60A46 46 0 0 1 94.9 60" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" pathLength={1} /></svg>
             <div aria-hidden className="animate-bob absolute right-[12%] top-[7%] h-[13%] w-[13%] rounded-full bg-saffron-300" />
-            <div aria-hidden className="arch-outline absolute bottom-[-2.5%] right-[-1.5%] aspect-[3/4.25] w-[47%] text-navy-900" />
-            <div className="arch animate-arch absolute bottom-[11%] left-[3%] aspect-[3/4.25] w-[47%] bg-peach shadow-[var(--shadow-pop)]" style={{ animationDelay: "180ms" }}>
+            <Parallax decorative speed={0.045} className="arch-outline absolute bottom-[-2.5%] right-[-1.5%] aspect-[3/4.25] w-[47%] text-navy-900" />
+            <Parallax speed={-0.06} className="arch animate-arch absolute bottom-[11%] left-[3%] aspect-[3/4.25] w-[47%] bg-peach shadow-[var(--shadow-pop)]" style={{ animationDelay: "180ms" }}>
               <img {...photo("chat-portrait")} sizes="(min-width: 1024px) 260px, 46vw" alt="Chat tigré assis" width={960} height={1280} fetchPriority="high" className="object-[50%_62%]" />
-            </div>
+            </Parallax>
             <div className="arch animate-arch absolute bottom-0 right-[1.5%] aspect-[3/4.25] w-[47%] bg-mist shadow-[var(--shadow-pop)]" style={{ animationDelay: "320ms" }}>
               <img {...photo("chien-portrait")} sizes="(min-width: 1024px) 260px, 46vw" alt="Chien assis, la gueule ouverte" width={960} height={1280} fetchPriority="high" className="object-[50%_58%]" />
             </div>

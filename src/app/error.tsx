@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 
 /** Page affichée quand une erreur inattendue empêche une page de s'afficher : en français, avec de quoi repartir. */
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {

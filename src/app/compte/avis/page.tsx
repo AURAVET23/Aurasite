@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Star } from "lucide-react";
 import { asset } from "@/lib/config";
 import { backend, type MyReview, type Order } from "@/lib/backend";

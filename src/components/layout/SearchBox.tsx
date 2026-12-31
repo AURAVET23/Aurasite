@@ -2,8 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
 import { useEffect, useId, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useGo } from "@/lib/nav-progress";
+import Link from "@/components/ui/Link";
 import { Search, X } from "lucide-react";
 import { loadSearch, searchProducts, type SearchDoc } from "@/lib/search";
 import { useLive } from "@/lib/live";
@@ -13,7 +13,7 @@ import { track } from "@/lib/analytics";
 const POPULAR = ["Croquettes chat", "Royal Canin", "Litière", "Harnais", "Arbre à chat", "Friandises chien"];
 
 export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: boolean; className?: string }) {
-  const router = useRouter();
+  const visit = useGo();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [results, setResults] = useState<SearchDoc[]>([]);
@@ -42,12 +42,12 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
     if (!v) { input.current?.focus(); return; }
     track("search", { search_term: v });
     setOpen(false);
-    router.push(`/recherche/?q=${encodeURIComponent(v)}`);
+    visit(`/recherche/?q=${encodeURIComponent(v)}`);
   };
 
   return (
     <div ref={box} className={`relative ${className}`}>
-      <form role="search" onSubmit={(e) => { e.preventDefault(); if (active >= 0 && results[active]) { setOpen(false); router.push(`/p/${results[active].slug}/`); } else go(q); }}>
+      <form role="search" onSubmit={(e) => { e.preventDefault(); if (active >= 0 && results[active]) { setOpen(false); visit(`/p/${results[active].slug}/`); } else go(q); }}>
         <label className="sr-only" htmlFor={`${listId}-input`}>Rechercher un produit ou une marque</label>
         <Search size={20} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy-500" />
         <input

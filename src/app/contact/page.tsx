@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { site, telHref, whatsappLink } from "@/lib/config";

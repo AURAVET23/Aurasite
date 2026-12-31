@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { searchProducts, type SearchDoc } from "@/lib/search";
 import { getSupabase } from "@/lib/supabase";
 import { ProductListing } from "@/components/product/ProductListing";

@@ -12,8 +12,12 @@ const results = [];
 let failures = 0;
 // ONLY="mot du titre" ne lance que les parcours dont le titre le contient (ceux qui ouvrent leur propre fenêtre).
 const ONLY = process.env.ONLY;
+// PART="35-52" ne lance que cette tranche : des tranches indépendantes peuvent tourner en même temps.
+const [FROM, TO] = (process.env.PART || "1-9999").split("-").map(Number);
+let rank = 0;
 async function test(name, fn) {
-  if (ONLY && !name.includes(ONLY)) return;
+  rank++;
+  if ((ONLY && !name.includes(ONLY)) || rank < FROM || rank > TO) return;
   try { await fn(); results.push(`  ok   ${name}`); }
   catch (e) { failures++; results.push(`  FAIL ${name}\n       ${String(e.message || e).split("\n")[0]}`); }
 }
@@ -33,6 +37,7 @@ const consoleErrors = [];
 page.on("pageerror", (e) => consoleErrors.push(`${page.url()} : ${e.message}`));
 page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) consoleErrors.push(`${page.url()} : ${m.text()}`); });
 const go = (p) => page.goto(BASE + p, { waitUntil: "networkidle" });
+if (FROM > 1) await go("/");   // une tranche commence sur le site, comme la série entière
 
 await test("Accueil : titre, H1 unique, sections clés", async () => {
   await go("/");
@@ -1470,11 +1475,114 @@ await test("Friandises : pas de prix au kilo ; les croquettes le gardent", async
   } finally { await ctx.close(); }
 });
 
-await test("Aucune erreur JavaScript pendant le parcours", async () => {
-  assert(consoleErrors.length === 0, consoleErrors.slice(0, 4).join(" | "));
+// Lenis se charge une fois la page au repos : la classe « lenis » sur <html> dit qu'il est en place.
+const smoothReady = (p) => p.waitForFunction(() => document.documentElement.classList.contains("lenis"), null, { timeout: 10000 });
+const scrollTop = (p) => p.evaluate(() => Math.round(scrollY));
+
+await test("Changer de page : la fiche ouverte au milieu d'une liste s'affiche depuis le haut, le retour replace la liste", async () => {
+  for (const [name, opts] of [["ordinateur", { viewport: { width: 1366, height: 768 } }], ["téléphone", devices["iPhone 13"]]]) {
+    const ctx = await browser.newContext(opts); const p = await ctx.newPage();
+    try {
+      await p.goto(BASE + "/chien/", { waitUntil: "networkidle" });
+      // un produit au milieu de l'écran, loin de l'en-tête et de la barre du bas
+      await p.locator('main article a[href*="/p/"]').nth(9).evaluate((l) => l.scrollIntoView({ block: "center", behavior: "instant" }));
+      await p.waitForTimeout(200);
+      const before = await scrollTop(p);
+      assert(before > 500, `${name} : la liste devait être défilée (${before})`);
+      await p.locator('main article a[href*="/p/"]').nth(9).click();
+      await p.waitForURL(/\/p\//);
+      await p.locator("main h1").waitFor();
+      await p.waitForTimeout(150);
+      const early = await scrollTop(p);
+      await p.waitForTimeout(900);
+      const late = await scrollTop(p);
+      assert(early === 0 && late === 0, `${name} : la fiche s'ouvre à ${early} puis ${late} px du haut (le titre passe sous l'en-tête)`);
+      await p.goBack(); await p.waitForURL(/\/chien\//);
+      await until(async () => Math.abs((await scrollTop(p)) - before) < 5, (last) => `${name} : au retour, la liste n'est pas replacée à ${before} px (${last})`);
+    } finally { await ctx.close(); }
+  }
+});
+
+await test("Défilement adouci : molette progressive, élan coupé par un clic, page immobile sous le panier, listes internes libres", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const p = await ctx.newPage();
+  try {
+    await p.addInitScript(() => localStorage.setItem("aura-cart", JSON.stringify({ state: { lines: ["AURA-0323-01", "AURA-0323-02", "AURA-0323-03", "AURA-0077-01", "AURA-0077-02", "AURA-0077-03", "AURA-0325-01"].map((sku) => ({ sku, qty: 1 })) }, version: 0 })));
+    await p.goto(BASE + "/chien/", { waitUntil: "networkidle" }); await smoothReady(p);
+    await p.mouse.move(700, 450);
+    const path = p.evaluate(() => new Promise((res) => { const seen = new Set(), t0 = performance.now(); (function f(t) { seen.add(Math.round(scrollY)); t - t0 < 1500 ? requestAnimationFrame(f) : res([...seen]); })(t0); }));
+    await p.mouse.wheel(0, 600);
+    const seen = await path;
+    assert(seen.length > 4 && Math.abs(Math.max(...seen) - 600) <= 2, `la molette doit mener à 600 px par étapes : ${seen.join(" ")}`);
+
+    // une touche pressée pendant l'élan compte, elle aussi : 600 + 300 (molette) + une page (87,5 % de l'écran)
+    await p.mouse.wheel(0, 300); await p.keyboard.press("PageDown");
+    await until(async () => Math.abs((await scrollTop(p)) - 1572) <= 2, (last) => `la touche « page suivante » est ignorée pendant l'élan (${last})`);
+    await p.keyboard.press("Home"); await until(async () => (await scrollTop(p)) === 0, "la touche « début » ne ramène pas en haut");
+    await p.mouse.wheel(0, 600); await until(async () => Math.abs((await scrollTop(p)) - 600) <= 1, "retour à 600 px"); await p.waitForTimeout(500);
+
+    // panier ouvert : la page dessous ne bouge pas, la liste du panier défile, puis tout repart
+    await p.locator("header [data-cart-target]").locator("visible=true").first().click();
+    await p.getByRole("dialog", { name: "Votre panier" }).waitFor(); await p.waitForTimeout(500);
+    await p.mouse.move(300, 400); await p.mouse.wheel(0, 900); await p.waitForTimeout(500);
+    assert(Math.abs((await scrollTop(p)) - 600) <= 2, `la page défile sous le panier (${await scrollTop(p)})`);
+    await p.mouse.move(1150, 400); await p.mouse.wheel(0, 250); await p.waitForTimeout(400);
+    assert((await p.locator("[data-cart-panel] ul").first().evaluate((l) => l.scrollTop)) > 100, "la liste du panier ne défile pas");
+    await p.keyboard.press("Escape"); await p.getByRole("dialog", { name: "Votre panier" }).waitFor({ state: "detached" });
+    await p.mouse.move(700, 450); await p.mouse.wheel(0, 300);
+    await until(async () => Math.abs((await scrollTop(p)) - 900) <= 2, "la page reste bloquée après la fermeture du panier");
+
+    // élan en cours : la page suivante n'en hérite pas
+    await p.mouse.wheel(0, 1500);
+    await p.locator('main article a[href*="/p/"]').nth(20).evaluate((l) => l.click());
+    await p.waitForURL(/\/p\//); await p.locator("main h1").waitFor(); await p.waitForTimeout(700);
+    assert((await scrollTop(p)) === 0, `l'élan de la page précédente emmène la fiche à ${await scrollTop(p)} px`);
+  } finally { await ctx.close(); }
+});
+
+await test("Défilement adouci : le sommaire d'un guide mène à la bonne partie et la repère, les bandeaux suivent ; rien au doigt ni en « animations réduites »", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const p = await ctx.newPage();
+  try {
+    await p.goto(BASE + "/guides/", { waitUntil: "networkidle" });
+    const guide = bare(await p.locator('main a[href*="/guides/"]').first().getAttribute("href"));
+    await p.goto(BASE + guide, { waitUntil: "networkidle" }); await smoothReady(p);
+    const entry = p.locator('nav[aria-labelledby="g-sommaire"] a').nth(2), id = (await entry.getAttribute("href")).slice(1);
+    await entry.click();
+    const head = await p.locator("header").first().evaluate((h) => h.getBoundingClientRect().bottom);
+    await until(async () => { const top = await p.evaluate((x) => document.getElementById(x).getBoundingClientRect().top, id); return top >= head && top < head + 80; }, `la partie « ${id} » n'arrive pas sous l'en-tête`);
+    await until(async () => (await entry.getAttribute("aria-current")) === "true", "le sommaire ne repère pas la partie lue");
+    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await smoothReady(p);
+    const rate = () => p.evaluate(() => document.querySelector(".marquee ul").getAnimations()[0].playbackRate);
+    await p.mouse.move(700, 300); await p.mouse.wheel(0, 900); await p.waitForTimeout(80);
+    assert((await rate()) > 1, "le bandeau n'accélère pas avec la page");
+    await until(async () => (await rate()) === 1, "le bandeau ne reprend pas son allure");
+  } finally { await ctx.close(); }
+  for (const [name, opts] of [["téléphone", devices["iPhone 13"]], ["animations réduites", { viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" }]]) {
+    const c = await browser.newContext(opts); const q = await c.newPage();
+    await q.goto(BASE + "/chien/", { waitUntil: "networkidle" }); await q.waitForTimeout(3000);
+    assert(!(await q.evaluate(() => document.documentElement.classList.contains("lenis"))), `${name} : le défilement d'origine doit rester en place`);
+    await c.close();
+  }
+});
+
+await test("Préchargement : une liste ne demande aucune page d'avance ; s'arrêter sur un lien prépare la sienne", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const p = await ctx.newPage();
+  try {
+    const asked = []; p.on("request", (r) => { if (/__next[^/]*\.txt/.test(r.url())) asked.push(new URL(r.url()).pathname); });
+    await p.goto(BASE + "/chien/", { waitUntil: "networkidle" });
+    for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, 700); await p.waitForTimeout(200); }
+    await p.waitForTimeout(1500);   // fin de l'élan
+    assert(asked.length <= 6, `${asked.length} fichiers préchargés sans intention d'ouvrir une page`);   // quelques cartes passent sous la souris
+    const link = p.locator('main article a[href*="/p/"]').nth(3);
+    const target = new URL(await link.evaluate((l) => { l.scrollIntoView({ block: "center", behavior: "instant" }); return l.href; })).pathname;
+    await p.waitForTimeout(300);
+    await link.hover();
+    await until(async () => asked.some((u) => u.startsWith(target)), `la page ${target} n'est pas préparée quand la souris s'arrête sur son lien`);
+  } finally { await ctx.close(); }
 });
 
 await browser.close();
 console.log(results.join("\n"));
 console.log(`\n${results.length - failures}/${results.length} tests réussis`);
-process.exit(failures ? 1 : 0);
+// Hors de test() : chaque tranche a son propre navigateur, donc sa propre liste d'erreurs à contrôler.
+console.log(consoleErrors.length ? `Erreurs JavaScript pendant le parcours (${consoleErrors.length}) :\n  ${consoleErrors.slice(0, 6).join("\n  ")}` : "Aucune erreur JavaScript pendant le parcours.");
+process.exit(failures || consoleErrors.length ? 1 : 0);

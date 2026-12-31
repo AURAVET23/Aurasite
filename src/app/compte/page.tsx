@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowRight, ChevronRight, PawPrint, Star } from "lucide-react";
 import { ACCOUNT_NAV } from "@/components/account/AccountShell";
 import { backend, type Notice, type Order, type Pet } from "@/lib/backend";

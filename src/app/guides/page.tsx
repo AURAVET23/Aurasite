@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset } from "@/lib/config";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { guideCover, guides, readingMinutes } from "@/lib/guides";

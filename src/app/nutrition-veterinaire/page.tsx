@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ClipboardCheck, HeartHandshake, Stethoscope, Utensils } from "lucide-react";
 import { cards, products } from "@/lib/catalog";
 import { site } from "@/lib/config";

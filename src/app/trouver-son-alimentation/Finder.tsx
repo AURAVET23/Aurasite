@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowLeft, Cat, Dog, RotateCcw, Stethoscope } from "lucide-react";
 import { allCards, type SearchDoc } from "@/lib/search";
 import { backend, type Pet } from "@/lib/backend";
 import { site } from "@/lib/config";
 import { track } from "@/lib/analytics";
+import { scrollToTop } from "@/lib/smooth-scroll";
 import { ProductCard } from "@/components/product/ProductCard";
 import { VetAdvice } from "@/components/ui/VetAdvice";
 
@@ -42,7 +43,7 @@ export function Finder() {
 
   const steps = stepsFor(a);
   const current = steps.find((s) => !a[s.key]);
-  const go = (next: Answers) => { window.history.pushState(null, "", window.location.pathname + toQuery(next)); setA(next); window.scrollTo({ top: 0 }); };
+  const go = (next: Answers) => { window.history.pushState(null, "", window.location.pathname + toQuery(next)); setA(next); scrollToTop(); };
   const answer = (key: keyof Answers, value: string) => { const next = { ...a, [key]: value } as Answers; if (key === "animal") { delete next.age; delete next.taille; delete next.sterilise; delete next.type; delete next.besoin; } go(next); };
   const fromPet = (pet: Pet) => { track("finder_pet", { species: pet.species }); go(petAnswers(pet)); };
 

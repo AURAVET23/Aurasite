@@ -1,15 +1,15 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import type { Order } from "@/lib/backend/types";
 import { loadVariants } from "@/lib/hooks";
 import { useCart } from "@/store/cart";
 import { track } from "@/lib/analytics";
+import { useGo } from "@/lib/nav-progress";
 
 /** Remet dans le panier les articles d'une commande passée encore en vente, puis ouvre le panier. */
 export function ReorderButton({ order }: { order: Order }) {
-  const router = useRouter();
+  const visit = useGo();
   const [state, setState] = useState<"idle" | "busy" | "none">("idle");
   async function reorder() {
     setState("busy");
@@ -19,7 +19,7 @@ export function ReorderButton({ order }: { order: Order }) {
       if (!lines.length) return setState("none");
       useCart.getState().restore(lines);
       track("reorder", { order: order.number, items: lines.length });
-      router.push("/panier/");
+      visit("/panier/");
     } catch { setState("idle"); }
   }
   if (state === "none") return <p className="text-sm text-navy-600" role="status">Ces articles ne sont plus au catalogue.</p>;

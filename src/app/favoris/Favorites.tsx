@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Heart } from "lucide-react";
 import { allCards, type SearchDoc } from "@/lib/search";
 import { usePrefs } from "@/store/prefs";

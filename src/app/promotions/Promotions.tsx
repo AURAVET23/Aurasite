@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Percent } from "lucide-react";
 import { allCards, type SearchDoc } from "@/lib/search";
 import { loadLive, type Live } from "@/lib/live";

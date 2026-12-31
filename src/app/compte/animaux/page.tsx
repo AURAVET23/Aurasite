@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { PawPrint, Pencil, Plus, Trash2 } from "lucide-react";
 import { backend, type Pet } from "@/lib/backend";
 import { LoadError } from "@/components/account/LoadError";
@@ -24,6 +24,13 @@ export default function PetsPage() {
   const load = () => { setFailed(false); return backend.pets().then(setPets).catch(() => setFailed(true)); };
   useEffect(() => { load(); }, []);
 
+  const [notice, setNotice] = useState<string | null>(null);
+  const remove = async (p: Pet) => {
+    if (!confirm(`Supprimer la fiche de ${p.name} ?`)) return;
+    setNotice(null);
+    try { await backend.deletePet(p.id); if (edit?.id === p.id) setEdit(null); await load(); }
+    catch { setNotice(`La fiche de ${p.name} n'a pas été supprimée. Vérifiez votre connexion, puis réessayez.`); }
+  };
   const saving = useRef(false);
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -75,6 +82,7 @@ export default function PetsPage() {
         </form>
       )}
 
+      {notice && <p className="mt-6 rounded-xl bg-coral-50 p-3 text-sm font-semibold text-coral-800" role="alert">{notice}</p>}
       {failed ? <LoadError onRetry={load} /> : pets == null ? <div className="mt-6 h-40 animate-pulse rounded-[var(--radius-card)] bg-white" /> : pets.length === 0 && !edit ? (
         <div className="mt-6 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
           <p className="font-display font-bold">Aucun animal enregistré</p>
@@ -95,7 +103,7 @@ export default function PetsPage() {
                   </div>
                   <div className="flex gap-1">
                     <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-navy-50" aria-label={`Modifier la fiche de ${p.name}`} onClick={() => setEdit(p)}><Pencil size={16} aria-hidden /></button>
-                    <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" aria-label={`Supprimer la fiche de ${p.name}`} onClick={() => { if (confirm(`Supprimer la fiche de ${p.name} ?`)) backend.deletePet(p.id).then(load); }}><Trash2 size={16} aria-hidden /></button>
+                    <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" aria-label={`Supprimer la fiche de ${p.name}`} onClick={() => void remove(p)}><Trash2 size={16} aria-hidden /></button>
                   </div>
                 </div>
                 <Link href={s.href} className="btn btn-outline btn-sm mt-4">{s.label}</Link>

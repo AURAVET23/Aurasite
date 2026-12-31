@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Plus, X } from "lucide-react";
 import type { ProductCardData } from "@/lib/types";
 import { asset } from "@/lib/config";
