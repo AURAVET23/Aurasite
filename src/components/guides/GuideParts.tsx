@@ -4,14 +4,13 @@
 import Link from "@/components/ui/Link";
 import { asset } from "@/lib/config";
 import { VetAdvice } from "@/components/ui/VetAdvice";
+import { hand } from "@/components/ui/hand";
+import { fr } from "./fr";
 import { getProductById } from "@/lib/catalog";
 import { hasImage, imageUrl } from "@/lib/media";
 import { TRANSITION, guideCover } from "@/lib/guides";
 import type { Guide, GuidePlanche, GuideSection } from "@/lib/guides";
 import type { Product } from "@/lib/types";
-
-/** Espaces insécables devant la ponctuation double et dans les guillemets : jamais de « ? » seul en début de ligne. */
-export const fr = (t: string) => t.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 
 /** « FELICAT Super White – Litière agglomérante pour chat » → « FELICAT Super White ».
  *  Si ce début ne dit que la marque, la suite est gardée : « FELICAT, litière absorbante pour chat ». */
@@ -242,7 +241,7 @@ export function GuideSectionBlock({ s }: { s: GuideSection }) {
       {s.planche && <Planche planche={s.planche} />}
       {s.note && (
         <aside className="mt-6 max-w-[62ch] rounded-2xl bg-saffron-100 px-5 py-4">
-          <p className="hand text-[1.375rem] text-saffron-700">À savoir</p>
+          <p className={`${hand} text-[1.375rem] text-saffron-700`}>À savoir</p>
           <p className="mt-1.5 leading-relaxed text-navy-800">{fr(s.note)}</p>
         </aside>
       )}

@@ -7,6 +7,7 @@ import { clinic, clinicPhotos, clinicVideo } from "@/lib/clinic";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Reveal } from "@/components/motion/Reveal";
 import { ClinicGallery } from "@/components/home/ClinicGallery";
+import { hand } from "@/components/ui/hand";
 import { ClinicFilm } from "@/components/home/ClinicFilm";
 
 export const metadata: Metadata = {
@@ -84,7 +85,7 @@ export default function Page() {
             <h2 id="t-plateau" className="title-xl text-white">Un plateau technique sur place</h2>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-navy-100">{clinic.plateau}</p>
             <div className="mt-8 rounded-[var(--radius-card)] bg-white/[0.07] p-6 ring-1 ring-white/10">
-              <p className="hand text-2xl text-saffron-300">{clinic.vet.name}</p>
+              <p className={`${hand} text-2xl text-saffron-300`}>{clinic.vet.name}</p>
               <p className="mt-2 leading-relaxed text-navy-100">{clinic.vet.text}</p>
             </div>
           </Reveal>

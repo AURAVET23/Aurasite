@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Clock } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
-import { GuideHeroFigure, GuideSectionBlock, VetNote, fr } from "@/components/guides/GuideParts";
+import { GuideHeroFigure, GuideSectionBlock, VetNote } from "@/components/guides/GuideParts";
 import { GuideToc } from "@/components/guides/GuideToc";
+import { fr } from "@/components/guides/fr";
+import { hand } from "@/components/ui/hand";
 import { getGuide, guideCover, guides, readingMinutes } from "@/lib/guides";
 import { cards, products, productsInCategory } from "@/lib/catalog";
 import { hasImage } from "@/lib/media";
@@ -49,7 +51,7 @@ export default async function GuidePage({ params }: Props) {
         </header>
 
         <section aria-labelledby="g-essentiel" className="mt-12 rounded-[var(--radius-tile)] bg-sand px-6 py-7 sm:px-9 sm:py-9">
-          <h2 id="g-essentiel" className="hand text-[1.875rem] text-coral-700">L&apos;essentiel</h2>
+          <h2 id="g-essentiel" className={`${hand} text-[1.875rem] text-coral-700`}>L&apos;essentiel</h2>
           <ul className="mt-5 grid gap-5 md:grid-cols-3 md:gap-8">
             {g.essentials.map((e) => (
               <li key={e} className="border-t-2 border-coral-500 pt-3 font-display text-[1.0625rem] font-semibold leading-snug text-navy-900">{fr(e)}</li>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Caveat, Figtree } from "next/font/google";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
 import { buildNav } from "@/lib/nav";
 import { site, asset, telHref } from "@/lib/config";
@@ -16,10 +16,9 @@ import { ShopOnly } from "@/components/layout/ShopOnly";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 
 // Titres : Bricolage Grotesque (grotesque expressive, à largeur et taille optique variables).
-// Texte courant : Figtree (lisible, plus ronde qu'une police système). Annotations : Caveat (manuscrite, avec parcimonie).
+// Texte courant : Figtree (lisible, plus ronde qu'une police système). Annotations manuscrites : voir components/ui/hand.
 const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-display-face", display: "swap" });
 const text = Figtree({ subsets: ["latin"], variable: "--font-text-face", display: "swap" });
-const hand = Caveat({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-hand-face", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: site.url ? new URL(site.url) : undefined,
@@ -51,7 +50,7 @@ const orgJsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const nav = buildNav();
   return (
-    <html lang="fr" suppressHydrationWarning className={`${display.variable} ${text.variable} ${hand.variable}`}>
+    <html lang="fr" suppressHydrationWarning className={`${display.variable} ${text.variable}`}>
       <head>
         {/* Signale la présence du script avant le premier affichage : les apparitions au défilement n'existent qu'avec lui.
             Si, après 3 secondes, aucun bloc ne s'est signalé (scripts perdus ou très lents), tout s'affiche sans attendre. */}

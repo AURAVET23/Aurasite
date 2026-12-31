@@ -11,6 +11,7 @@ import { Parallax } from "@/components/motion/Parallax";
 import { ProductRow } from "@/components/product/ProductRow";
 import { VetPicks } from "@/components/home/VetPicks";
 import { ForYourPet } from "@/components/product/ForYourPet";
+import { hand } from "@/components/ui/hand";
 
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
@@ -64,7 +65,7 @@ export default function HomePage() {
               <Link href="/chat/" className="btn btn-primary btn-lg">Le rayon chat <ArrowRight size={19} aria-hidden /></Link>
               <Link href="/chien/" className="btn btn-navy btn-lg">Le rayon chien <ArrowRight size={19} aria-hidden /></Link>
             </div>
-            <p className="animate-rise hand mt-5 flex items-start gap-2 text-balance !leading-[1.15] text-coral-700 sm:items-center" style={{ animationDelay: "420ms" }}>
+            <p className={`animate-rise ${hand} mt-5 flex items-start gap-2 text-balance !leading-[1.15] text-coral-700 sm:items-center`} style={{ animationDelay: "420ms" }}>
               <svg viewBox="0 0 40 30" width="34" height="26" aria-hidden className="-mt-2 shrink-0 sm:-mt-3"><path d="M36 26C22 26 8 20 6 5m0 0-4 7m4-7 7 3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               <span>Commandez en quelques clics, on s'occupe du reste</span>
             </p>
