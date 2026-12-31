@@ -32,7 +32,7 @@ jobs:
           echo "-- nom au hasard (joker ?) : $(dig +short "@$NS1" "zz-$RANDOM.$RACINE" A | tr '\n' ' ')"
           for h in "$HOTE" "www.$HOTE"; do echo "== DNS $h"; getent ahosts "$h" | awk '{print $1}' | sort -u | tr '\n' ' '; echo; done
           for u in "http://$HOTE/.well-known/acme-challenge/essai.txt" "http://$HOTE/.well-known/pki-validation/essai.txt" "http://www.$HOTE/.well-known/acme-challenge/essai.txt" "http://$HOTE/robots.txt" "http://$HOTE/"; do
-            echo "== $u"; curl -sS -m 20 -o /tmp/corps -D - "$u" | head -12 || true; head -c 200 /tmp/corps; echo
+            echo "== $u"; curl -sS -m 20 -o /tmp/corps -D - "$u" | head -12 || true; head -c 200 /tmp/corps || true; echo
           done
           echo "== certificat"; echo | timeout 15 openssl s_client -connect "$HOTE:443" -servername "$HOTE" 2>/dev/null | openssl x509 -noout -issuer -subject -dates || true
           for u in "https://$RACINE/" "https://www.$RACINE/"; do echo "== page publique $u"; curl -sSL -m 25 -o /tmp/page -w "%{http_code} -> %{url_effective}\n" "$u" || true; grep -o -i -m1 "<title>[^<]*</title>" /tmp/page | head -1; grep -o -i -m3 'generator" content="[^"]*"\|converty[a-z./-]*\|woocommerce\|wp-content' /tmp/page | sort -u | head -5; done
@@ -51,6 +51,24 @@ jobs:
             if cmp -s /tmp/en-ligne /tmp/construite; then echo "$HOTE montre la dernière version construite : $(git -C /tmp/b log -1 --format=%s)"; exit 0; fi
           done
           echo "$HOTE ne montre pas la dernière version construite : relancer l'installation chez l'hébergeur, puis vider son cache."; exit 1
+
+  disponibilite:
+    name: Disponibilité pendant une minute (chaque serveur de l'hébergeur)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Une demande par seconde, au serveur indiqué à cet instant par le nom de domaine
+        env:
+          HOTE: ${{ inputs.hote }}
+        run: |
+          case "$HOTE" in *[!a-z0-9.-]*|"") echo "hôte refusé"; exit 1;; esac
+          NS1=$(dig +short NS "$(echo "$HOTE" | awk -F. '{print $(NF-1)"."$NF}')" | head -1)
+          demander() { curl -sS -m 15 -o /dev/null --resolve "$HOTE:443:$2" -w "$2 %{http_code} %{time_connect} %{time_total}\n" "https://$HOTE/robots.txt?v=$1" 2>/dev/null >> /tmp/dispo || true; }
+          for i in $(seq 1 55); do
+            ip=$(dig +short "@$NS1" "$HOTE" A | grep -E '^[0-9.]+$' | sed -n "$((i % 2 + 1))p"); [ -n "$ip" ] || ip=$(getent ahostsv4 "$HOTE" | awk 'NR==1{print $1}')
+            demander "$i" "$ip" & sleep 1
+          done; wait
+          awk '{n[$1]++; if ($2 == 200) { ok[$1]++; bon++; if ($4 > pire) pire = $4; if ($4 > 3) lent++ } } END { for (s in n) printf "%-18s %d demandes, %d réponses\n", s, n[s], ok[s]; printf "TOTAL : %d réponses sur %d, %d de plus de 3 s, la plus lente %.1f s\n", bon, NR, lent, pire; exit (bon < NR) }' /tmp/dispo
 
   controler:
     name: Contrôle complet du site en ligne (sans rien écrire dans la base)
