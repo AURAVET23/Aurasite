@@ -12,7 +12,7 @@ export function Favorites({ inAccount = false }: { inAccount?: boolean }) {
   const hydrated = useHydrated();
   const favorites = usePrefs((s) => s.favorites);
   const [all, setAll] = useState<SearchDoc[] | null>(null);
-  useEffect(() => { allCards().then(setAll); }, []);
+  useEffect(() => { allCards().then(setAll).catch(() => {}); }, []);
   const items = hydrated && all ? favorites.map((id) => all.find((c) => c.id === id)).filter(Boolean) as SearchDoc[] : null;
 
   return (
