@@ -5,14 +5,13 @@ on:
       hote: { default: "aura-petshop.com" }
 jobs:
   regarder:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    strategy: { fail-fast: false, matrix: { n: [1,2,3,4,5,6], os: [ubuntu-24.04], include: [{n: 7, os: windows-latest},{n: 8, os: macos-latest}] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 4
     steps:
       - shell: bash
         run: |
-          set +e; D=aura-petshop.com
-          for n in ns1 ns2 ns3; do echo "RES $n.converty.shop: $(dig +noall +comments +time=3 +tries=1 @$n.converty.shop $D A | grep -o 'status: [A-Z]*') A=$(dig +short +time=3 +tries=1 @$n.converty.shop $D A | tr '\n' ' ')"; done
-          echo "RES ancienne adresse: $(curl -sS -m 12 --resolve $D:443:34.155.58.152 -o /tmp/c -w '%{http_code} %{size_download}' https://$D/ 2>&1) $(grep -o -i -m1 '<title>[^<]*' /tmp/c)"
-          for r in 8.8.8.8 1.1.1.1 9.9.9.9; do echo "RES $r $(dig +short +time=3 @$r $D NS | sort | tr '\n' ' ')"; done
-          echo "RES boutique: $(curl -sS -m 12 -o /tmp/h -w '%{http_code} %{remote_ip}' https://$D/ 2>&1) $(grep -o -i -m1 '<title>[^<]*' /tmp/h)"
-          echo "RES MX $(dig +short @8.8.8.8 $D MX | tr '\n' ' ')"
+          set +e; A=aura-petshop.com; T=textured-whitesmoke-salamander-31.hostingersite.com
+          me=$(curl -sS -m 6 https://api.ipify.org | cut -d. -f1-2)
+          p(){ curl -sS -4 -m 7 -o /dev/null -w "%{http_code}@%{remote_ip}/%{time_connect}" "$1" 2>/dev/null; }
+          for i in 1 2 3; do echo "RES m${{ matrix.n }} ($me) aura=$(p https://$A/robots.txt) copieCDN=$(p https://$T/robots.txt) testDirect=$(p https://test.$A/robots.txt) hostinger=$(p https://www.hostinger.com/robots.txt) autreCDN=$(p https://hostingersite.com/)"; sleep 2; done
