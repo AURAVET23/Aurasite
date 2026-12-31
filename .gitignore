@@ -17,6 +17,9 @@ data/source/
 data/private/
 supabase/seed/*.private.sql
 
+# Disponibilités lues juste avant chaque construction (scripts/etat_du_moment.mjs)
+data/etat.json
+
 # Fichiers de travail de l'outil Supabase
 supabase/.temp/
 

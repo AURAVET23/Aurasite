@@ -119,8 +119,9 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
     if (sort === "prix-asc") r.sort((a, b) => a.priceMin - b.priceMin);
     else if (sort === "prix-desc") r.sort((a, b) => b.priceMin - a.priceMin);
     else if (sort === "nom") r.sort((a, b) => a.name.localeCompare(b.name, "fr"));
-    const off = (p: ShopCard) => Number(!!live && !live.byRef[p.id]?.orderable);
-    return sink ? r.sort((a, b) => off(a) - off(b)) : r;
+    // En fin de liste : ceux que la page construite savait en rupture, puis ceux que la base donne en rupture en ce moment.
+    const off = (p: ShopCard) => Number(sink && live ? !live.byRef[p.id]?.orderable : !!p.off);
+    return r.sort((a, b) => off(a) - off(b));
   }, [items, f, sort, sink, live]);
 
   const active = KEYS.flatMap((k) => f[k].map((v) => ({ k, v, label: groups.find((g) => g.key === k)?.options.find((o) => o.value === v)?.label ?? v })));

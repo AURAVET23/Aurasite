@@ -36,6 +36,8 @@ jobs:
         run: npm run test:emails
       - name: Relevé du stock fournisseur (faux site, aucun appel réseau)
         run: npm run test:stock
+      - name: Disponibilités lues avant la construction (fausse base)
+        run: npm run test:etat
       - name: Règles de la base (PostgreSQL 16 local)
         run: |
           test -x /usr/lib/postgresql/16/bin/initdb || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-16; }
@@ -94,10 +96,5 @@ jobs:
           test -x /usr/lib/postgresql/16/bin/initdb || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-16; }
           mkdir -p "$RUNNER_TEMP/pgrst"
           curl -fsSL https://github.com/PostgREST/postgrest/releases/download/v13.0.4/postgrest-v13.0.4-linux-static-x86-64.tar.xz | tar xJ -C "$RUNNER_TEMP/pgrst"
-      - name: Construire le site pour la plateforme locale
-        run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321"
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: "cle-locale"
-      - name: Vraie commande, administration et espace client connectés, sur ordinateur et téléphone
+      - name: Site construit base en marche, vraie commande, administration et espace client connectés, sur ordinateur et téléphone
         run: POSTGREST="$RUNNER_TEMP/pgrst/postgrest" npm run test:repetition

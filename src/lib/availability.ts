@@ -23,7 +23,7 @@ export const STAFF_AVAILABILITY: Record<Availability, string> = {
   unavailable: "Temporairement indisponible", out_of_stock: "En rupture", discontinued: "N'est plus commercialisé",
 };
 
-const orderable = (a: Availability | undefined) => !!a && !!AVAILABILITY[a]?.orderable;
+export const orderable = (a: Availability | undefined) => !!a && !!AVAILABILITY[a]?.orderable;
 /** Le mot qui remplace l'achat quand aucun de ces formats ne peut être commandé, sinon null. Même mot sur la carte et sur la
  *  fiche. Un format retiré de la vente ne compte pas : il ne reviendra pas, il n'est donc pas « en rupture ». */
 export function offLabel(states: Availability[]): "En rupture" | "Indisponible" | null {
@@ -51,7 +51,7 @@ export function unitPrice(p: ShopCard, prices: [string, number][]): number | nul
 /** Ce qu'annonce la carte d'un produit, d'après les seuls formats qui peuvent être commandés en ce moment. Tant que la base n'a
  *  pas répondu : ce que dit la page construite. Une suggestion de l'assistant ne compte que les formats qu'elle retient. */
 export function cardNow(p: ShopCard, live: Live | null) {
-  if (!live) return { min: p.priceMin, max: p.priceMax, unit: p.unitPriceMin, compareAt: null, discount: 0, choices: p.fits?.length ?? p.variantCount, off: null };
+  if (!live) return { min: p.priceMin, max: p.priceMax, unit: p.unitPriceMin, compareAt: null, discount: 0, choices: p.fits?.length ?? p.choices ?? p.variantCount, off: p.off ?? null };
   const now = formatsNow(live, p.id).filter(([sku]) => !p.fits || p.fits.some((f) => f.s === sku));
   const open = now.filter(([, v]) => orderable(v.a)), pool = open.length ? open : now;
   const prices = pool.length ? pool.map(([, v]) => v.p) : [p.priceMin, p.priceMax];

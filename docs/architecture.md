@@ -17,7 +17,7 @@ Le site de la clinique n'est jamais touché : AURA PET SHOP est un dossier de fi
 ## Fonctionnement
 
 - **Build** : `next build` génère `out/` (HTML, CSS, JS, images). 546 fiches produit, 55 rubriques, 32 pages marque, guides, pages d'information.
-- **Catalogue** : lu dans `data/catalog.json` au build. Sur chaque fiche, le navigateur relit prix et disponibilités dans Supabase : un changement fait dans l'administration est visible sans reconstruire le site.
+- **Catalogue** : lu dans `data/catalog.json` au build. Juste avant, `scripts/etat_du_moment.mjs` note les disponibilités de la base (lecture publique) : chaque rayon est construit avec ses articles en rupture déjà en fin de liste, et rien ne bouge sous les yeux du client à l'ouverture. Si la base ne répond pas, la construction continue sans elles. Sur chaque fiche, le navigateur relit prix et disponibilités dans Supabase : un changement fait dans l'administration est visible sans reconstruire le site.
 - **Recherche** : index chargé à la demande (`/data/cards.json`), tolérant aux fautes, EAN et SKU reconnus. Aucun serveur de recherche à payer.
 - **Panier, favoris, produits consultés** : stockés sur l'appareil ; les favoris sont synchronisés avec le compte.
 - **Commande** : fonction SQL `create_order`. Les prix, frais de livraison et remises sont recalculés côté base : un prix modifié dans le navigateur est ignoré.

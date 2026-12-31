@@ -44,6 +44,7 @@ npm run test:cliquable                # tout ce qui a l'air cliquable l'est : ri
 npm run test:parcours                 # tous les liens, tous les boutons, 11 appareils, retour arrière (WORKERS=1 : un appareil à la fois)
 POSTGREST=/chemin/postgrest npm run test:repetition   # vraie commande et toutes les pages d'administration sur une base locale (2 minutes, voir tests/repetition.sh)
 npm run test:sql                      # 686 assertions : schéma, sécurité, commandes, e-mails, scénarios, fusion du catalogue, contact, annulation, équipe, revue de code (PostgreSQL 16 local)
+npm run test:etat                     # disponibilités lues avant la construction, face à une fausse base
 npm run test:emails                   # 41 vérifications des modèles d'e-mail (ajouter un dossier pour obtenir les aperçus HTML)
 AURA_SLOW_MS=900 python3 tests/serve.py 4175 &   # même site sur une connexion lente : BASE=http://localhost:4175 npm run test:e2e
 
@@ -60,7 +61,7 @@ Les deux dernières suites écrivent dans la base du site essayé. Elles s'arrê
 data/source/        fichier Excel d'origine (privé, non versionné : à déposer à la main)
 data/private/       données fournisseurs (privé, non versionné)
 data/catalog.json   catalogue public normalisé
-scripts/            build_catalog.py, build_images.mjs, build_image_twins.py, build_seed.py
+scripts/            build_catalog.py, build_images.mjs, build_image_twins.py, build_seed.py, etat_du_moment.mjs (avant chaque build), typographie.mjs
 src/app/            pages (Next.js App Router, export statique)
 src/components/     interface (en-tête, cartes produit, panier, compte…)
 src/lib/backend/    accès aux données : supabase.ts (réel) / local.ts (démonstration)

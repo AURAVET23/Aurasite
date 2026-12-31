@@ -23,7 +23,8 @@ import { AVAILABILITY, offLabel, type Availability } from "@/lib/availability";
 
 interface Props {
   product: { id: string; slug: string; name: string; brand: string | null; brandSlug: string; isVet: boolean; optionLabel: string | null; alt: string; category: string };
-  variants: Variant[];
+  /** `state` : disponibilité à la construction de la page, en attendant celle du moment. */
+  variants: (Variant & { state?: Availability })[];
   gallery: string[];
   /** Photos qui se répètent d'un format à l'autre : image à afficher (`shown`) et vignette qui la représente (`thumb`). */
   photos?: { shown: Record<string, string>; thumb: Record<string, string> };
@@ -88,9 +89,9 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   const selected = variants.find((v) => v.sku === sku) ?? null;
   const priceOf = (v: Variant) => live[v.sku]?.price ?? v.price;
   // une variante absente de la réponse de la base a été retirée de la vente
-  const availabilityOf = (v: Variant | null): Availability => (v && live[v.sku]?.availability) || (v && liveLoaded ? "discontinued" : "on_order");
+  const availabilityOf = (v: Props["variants"][number] | null): Availability => (v && live[v.sku]?.availability) || (v && liveLoaded ? "discontinued" : v?.state ?? "on_order");
   /** « En rupture » ou « Indisponible » si aucun de ces formats ne peut être commandé, sinon null. */
-  const offOf = (list: Variant[]) => offLabel(list.map(availabilityOf));
+  const offOf = (list: Props["variants"]) => offLabel(list.map(availabilityOf));
   // Rien n'est encore choisi et rien ne peut l'être : la fiche le dit d'emblée, avec le même mot que la carte.
   const soldOut = selected ? null : offOf(variants);
   const avail = !soldOut ? AVAILABILITY[availabilityOf(selected)] : {

@@ -8,6 +8,7 @@
     "images": "node scripts/build_images.mjs",
     "twins": "python3 scripts/build_image_twins.py",
     "dev": "next dev",
+    "prebuild": "node scripts/etat_du_moment.mjs",
     "build": "next build",
     "preview": "npx serve out -l 4173",
     "typecheck": "tsc --noEmit",
@@ -17,6 +18,7 @@
     "test:sql": "bash supabase/tests/run_local.sh",
     "test:emails": "node --experimental-strip-types --no-warnings tests/emails.mjs",
     "test:stock": "node --experimental-strip-types --no-warnings tests/stock-fournisseur.mjs",
+    "test:etat": "node tests/etat-du-moment.mjs",
     "test:parcours": "node tests/parcours.mjs",
     "test:repetition": "bash tests/repetition.sh",
     "test:cliquable": "node tests/cliquable.mjs"

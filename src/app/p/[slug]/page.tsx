@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
-import { alternativesFor, categoryTrail, complementsFor, getProduct, products } from "@/lib/catalog";
+import { alternativesFor, builtState, categoryTrail, complementsFor, getProduct, products } from "@/lib/catalog";
 import { hasImage, imageUrl } from "@/lib/media";
 import { guideCover, guideForFile } from "@/lib/guides";
 import { site, asset } from "@/lib/config";
@@ -81,7 +81,7 @@ export default async function ProductPage({ params }: Props) {
 
       <BuyBox
         product={{ id: p.id, slug: p.slug, name: p.name, brand: p.brand, brandSlug: p.brandSlug, isVet: p.isVet, optionLabel: p.optionLabel, alt: p.alt, category: p.category }}
-        variants={p.variants.map((v) => ({ ...v, image: hasImage(v.image) ? v.image : null }))}
+        variants={p.variants.map((v) => ({ ...v, image: hasImage(v.image) ? v.image : null, state: builtState(v.sku) }))}
         gallery={gallery}
         photos={photos}
       />

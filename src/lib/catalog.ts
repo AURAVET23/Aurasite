@@ -1,14 +1,27 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import raw from "../../data/catalog.json";
 import type { Brand, Category, Product, ProductCardData } from "./types";
 import { hasImage } from "./media";
 import { COMPLEMENTS } from "./complements";
 import { foodFormats, foodTags, type FoodFormat } from "./finder";
+import { offLabel, orderable, type Availability } from "./availability";
 
 const data = raw as unknown as { categories: Category[]; brands: Brand[]; products: Product[] };
 
 export const products: Product[] = data.products;
 export const categories: Category[] = data.categories;
 export const brands: Brand[] = data.brands;
+
+/** Disponibilité de chaque format, lue dans la base juste avant la construction (scripts/etat_du_moment.mjs). Sans elle, tout
+ *  est présenté comme disponible. Dans les deux cas, la page se met à jour à l'ouverture. */
+const STATE = path.join(process.cwd(), "data", "etat.json");
+const state: Record<string, [number, number | null, Availability]> = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : {};
+/** Ce que la page construite dit d'un format : « En stock », « Disponible », ou ce qui empêche de le commander. */
+export function builtState(sku: string): Availability | undefined {
+  const a = state[sku]?.[2];
+  return orderable(a) && a !== "on_order" ? "in_stock" : a;
+}
 
 const bySlug = new Map(products.map((p) => [p.slug, p]));
 const byId = new Map(products.map((p) => [p.id, p]));
@@ -59,6 +72,9 @@ export interface ShopCard extends ProductCardData {
   units?: [string, number][];
   /** Formats d'un aliment, lus un par un pour l'assistant de choix. */
   f?: FoodFormat[];
+  /** À la construction, plus aucun format ne pouvait être commandé, ou seulement quelques-uns (leur nombre). */
+  off?: "En rupture" | "Indisponible";
+  choices?: number;
   /** Suggestion de l'assistant : les seuls formats qui conviennent à l'animal, quand la fiche en vend aussi d'autres. */
   fits?: FoodFormat[];
 }
@@ -68,23 +84,30 @@ export function toCard(p: Product): ShopCard {
   const priced = p.variants.filter((v) => v.unitPrice != null);
   const kind = priced.some((v) => v.qty!.unit === "g") ? "g" : "ml";
   const units = priced.filter((v) => v.qty!.unit === kind);
+  // Prix annoncés : ceux des formats qui peuvent être commandés, comme `cardNow` quand la base a répondu.
+  const states = p.variants.map((v) => builtState(v.sku));
+  const off = states.every((a) => a !== undefined) ? offLabel(states) : null;
+  const open = off ? p.variants : p.variants.filter((_, i) => states[i] === undefined || orderable(states[i]));
+  const openUnits = units.filter((v) => open.includes(v));
   const food = !p.isVet && /^(chat|chien)\/alimentation\//.test(p.category);
   return {
     id: p.id, slug: p.slug, name: p.name, brand: p.brand, brandSlug: p.brandSlug, species: p.species,
     category: p.category, categoryName: p.categoryPath[p.categoryPath.length - 1], isVet: p.isVet,
-    priceMin: p.priceMin, priceMax: p.priceMax, image: hasImage(p.image) ? p.image : null, alt: p.alt,
+    priceMin: Math.min(...open.map((v) => v.price)), priceMax: Math.max(...open.map((v) => v.price)), image: hasImage(p.image) ? p.image : null, alt: p.alt,
     variantCount: p.variants.length, singleSku: p.variants.length === 1 && !p.isVet ? p.variants[0].sku : null, // gamme vétérinaire : confirmation requise sur la fiche
-    unitPriceMin: units.length ? Math.min(...units.map((v) => v.unitPrice!)) : null, unitLabel: !units.length ? null : kind === "ml" ? "L" : "kg",
+    unitPriceMin: openUnits.length ? Math.min(...openUnits.map((v) => v.unitPrice!)) : null, unitLabel: !units.length ? null : kind === "ml" ? "L" : "kg",
     ...(units.length ? { units: units.map((v): [string, number] => [v.sku, v.qty!.value]) } : {}),
     ...(food ? { ...foodTags(p), f: foodFormats(p) } : { lifeStage: p.attrs.lifeStage, dogSize: p.attrs.dogSize }),
     sterilised: p.attrs.sterilised && p.species.includes("chat"), // le filtre s'appelle « Chat stérilisé »
     rank: rank(p),
+    ...(off ? { off } : open.length < p.variants.length ? { choices: open.length } : {}),
   };
 }
 /** Carte d'une page : sans les formats lus pour l'assistant, qui ne servent que dans cards.json. */
 export const listCard = (p: Product): ShopCard => { const c = toCard(p); delete c.f; return c; };
 
-export const cards = (list: Product[]) => list.map(listCard).sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name, "fr"));
+/** Cartes d'une liste : notre sélection, puis les articles qu'on ne pouvait pas commander à la construction. */
+export const cards = (list: Product[]) => list.map(listCard).sort((a, b) => Number(!!a.off) - Number(!!b.off) || b.rank - a.rank || a.name.localeCompare(b.name, "fr"));
 
 export function complementsFor(p: Product, limit = 8): ShopCard[] {
   const targets = COMPLEMENTS[p.category] ?? [];
