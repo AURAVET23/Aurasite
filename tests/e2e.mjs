@@ -37,7 +37,7 @@ const consoleErrors = [];
 page.on("pageerror", (e) => consoleErrors.push(`${page.url()} : ${e.message}`));
 page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) consoleErrors.push(`${page.url()} : ${m.text()}`); });
 const go = (p) => page.goto(BASE + p, { waitUntil: "networkidle" });
-if (FROM > 1) await go("/");   // une tranche commence sur le site, comme la série entière
+if (FROM > 1 || ONLY) await go("/");   // une tranche (ou un parcours seul) commence sur le site, comme la série entière
 
 await test("Accueil : titre, H1 unique, sections clés", async () => {
   await go("/");
@@ -153,6 +153,30 @@ await test("Recherche par code EAN", async () => {
 await test("Recherche sans résultat : message utile", async () => {
   await go("/recherche/?q=zzzzqqqq");
   await page.getByText("Aucun produit trouvé").waitFor();
+});
+
+await test("Recherche : une autre recherche depuis les résultats, le retour arrière, un catalogue qui ne se charge pas", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } }); const p = await ctx.newPage();
+  const errors = []; p.on("pageerror", (e) => errors.push(e.message));
+  const title = (q) => p.getByRole("heading", { level: 1, name: `Résultats pour « ${q} »` }).waitFor({ timeout: 8000 });
+  try {
+    await p.goto(BASE + "/recherche/?q=yorkshire", { waitUntil: "networkidle" });
+    await title("yorkshire"); await p.locator("main article").first().waitFor();
+    await p.getByRole("combobox").first().fill("zzzzqqqq"); await p.getByRole("combobox").first().press("Enter");
+    await title("zzzzqqqq"); await p.getByText("Aucun produit trouvé").waitFor();
+    await p.goBack();
+    await title("yorkshire"); await p.locator("main article").first().waitFor();
+    // Catalogue injoignable : la page le dit au lieu d'annoncer « Aucun produit trouvé », et reprend dès qu'il répond.
+    await p.route("**/data/cards.json", (r) => r.abort());
+    await p.goto(BASE + "/recherche/?q=yorkshire");
+    const notice = p.getByRole("alert").filter({ hasText: "Connexion instable" });
+    await notice.waitFor({ timeout: 10000 });
+    assert(!(await p.getByText("Aucun produit trouvé").count()), "un catalogue non chargé passe pour une recherche sans résultat");
+    await p.unroute("**/data/cards.json");
+    await notice.getByRole("button", { name: "Réessayer" }).click();
+    await p.locator("main article").first().waitFor({ timeout: 10000 });
+    assert(!errors.length, "erreur dans la page : " + errors[0]);
+  } finally { await ctx.close(); }
 });
 
 await test("Catégorie : filtre marque + tri prix croissant", async () => {
