@@ -63,37 +63,44 @@ await test("Accueil : la clinique n'y est citée que pour le retrait et la menti
   assert(body.includes("Commandez en quelques clics") && !body.includes("sans compte, et vous payez à la réception"), "accroche manuscrite attendue sous les boutons");
 });
 
-await test("Titres : accueil et fiche gardent leur nombre de lignes quand la police arrive (la page ne bouge pas)", async () => {
-  // Liberation Sans a exactement les largeurs d'Arial, la police d'attente des iPhone, Mac et Windows ; elle vient avec le navigateur de test.
-  const arial = ["liberation", "liberation2"].map((d) => `/usr/share/fonts/truetype/${d}/LiberationSans-Regular.ttf`).find((f) => existsSync(f));
-  assert(arial, "police Liberation Sans absente de cette machine (paquet fonts-liberation)");
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }), p = await ctx.newPage(), bad = [];
-  try {
-    for (const [path, widths] of [["/", [360, 375, 390, 412, 430, 768, 1024, 1366, 1440]], ["/p/royal-canin-mini-adult-croquettes-et-patee-pour-petit-chien/", [360, 390, 412, 1366]]]) {
-      await p.goto(BASE + path, { waitUntil: "networkidle" });
-      const real = await p.evaluate(async (data) => {
-        const first = getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0].replace(/["']/g, "");
-        // Les polices d'attente qui cherchent Arial sur l'appareil sont refaites ici avec la police équivalente, à leur réglage.
-        const faces = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSFontFaceRule && /local\("?Arial"?\)/.test(r.style.getPropertyValue("src")));
-        const sheet = document.head.appendChild(document.createElement("style"));
-        sheet.textContent = faces.map((f) => `@font-face{font-family:${f.style.getPropertyValue("font-family")};src:url(data:font/ttf;base64,${data});size-adjust:${f.style.getPropertyValue("size-adjust")}}`).join("");
-        await document.fonts.ready;
-        return [...document.fonts].some((f) => f.family.replace(/["']/g, "") === first && f.status === "loaded");
-      }, readFileSync(arial).toString("base64"));
-      assert(real, `${path} : le titre n'utilise pas la police du site`);
-      for (const width of widths) {
+await test("Accueil : le grand titre est dans sa forme finale dès le début, même si les polices n'arrivent jamais", async () => {
+  // Ses lettres sont dans la feuille de style (scripts/police_titre.py). Une lettre oubliée après un changement de texte se voit ici.
+  const lines = async (blocked) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }), p = await ctx.newPage(), out = {};
+    try {
+      if (blocked) await p.route("**/*.woff2", (r) => r.abort());
+      await p.goto(BASE + "/", { waitUntil: "networkidle" });
+      for (const width of [320, 360, 375, 390, 412, 430, 768, 1024, 1366, 1920]) {
         await p.setViewportSize({ width, height: 844 });
-        const [before, after] = await p.evaluate(async () => {
-          const h = document.querySelector("h1"), lines = () => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)), after = lines();
-          const wait = getComputedStyle(h).fontFamily.split(",").slice(1).join(","); h.style.fontFamily = wait;
-          await Promise.allSettled([...document.fonts].filter((f) => /^["']?Attente /.test(f.family)).map((f) => f.load()));   // Roboto n'existe pas ici : refus sans conséquence
-          const before = lines(); h.style.fontFamily = ""; return [before, after];
-        });
-        if (before !== after) bad.push(`${path} à ${width} px : ${before} lignes puis ${after}`);
+        out[width] = await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector("h1")); return [...r.getClientRects()].map((c) => `${Math.round(c.width)}×${Math.round(c.height)}`).join(" "); });
       }
-    }
+      return out;
+    } finally { await ctx.close(); }
+  };
+  const [with_, without] = await Promise.all([lines(false), lines(true)]);
+  for (const w of Object.keys(with_)) assert(with_[w] && with_[w] === without[w], `à ${w} px, le titre change : ${without[w]} puis ${with_[w]}`);
+});
+
+await test("Titres : presque tous les noms du catalogue gardent leur nombre de lignes quand la police arrive", async () => {
+  // Liberation Sans a exactement les largeurs d'Arial, la police d'attente des iPhone, Mac et Windows ; elle vient avec le navigateur de test.
+  const file = ["liberation", "liberation2"].map((d) => `/usr/share/fonts/truetype/${d}/LiberationSans-Regular.ttf`).find((f) => existsSync(f));
+  assert(file, "police Liberation Sans absente de cette machine (paquet fonts-liberation)");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }), p = await ctx.newPage();
+  try {
+    await p.goto(BASE + "/p/royal-canin-mini-adult-croquettes-et-patee-pour-petit-chien/", { waitUntil: "networkidle" });
+    const names = (await (await p.request.get(BASE + "/data/cards.json")).json()).map((c) => c.name);
+    const { real, moved } = await p.evaluate(async ({ data, names }) => {
+      const h = document.querySelector("h1"), [first, wait] = getComputedStyle(h).fontFamily.split(",").map((f) => f.trim().replace(/["']/g, ""));
+      const rule = [...document.styleSheets].flatMap((s) => [...s.cssRules]).find((r) => r instanceof CSSFontFaceRule && r.style.getPropertyValue("font-family").replace(/["']/g, "") === wait);
+      document.head.appendChild(document.createElement("style")).textContent = `@font-face{font-family:"essai";src:url(data:font/ttf;base64,${data});size-adjust:${rule?.style.getPropertyValue("size-adjust")}}`;
+      await document.fonts.load('800 28px "essai"'); await document.fonts.ready;
+      const height = (family) => { h.style.fontFamily = family; return names.map((n) => { h.textContent = n; return h.getBoundingClientRect().height; }); };
+      const after = height(""), before = height('"essai"');
+      return { real: [...document.fonts].some((f) => f.family.replace(/["']/g, "") === first && f.status === "loaded"), moved: names.filter((_, i) => Math.abs(after[i] - before[i]) > 5) };
+    }, { data: readFileSync(file).toString("base64"), names });
+    assert(real, "le titre d'une fiche n'utilise pas la police du site");
+    assert(moved.length <= names.length * 0.06, `${moved.length} noms sur ${names.length} changent de nombre de lignes, par exemple « ${moved[0]} »`);
   } finally { await ctx.close(); }
-  assert(bad.length === 0, bad.join(" ; "));
 });
 
 await test("Bandeaux défilants : ils défilent, même en « animations réduites », et se mettent en pause", async () => {

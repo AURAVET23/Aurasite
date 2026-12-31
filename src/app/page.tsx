@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import "./titre-accueil.css";
 import Link from "@/components/ui/Link";
 import { ArrowRight, Banknote, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
 import { ROW, VET, homeData } from "@/lib/home";
