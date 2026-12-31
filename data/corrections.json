@@ -1,5 +1,5 @@
 {
- "_": "Corrections appliquées par scripts/build_catalog.py après lecture des fichiers d'origine, quand la preuve est dans le projet. « marques » : fiche sans marque dont la marque est établie (photo officielle du fabricant pour tous ses formats, ou marque écrite en tête du nom). « gamme_veterinaire » : fiche du rayon Alimentation vétérinaire à laquelle l'indicateur manquait. Tout ce qui demande l'avis du propriétaire n'est PAS ici (voir docs/catalogue-a-trancher.md).",
+ "_": "Corrections appliquées par scripts/build_catalog.py après lecture des fichiers d'origine, quand la preuve est dans le projet. « marques » : fiche sans marque dont la marque est établie (photo officielle du fabricant pour tous ses formats, ou marque écrite en tête du nom). « gamme_veterinaire » : fiche du rayon Alimentation vétérinaire à laquelle l'indicateur manquait. « noms » : contenance écrite dans le nom d'une fiche qui se vend en plusieurs contenances (l'adresse de la fiche ne change pas). « attributs » : filtre que la fiche énonce dans sa description, ou déduit à tort de son nom. « sans_prix_unitaire » : lot dont le libellé ne permet pas de connaître la contenance totale. Tout ce qui demande l'avis du propriétaire n'est PAS ici (voir docs/catalogue-a-trancher.md).",
  "marques": {
   "AURA-0011": "Camon",
   "AURA-0012": "Camon",
@@ -21,5 +21,19 @@
  },
  "gamme_veterinaire": [
   "AURA-0237"
+ ],
+ "noms": {
+  "AURA-0162": "Felican Gamelle inox Regular",
+  "AURA-0246": "JosiDog Junior – Croquettes pour chiot"
+ },
+ "attributs": {
+  "AURA-0069": { "dogSize": ["mini"] },
+  "AURA-0238": { "dogSize": ["medium", "maxi"] },
+  "AURA-0314": { "lifeStage": ["chiot"] },
+  "AURA-0314H": { "lifeStage": ["chiot"] },
+  "AURA-N0121": { "lifeStage": ["chiot", "adulte"] }
+ },
+ "sans_prix_unitaire": [
+  "AURA-0284-11"
  ]
 }
