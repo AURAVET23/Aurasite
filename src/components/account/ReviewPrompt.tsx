@@ -3,10 +3,12 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import { backend, BackendError, type Order } from "@/lib/backend";
 
+const blank = { rating: 0, title: "", body: "" };
+
 /** Sous une commande livrée : inviter le client à noter chaque article reçu. */
 export function ReviewPrompt({ order, onDone }: { order: Order; onDone: () => void }) {
   const [open, setOpen] = useState<string | null>(null);
-  const [f, setF] = useState({ rating: 0, title: "", body: "" });
+  const [f, setF] = useState(blank);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (order.status !== "delivered") return null;
@@ -17,7 +19,7 @@ export function ReviewPrompt({ order, onDone }: { order: Order; onDone: () => vo
     e.preventDefault();
     if (f.rating < 1) return setError("Choisissez une note de 1 à 5 étoiles.");
     setBusy(true); setError(null);
-    try { await backend.submitReview({ itemId, ...f }); setOpen(null); setF({ rating: 0, title: "", body: "" }); onDone(); }
+    try { await backend.submitReview({ itemId, ...f }); setOpen(null); onDone(); }
     catch (err) { setError(err instanceof BackendError ? err.message : "Votre avis n'a pas pu être enregistré."); }
     finally { setBusy(false); }
   }
@@ -33,7 +35,7 @@ export function ReviewPrompt({ order, onDone }: { order: Order; onDone: () => vo
               {l.review === "approved" ? <span className="badge badge-ok">Avis publié</span>
                 : l.review === "pending" ? <span className="badge badge-wait">Avis en attente de validation</span>
                 : l.review === "rejected" ? <span className="badge badge-mute">Avis non publié</span>
-                : open !== l.itemId && <button type="button" className="btn btn-outline btn-sm" onClick={() => { setOpen(l.itemId!); setError(null); }}>Donner mon avis</button>}
+                : open !== l.itemId && <button type="button" className="btn btn-outline btn-sm" onClick={() => { setOpen(l.itemId!); setF(blank); setError(null); }}>Donner mon avis</button>}
             </div>
             {open === l.itemId && (
               <form onSubmit={(e) => submit(e, l.itemId!)} className="mt-4 space-y-3">
