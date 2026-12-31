@@ -47,11 +47,11 @@ npm run test:emails                   # 41 vérifications des modèles d'e-mail 
 AURA_SLOW_MS=900 python3 tests/serve.py 4175 &   # même site sur une connexion lente : BASE=http://localhost:4175 npm run test:e2e
 
 npm run build                         # build branché sur la vraie base (.env.local)
-npm run test:supabase                 # 14 essais boutique sur la vraie base (TEST_EMAIL, TEST_PASSWORD)
-npm run test:admin                    # 15 étapes boutique + administration (CLIENT_EMAIL, CLIENT_PASSWORD, STAFF_EMAIL, STAFF_PASSWORD)
+npm run test:supabase                 # 14 essais boutique avec la base du site (TEST_EMAIL, TEST_PASSWORD)
+npm run test:admin                    # 21 étapes boutique + administration (CLIENT_EMAIL, CLIENT_PASSWORD, STAFF_EMAIL, STAFF_PASSWORD)
 ```
 
-Les deux dernières suites écrivent dans la vraie base : elles demandent des comptes d'essai et laissent des commandes à supprimer ensuite.
+Les deux dernières suites écrivent dans la base du site essayé. Elles s'arrêtent avant tout envoi si le site ou sa base n'est pas sur votre machine (`tests/local-backend.mjs`) ; pour la vraie base, ajoutez `ESSAI_EN_LIGNE=oui` et des comptes d'essai (dont un employé pour `test:admin` : EMPLOYEE_EMAIL, EMPLOYEE_PASSWORD). `test:admin` remet à la fin, même après un échec, le prix, la disponibilité et les réglages qu'il a changés. Les commandes créées restent en base, à supprimer ensuite.
 
 ## Organisation
 
