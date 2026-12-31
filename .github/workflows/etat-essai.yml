@@ -6,8 +6,13 @@ on:
 jobs:
   regarder:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - run: |
-          rm -f package.json package-lock.json; npm install --no-save playwright@1.63.0 >/dev/null; npx playwright install --with-deps chromium-headless-shell >/dev/null 2>&1; node visite.cjs
+      - shell: bash
+        run: |
+          set +e; D=aura-petshop.com
+          for n in ns1 ns2 ns3; do echo "RES $n.converty.shop: $(dig +noall +comments +time=3 +tries=1 @$n.converty.shop $D A | grep -o 'status: [A-Z]*') A=$(dig +short +time=3 +tries=1 @$n.converty.shop $D A | tr '\n' ' ')"; done
+          echo "RES ancienne adresse: $(curl -sS -m 12 --resolve $D:443:34.155.58.152 -o /tmp/c -w '%{http_code} %{size_download}' https://$D/ 2>&1) $(grep -o -i -m1 '<title>[^<]*' /tmp/c)"
+          for r in 8.8.8.8 1.1.1.1 9.9.9.9; do echo "RES $r $(dig +short +time=3 @$r $D NS | sort | tr '\n' ' ')"; done
+          echo "RES boutique: $(curl -sS -m 12 -o /tmp/h -w '%{http_code} %{remote_ip}' https://$D/ 2>&1) $(grep -o -i -m1 '<title>[^<]*' /tmp/h)"
+          echo "RES MX $(dig +short @8.8.8.8 $D MX | tr '\n' ' ')"
