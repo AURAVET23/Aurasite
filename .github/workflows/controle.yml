@@ -1,4 +1,5 @@
 # Contrôle qualité : rien n'est mis à jour (base, site de test, Hostinger) si ces essais échouent.
+# Les workflows « Base Supabase », « Site de test » et « Essai Hostinger » attendent sa réussite : ne pas le renommer.
 #   - code : types, modèles d'e-mail, règles de la base (PostgreSQL 16 local, sans toucher Supabase)
 #   - parcours : le site construit en mode démonstration est parcouru dans un vrai navigateur
 name: Contrôle qualité

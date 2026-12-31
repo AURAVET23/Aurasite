@@ -1,5 +1,6 @@
 # GitHub -> Supabase : applique les nouvelles migrations et redéploie les fonctions Edge.
-# Se lance tout seul quand le dossier supabase/ change sur main, ou à la main (onglet Actions).
+# Se lance tout seul quand « Contrôle qualité » réussit sur main, ou à la main (onglet Actions).
+# Rien de nouveau dans supabase/ : aucune migration à appliquer, et les fonctions gardent le même contenu.
 #
 # À saisir une fois dans GitHub (Settings > Secrets and variables > Actions > Secrets) :
 #   SUPABASE_ACCESS_TOKEN   jeton personnel : supabase.com > Account > Access Tokens
@@ -11,12 +12,10 @@
 name: Base Supabase
 
 on:
-  push:
+  workflow_run:   # seulement quand « Contrôle qualité » vient de se terminer sur main (voir le « if » de la tâche)
+    workflows: ["Contrôle qualité"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "supabase/migrations/**"
-      - "supabase/functions/**"
-      - "supabase/config.toml"
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -29,7 +28,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: base-supabase
+  # un contrôle échoué ou annulé n'interrompt pas une mise à jour en cours
+  group: base-supabase${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success') && format('-ignore-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 env:
@@ -39,6 +39,8 @@ env:
 jobs:
   appliquer:
     name: Migrations et fonctions
+    # Contrôle réussi, sur un envoi direct à main de ce dépôt : jamais le code d'une proposition extérieure.
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-24.04
     steps:
       - id: secrets
@@ -59,6 +61,8 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.secrets.outputs.pret == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}   # exactement la version contrôlée
       - uses: actions/setup-node@v4
         if: steps.secrets.outputs.pret == 'true'
         with:

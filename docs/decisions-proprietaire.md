@@ -34,13 +34,20 @@ Liste tenue à jour le 29/12, après la nuit de travail en autonomie. Rien de ce
 |---|---|---|
 | 15 | Fait le 30/12 : le domaine `aura-petshop.com` pointe de nouveau vers Hostinger (décision du propriétaire : la nouvelle boutique remplace l'ancienne). Reste à résilier l'abonnement de l'ancienne plateforme, s'il est payant. | Plus de double facturation |
 | 16 | Fait le 30/12 : la nouvelle boutique est en ligne sur `https://aura-petshop.com` (WordPress effacé à la demande du propriétaire, sauvegarde prise juste avant). Reste à la parcourir et à dire ce qui doit changer. | L'ouverture aux clients |
-| 17 | Fait le 31/12 : boîte `commandes@aura-petshop.com` créée et reliée à Supabase, e-mail d'essai envoyé et reçu. Reste : l'adresse de l'équipe (administration, page E-mails) et le « Send Email hook » de Supabase. | Alertes de commande ; e-mails d'inscription et de mot de passe oublié |
+| 17 | Fait le 31/12 : boîte `commandes@aura-petshop.com` créée et reliée, adresse de l'équipe enregistrée, « Send Email hook » branché. Deux commandes d'essai réelles ont été reçues par l'équipe et par le client. | Alertes de commande ; e-mails d'inscription et de mot de passe oublié |
 | 18 | Dénomination, forme juridique, registre des entreprises, matricule fiscal, responsable de la publication | Des mentions légales complètes |
-| 19 | Supprimer le site `test.aura-petshop.com` créé chez Hostinger ? Il ne peut pas fonctionner tant que le domaine est servi ailleurs. | Un compte Hostinger rangé |
 | 20 | Ouvrir le site public aux moteurs de recherche (variable `SITE_INDEXABLE`) : à décider une fois la boutique en place et vérifiée. | La présence dans Google |
 | 21 | La base de données de l'ancien WordPress est conservée chez Hostinger (invisible du public, 26 Mo). La supprimer ? | Un compte Hostinger rangé |
-| 22 | Supprimer les deux sites d'essai chez Hostinger (`test.aura-petshop.com` et l'adresse provisoire), maintenant que la boutique est sur le domaine ? | Idem |
-| 23 | Dans Supabase (Authentication, URL Configuration) : mettre `https://aura-petshop.com` en « Site URL » et ajouter `https://aura-petshop.com/**` aux « Redirect URLs ». | Les liens de confirmation d'inscription et de mot de passe oublié |
+| 22 | Supprimer les deux sites d'essai chez Hostinger (`test.aura-petshop.com` et l'adresse provisoire) ? Gardés pour l'instant à la demande du propriétaire : il reste des choses à vérifier. | Un compte Hostinger rangé |
+| 23 | Fait le 31/12 : adresses de retour de connexion réglées dans Supabase. | Les liens de confirmation d'inscription et de mot de passe oublié |
+
+## Ajouté le 31/12 (revue du code)
+
+| # | Question | Ce que cela débloque |
+|---|---|---|
+| 24 | À quel rythme relire le stock du fournisseur ? Conseil : **une fois par jour** (2 400 lectures par jour au lieu de 57 600) ; les articles d'une commande sont relus tout de suite, quel que soit le rythme (sauf pendant une pause). Le relevé est en pause : le bouton et le choix du rythme sont dans Réglages. | Des disponibilités qui suivent de nouveau le fournisseur |
+| 25 | Prévenir le fournisseur, ou lui demander un fichier de stock ? | Un relevé sans risque de blocage, ou plus de relevé du tout |
+| 26 | Garder la recherche quotidienne des nouveaux articles (une centaine de lectures par jour) pendant que le relevé est en pause ? Elle est restée active ; son bouton est dans Nouveautés fournisseur. | — |
 
 ## Toujours ouvertes depuis le rapport d'analyse
 
@@ -48,5 +55,6 @@ Qui traite les commandes et sur quel téléphone ; colis refusés et rembourseme
 
 ## Ce qui tourne tout seul depuis cette nuit
 
-- **Relevé du stock du fournisseur** : actif. Suivi dans l'administration, page Réglages, rubrique « Stock du fournisseur » (bouton de mise en pause au même endroit).
+- **Relevé du stock du fournisseur** : en pause depuis le 30/12 (décision de l'équipe, par prudence). Page Réglages, rubrique « Stock du fournisseur » : rythme et bouton d'activation.
+- **Recherche quotidienne des nouveaux articles** : active. Page Nouveautés fournisseur.
 - **Alerte de nouvelle commande** : pastille, titre de l'onglet et signal sonore dans l'administration.

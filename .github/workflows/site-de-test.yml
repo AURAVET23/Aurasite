@@ -1,4 +1,4 @@
-# Publie le site de TEST à chaque modification de la branche main, sur la branche « gh-pages » :
+# Publie le site de TEST quand « Contrôle qualité » réussit sur main, sur la branche « gh-pages » :
 #   https://<compte>.github.io/<dépôt>/        le site branché sur la base Supabase du projet
 #   https://<compte>.github.io/<dépôt>/demo/   la démonstration : tout est simulé dans le navigateur
 #                                              (comptes, commandes, code de vérification affiché à l'écran)
@@ -8,7 +8,9 @@
 name: Site de test
 
 on:
-  push:
+  workflow_run:   # seulement quand « Contrôle qualité » vient de se terminer sur main (voir le « if » de la tâche)
+    workflows: ["Contrôle qualité"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,16 +18,21 @@ permissions:
   contents: write   # pour pousser le site construit sur la branche gh-pages
 
 concurrency:
-  group: site-de-test
+  # un contrôle échoué ou annulé n'interrompt pas une mise à jour en cours
+  group: site-de-test${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success') && format('-ignore-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   publier:
     name: Construire et publier le site de test
+    # Contrôle réussi, sur un envoi direct à main de ce dépôt : jamais le code d'une proposition extérieure.
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}   # exactement la version contrôlée
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -51,6 +58,7 @@ jobs:
         working-directory: ${{ runner.temp }}/site
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           touch .nojekyll
           rm -f .htaccess demo/.htaccess
@@ -58,6 +66,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Site de test — ${GITHUB_SHA::7}"
+          git commit -q -m "Site de test — ${VERSION::7}"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
           echo "Site de test publié : https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/ et …/demo/" >> "$GITHUB_STEP_SUMMARY"

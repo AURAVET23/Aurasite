@@ -52,6 +52,7 @@ export interface SupplierStock {
   last_suspect: { at: string; note: string | null } | null;
   last_run: { at: string; status: "claimed" | "applied" | "suspect"; claimed: number; read_ok: number; read_failed: number; note: string | null } | null;
   failing: { sku: string; name: string; label: string; error: string | null; fails: number }[]; failing_count: number;
+  batch: number; interval_seconds: number; requests_24h: number;
 }
 
 /** Article vu chez le fournisseur et absent de la boutique (table privée : elle porte le prix d'achat). */

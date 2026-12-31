@@ -4,10 +4,13 @@
 #                    variable SITE_INDEXABLE du dépôt ne vaut pas « true » (décision du propriétaire).
 # Même base Supabase pour les deux. Hostinger récupère ensuite la branche par Git dans le dossier du site
 # (dépôt Git du site, « pull »). Rien n'est envoyé chez Hostinger par ce fichier : il ne fait que préparer les branches.
+# Se lance tout seul quand « Contrôle qualité » réussit sur main, ou à la main (onglet Actions).
 name: Essai Hostinger
 
 on:
-  push:
+  workflow_run:   # seulement quand « Contrôle qualité » vient de se terminer sur main (voir le « if » de la tâche)
+    workflows: ["Contrôle qualité"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -15,12 +18,15 @@ permissions:
   contents: write   # pour pousser les sites construits sur leurs branches
 
 concurrency:
-  group: essai-hostinger
+  # un contrôle échoué ou annulé n'interrompt pas une mise à jour en cours
+  group: essai-hostinger${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success') && format('-ignore-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   preparer:
     name: Construire ${{ matrix.nom }}
+    # Contrôle réussi, sur un envoi direct à main de ce dépôt : jamais le code d'une proposition extérieure.
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -31,6 +37,8 @@ jobs:
           - { nom: "le site public", branche: hostinger-site, url: "https://aura-petshop.com", public: true }
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}   # exactement la version contrôlée
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,6 +66,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCHE: ${{ matrix.branche }}
+          VERSION: ${{ github.event.workflow_run.head_sha || github.sha }}
           FERME: ${{ (matrix.public && vars.SITE_INDEXABLE == 'true') && 'non' || 'oui' }}
         run: |
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
@@ -73,6 +82,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --cached --quiet && { echo "Rien de nouveau."; exit 0; }
-          git commit -q -m "${BRANCHE} — ${GITHUB_SHA::7}"
+          git commit -q -m "${BRANCHE} — ${VERSION::7}"
           git push -q "$REMOTE" "$BRANCHE"
-          echo "Branche ${BRANCHE} à jour (${GITHUB_SHA::7})." >> "$GITHUB_STEP_SUMMARY"
+          echo "Branche ${BRANCHE} à jour (${VERSION::7})." >> "$GITHUB_STEP_SUMMARY"

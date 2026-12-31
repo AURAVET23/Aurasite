@@ -9,11 +9,12 @@ Aucun mot de passe ne doit être écrit dans le projet ni dans une conversation 
 ```
 modification poussée sur GitHub (branche main)
         │
-        ├─ Contrôle qualité ......... types, modèles d'e-mail, 570 règles de la base,
-        │                             68 parcours client, tous les liens et boutons sur 11 appareils
-        ├─ Base Supabase ............ nouvelles migrations + fonction d'envoi (si le dossier supabase/ a changé)
-        ├─ Site de test ............. https://auravet23.github.io/Aurasite/ et …/Aurasite/demo/ (non référencés)
-        └─ Mise en ligne Hostinger .. seulement à votre demande, et seulement si les deux premiers sont verts
+        └─ Contrôle qualité ......... types, modèles d'e-mail, règles de la base, parcours client,
+             │                        tous les liens et boutons, répétition générale
+             │  (rien ne continue si un seul contrôle échoue)
+             ├─ Base Supabase ....... nouvelles migrations et fonctions
+             ├─ Site de test ........ https://auravet23.github.io/Aurasite/ et …/Aurasite/demo/ (non référencés)
+             └─ Essai Hostinger ..... prépare la version du site public ; Hostinger la prend quand on le lui demande
 ```
 
 Rien ne part chez Hostinger par surprise : la mise en ligne se déclenche à la main (étape 6), ou
@@ -28,7 +29,7 @@ Deux adresses, aucune n'est référencée par Google (balise « noindex » sur c
 | **https://auravet23.github.io/Aurasite/demo/** | La démonstration : tout est simulé dans votre navigateur, rien n'est enregistré ailleurs | Tout le parcours client sans aucun réglage : recherche, assistant de choix, panier, commande, création de compte (le code de vérification s'affiche à l'écran), suivi, avis, favoris. Pas d'administration |
 | **https://auravet23.github.io/Aurasite/** | Le site branché sur la vraie base Supabase | Catalogue et prix en direct, commande sans compte (elle arrive dans l'administration), suivi de commande. La création de compte et l'administration demandent les étapes 3 à 5 |
 
-GitHub reconstruit les deux à chaque modification (chaîne « Site de test », qui pousse le site sur la branche `gh-pages`).
+GitHub reconstruit les deux après chaque contrôle réussi (chaîne « Site de test », qui pousse le site sur la branche `gh-pages`).
 Si un jour elles ne s'affichent plus : dépôt GitHub → **Settings → Pages** → Source « Deploy from a branch »,
 branche `gh-pages`, dossier `/ (root)`, puis Save.
 
@@ -43,7 +44,7 @@ Les commandes passées sur la seconde adresse sont de vraies lignes dans la base
 | `SUPABASE_ACCESS_TOKEN` | supabase.com → votre avatar → Account → Access Tokens → Generate new token |
 | `SUPABASE_DB_PASSWORD` | Supabase → Project Settings → Database → Database password (« Reset » si vous ne l'avez plus) |
 
-Ensuite, chaque modification de la base poussée sur GitHub s'applique toute seule, après un essai à blanc.
+Ensuite, chaque modification de la base poussée sur GitHub s'applique toute seule, une fois le contrôle qualité réussi et après un essai à blanc.
 Tant que ces deux secrets manquent, la chaîne « Base Supabase » s'arrête proprement avec un rappel et ne touche à rien.
 Les 18 migrations actuelles sont déjà installées et enregistrées : la première exécution n'aura rien à rejouer.
 
