@@ -106,6 +106,7 @@ await test("Gamme vétérinaire : confirmation obligatoire avant l'ajout au pani
   if (await radios.count()) await radios.first().click();
   await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();
   await page.getByText("Cochez cette confirmation").waitFor();
+  await page.getByText("Avant d'ajouter au panier : cochez la confirmation du vétérinaire.").waitFor();
   assert((await page.getByRole("dialog", { name: "Votre panier" }).count()) === 0, "le panier ne doit pas s'ouvrir sans confirmation");
   await page.getByLabel(/recommandé pour mon animal par un vétérinaire/).check();
   await page.getByRole("button", { name: /Ajouter au panier/ }).first().click();

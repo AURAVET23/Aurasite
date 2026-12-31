@@ -30,6 +30,8 @@ interface Props {
 type Live = Record<string, { price: number; compareAt: number | null; availability: Availability; maxQty: number | null }>;
 const url = (file: string, size: "s" | "l" = "l") => asset(`/media/p/${size === "s" ? "s/" : ""}${file.replace(/\.[^.]+$/, "")}.webp`);
 
+/** Cadre d'un choix oublié : impossible à manquer quand le bouton ramène dessus. */
+const ALERT_BOX = "rounded-2xl bg-coral-50 p-4 shadow-[inset_0_0_0_2px_var(--color-coral-700)]";
 const NO_PHOTOS = { shown: {}, thumb: {} };
 
 export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props) {
@@ -127,10 +129,15 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
     flyToCart(document.querySelector("[data-fly-source]"), selected.sku);
     track("add_to_cart", { item_id: selected.sku, item_name: product.name, quantity: wanted, value: (price * wanted) / 1000, currency: "TND" });
   };
+  const twoAxes = variants.length > 1 && variants.every((v) => v.axes);
+  // Ce qu'il reste à faire avant l'ajout, écrit au-dessus du bouton : sans cela, un appui sans effet passe pour une panne.
+  const todo = [
+    !selected && (twoAxes ? "choisissez une couleur et une taille" : "choisissez un format"),
+    product.isVet && !vetOk && (!selected || avail.orderable) && "cochez la confirmation du vétérinaire",
+  ].filter(Boolean).join(", puis ");
   const wa = whatsappLink(`Bonjour, je souhaite commander : ${product.name}${selected && selected.label !== "Format unique" ? ` – ${selected.label}` : ""} (réf. ${selected?.sku ?? product.id}).`);
   const optionTitle = product.optionLabel ?? "Format";
   const useSwatches = variants.length > 1 && variants.every((v) => v.color);
-  const twoAxes = variants.length > 1 && variants.every((v) => v.axes);
   const colors = twoAxes ? [...new Map(variants.map((v) => [v.axes!.color, { name: v.axes!.color, hex: v.color! }])).values()] : [];
   const sizes = twoAxes ? [...new Set(variants.map((v) => v.axes!.size))] : [];
   /** Choix sur deux axes : le format n'est retenu que lorsque la couleur ET la taille ont été choisies par le client. */
@@ -184,7 +191,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
         </div>
 
         {twoAxes ? (
-          <div id="choix-variante" className="mt-6 scroll-mt-48 space-y-5">
+          <div id="choix-variante" className={`mt-6 scroll-mt-48 space-y-5 ${needChoice ? ALERT_BOX : ""}`}>
             {needChoice && <p className="field-error !mt-0" role="alert">Choisissez une couleur et une taille avant d'ajouter au panier.</p>}
             <fieldset>
               <legend className="mb-2.5 text-sm font-bold">Couleur : <span className={`font-medium ${axis.color ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.color ?? "à choisir"}</span></legend>
@@ -220,11 +227,11 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
             {axisNote && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{axisNote}</p>}
           </div>
         ) : variants.length > 1 && (
-          <fieldset id="choix-variante" className="mt-6 scroll-mt-48">
-            <legend className="mb-2.5 text-sm font-bold">
+          <fieldset id="choix-variante" className={`mt-6 scroll-mt-48 ${needChoice ? ALERT_BOX : ""}`}>
+            <legend className={`mb-2.5 text-sm font-bold ${needChoice ? "float-left w-full" : ""}`}>
               {optionTitle} : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected ? selected.label : "à choisir"}</span>
             </legend>
-            {needChoice && <p className="field-error !mt-0 mb-2.5" role="alert">Choisissez une option avant d'ajouter au panier.</p>}
+            {needChoice && <p className="field-error clear-both !mt-0 mb-2.5" role="alert">Choisissez une option avant d'ajouter au panier.</p>}
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={optionTitle}>
               {variants.map((v) => {
                 const on = v.sku === sku;
@@ -276,7 +283,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
         )}
 
         {product.isVet && (
-          <div id="confirmation-veterinaire" className={`mt-5 scroll-mt-48 rounded-2xl p-4 ${needVet && !vetOk ? "bg-coral-50 shadow-[inset_0_0_0_2px_var(--color-coral-700)]" : "bg-navy-50"}`}>
+          <div id="confirmation-veterinaire" className={`mt-5 scroll-mt-48 rounded-2xl p-4 ${needVet && !vetOk ? ALERT_BOX : "bg-navy-50"}`}>
             <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-navy-900">
               <input type="checkbox" checked={vetOk} onChange={(e) => { setVetOk(e.target.checked); setNeedVet(false); }} className="mt-0.5 h-[1.125rem] w-[1.125rem] shrink-0 accent-navy-900" />
               <span>Je confirme que cet aliment a été recommandé pour mon animal par un vétérinaire.</span>
@@ -286,7 +293,8 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
           </div>
         )}
 
-        <div ref={ctaRef} className="mt-6 flex flex-wrap items-center gap-3">
+        {todo && <p className="mt-5 text-sm font-semibold text-navy-900">Avant d'ajouter au panier : {todo}.</p>}
+        <div ref={ctaRef} className={`${todo ? "mt-3" : "mt-6"} flex flex-wrap items-center gap-3`}>
           <QtyStepper value={wanted} onChange={setQty} label={product.name} max={maxQty} />
           <button type="button" onClick={addToCart} disabled={!!selected && !avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1 px-4 max-[409px]:order-last max-[409px]:basis-full sm:px-7">
             <ShoppingBag size={20} aria-hidden /> {added ? "Ajouté au panier" : "Ajouter au panier"}
