@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
-import { BadgePercent, Bell, KeyRound, Menu, X, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
+import { BadgePercent, Bell, BellRing, KeyRound, Menu, X, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
 import { admin, MAX_ROWS, type StaffRole } from "@/lib/admin";
@@ -21,6 +21,7 @@ const NAV: { href: string; group: number; from: StaffRole; label: string; icon: 
   { href: "/admin/nouveautes/", group: 1, from: "admin", label: "Nouveautés fournisseur", icon: PackagePlus },
   { href: "/admin/codes-promo/", group: 1, from: "manager", label: "Codes promo", icon: BadgePercent },
   { href: "/admin/clients/", group: 2, from: "manager", label: "Clients", icon: Users },
+  { href: "/admin/alertes/", group: 2, from: "manager", label: "Prévenez-moi", icon: BellRing },
   { href: "/admin/avis/", group: 2, from: "manager", label: "Avis", icon: MessageSquareText },
   { href: "/admin/recherches/", group: 2, from: "manager", label: "Recherches", icon: Search },
   { href: "/admin/emails/", group: 3, from: "admin", label: "E-mails", icon: Mail },

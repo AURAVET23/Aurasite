@@ -75,7 +75,7 @@ export default function AdminHome() {
 
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <li><Link href="/admin/avis/" className="block rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.pending_reviews}</p><p className="text-xs font-medium text-navy-600">Avis à valider</p></Link></li>
-        <li><Link href="/admin/reglages/#alertes" className="block rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.open_stock_alerts}</p><p className="text-xs font-medium text-navy-600">Demandes « prévenez-moi »</p></Link></li>
+        <li><Link href="/admin/alertes/" className="block rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.open_stock_alerts}</p><p className="text-xs font-medium text-navy-600">Demandes « prévenez-moi »</p></Link></li>
         <li><Link href="/admin/clients/" className="block rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.customers}</p><p className="text-xs font-medium text-navy-600">Comptes clients</p></Link></li>
         <li className="rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.newsletter}</p><p className="text-xs font-medium text-navy-600">Inscrits aux e-mails</p></li>
       </ul>

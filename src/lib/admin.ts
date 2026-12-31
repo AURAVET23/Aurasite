@@ -77,6 +77,7 @@ export interface SupplierStock {
   last_suspect: { at: string; note: string | null } | null;
   last_run: { at: string; status: "claimed" | "applied" | "suspect"; claimed: number; read_ok: number; read_failed: number; note: string | null } | null;
   failing: { sku: string; name: string; label: string; error: string | null; fails: number }[]; failing_count: number;
+  batch: number; interval_seconds: number; requests_24h: number;
 }
 
 /** Article vu chez le fournisseur et absent de la boutique (table privée : elle porte le prix d'achat). */
@@ -176,11 +177,9 @@ export const admin = {
   },
   async setSetting(key: string, value: unknown) { ok(await db().rpc("set_setting", { p_key: key, p_value: value ?? null })); },
   async shippingRates(): Promise<ShippingRate[]> { return ok(await db().from("shipping_rates").select("id,name,governorate_id,min_weight_g,max_weight_g,min_order_millimes,price_millimes,is_active,governorates(name)").order("min_weight_g")) as unknown as ShippingRate[]; },
-  async saveRate(r: Partial<ShippingRate> & { name: string; price_millimes: number }) {
-    const row = { name: r.name.trim(), governorate_id: r.governorate_id ?? null, min_weight_g: r.min_weight_g ?? 0, max_weight_g: r.max_weight_g ?? null, min_order_millimes: r.min_order_millimes ?? 0, price_millimes: r.price_millimes, is_active: r.is_active ?? true };
-    ok(r.id ? await db().from("shipping_rates").update(row).eq("id", r.id).select("id") : await db().from("shipping_rates").insert(row).select("id"));
-  },
-  async deleteRate(id: string) { ok(await db().from("shipping_rates").delete().eq("id", id).select("id")); },
+  async addRate(r: Pick<ShippingRate, "name" | "governorate_id" | "min_weight_g" | "max_weight_g" | "price_millimes">) { ok(await db().from("shipping_rates").insert({ ...r, name: r.name.trim() }).select("id")); },
+  updateRate: (id: string, patch: RatePatch, seen: RatePatch) => saveIfUnchanged("shipping_rates", id, patch, seen),
+  async deleteRate(id: string) { saved(await db().from("shipping_rates").delete().eq("id", id).select("id")); },
   async governorates(): Promise<{ id: number; name: string }[]> { return ok(await db().from("governorates").select("id,name").order("name")) as { id: number; name: string }[]; },
   async emails(): Promise<OutboxEmail[]> {
     return ok(await db().from("email_outbox").select("id,kind,to_email,subject,status,last_error,created_at,sent_at").order("created_at", { ascending: false }).limit(60)) as OutboxEmail[];
@@ -246,9 +245,14 @@ export const admin = {
   async searchInsights(days = 30): Promise<SearchInsights> { return ok(await db().rpc("admin_search_insights", { p_days: days })) as SearchInsights; },
   async auditLog(entity: string | null): Promise<AuditEntry[]> { return ok(await db().rpc("admin_audit_log", { p_limit: 150, p_entity: entity })) as AuditEntry[]; },
 
-  async stockAlerts(): Promise<StockAlert[]> {
-    return ok(await db().from("stock_alerts").select("id,email,phone,user_id,created_at,notified_at,product_variants(sku,label,products(name))").is("notified_at", null).order("created_at", { ascending: false }).limit(100)) as unknown as StockAlert[];
+  /** Demandes « prévenez-moi » en attente, articles disponibles d'abord. `phone` : sans compte ni e-mail, à rappeler ; les autres sont prévenues par la base. */
+  async stockAlerts(phone: boolean, limit: number): Promise<Page<StockAlert>> {
+    const q = db().from("stock_alerts").select("id,email,phone,user_id,created_at,product_variants(sku,label,availability,is_active,products(name,status))", { count: "exact" }).is("notified_at", null)
+      .order("product_variants(availability)").order("created_at").limit(limit);
+    const r = await (phone ? q.is("user_id", null).is("email", null) : q.or("user_id.not.is.null,email.not.is.null"));
+    return { rows: ok(r) as unknown as StockAlert[], total: r.count ?? 0 };
   },
+  async closeStockAlert(id: string) { saved(await db().from("stock_alerts").update({ notified_at: new Date().toISOString() }).eq("id", id).select("id")); },
 };
 
 export interface ContactMessage { id: string; created_at: string; name: string; phone: string | null; email: string | null; topic: "question" | "commande" | "produit" | "autre"; order_number: string | null; message: string; status: "new" | "answered" | "archived"; staff_note: string | null; handled_at: string | null }
@@ -283,8 +287,9 @@ export interface AdminProduct { id: string; ref: string; name: string; slug: str
 export interface PromoCode { id: string; code: string; kind: "percent" | "fixed" | "free_shipping"; value: number; min_order_millimes: number; starts_at: string | null; ends_at: string | null; usage_limit: number | null; used_count: number; per_customer_limit: number | null; is_active: boolean; created_at: string }
 export interface Customer { id: string; first_name: string | null; last_name: string | null; phone: string | null; email: string; created_at: string; marketing_email: boolean; orders_count: number; delivered_total: number; last_order_at: string | null; pets_count: number }
 export interface AdminReview { id: string; rating: number; title: string | null; body: string | null; status: string; created_at: string; user_id: string; products: { name: string; slug: string } | null }
+export type RatePatch = Partial<Pick<ShippingRate, "price_millimes" | "is_active">>;
 export interface ShippingRate { id: string; name: string; governorate_id: number | null; min_weight_g: number; max_weight_g: number | null; min_order_millimes: number; price_millimes: number; is_active: boolean; governorates: { name: string } | null }
-export interface StockAlert { id: string; email: string | null; phone: string | null; user_id: string | null; created_at: string; notified_at: string | null; product_variants: { sku: string; label: string; products: { name: string } | null } | null }
+export interface StockAlert { id: string; email: string | null; phone: string | null; user_id: string | null; created_at: string; product_variants: { sku: string; label: string; availability: Availability; is_active: boolean; products: { name: string; status: string } | null } | null }
 
 /** « 119,999 » ou « 119.999 » -> 119999 millimes ; null si la saisie n'est pas un montant. */
 export function parsePrice(input: string): number | null {
