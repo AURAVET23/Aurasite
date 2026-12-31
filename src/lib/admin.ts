@@ -47,6 +47,9 @@ export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
   cancelled: [],
   returned: [],
 };
+/** Étapes que la base accepte pour cette commande : un retrait ne s'expédie pas, une livraison s'expédie avant d'être livrée. */
+export const nextStatuses = (o: Pick<AdminOrder, "status" | "delivery_method">) =>
+  NEXT_STATUS[o.status].filter((s) => !(o.delivery_method === "pickup" ? s === "shipped" : o.status === "ready_to_ship" && s === "delivered"));
 export const STATUS_ACTION: Record<OrderStatus, string> = {
   new: "Nouvelle", pending_confirmation: "J'appelle le client", confirmed: "Le client a confirmé", preparing: "Je prépare la commande",
   awaiting_supplier: "J'attends le fournisseur", ready_to_ship: "La commande est prête", shipped: "Remise au transporteur",
@@ -62,7 +65,7 @@ export interface AdminOrder extends AdminOrderRow {
   email: string | null; address: string | null; postal_code: string | null; notes: string | null; user_id: string | null;
   subtotal_millimes: number; discount_millimes: number; promo_code: string | null; total_weight_g: number | null;
   tracking_number: string | null; carrier: string | null; payment_method: string;
-  order_items: { id: string; sku: string; name: string; variant_label: string | null; quantity: number; unit_price_millimes: number; total_millimes: number; position: number }[];
+  order_items: { id: string; variant_id: string | null; sku: string; name: string; variant_label: string | null; quantity: number; unit_price_millimes: number; total_millimes: number; position: number }[];
   order_status_history: { status: OrderStatus; note: string | null; created_at: string }[];
 }
 const ROW = "id,number,created_at,status,delivery_method,customer_first_name,customer_last_name,phone,city,total_millimes,shipping_millimes,is_test,needs_review,governorates(name)";
@@ -97,19 +100,27 @@ export const admin = {
   },
   async dashboard() { return ok(await db().rpc("admin_dashboard")) as Dashboard; },
 
-  async orders(statuses: OrderStatus[] | null, search: string): Promise<AdminOrderRow[]> {
-    let q = db().from("orders").select(ROW).order("created_at", { ascending: false }).limit(200);
+  async orders(statuses: OrderStatus[] | null, search: string, limit: number): Promise<Page<AdminOrderRow>> {
+    let q = db().from("orders").select(ROW, { count: "exact" }).order("created_at", { ascending: false }).limit(limit);
     if (statuses) q = q.in("status", statuses);
-    const s = search.trim().replace(/[%,()]/g, "");
-    if (s) q = q.or(`number.ilike.%${s}%,phone.ilike.%${s.replace(/\s/g, "")}%,customer_last_name.ilike.%${s}%,customer_first_name.ilike.%${s}%`);
-    return ok(await q) as unknown as AdminOrderRow[];
+    const phone = /^[\d\s+.-]+$/.test(search) ? normalizeTnPhone(search) : null;   // tapé avec des espaces, un numéro reste un seul mot
+    for (const w of phone ? [phone] : words(search)) q = q.or(["number", "phone", "customer_last_name", "customer_first_name"].map((c) => `${c}.ilike."%${w}%"`).join(","));
+    const r = await q;
+    return { rows: ok(r) as unknown as AdminOrderRow[], total: r.count ?? 0 };
   },
   async order(id: string): Promise<AdminOrder> {
-    return ok(await db().from("orders").select(`${ROW},email,address,postal_code,notes,user_id,subtotal_millimes,discount_millimes,promo_code,total_weight_g,tracking_number,carrier,payment_method,order_items(id,sku,name,variant_label,quantity,unit_price_millimes,total_millimes,position),order_status_history(status,note,created_at)`).eq("id", id).single()) as unknown as AdminOrder;
+    return ok(await db().from("orders").select(`${ROW},email,address,postal_code,notes,user_id,subtotal_millimes,discount_millimes,promo_code,total_weight_g,tracking_number,carrier,payment_method,order_items(id,variant_id,sku,name,variant_label,quantity,unit_price_millimes,total_millimes,position),order_status_history(status,note,created_at)`).eq("id", id).single()) as unknown as AdminOrder;
   },
   async setStatus(id: string, status: OrderStatus, note: string) { ok(await db().rpc("set_order_status", { p_order_id: id, p_status: status, p_note: note.trim() || null })); },
+  /** Disponibilité actuelle des articles d'une commande : la base les relit chez le fournisseur peu après chaque commande. */
+  async orderStock(variantIds: string[]): Promise<Map<string, { availability: Availability; max_order_qty: number | null }>> {
+    const rows = ok(await db().from("product_variants").select("id,availability,max_order_qty").in("id", variantIds)) as { id: string; availability: Availability; max_order_qty: number | null }[];
+    return new Map(rows.map((r) => [r.id, r]));
+  },
   async setShipping(id: string, millimes: number) { ok(await db().rpc("set_order_shipping", { p_order_id: id, p_shipping_millimes: millimes })); },
-  async updateOrder(id: string, patch: Partial<Pick<AdminOrder, "tracking_number" | "carrier" | "notes" | "is_test">>) { ok(await db().from("orders").update(patch).eq("id", id).select("id")); },
+  async updateOrder(id: string, patch: Partial<Pick<AdminOrder, "tracking_number" | "carrier">>) { saved(await db().from("orders").update(patch).eq("id", id).select("id")); },
+  /** Administrateur seulement : une commande « de test » sort des chiffres et n'envoie aucun e-mail au client. */
+  async setTest(id: string, isTest: boolean) { ok(await db().rpc("set_order_test", { p_order_id: id, p_is_test: isTest })); },
 
   async products(): Promise<AdminProduct[]> {
     return ok(await db().from("products").select("id,ref,name,slug,status,is_vet,merch_rank,brands(name),categories(path,name),product_variants(id,sku,label,price_millimes,compare_at_price_millimes,availability,stock_qty,is_active,position)").order("ref")) as unknown as AdminProduct[];
@@ -279,5 +290,12 @@ export function parsePrice(input: string): number | null {
   const t = input.trim().replace(/\s/g, "").replace(/dt$/i, "").replace(",", ".");
   if (!/^\d+(\.\d{1,3})?$/.test(t)) return null;
   return Math.round(Number(t) * 1000);
+}
+/** Montant improbable (virgule oubliée, zéro de trop) : demande avant d'enregistrer, en proposant la valeur probable, c'est-à-dire
+ *  les mêmes chiffres ramenés près du montant habituel. Rend le montant à enregistrer, ou null si la personne préfère corriger. */
+export function confirmAmount(what: string, typed: number, usual: number): number | null {
+  const likely = Math.round(typed / 10 ** Math.max(-3, Math.min(3, Math.round(Math.log10(typed / usual)))));
+  if (likely !== typed && confirm(`${what} : vous avez saisi ${formatPrice(typed)}. Vouliez-vous dire ${formatPrice(likely)} ?`)) return likely;
+  return confirm(`${what} : enregistrer ${formatPrice(typed)} ?`) ? typed : null;
 }
 export const priceInput = (millimes: number | null) => (millimes == null ? "" : (millimes / 1000).toFixed(3).replace(".", ","));
