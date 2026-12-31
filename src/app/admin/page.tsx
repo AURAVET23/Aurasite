@@ -1,22 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
 import Link from "@/components/ui/Link";
-import { admin, type Dashboard } from "@/lib/admin";
+import { admin } from "@/lib/admin";
 import { ORDER_STATUS, type OrderStatus } from "@/lib/backend/types";
 import { formatPrice } from "@/lib/format";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { useAnswer, useRefresh } from "@/components/admin/useAnswer";
 
 const TODO: OrderStatus[] = ["new", "pending_confirmation", "confirmed", "preparing", "awaiting_supplier", "ready_to_ship", "shipped"];
 
 export default function AdminHome() {
-  const [d, setD] = useState<Dashboard | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    const load = () => admin.dashboard().then(setD).catch((e) => setError(e.message));
-    load();
-    const t = setInterval(load, 60_000); // les nouvelles commandes apparaissent sans recharger
-    return () => clearInterval(t);
-  }, []);
+  const { data: d, error, reload } = useAnswer("tableau", admin.dashboard);
+  useRefresh(reload, 60_000); // les nouvelles commandes apparaissent sans recharger
   if (!d) return <><AdminTitle title="Tableau de bord" /><AdminError error={error} />{!error && <div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />}</>;
   const m = d.last_30d;
   const rate = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)} %` : "—");
@@ -26,6 +20,7 @@ export default function AdminHome() {
   return (
     <>
       <AdminTitle title="Tableau de bord" />
+      <AdminError error={error && `Les chiffres affichés datent de la dernière lecture. ${error}`} />
       {toProcess > 0 && (
         <Link href="/admin/commandes/" className="mb-6 flex items-center justify-between gap-4 rounded-[var(--radius-card)] bg-coral-500 p-5 font-display font-bold text-navy-950">
           <span>{toProcess} commande{toProcess > 1 ? "s" : ""} à appeler pour confirmation</span><span className="underline underline-offset-4">Traiter</span>

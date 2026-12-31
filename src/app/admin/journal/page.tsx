@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { admin, type AuditEntry } from "@/lib/admin";
 import { ORDER_STATUS, type OrderStatus } from "@/lib/backend/types";
 import { formatPrice } from "@/lib/format";
 import { STAFF_AVAILABILITY } from "@/lib/availability";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { useAnswer } from "@/components/admin/useAnswer";
 
 const FILTERS: [string | null, string][] = [[null, "Tout"], ["product_variants", "Prix et stock"], ["products", "Produits"], ["orders", "Commandes"], ["promo_codes", "Codes promo"], ["shipping_rates", "Livraison"], ["settings", "Réglages"], ["staff", "Équipe"]];
 const ENTITY: Record<string, string> = { product_variants: "la variante", products: "le produit", orders: "la commande", promo_codes: "le code promo", shipping_rates: "le tarif de livraison", settings: "le réglage", staff: "l'accès de", variant_suppliers: "le lien fournisseur de", order_item_costs: "le coût de", bundles: "le lot" };
@@ -45,9 +46,7 @@ function changes(e: AuditEntry): [string, string, string][] {
 /** Qui a modifié quoi : prix, stocks, commandes, codes promo, réglages, accès de l'équipe. */
 export default function AdminJournal() {
   const [entity, setEntity] = useState<string | null>(null);
-  const [list, setList] = useState<AuditEntry[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { setList(null); admin.auditLog(entity).then((l) => { setList(l); setError(null); }).catch((e) => setError(e.message)); }, [entity]);
+  const { data: list, error } = useAnswer(entity ?? "tout", () => admin.auditLog(entity));
 
   return (
     <>

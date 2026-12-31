@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { admin, type SearchInsights } from "@/lib/admin";
+import { admin } from "@/lib/admin";
 import { asset } from "@/lib/config";
 import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { useAnswer } from "@/components/admin/useAnswer";
 
 const PERIODS = [7, 30, 90];
 const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
@@ -12,9 +13,7 @@ const tryIt = (q: string) => asset(`/recherche/?q=${encodeURIComponent(q)}`);
 /** Ce que les visiteurs tapent dans la recherche de la boutique, et surtout ce qu'ils n'y trouvent pas. */
 export default function AdminSearches() {
   const [days, setDays] = useState(30);
-  const [d, setD] = useState<SearchInsights | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { setD(null); admin.searchInsights(days).then((x) => { setD(x); setError(null); }).catch((e) => setError(e.message)); }, [days]);
+  const { data: d, error } = useAnswer(String(days), () => admin.searchInsights(days));
 
   return (
     <>

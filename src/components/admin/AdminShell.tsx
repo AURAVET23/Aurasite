@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { BadgePercent, Bell, KeyRound, Menu, X, BellOff, ClipboardList, ExternalLink, History, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, PackageCheck, PackagePlus, Search, Settings, ShieldCheck, Users, Mail, Megaphone } from "lucide-react";
 import { backend, useAccount } from "@/lib/backend";
 import { isDemo, asset } from "@/lib/config";
-import { admin, type StaffRole } from "@/lib/admin";
+import { admin, MAX_ROWS, type StaffRole } from "@/lib/admin";
 import { Logo } from "@/components/ui/Logo";
+import { useAnswer, useRefresh } from "./useAnswer";
 
 /** `from` : premier niveau qui a accès à la page. La base applique les mêmes droits (migration « roles_equipe »). */
 /** Les rubriques du menu, dans l'ordre du travail : ce qui se traite chaque jour d'abord, les réglages à la fin. */
@@ -31,6 +32,10 @@ const NAV: { href: string; group: number; from: StaffRole; label: string; icon: 
 const LEVEL: Record<StaffRole, number> = { support: 1, manager: 2, admin: 3 };
 const isOn = (href: string, pathname: string) => (href === "/admin/" ? pathname === "/admin/" || pathname === "/admin" : pathname.startsWith(href));
 
+/** Rôle du compte connecté, et relecture des pastilles du menu après une action. */
+const AdminContext = createContext<{ role: StaffRole | null; recount: () => void }>({ role: null, recount: () => {} });
+export const useAdmin = () => useContext(AdminContext);
+
 /** Deux notes brèves, produites par le navigateur (aucun fichier son). Sans effet si le son est bloqué. */
 function chime() {
   try {
@@ -54,56 +59,62 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { account, loading } = useAccount();
   const pathname = usePathname();
   const router = useRouter();
-  const [role, setRole] = useState<StaffRole | null | undefined>(undefined); // undefined : pas encore vérifié
-  const staff = role === undefined ? null : role !== null;
+  // Le rôle est relu à chaque retour sur l'onglet. Une coupure garde celui déjà connu : la page ouverte et la saisie en cours restent là.
+  const [known, setKnown] = useState<{ user: string; role: StaffRole | null } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (isDemo || loading) return;
-    if (!account) { setRole(null); return; }
-    admin.myRole(account.id).then(setRole).catch(() => setRole(null));
-  }, [account, loading]);
+    if (isDemo || !account) return;
+    let alive = true;
+    const ask = () => { setFailed(false); admin.myRole(account.id).then((r) => { if (alive) setKnown({ user: account.id, role: r }); }).catch(() => { if (alive) setFailed(true); }); };
+    ask();
+    window.addEventListener("online", ask);
+    return () => { alive = false; window.removeEventListener("online", ask); };
+  }, [account, attempt]);
+  const role = account && known?.user === account.id ? known.role : undefined; // undefined : pas encore vérifié
   const nav = role ? NAV.filter((n) => LEVEL[role] >= LEVEL[n.from]) : [];
   const page = NAV.find((n) => isOn(n.href, pathname));
   const allowed = !role || !page || LEVEL[role] >= LEVEL[page.from];
   // Un employé n'a pas le tableau de bord (chiffre d'affaires) : il commence par les commandes.
   const toOrders = !allowed && page?.href === "/admin/";
   useEffect(() => { if (toOrders) router.replace("/admin/commandes/"); }, [toOrders, router]);
-  // Messages de contact en attente : pastille dans le menu, relue à chaque changement de page.
-  const [unread, setUnread] = useState(0);
-  useEffect(() => { if (staff) admin.newMessages().then(setUnread).catch(() => {}); }, [staff, pathname]);
-
-  // Nouvelles commandes : compteur relu chaque minute, même onglet en arrière-plan. Quand il augmente,
-  // un signal sonore retentit et le titre de l'onglet affiche le nombre, pour ne pas laisser attendre un client.
   const [menu, setMenu] = useState(false); // téléphone : menu déplié
   useEffect(() => setMenu(false), [pathname]);
-  const [toHandle, setToHandle] = useState(0);
   const [sound, setSound] = useState(true);
-  const known = useRef<number | null>(null);
   useEffect(() => { try { setSound(localStorage.getItem("aura-admin-son") !== "non"); } catch { /* stockage indisponible */ } }, []);
+
+  // Pastilles du menu et titre de l'onglet : commandes à prendre et messages à lire, relus à chaque page, après chaque action et
+  // chaque minute. Onglet caché, seules les commandes le sont encore, et seulement si le son doit prévenir l'équipe.
+  const orders = useAnswer(role ? "commandes" : null, admin.newOrders);
+  const messages = useAnswer(role ? "messages" : null, admin.newMessages);
+  const toHandle = orders.data?.count ?? 0, unread = messages.data ?? 0;
+  useRefresh(orders.reload, 60_000, sound);
+  useRefresh(messages.reload, 60_000);
+  const recount = useCallback(() => { orders.reload(); messages.reload(); }, [orders.reload, messages.reload]);
+  useEffect(recount, [recount, pathname]);
+  // Le son annonce une commande plus récente que la dernière connue, pas un nombre en hausse : une commande prise pendant
+  // qu'une autre arrive laisse le nombre inchangé.
+  const last = orders.data?.last, heard = useRef<string | null>(null);
   useEffect(() => {
-    if (!staff) return;
-    let alive = true;
-    const check = () => admin.newOrders().then((n) => {
-      if (!alive) return;
-      if (known.current !== null && n > known.current && sound) chime();
-      known.current = n;
-      setToHandle(n);
-    }).catch(() => {});
-    check();
-    const timer = window.setInterval(check, 60_000);
-    return () => { alive = false; window.clearInterval(timer); };
-  }, [staff, pathname, sound]);
+    if (last === undefined) return;
+    if (heard.current !== null && last > heard.current && sound) chime();
+    if (heard.current === null || last > heard.current) heard.current = last;
+  }, [last, sound]);
   useEffect(() => {
-    if (!staff) return;
+    if (!role) return;
     const base = document.title.replace(/^\(\d+\) /, "");
     document.title = toHandle > 0 ? `(${toHandle}) ${base}` : base;
-  }, [staff, toHandle, pathname]);
+  }, [role, toHandle, pathname]);
+  const shared = useMemo(() => ({ role: role ?? null, recount }), [role, recount]);
   const toggleSound = () => setSound((on) => { try { localStorage.setItem("aura-admin-son", on ? "non" : "oui"); } catch { /* idem */ } if (!on) chime(); return !on; });
 
   const center = (node: React.ReactNode) => <div className="grid min-h-dvh place-items-center bg-cream p-6"><div className="w-full max-w-md rounded-[var(--radius-tile)] bg-white p-8 text-center shadow-[var(--shadow-card)]"><Logo className="mx-auto mb-6 h-12 w-auto" />{node}</div></div>;
   if (isDemo) return center(<><h1 className="text-xl font-extrabold">Administration indisponible</h1><p className="mt-2 text-navy-600">Cette version du site n'est pas reliée à la base de données.</p></>);
-  if (loading || staff === null) return center(<p className="text-navy-600" aria-busy="true">Vérification de vos droits…</p>);
+  const checking = <p className="text-navy-600" aria-busy="true">Vérification de vos droits…</p>;
+  if (loading) return center(checking);
   if (!account) return center(<><h1 className="text-xl font-extrabold">Espace réservé à l'équipe</h1><p className="mt-2 text-navy-600">Connectez-vous avec votre compte AURA PET SHOP.</p><Link href={`/connexion/?retour=${encodeURIComponent(pathname)}`} className="btn btn-primary mt-5">Me connecter</Link></>);
-  if (!staff) return center(<><h1 className="text-xl font-extrabold">Accès refusé</h1><p className="mt-2 text-navy-600">Le compte {account.email} ne fait pas partie de l'équipe. Demandez à un administrateur de vous ajouter.</p><Link href="/" className="btn btn-outline mt-5">Retour à la boutique</Link></>);
+  if (role === undefined) return center(failed ? <><h1 className="text-xl font-extrabold">Connexion impossible</h1><p className="mt-2 text-navy-600">Vos droits n'ont pas pu être vérifiés. Contrôlez votre connexion internet, puis réessayez.</p><button type="button" className="btn btn-primary mt-5" onClick={() => setAttempt((n) => n + 1)}>Réessayer</button></> : checking);
+  if (!role) return center(<><h1 className="text-xl font-extrabold">Accès refusé</h1><p className="mt-2 text-navy-600">Le compte {account.email} ne fait pas partie de l'équipe. Demandez à un administrateur de vous ajouter.</p><Link href="/" className="btn btn-outline mt-5">Retour à la boutique</Link></>);
 
   return (
     <div className="min-h-dvh bg-cream lg:grid lg:grid-cols-[15.5rem_1fr]">
@@ -148,7 +159,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <div className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">
-        {allowed ? children : toOrders ? null : (
+        {allowed ? <AdminContext.Provider value={shared}>{children}</AdminContext.Provider> : toOrders ? null : (
           <div className="mx-auto max-w-lg rounded-[var(--radius-card)] bg-white p-8 text-center shadow-[var(--shadow-card)]">
             <h1 className="text-xl font-extrabold">Page réservée</h1>
             <p className="mt-2 text-navy-600">Votre rôle dans l'équipe ne donne pas accès à cette page. Un administrateur peut le changer dans « Équipe ».</p>
@@ -171,4 +182,14 @@ export function AdminError({ error }: { error: string | null }) {
 }
 export function AdminDone({ message }: { message: string | null }) {
   return message ? <p className={`${NOTICE} bg-leaf-50 text-leaf-600`} role="status">{message}</p> : null;
+}
+/** Fin d'une longue liste : combien de lignes sont affichées sur le total, et la suite à la demande. `what` : « commandes affichées ». */
+export function AdminMore({ shown, total, what, onMore }: { shown: number; total: number; what: string; onMore: () => void }) {
+  if (shown >= total) return null;
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-navy-600">
+      <p>{shown} {what} sur {total}.{shown >= MAX_ROWS ? " Précisez la recherche pour voir les autres." : ""}</p>
+      {shown < MAX_ROWS && <button type="button" className="btn btn-outline btn-sm" onClick={onMore}>Afficher plus</button>}
+    </div>
+  );
 }

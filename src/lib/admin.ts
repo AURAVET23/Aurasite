@@ -4,12 +4,34 @@
 import { getSupabase } from "./supabase";
 import type { Availability } from "./availability";
 import type { OrderStatus } from "./backend/types";
+import { formatPrice, normalizeTnPhone } from "./format";
 
 const db = () => { const c = getSupabase(); if (!c) throw new Error("Base non reliée."); return c; };
-const ok = <T,>(r: { data: T | null; error: { message: string; code?: string; details?: string | null } | null }): T => {
-  if (r.error) throw new Error(r.error.code === "P0001" ? r.error.message : r.error.code === "42501" ? "Action réservée à l'équipe." : `Erreur de la base : ${r.error.message}`);
+const ok = <T,>(r: { data: T | null; status?: number; error: { message: string; code?: string; details?: string | null } | null }): T => {
+  if (r.error) throw new Error(r.status === 0 ? "Connexion impossible : vérifiez votre accès à internet, puis réessayez." : r.error.code === "P0001" ? r.error.message : r.error.code === "42501" ? "Action réservée à l'équipe." : `Erreur de la base : ${r.error.message}`);
   return r.data as T;
 };
+/** Une modification que la base ne permet pas ne touche aucune ligne et ne signale rien : sans ce contrôle, la page dirait « Enregistré ». */
+const NOTHING = "Rien n'a été enregistré : cette ligne n'existe plus, ou votre accès a changé. Rechargez la page.";
+const saved = (r: Parameters<typeof ok>[0]) => { if (!(ok(r) as unknown[]).length) throw new Error(NOTHING); };
+
+/** Enregistre `patch` seulement si la ligne porte encore les valeurs vues à l'écran (`seen`) : le relevé du stock et les collègues
+ *  modifient les mêmes lignes. Rend null si c'est fait, sinon ces champs tels qu'ils sont maintenant dans la base. */
+async function saveIfUnchanged<T extends object>(table: string, id: string, patch: T, seen: T): Promise<T | null> {
+  const before = Object.entries(seen).filter(([k]) => k in patch);
+  let q = db().from(table).update(patch).eq("id", id);
+  for (const [k, v] of before) q = v == null ? q.is(k, null) : q.eq(k, v);
+  if ((ok(await q.select("id")) as unknown[]).length) return null;
+  const now = ok(await db().from(table).select(before.map(([k]) => k).join(",")).eq("id", id).maybeSingle()) as unknown as Record<string, unknown> | null;
+  if (!now || before.every(([k, v]) => now[k] === v)) throw new Error(NOTHING);
+  return now as T;
+}
+
+/** Mots d'une recherche, à trouver dans n'importe quel ordre, sans les signes que la base interprète. */
+const words = (search: string) => search.replace(/[%*"\\]/g, " ").split(/\s+/).filter(Boolean);
+/** La base ne rend jamais plus de lignes d'un coup : au-delà, il faut préciser la recherche. */
+export const MAX_ROWS = 1000;
+export interface Page<T> { rows: T[]; total: number }
 
 /** Circuit des statuts — identique à la fonction SQL set_order_status. */
 export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
@@ -105,12 +127,16 @@ export const admin = {
     if (!rows.length) throw new Error("Seul un administrateur peut supprimer un code promo. Vous pouvez le désactiver.");
   },
 
-  async customers(): Promise<Customer[]> { return ok(await db().rpc("admin_customers")) as Customer[]; },
-
-  async reviews(status: "pending" | "approved" | "rejected"): Promise<AdminReview[]> {
-    return ok(await db().from("reviews").select("id,rating,title,body,status,created_at,user_id,products(name,slug)").eq("status", status).order("created_at", { ascending: false }).limit(100)) as unknown as AdminReview[];
+  async customers(search: string, limit: number): Promise<Page<Customer>> {
+    const rows = ok(await db().rpc("admin_customers", { p_search: search.trim() || null, p_limit: limit })) as (Customer & { total_count: number })[];
+    return { rows, total: rows[0]?.total_count ?? 0 };
   },
-  async moderate(id: string, status: "approved" | "rejected") { ok(await db().from("reviews").update({ status }).eq("id", id).select("id")); },
+
+  async reviews(status: "pending" | "approved" | "rejected", limit: number): Promise<Page<AdminReview>> {
+    const r = await db().from("reviews").select("id,rating,title,body,status,created_at,user_id,products(name,slug)", { count: "exact" }).eq("status", status).order("created_at", { ascending: false }).limit(limit);
+    return { rows: ok(r) as unknown as AdminReview[], total: r.count ?? 0 };
+  },
+  async moderate(id: string, status: "approved" | "rejected") { saved(await db().from("reviews").update({ status }).eq("id", id).select("id")); },
 
   async settings(): Promise<Record<string, unknown>> {
     const rows = ok(await db().from("settings").select("key,value")) as { key: string; value: unknown }[];
@@ -165,14 +191,14 @@ export const admin = {
   async campaignAudience(audience: Campaign["audience"]): Promise<number> { return ok(await db().rpc("campaign_audience_count", { p_audience: audience })) as number; },
   async sendCampaignTest(id: string): Promise<string> { return ok(await db().rpc("send_campaign_test", { p_id: id })) as string; },
   async sendCampaign(id: string): Promise<number> { return ok(await db().rpc("send_campaign", { p_id: id })) as number; },
-  async messages(status: ContactMessage["status"]): Promise<ContactMessage[]> {
-    return ok(await db().from("contact_messages").select("id,created_at,name,phone,email,topic,order_number,message,status,staff_note,handled_at").eq("status", status).order("created_at", { ascending: false }).limit(100)) as ContactMessage[];
+  async messages(status: ContactMessage["status"], limit: number): Promise<Page<ContactMessage>> {
+    const r = await db().from("contact_messages").select("id,created_at,name,phone,email,topic,order_number,message,status,staff_note,handled_at", { count: "exact" }).eq("status", status).order("created_at", { ascending: false }).limit(limit);
+    return { rows: ok(r) as ContactMessage[], total: r.count ?? 0 };
   },
-  /** Commandes reçues qui attendent d'être prises en charge (hors commandes d'essai). */
-  async newOrders(): Promise<number> {
-    const { count, error } = await db().from("orders").select("id", { count: "exact", head: true }).eq("status", "new").eq("is_test", false);
-    if (error) throw new Error(error.message);
-    return count ?? 0;
+  /** Commandes reçues qui attendent d'être prises en charge (hors commandes d'essai) : leur nombre et l'heure de la dernière. */
+  async newOrders(): Promise<{ count: number; last: string }> {
+    const r = await db().from("orders").select("created_at", { count: "exact" }).eq("status", "new").eq("is_test", false).order("created_at", { ascending: false }).limit(1);
+    return { last: (ok(r) as { created_at: string }[])[0]?.created_at ?? "", count: r.count ?? 0 };
   },
   async newMessages(): Promise<number> {
     const { count, error } = await db().from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new");
@@ -180,7 +206,7 @@ export const admin = {
     return count ?? 0;
   },
   async updateMessage(id: string, patch: { status?: ContactMessage["status"]; staff_note?: string | null }) {
-    ok(await db().from("contact_messages").update({ ...patch, ...(patch.status && patch.status !== "new" ? { handled_at: new Date().toISOString() } : {}) }).eq("id", id).select("id"));
+    saved(await db().from("contact_messages").update({ ...patch, ...(patch.status && patch.status !== "new" ? { handled_at: new Date().toISOString() } : {}) }).eq("id", id).select("id"));
   },
   /** Articles des commandes confirmées, en préparation ou en attente du fournisseur (commandes de test exclues). */
   async toPrepare(): Promise<PrepOrder[]> {

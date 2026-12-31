@@ -1,10 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { admin, type ContactMessage } from "@/lib/admin";
-import { AdminError, AdminTitle } from "@/components/admin/AdminShell";
+import { AdminError, AdminMore, AdminTitle, useAdmin } from "@/components/admin/AdminShell";
+import { useAnswer, useRefresh } from "@/components/admin/useAnswer";
 
 type Tab = ContactMessage["status"];
+const PAGE = 100;
 const TABS: [Tab, string][] = [["new", "À traiter"], ["answered", "Répondus"], ["archived", "Archivés"]];
 const TOPIC: Record<ContactMessage["topic"], string> = { question: "Question", commande: "Commande", produit: "Produit", autre: "Autre" };
 const when = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
@@ -12,35 +14,43 @@ const tel = (p: string) => p.replace(/^\+216/, "").replace(/(\d{2})(\d{3})(\d{3}
 
 export default function AdminMessages() {
   const [tab, setTab] = useState<Tab>("new");
-  const [list, setList] = useState<ContactMessage[] | null>(null);
+  const { recount } = useAdmin();
+  const [limit, setLimit] = useState(PAGE);
+  const { data, error: unread, reload } = useAnswer(tab, () => admin.messages(tab, limit), { size: limit });
+  useRefresh(reload, 60_000);
   const [error, setError] = useState<string | null>(null);
-  const load = (t: Tab) => admin.messages(t).then((l) => { setList(l); setError(null); }).catch((e) => setError(e.message));
-  useEffect(() => { setList(null); load(tab); }, [tab]);
-  const move = (id: string, status: Tab) => admin.updateMessage(id, { status }).then(() => load(tab)).catch((e) => setError(e.message));
+  /** Enregistre, puis relit la liste et la pastille du menu, même après un refus. Rend vrai si c'est enregistré. */
+  const update = async (id: string, patch: { status?: Tab; staff_note?: string | null }) => {
+    let refusal: string | null = null;
+    try { await admin.updateMessage(id, patch); } catch (e) { refusal = (e as Error).message; }
+    setError(refusal); recount(); await reload();
+    return refusal === null;
+  };
 
   return (
     <>
       <AdminTitle title="Messages" />
       <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Les messages envoyés depuis la page « Nous contacter ». Répondez par téléphone, WhatsApp ou e-mail, puis classez le message : il quitte la liste « À traiter ».</p>
-      <AdminError error={error} />
-      <div className="mb-4 flex flex-wrap gap-2" role="tablist">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} aria-current={tab === k ? "true" : undefined} className="chip" onClick={() => setTab(k)}>{l}</button>)}</div>
-      {list == null ? <div className="h-32 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" /> : list.length === 0 ? (
+      <AdminError error={error ?? unread} />
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} aria-current={tab === k ? "true" : undefined} className="chip" onClick={() => { setTab(k); setLimit(PAGE); }}>{l}</button>)}</div>
+      {data == null ? (!unread && <div className="h-32 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />) : data.rows.length === 0 ? (
         <p className="rounded-[var(--radius-card)] bg-white p-8 text-center text-navy-600 shadow-[var(--shadow-card)]">{tab === "new" ? "Aucun message en attente." : "Aucun message dans cette liste."}</p>
       ) : (
         <ul className="space-y-3">
-          {list.map((m) => <Message key={m.id} m={m} tab={tab} onMove={move} onError={setError} />)}
+          {data.rows.map((m) => <Message key={m.id} m={m} tab={tab} onUpdate={update} />)}
         </ul>
       )}
+      {data && <AdminMore shown={data.rows.length} total={data.total} what="messages affichés" onMore={() => setLimit(limit + PAGE)} />}
     </>
   );
 }
 
-function Message({ m, tab, onMove, onError }: { m: ContactMessage; tab: Tab; onMove: (id: string, s: Tab) => void; onError: (e: string) => void }) {
-  const [note, setNote] = useState(m.staff_note ?? "");
+function Message({ m, tab, onUpdate }: { m: ContactMessage; tab: Tab; onUpdate: (id: string, patch: { status?: Tab; staff_note?: string | null }) => Promise<boolean> }) {
+  const [note, setNote] = useState<string | null>(null); // null : pas touchée, elle suit la base
   const [saved, setSaved] = useState(false);
   const first = m.name.split(" ")[0];
   const subject = `Votre message à AURA PET SHOP${m.order_number ? ` (commande ${m.order_number})` : ""}`;
-  const saveNote = () => { if (note.trim() === (m.staff_note ?? "")) return; admin.updateMessage(m.id, { staff_note: note.trim() || null }).then(() => { m.staff_note = note.trim() || null; setSaved(true); }).catch((e) => onError(e.message)); };
+  const saveNote = async () => { if (note === null || note.trim() === (m.staff_note ?? "")) return; if (await onUpdate(m.id, { staff_note: note.trim() || null })) { setNote(null); setSaved(true); } };
   return (
     <li className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -55,12 +65,12 @@ function Message({ m, tab, onMove, onError }: { m: ContactMessage; tab: Tab; onM
       </div>
       <div className="mt-4 border-t border-line pt-4">
         <label className="field-label" htmlFor={`note-${m.id}`}>Note interne <span className="font-normal text-navy-500">(visible par l'équipe seulement)</span></label>
-        <input id={`note-${m.id}`} className="field" maxLength={500} value={note} onChange={(e) => { setNote(e.target.value); setSaved(false); }} onBlur={saveNote} placeholder="Ex. : rappelé le 4, attend le prochain arrivage" />
+        <input id={`note-${m.id}`} className="field" maxLength={500} value={note ?? m.staff_note ?? ""} onChange={(e) => { setNote(e.target.value); setSaved(false); }} onBlur={saveNote} placeholder="Ex. : rappelé le 4, attend le prochain arrivage" />
         {saved && <p className="field-hint" role="status">Note enregistrée.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
-          {tab !== "answered" && <button type="button" className="btn btn-navy btn-sm" onClick={() => onMove(m.id, "answered")}>Marquer comme répondu</button>}
-          {tab !== "archived" && <button type="button" className="btn btn-outline btn-sm" onClick={() => onMove(m.id, "archived")}>Archiver</button>}
-          {tab !== "new" && <button type="button" className="btn btn-ghost btn-sm" onClick={() => onMove(m.id, "new")}>Remettre à traiter</button>}
+          {tab !== "answered" && <button type="button" className="btn btn-navy btn-sm" onClick={() => onUpdate(m.id, { status: "answered" })}>Marquer comme répondu</button>}
+          {tab !== "archived" && <button type="button" className="btn btn-outline btn-sm" onClick={() => onUpdate(m.id, { status: "archived" })}>Archiver</button>}
+          {tab !== "new" && <button type="button" className="btn btn-ghost btn-sm" onClick={() => onUpdate(m.id, { status: "new" })}>Remettre à traiter</button>}
         </div>
       </div>
     </li>
