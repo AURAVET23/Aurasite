@@ -20,6 +20,7 @@ export function AuthForm() {
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [back, setBack] = useState<string | null>(null); // page demandée avant la connexion ; null = accueil du compte
+  const [link, setLink] = useState<"wait" | "ok" | "expired">("wait"); // lien « mot de passe oublié » reçu par e-mail
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -42,6 +43,19 @@ export function AuthForm() {
     isStaffAccount().then((staff) => alive && router.replace(staff ? "/admin/" : "/compte/"));
     return () => { alive = false; };
   }, [account, loading, back, router, mode]);
+
+  // Le mot de passe se change sans l'ancien seulement si la session vient du lien reçu. Compte simplement resté ouvert :
+  // la page Sécurité, qui demande le mot de passe actuel.
+  useEffect(() => {
+    if (loading || mode !== "newpass" || link !== "wait") return;
+    let alive = true;
+    backend.recoverySession().catch(() => false).then((ok) => {
+      if (!alive) return;
+      if (!ok && account) router.replace("/compte/securite/");
+      else setLink(ok ? "ok" : "expired");
+    });
+    return () => { alive = false; };
+  }, [account, loading, link, mode, router]);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => { setF((s) => ({ ...s, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value })); setError(null); };
 
@@ -92,6 +106,7 @@ export function AuthForm() {
     catch (err) { setError(err instanceof BackendError ? err.message : "L'envoi n'a pas abouti. Réessayez dans un instant."); }
   }
 
+  const expired = mode === "newpass" && link === "expired";
   const title = mode === "signin" ? "Connexion" : mode === "signup" ? "Créer mon compte" : mode === "newpass" ? "Nouveau mot de passe" : mode === "verify" ? "Vérifiez votre adresse e-mail" : "Mot de passe oublié";
   return (
     <div className="container-page grid gap-10 pb-12 pt-10 lg:grid-cols-[1fr_1fr] lg:items-start">
@@ -123,14 +138,14 @@ export function AuthForm() {
           )}
           {mode === "signup" && (
             <div className="grid grid-cols-2 gap-3">
-              <div><label className="field-label" htmlFor="a-first">Prénom</label><input id="a-first" className="field" autoComplete="given-name" value={f.firstName} onChange={set("firstName")} required /></div>
-              <div><label className="field-label" htmlFor="a-last">Nom</label><input id="a-last" className="field" autoComplete="family-name" value={f.lastName} onChange={set("lastName")} required /></div>
+              <div><label className="field-label" htmlFor="a-first">Prénom</label><input id="a-first" className="field" autoComplete="given-name" maxLength={80} value={f.firstName} onChange={set("firstName")} required /></div>
+              <div><label className="field-label" htmlFor="a-last">Nom</label><input id="a-last" className="field" autoComplete="family-name" maxLength={80} value={f.lastName} onChange={set("lastName")} required /></div>
             </div>
           )}
-          {mode === "newpass" && !loading && !account && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="alert">Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau depuis « Mot de passe oublié ».</p>}
-          {mode !== "newpass" && mode !== "verify" && <div><label className="field-label" htmlFor="a-email">E-mail</label><input id="a-email" className="field" type="email" autoComplete="email" value={f.email} onChange={set("email")} required /></div>}
-          {mode === "signup" && <div><label className="field-label" htmlFor="a-phone">Téléphone <span className="font-normal text-navy-500">(facultatif)</span></label><input id="a-phone" className="field" type="tel" inputMode="tel" autoComplete="tel" placeholder="20 123 456" value={f.phone} onChange={set("phone")} /></div>}
-          {mode !== "reset" && mode !== "verify" && (
+          {expired && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="alert">Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau : il vous sera envoyé par e-mail.</p>}
+          {mode !== "newpass" && mode !== "verify" && <div><label className="field-label" htmlFor="a-email">E-mail</label><input id="a-email" className="field" type="email" autoComplete="email" maxLength={254} value={f.email} onChange={set("email")} required /></div>}
+          {mode === "signup" && <div><label className="field-label" htmlFor="a-phone">Téléphone <span className="font-normal text-navy-500">(facultatif)</span></label><input id="a-phone" className="field" type="tel" inputMode="tel" autoComplete="tel" placeholder="20 123 456" maxLength={30} value={f.phone} onChange={set("phone")} /></div>}
+          {mode !== "reset" && mode !== "verify" && !expired && (
             <div>
               <label className="field-label" htmlFor="a-pass">{mode === "newpass" ? "Votre nouveau mot de passe" : "Mot de passe"}</label>
               <input id="a-pass" className="field" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} value={f.password} onChange={set("password")} required minLength={8} />
@@ -145,7 +160,8 @@ export function AuthForm() {
           )}
           {error && <p className="rounded-xl bg-coral-50 p-3 text-sm font-medium text-coral-800" role="alert">{error}</p>}
           {info && <p className="rounded-xl bg-leaf-50 p-3 text-sm font-medium text-leaf-600" role="status">{info}</p>}
-          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy || (mode === "newpass" && !account)}>{busy ? "Un instant…" : mode === "verify" ? "Confirmer mon adresse" : mode === "signin" ? "Me connecter" : mode === "signup" ? "Créer mon compte" : mode === "newpass" ? "Enregistrer le mot de passe" : "Recevoir le lien"}</button>
+          {expired ? <button type="button" className="btn btn-primary btn-lg btn-block whitespace-normal px-4 max-[359px]:text-base" onClick={() => setMode("reset")}>Recevoir un nouveau lien</button>
+            : <button type="submit" className="btn btn-primary btn-lg btn-block whitespace-normal px-4 max-[359px]:text-base" disabled={busy || (mode === "newpass" && link !== "ok")}>{busy ? "Un instant…" : mode === "verify" ? "Confirmer mon adresse" : mode === "signin" ? "Me connecter" : mode === "signup" ? "Créer mon compte" : mode === "newpass" ? "Enregistrer le mot de passe" : "Recevoir le lien"}</button>}
         </form>
         <p className="mt-4 text-center text-sm">
           {mode === "signin" && <button type="button" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("reset"); setError(null); }}>Mot de passe oublié ?</button>}

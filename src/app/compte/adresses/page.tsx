@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
-import { backend, type Address } from "@/lib/backend";
+import { backend, BackendError, type Address } from "@/lib/backend";
 import { GOVERNORATES } from "@/lib/config";
 import { normalizeTnPhone, formatTnPhone } from "@/lib/format";
 import { useMe } from "@/components/account/AccountShell";
@@ -36,7 +36,7 @@ export default function AddressesPage() {
     if (edit.postalCode.trim() && !/^\d{4}$/.test(edit.postalCode.trim())) return setError("Le code postal compte 4 chiffres. Vous pouvez aussi laisser ce champ vide.");
     saving.current = true;
     try { await backend.saveAddress({ ...edit, phone: normalizeTnPhone(edit.phone)! }); setEdit(null); setError(null); load(); }
-    catch { setError("L'enregistrement n'a pas abouti. Réessayez."); }
+    catch (err) { setError(err instanceof BackendError && err.code !== "network" ? err.message : "L'enregistrement n'a pas abouti. Vérifiez votre connexion, puis réessayez."); }
     finally { saving.current = false; }
   }
   const set = (k: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setEdit((s) => (s ? { ...s, [k]: e.target.value } : s));
@@ -51,15 +51,15 @@ export default function AddressesPage() {
         <form onSubmit={save} className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="field-label" htmlFor="ad-label">Nom de l'adresse</label><input id="ad-label" className="field" value={edit.label} onChange={set("label")} placeholder="Maison, bureau…" maxLength={30} /></div>
-            <div><label className="field-label" htmlFor="ad-name">Destinataire</label><input id="ad-name" className="field" value={edit.fullName} onChange={set("fullName")} autoComplete="name" /></div>
-            <div><label className="field-label" htmlFor="ad-phone">Téléphone</label><input id="ad-phone" className="field" type="tel" inputMode="tel" value={edit.phone} onChange={set("phone")} placeholder="20 123 456" /></div>
+            <div><label className="field-label" htmlFor="ad-name">Destinataire</label><input id="ad-name" className="field" maxLength={160} value={edit.fullName} onChange={set("fullName")} autoComplete="name" /></div>
+            <div><label className="field-label" htmlFor="ad-phone">Téléphone</label><input id="ad-phone" className="field" type="tel" inputMode="tel" maxLength={30} value={edit.phone} onChange={set("phone")} placeholder="20 123 456" /></div>
             <div>
               <label className="field-label" htmlFor="ad-gov">Gouvernorat</label>
               <select id="ad-gov" className="field" value={edit.governorate} onChange={set("governorate")}><option value="">Choisir…</option>{GOVERNORATES.map((g) => <option key={g}>{g}</option>)}</select>
             </div>
-            <div><label className="field-label" htmlFor="ad-city">Ville ou délégation</label><input id="ad-city" className="field" value={edit.city} onChange={set("city")} /></div>
+            <div><label className="field-label" htmlFor="ad-city">Ville ou délégation</label><input id="ad-city" className="field" maxLength={80} value={edit.city} onChange={set("city")} /></div>
             <div><label className="field-label" htmlFor="ad-zip">Code postal <span className="font-normal text-navy-500">(facultatif)</span></label><input id="ad-zip" className="field" inputMode="numeric" maxLength={4} value={edit.postalCode} onChange={set("postalCode")} /></div>
-            <div className="sm:col-span-2"><label className="field-label" htmlFor="ad-street">Adresse</label><input id="ad-street" className="field" value={edit.street} onChange={set("street")} placeholder="Rue, numéro, immeuble, repère" /></div>
+            <div className="sm:col-span-2"><label className="field-label" htmlFor="ad-street">Adresse</label><input id="ad-street" className="field" maxLength={300} value={edit.street} onChange={set("street")} placeholder="Rue, numéro, immeuble, repère" /></div>
           </div>
           <label className="mt-4 flex cursor-pointer items-center gap-3 text-sm"><input type="checkbox" checked={edit.isDefault} onChange={(e) => setEdit({ ...edit, isDefault: e.target.checked })} className="h-[1.125rem] w-[1.125rem] accent-navy-900" /> Utiliser par défaut pour mes commandes</label>
           {error && <p className="field-error" role="alert">{error}</p>}

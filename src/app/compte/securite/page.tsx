@@ -11,7 +11,7 @@ export default function SecurityPage() {
   const [f, setF] = useState({ current: "", next: "" });
   const [show, setShow] = useState(false);
   const [pw, setPw] = useState<{ busy: boolean; done: boolean; error: string | null }>({ busy: false, done: false, error: null });
-  const [reset, setReset] = useState<"idle" | "busy" | "sent" | "error">("idle");
+  const [reset, setReset] = useState<"idle" | "busy" | "sent">("idle");
   const [out, setOut] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   const [del, setDel] = useState<{ step: "idle" | "ask" | "sent"; busy: boolean; error: string | null }>({ step: "idle", busy: false, error: null });
 
@@ -25,7 +25,8 @@ export default function SecurityPage() {
   }
   async function sendReset() {
     setReset("busy"); setPw({ busy: false, done: false, error: null });
-    try { await backend.resetPassword(account.email); setReset("sent"); } catch { setReset("error"); }
+    try { await backend.resetPassword(account.email); setReset("sent"); }
+    catch (err) { setReset("idle"); setPw({ busy: false, done: false, error: err instanceof BackendError ? err.message : "Le lien n'a pas pu être envoyé. Réessayez dans un moment." }); }
   }
   async function signOutEverywhere() {
     setOut({ busy: true, error: null });
@@ -61,7 +62,6 @@ export default function SecurityPage() {
         </button>
         {pw.error && <p className="field-error" role="alert">{pw.error}</p>}
         {reset === "sent" && <p className="mt-3 text-sm font-semibold text-leaf-600" role="status">Nous vous avons envoyé un lien à {account.email} pour choisir un nouveau mot de passe.{backend.demo ? " (Démonstration : aucun e-mail n'est réellement envoyé.)" : ""}</p>}
-        {reset === "error" && <p className="field-error" role="alert">Le lien n'a pas pu être envoyé. Réessayez dans un moment.</p>}
         {pw.done && <p className="mt-3 text-sm font-semibold text-leaf-600" role="status">Mot de passe changé. Utilisez-le à votre prochaine connexion.</p>}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <button type="submit" className="btn btn-primary" disabled={pw.busy}>Changer le mot de passe</button>
