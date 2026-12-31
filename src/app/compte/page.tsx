@@ -7,6 +7,7 @@ import { backend, type Notice, type Order, type Pet } from "@/lib/backend";
 import { OrderCard, dateFr } from "@/components/account/OrderCard";
 import { ForYourPet } from "@/components/product/ForYourPet";
 import { LoadError } from "@/components/account/LoadError";
+import { fr } from "@/lib/format";
 
 export default function Dashboard() {
   const [orders, setOrders] = useState<Order[] | null>(null);
@@ -32,7 +33,7 @@ export default function Dashboard() {
           <h2 id="d-notif" className="font-display text-base font-extrabold">À lire</h2>
           <ul className="mt-2 space-y-2">
             {unread.slice(0, 3).map((n) => (
-              <li key={n.id} className="text-sm"><Link href={n.url ?? "/compte/notifications/"} className="font-semibold underline underline-offset-2">{n.title}</Link> <span className="text-navy-700">— {n.body}</span></li>
+              <li key={n.id} className="text-sm"><Link href={n.url ?? "/compte/notifications/"} className="font-semibold underline underline-offset-2">{fr(n.title)}</Link> <span className="text-navy-700">— {fr(n.body)}</span></li>
             ))}
           </ul>
         </section>

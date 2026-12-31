@@ -5,9 +5,9 @@ import Link from "@/components/ui/Link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { guideCover, guides, readingMinutes } from "@/lib/guides";
-import { fr } from "@/components/guides/fr";
+import { fr } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Guides et conseils pour chien et chat", description: "Choisir une litière, trouver la bonne taille de harnais, changer d'aliment en douceur : les guides pratiques d'AURA PET SHOP.", alternates: { canonical: "/guides/" } };
+export const metadata: Metadata = { title: "Guides et conseils pour chien et chat", description: "Choisir une litière, trouver la bonne taille de harnais, changer d'aliment en douceur : les guides pratiques d'AURA PET SHOP.", alternates: { canonical: "/guides/" } };
 
 export default function Page() {
   const [first, ...rest] = guides;

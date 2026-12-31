@@ -46,7 +46,7 @@ export default function AdminPreparation() {
           <button type="button" className="btn btn-navy btn-sm" onClick={() => window.print()} disabled={!shown.length}><Printer size={15} aria-hidden /> Imprimer la liste</button>
         </div>
       </AdminTitle>
-      <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600 print:hidden">Les articles des commandes confirmées avec le client et pas encore expédiées : ce qu'il faut sortir du stock ou commander au fournisseur. Les commandes de test n'y figurent pas.</p>
+      <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600 print:hidden">Les articles des commandes confirmées avec le client et pas encore expédiées : ce qu'il faut sortir du stock ou commander au fournisseur. Les commandes de test n'y figurent pas.</p>
       <AdminError error={error} />
       <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrer par état">
@@ -62,7 +62,7 @@ export default function AdminPreparation() {
       </div>
 
       {orders == null ? (!error && <div className="h-40 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />) : shown.length === 0 ? (
-        <p className="rounded-[var(--radius-card)] bg-white p-8 text-center text-navy-600 shadow-[var(--shadow-card)]">{orders.length ? "Aucune commande dans cet état." : "Rien à préparer : aucune commande confirmée en attente."}</p>
+        <p className="rounded-[var(--radius-card)] bg-white p-8 text-center text-navy-600 shadow-[var(--shadow-card)]">{orders.length ? "Aucune commande dans cet état." : "Rien à préparer : aucune commande confirmée en attente."}</p>
       ) : (
         <>
           <p className="mb-4 text-sm font-semibold text-navy-800">{units} article{units > 1 ? "s" : ""} pour {shown.length} commande{shown.length > 1 ? "s" : ""}<span className="hidden font-normal print:inline"> — liste du {new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span></p>
@@ -116,7 +116,7 @@ function Stock({ l }: { l: PrepItem }) {
   if (l.availability == null) return <span className="badge badge-mute">Article retiré</span>;
   if (l.availability === "in_stock" || l.availability === "consignment") {
     const have = l.stock_qty ?? 0;
-    return have >= l.quantity ? <span className="badge badge-ok">En stock : {have}</span> : <span className="badge badge-wait">Stock : {have}, manque {l.quantity - have}</span>;
+    return have >= l.quantity ? <span className="badge badge-ok">En stock : {have}</span> : <span className="badge badge-wait">Stock : {have}, manque {l.quantity - have}</span>;
   }
   if (l.availability === "supplier" || l.availability === "on_order") return <span className="badge badge-wait">À commander</span>;
   return <span className="badge badge-mute">Indisponible</span>;

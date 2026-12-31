@@ -41,13 +41,13 @@ export default function AdminHome() {
 
       <section className="mt-8" aria-labelledby="k-30">
         <h2 id="k-30" className="mb-1 font-display text-lg font-extrabold">Les 30 derniers jours</h2>
-        <p className="mb-3 text-sm text-navy-600">Avec le paiement à la livraison, seule une commande livrée est une vente : les trois montants sont distincts.</p>
+        <p className="mb-3 text-sm text-navy-600">Avec le paiement à la livraison, seule une commande livrée est une vente : les trois montants sont distincts.</p>
         <ul className="grid gap-3 sm:grid-cols-3">
           <li className="rounded-2xl bg-white p-5 shadow-[var(--shadow-card)]"><p className="text-sm font-semibold text-navy-600">Passées</p><p className="font-display text-2xl font-extrabold tabular-nums">{formatPrice(m.placed_total)}</p><p className="text-sm text-navy-600">{m.placed_count} commande{m.placed_count > 1 ? "s" : ""}</p></li>
           <li className="rounded-2xl bg-white p-5 shadow-[var(--shadow-card)]"><p className="text-sm font-semibold text-navy-600">Confirmées</p><p className="font-display text-2xl font-extrabold tabular-nums">{formatPrice(m.confirmed_total)}</p><p className="text-sm text-navy-600">{m.confirmed_count} · {rate(m.confirmed_count, m.placed_count)} des passées</p></li>
           <li className="rounded-2xl bg-leaf-50 p-5"><p className="text-sm font-semibold text-leaf-600">Livrées (chiffre réel)</p><p className="font-display text-2xl font-extrabold tabular-nums">{formatPrice(m.delivered_total)}</p><p className="text-sm text-navy-700">{m.delivered_count} · {rate(m.delivered_count, m.placed_count)} des passées</p></li>
         </ul>
-        <p className="mt-3 text-sm text-navy-600">Refusées à la livraison : {m.refused_count} · Annulées : {m.cancelled_count} · Retournées : {m.returned_count} · Aujourd'hui : {d.today.orders} commande{d.today.orders > 1 ? "s" : ""} ({formatPrice(d.today.total)})</p>
+        <p className="mt-3 text-sm text-navy-600">Refusées à la livraison : {m.refused_count} · Annulées : {m.cancelled_count} · Retournées : {m.returned_count} · Aujourd'hui : {d.today.orders} commande{d.today.orders > 1 ? "s" : ""} ({formatPrice(d.today.total)})</p>
       </section>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-2">
@@ -55,7 +55,7 @@ export default function AdminHome() {
           <h2 id="k-jours" className="font-display text-lg font-extrabold">Commandes par jour (14 jours)</h2>
           <ol className="mt-4 flex h-36 items-end gap-1.5" aria-label="Nombre de commandes par jour">
             {d.daily.map((x) => (
-              <li key={x.day} className="flex flex-1 flex-col items-center justify-end gap-1" title={`${new Date(x.day).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} : ${x.orders} commande(s), ${formatPrice(x.total)}`}>
+              <li key={x.day} className="flex flex-1 flex-col items-center justify-end gap-1" title={`${new Date(x.day).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} : ${x.orders} commande(s), ${formatPrice(x.total)}`}>
                 <span className="text-[0.6875rem] font-semibold tabular-nums text-navy-600">{x.orders || ""}</span>
                 <span className="w-full rounded-t-md bg-navy-900" style={{ height: `${Math.max(2, (x.orders / max) * 100)}%`, opacity: x.orders ? 1 : 0.15 }} />
                 <span className="text-[0.625rem] text-navy-500">{new Date(x.day).getDate()}</span>
@@ -75,7 +75,7 @@ export default function AdminHome() {
 
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <li><Link href="/admin/avis/" className="block rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.pending_reviews}</p><p className="text-xs font-medium text-navy-600">Avis à valider</p></Link></li>
-        <li><Link href="/admin/alertes/" className="block rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.open_stock_alerts}</p><p className="text-xs font-medium text-navy-600">Demandes « prévenez-moi »</p></Link></li>
+        <li><Link href="/admin/alertes/" className="block rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.open_stock_alerts}</p><p className="text-xs font-medium text-navy-600">Demandes « prévenez-moi »</p></Link></li>
         <li><Link href="/admin/clients/" className="block rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.customers}</p><p className="text-xs font-medium text-navy-600">Comptes clients</p></Link></li>
         <li className="rounded-2xl bg-white p-4 shadow-[var(--shadow-card)]"><p className="font-display text-2xl font-extrabold">{d.newsletter}</p><p className="text-xs font-medium text-navy-600">Inscrits aux e-mails</p></li>
       </ul>

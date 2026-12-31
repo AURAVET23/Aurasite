@@ -7,7 +7,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductRow } from "@/components/product/ProductRow";
 import { GuideHeroFigure, GuideSectionBlock, VetNote } from "@/components/guides/GuideParts";
 import { GuideToc } from "@/components/guides/GuideToc";
-import { fr } from "@/components/guides/fr";
+import { fr } from "@/lib/format";
 import { hand } from "@/components/ui/hand";
 import { getGuide, guideCover, guides, readingMinutes } from "@/lib/guides";
 import { cards, products, productsInCategory } from "@/lib/catalog";

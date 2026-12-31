@@ -51,7 +51,7 @@ export default function AdminJournal() {
   return (
     <>
       <AdminTitle title="Journal" />
-      <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Les 150 dernières modifications : qui a changé un prix, un stock, une commande, un code promo, un réglage ou un accès, avec la valeur d'avant et celle d'après. Le journal se remplit tout seul et ne se modifie pas.</p>
+      <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Les 150 dernières modifications : qui a changé un prix, un stock, une commande, un code promo, un réglage ou un accès, avec la valeur d'avant et celle d'après. Le journal se remplit tout seul et ne se modifie pas.</p>
       <AdminError error={error} />
       <div className="scroll-row mb-4 !gap-2" role="tablist" aria-label="Filtrer par type">
         {FILTERS.map(([k, l]) => <button key={l} type="button" role="tab" aria-selected={entity === k} aria-current={entity === k ? "true" : undefined} className="chip shrink-0" onClick={() => setEntity(k)}>{l}</button>)}
@@ -69,7 +69,7 @@ export default function AdminJournal() {
                   <p><span className="font-semibold">{e.actor_name ?? "Automatique"}</span>{e.actor_name && !e.actor_is_staff && <span className="badge badge-mute ml-1.5 align-middle">Client</span>} {VERB[e.action]} {ENTITY[e.entity] ?? e.entity} <span className="break-words font-semibold">{e.entity === "settings" ? SETTING[e.label ?? ""] ?? e.label : e.label ?? ""}</span></p>
                   {ch.length > 0 && (
                     <ul className="mt-1 space-y-0.5 text-navy-700">
-                      {ch.slice(0, 8).map(([f, a, b]) => <li key={f} className="break-words"><span className="text-navy-500">{f} :</span> {a} <span aria-hidden>→</span><span className="sr-only"> devient </span> <span className="font-medium text-navy-900">{b}</span></li>)}
+                      {ch.slice(0, 8).map(([f, a, b]) => <li key={f} className="break-words"><span className="text-navy-500">{f} :</span> {a} <span aria-hidden>→</span><span className="sr-only"> devient </span> <span className="font-medium text-navy-900">{b}</span></li>)}
                       {ch.length > 8 && <li className="text-navy-500">et {ch.length - 8} autre{ch.length - 8 > 1 ? "s" : ""} champ{ch.length - 8 > 1 ? "s" : ""}</li>}
                     </ul>
                   )}

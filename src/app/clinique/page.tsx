@@ -12,7 +12,7 @@ import { ClinicFilm } from "@/components/home/ClinicFilm";
 
 export const metadata: Metadata = {
   title: "La clinique vétérinaire",
-  description: `${clinic.tagline} AURA PET SHOP est la boutique associée à ${clinic.name} : retrait gratuit des commandes sur place et nutrition vétérinaire accompagnée.`,
+  description: `${clinic.tagline} AURA PET SHOP est la boutique associée à ${clinic.name} : retrait gratuit des commandes sur place et nutrition vétérinaire accompagnée.`,
   alternates: { canonical: "/clinique/" },
 };
 
@@ -64,7 +64,7 @@ export default function Page() {
 
       <section id="services" className="container-page scroll-mt-28 py-14 lg:py-20" aria-labelledby="t-services">
         <h2 id="t-services" className="title-xl max-w-2xl">Ce que la clinique prend en charge</h2>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-navy-700">Pour les chiens, les chats et les animaux de compagnie, dans un même lieu : de la consultation de routine à l'hospitalisation.</p>
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-navy-700">Pour les chiens, les chats et les animaux de compagnie, dans un même lieu : de la consultation de routine à l'hospitalisation.</p>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {clinic.services.map((x, i) => {
             const Icon = ICONS[x.key as keyof typeof ICONS] ?? Stethoscope;
@@ -107,7 +107,7 @@ export default function Page() {
 
       <section className="container-page py-14 lg:py-20" aria-labelledby="t-lien">
         <h2 id="t-lien" className="title-xl max-w-2xl">Ce que la clinique change pour vos commandes</h2>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-navy-700">AURA PET SHOP est la boutique associée à la clinique. Elle a sa propre équipe et son propre catalogue ; la clinique lui apporte deux choses.</p>
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-navy-700">AURA PET SHOP est la boutique associée à la clinique. Elle a sa propre équipe et son propre catalogue ; la clinique lui apporte deux choses.</p>
         <ul className="mt-8 grid gap-5 md:grid-cols-2">
           {[
             { icon: HeartPulse, title: "La nutrition vétérinaire", text: "Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s'utilisent sur recommandation de votre vétérinaire. " + clinic.vetMention, href: "/nutrition-veterinaire/", cta: "Voir la gamme" },
@@ -123,8 +123,8 @@ export default function Page() {
         </ul>
         <Reveal className="mt-10 flex flex-col items-start justify-between gap-5 rounded-[var(--radius-tile)] bg-lagoon-50 p-7 sm:flex-row sm:items-center sm:p-9">
           <div>
-            <h2 className="text-2xl font-extrabold sm:text-3xl">Une question avant de commander ?</h2>
-            <p className="mt-2 max-w-xl text-navy-700">Pour un produit de la boutique, écrivez-nous. Pour un rendez-vous ou une urgence, appelez la clinique au <a href={telHref(clinic.phone)} className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">{clinic.phone}</a> : elle est ouverte {clinic.hours}.</p>
+            <h2 className="text-2xl font-extrabold sm:text-3xl">Une question avant de commander ?</h2>
+            <p className="mt-2 max-w-xl text-navy-700">Pour un produit de la boutique, écrivez-nous. Pour un rendez-vous ou une urgence, appelez la clinique au <a href={telHref(clinic.phone)} className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">{clinic.phone}</a> : elle est ouverte {clinic.hours}.</p>
             {<p className="mt-2 max-w-xl text-navy-700">Elle se trouve {clinic.address}, {clinic.landmark}. <a href={clinic.mapsUrl} target="_blank" rel="noopener" className="whitespace-nowrap font-bold text-navy-900 underline decoration-coral-500 decoration-2 underline-offset-4">Voir l’itinéraire</a></p>}
           </div>
           {wa ? <a href={wa} target="_blank" rel="noopener" className="btn btn-primary shrink-0"><MessageCircle size={18} aria-hidden /> Écrire sur WhatsApp</a> : <Link href="/contact/" className="btn btn-primary shrink-0">Nous contacter <ArrowRight size={17} aria-hidden /></Link>}

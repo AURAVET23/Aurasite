@@ -78,7 +78,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         </nav>
         {!staff && <p className="mt-6 hidden items-start gap-2.5 rounded-xl bg-white p-4 text-sm text-navy-700 shadow-[inset_0_0_0_1.5px_var(--color-navy-100)] lg:flex">
           <LifeBuoy size={18} aria-hidden className="mt-0.5 shrink-0 text-coral-700" />
-          <span>Une question sur une commande ? <Link href="/contact/" className="font-semibold text-navy-950 underline underline-offset-2 hover:text-coral-700">Écrivez-nous</Link>, nous répondons par téléphone ou par e-mail.</span>
+          <span>Une question sur une commande ? <Link href="/contact/" className="font-semibold text-navy-950 underline underline-offset-2 hover:text-coral-700">Écrivez-nous</Link>, nous répondons par téléphone ou par e-mail.</span>
         </p>}
       </aside>
       <div className="min-w-0"><Ctx.Provider value={{ account, refresh }}>{children}</Ctx.Provider></div>

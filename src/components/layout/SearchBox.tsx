@@ -115,14 +115,14 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
                 ))}
               </ul>
               <button type="button" onClick={() => go(q)} className="mt-1 w-full rounded-2xl p-3 text-left text-sm font-semibold text-coral-700 hover:bg-coral-50">
-                Voir tous les résultats pour « {q.trim()} »
+                Voir tous les résultats pour « {q.trim()} »
               </button>
             </>
           ) : found.q !== q || !found.list ? (
             <p className="p-4 text-sm text-navy-600" role="status">{found.q !== q ? "Recherche en cours…" : "La recherche n'a pas pu se charger. Vérifiez votre connexion, puis réessayez."}</p>
           ) : (
             <p className="p-4 text-sm text-navy-600">
-              Aucun produit ne correspond à « {q.trim()} ». Vérifiez l'orthographe ou essayez un terme plus général, par exemple une marque.
+              Aucun produit ne correspond à « {q.trim()} ». Vérifiez l'orthographe ou essayez un terme plus général, par exemple une marque.
             </p>
           )}
         </div>

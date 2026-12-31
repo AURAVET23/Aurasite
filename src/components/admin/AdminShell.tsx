@@ -155,7 +155,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><ExternalLink size={18} aria-hidden /> Voir la boutique</Link>
           <Link href="/compte/securite/" className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><KeyRound size={18} aria-hidden /> Mot de passe et sécurité</Link>
           <button type="button" onClick={() => backend.signOut().finally(() => window.location.assign(asset("/")))} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-100 hover:bg-white/10"><LogOut size={18} aria-hidden /> Me déconnecter</button>
-          <button type="button" onClick={toggleSound} aria-pressed={sound} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-navy-100 hover:bg-white/10">{sound ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden />} Son des commandes : {sound ? "activé" : "coupé"}</button>
+          <button type="button" onClick={toggleSound} aria-pressed={sound} className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-navy-100 hover:bg-white/10">{sound ? <Bell size={18} aria-hidden /> : <BellOff size={18} aria-hidden />} Son des commandes : {sound ? "activé" : "coupé"}</button>
           <p className="mt-2 truncate px-3.5 text-xs text-navy-300">{account.email}</p>
         </div>
       </aside>
@@ -163,7 +163,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {allowed ? <AdminContext.Provider value={shared}>{children}</AdminContext.Provider> : toOrders ? null : (
           <div className="mx-auto max-w-lg rounded-[var(--radius-card)] bg-white p-8 text-center shadow-[var(--shadow-card)]">
             <h1 className="text-xl font-extrabold">Page réservée</h1>
-            <p className="mt-2 text-navy-600">Votre rôle dans l'équipe ne donne pas accès à cette page. Un administrateur peut le changer dans « Équipe ».</p>
+            <p className="mt-2 text-navy-600">Votre rôle dans l'équipe ne donne pas accès à cette page. Un administrateur peut le changer dans « Équipe ».</p>
             <Link href="/admin/commandes/" className="btn btn-navy mt-5">Voir les commandes</Link>
           </div>
         )}

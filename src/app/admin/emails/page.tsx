@@ -55,13 +55,13 @@ export default function AdminEmails() {
   async function saveStaff(e: React.FormEvent) {
     e.preventDefault();
     const v = staffEmail.trim().toLowerCase();
-    if (v && !isEmail(v)) return fail(new Error("Adresse de l'équipe : saisissez une adresse e-mail complète, par exemple commandes@votre-domaine.tn."));
+    if (v && !isEmail(v)) return fail(new Error("Adresse de l'équipe : saisissez une adresse e-mail complète, par exemple commandes@votre-domaine.tn."));
     try { await admin.setSetting("notifications.staff_email", v || null); setStaffEmail(v); done(v ? `Chaque nouvelle commande sera signalée à ${v}.` : "L'équipe ne recevra plus d'e-mail à chaque commande."); } catch (er) { fail(er); }
   }
   async function saveSite(e: React.FormEvent) {
     e.preventDefault();
     const v = siteUrl.trim().replace(/\/+$/, "");
-    if (v && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)) return fail(new Error("Adresse du site : elle commence par https://, par exemple https://www.votre-domaine.tn."));
+    if (v && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(v)) return fail(new Error("Adresse du site : elle commence par https://, par exemple https://www.votre-domaine.tn."));
     try { await admin.setSetting("site.url", v || null); setSiteUrl(v); done(v ? "Les e-mails contiendront des liens vers le site." : "Les e-mails ne contiendront plus de lien vers le site."); } catch (er) { fail(er); }
   }
   async function sendTest() {
@@ -75,9 +75,9 @@ export default function AdminEmails() {
         const last = rows?.find((r) => r.kind === "test");
         setTesting(false);
         if (last?.status === "sent") done(`E-mail d'essai envoyé à ${to}. Vérifiez aussi le dossier des indésirables.`);
-        else if (last?.status === "skipped") fail(new Error("L'e-mail d'essai n'est pas parti : l'envoi n'est pas encore configuré (voir « Activer l'envoi » ci-dessous)."));
-        else if (last?.status === "failed") fail(new Error(`L'e-mail d'essai a échoué : ${last.last_error ?? "erreur inconnue"}. Vérifiez les identifiants de messagerie.`));
-        else done("E-mail d'essai en cours d'envoi : rechargez la liste dans un instant.");
+        else if (last?.status === "skipped") fail(new Error("L'e-mail d'essai n'est pas parti : l'envoi n'est pas encore configuré (voir « Activer l'envoi » ci-dessous)."));
+        else if (last?.status === "failed") fail(new Error(`L'e-mail d'essai a échoué : ${last.last_error ?? "erreur inconnue"}. Vérifiez les identifiants de messagerie.`));
+        else done("E-mail d'essai en cours d'envoi : rechargez la liste dans un instant.");
       }, 6000);
     } catch (er) { setTesting(false); fail(er); }
   }
@@ -105,7 +105,7 @@ export default function AdminEmails() {
           {state === "unknown" && <span className="badge badge-mute">Aucun e-mail pour l'instant</span>}
         </div>
         <p className="mt-2 max-w-2xl text-sm text-navy-600">
-          {state === "on" ? "Le dernier e-mail est bien parti." : state === "off" ? "Les e-mails sont préparés mais pas envoyés : ils sont marqués « Non envoyé » et ne partiront pas plus tard. Les commandes ne sont pas bloquées." : "Envoyez un e-mail d'essai pour vérifier la configuration."}
+          {state === "on" ? "Le dernier e-mail est bien parti." : state === "off" ? "Les e-mails sont préparés mais pas envoyés : ils sont marqués « Non envoyé » et ne partiront pas plus tard. Les commandes ne sont pas bloquées." : "Envoyez un e-mail d'essai pour vérifier la configuration."}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" className="btn btn-navy" onClick={sendTest} disabled={testing}>{testing ? "Envoi de l'essai…" : "Envoyer un e-mail d'essai"}</button>
@@ -119,7 +119,7 @@ export default function AdminEmails() {
             <li>Ajoutez <code>MAIL_FROM</code> (par exemple <code>AURA PET SHOP &lt;commandes@votre-domaine.tn&gt;</code>), <code>SMTP_HOST</code>, <code>SMTP_PORT</code> (465), <code>SMTP_USER</code> et <code>SMTP_PASS</code>.</li>
             <li>Revenez ici et envoyez un e-mail d'essai.</li>
           </ol>
-          <p className="mt-3">Le mot de passe de la boîte se saisit uniquement dans Supabase : il n'est jamais enregistré dans le site.</p>
+          <p className="mt-3">Le mot de passe de la boîte se saisit uniquement dans Supabase : il n'est jamais enregistré dans le site.</p>
         </details>
       </section>
 
@@ -134,7 +134,7 @@ export default function AdminEmails() {
         </form>
         <form onSubmit={saveSite} noValidate className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="e-site-t">
           <h2 id="e-site-t" className="font-display text-lg font-extrabold">Adresse du site</h2>
-          <p className="mt-1 text-sm text-navy-600">Sert aux boutons des e-mails (« Suivre ma commande », « Voir le produit »). Sans adresse, les e-mails partent sans lien.</p>
+          <p className="mt-1 text-sm text-navy-600">Sert aux boutons des e-mails (« Suivre ma commande », « Voir le produit »). Sans adresse, les e-mails partent sans lien.</p>
           <div className="mt-4 flex flex-wrap items-end gap-2">
             <div className="min-w-0 flex-1"><label className="field-label" htmlFor="e-site">Adresse publique</label><input id="e-site" type="url" autoComplete="off" className="field" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} placeholder="https://www.votre-domaine.tn" /></div>
             <button type="submit" className="btn btn-navy">Enregistrer</button>
@@ -144,20 +144,20 @@ export default function AdminEmails() {
 
       <section className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="e-scenarios">
         <h2 id="e-scenarios" className="font-display text-lg font-extrabold">Scénarios automatiques</h2>
-        <p className="mt-1 max-w-3xl text-sm text-navy-600">Chaque scénario est éteint tant que vous ne l'allumez pas. Les e-mails d'offres ne partent qu'aux personnes qui ont donné leur accord, entre 9 h et 20 h, au plus un tous les trois jours par personne, avec un lien de désabonnement. Ils passent par la boîte de la boutique (SMTP) : Cloudflare n'accepte que les e-mails de suivi.</p>
+        <p className="mt-1 max-w-3xl text-sm text-navy-600">Chaque scénario est éteint tant que vous ne l'allumez pas. Les e-mails d'offres ne partent qu'aux personnes qui ont donné leur accord, entre 9 h et 20 h, au plus un tous les trois jours par personne, avec un lien de désabonnement. Ils passent par la boîte de la boutique (SMTP) : Cloudflare n'accepte que les e-mails de suivi.</p>
         <ul className="mt-4 divide-y divide-line">
           {SCENARIOS.map((sc) => {
             const on = settings[`emails.scenario.${sc.key}`] === true;
             return (
               <li key={sc.key} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
                 <label className="flex min-w-0 flex-1 basis-72 cursor-pointer items-start gap-3">
-                  <input type="checkbox" role="switch" aria-checked={on} checked={on} onChange={(e) => setScenario(`emails.scenario.${sc.key}`, e.target.checked, e.target.checked ? `Scénario « ${sc.title} » allumé.` : `Scénario « ${sc.title} » éteint.`)} className="mt-1 h-5 w-5 shrink-0 accent-navy-900" aria-label={`Scénario ${sc.title}`} />
+                  <input type="checkbox" role="switch" aria-checked={on} checked={on} onChange={(e) => setScenario(`emails.scenario.${sc.key}`, e.target.checked, e.target.checked ? `Scénario « ${sc.title} » allumé.` : `Scénario « ${sc.title} » éteint.`)} className="mt-1 h-5 w-5 shrink-0 accent-navy-900" aria-label={`Scénario ${sc.title}`} />
                   <span><span className="font-display font-bold">{sc.title}</span><span className="mt-0.5 block text-sm text-navy-600">{sc.when}</span></span>
                 </label>
                 {sc.delay && (
                   <label className="flex items-center gap-2 text-sm text-navy-700">Délai
                     <input type="number" min={1} max={365} className="field !min-h-9 w-20 !py-1" aria-label={`Délai du scénario ${sc.title}, en ${sc.delay[1]}`} defaultValue={typeof settings[sc.delay[0]] === "number" ? (settings[sc.delay[0]] as number) : sc.delay[2]} key={String(settings[sc.delay[0]])}
-                      onBlur={(e) => { const v = Number(e.target.value); if (!Number.isInteger(v) || v < 1 || v > 365) return fail(new Error("Délai : saisissez un nombre entier entre 1 et 365.")); if (v !== settings[sc.delay![0]]) setScenario(sc.delay![0], v, `Délai enregistré : ${v} ${sc.delay![1]}.`); }} />
+                      onBlur={(e) => { const v = Number(e.target.value); if (!Number.isInteger(v) || v < 1 || v > 365) return fail(new Error("Délai : saisissez un nombre entier entre 1 et 365.")); if (v !== settings[sc.delay![0]]) setScenario(sc.delay![0], v, `Délai enregistré : ${v} ${sc.delay![1]}.`); }} />
                     {sc.delay[1]}
                   </label>
                 )}
@@ -177,7 +177,7 @@ export default function AdminEmails() {
 
       <section className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="e-resultats">
         <h2 id="e-resultats" className="font-display text-lg font-extrabold">Résultats des 30 derniers jours</h2>
-        <p className="mt-1 max-w-3xl text-sm text-navy-600">Sans pixel de suivi ni lien traqué. « Ont commandé ensuite » compte les destinataires qui ont passé une commande dans les 7 jours suivant l'e-mail : un constat, pas une preuve que l'e-mail en est la cause.</p>
+        <p className="mt-1 max-w-3xl text-sm text-navy-600">Sans pixel de suivi ni lien traqué. « Ont commandé ensuite » compte les destinataires qui ont passé une commande dans les 7 jours suivant l'e-mail : un constat, pas une preuve que l'e-mail en est la cause.</p>
         {results == null ? <div className="mt-4 h-24 animate-pulse rounded-xl bg-sand" aria-busy="true" /> : (
           <>
             <dl className="mt-4 flex flex-wrap gap-3 text-sm">

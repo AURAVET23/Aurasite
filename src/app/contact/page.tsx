@@ -5,7 +5,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { site, telHref, whatsappLink } from "@/lib/config";
 import { ContactForm } from "@/components/contact/ContactForm";
 
-export const metadata: Metadata = { title: "Nous contacter", description: "Une question sur un produit ou une commande ? Contactez l'équipe AURA PET SHOP.", alternates: { canonical: "/contact/" } };
+export const metadata: Metadata = { title: "Nous contacter", description: "Une question sur un produit ou une commande ? Contactez l'équipe AURA PET SHOP.", alternates: { canonical: "/contact/" } };
 
 export default function Page() {
   const wa = whatsappLink("Bonjour AURA PET SHOP, j'ai une question.");
@@ -18,7 +18,7 @@ export default function Page() {
     <div className="container-page max-w-3xl pb-10">
       <Breadcrumb items={[{ name: "Contact" }]} />
       <h1 className="text-3xl font-extrabold sm:text-4xl">Nous contacter</h1>
-      <p className="mt-3 text-lg text-navy-700">Une question sur un produit ou sur une commande ? Indiquez votre numéro de commande si vous en avez un.</p>
+      <p className="mt-3 text-lg text-navy-700">Une question sur un produit ou sur une commande ? Indiquez votre numéro de commande si vous en avez un.</p>
       <div className="mt-6"><ContactForm /></div>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {ways.map((w) => (

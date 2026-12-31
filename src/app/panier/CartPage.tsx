@@ -61,12 +61,12 @@ export function CartPage() {
   if (totals.lines.length === 0)
     return (
       <div className="container-page py-14">
-        {dropped > 0 && <p className="mx-auto mb-5 max-w-lg rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{dropped > 1 ? `${dropped} articles de votre ancien panier ne sont plus au catalogue : ils ont été retirés.` : "Un article de votre ancien panier n'est plus au catalogue : il a été retiré."}</p>}
+        {dropped > 0 && <p className="mx-auto mb-5 max-w-lg rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{dropped > 1 ? `${dropped} articles de votre ancien panier ne sont plus au catalogue : ils ont été retirés.` : "Un article de votre ancien panier n'est plus au catalogue : il a été retiré."}</p>}
         {restored === 0 && <p className="mx-auto mb-5 max-w-lg rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">Les articles de ce lien ne sont plus disponibles. Retrouvez des produits équivalents dans les rayons.</p>}
         <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-[var(--radius-tile)] bg-white p-10 text-center shadow-[var(--shadow-card)]">
           <span className="grid h-20 w-20 place-items-center rounded-full bg-peach text-coral-700"><ShoppingBag size={34} aria-hidden /></span>
           <h1 className="text-2xl font-extrabold">Votre panier est vide</h1>
-          <p className="text-navy-600">Ajoutez des produits depuis les rayons : ils vous attendront ici, même si vous fermez la page.</p>
+          <p className="text-navy-600">Ajoutez des produits depuis les rayons : ils vous attendront ici, même si vous fermez la page.</p>
           <div className="flex flex-wrap justify-center gap-3"><Link href="/chat/" className="btn btn-primary">Rayon chat</Link><Link href="/chien/" className="btn btn-outline">Rayon chien</Link></div>
         </div>
       </div>
@@ -80,7 +80,7 @@ export function CartPage() {
   return (
     <div className="container-page pb-8 pt-8">
       <h1 className="text-3xl font-extrabold">Mon panier <span className="text-lg font-semibold text-navy-500">({totals.count} article{totals.count > 1 ? "s" : ""})</span></h1>
-      {dropped > 0 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{dropped > 1 ? `${dropped} articles de votre ancien panier ne sont plus au catalogue : ils ont été retirés.` : "Un article de votre ancien panier n'est plus au catalogue : il a été retiré."}</p>}
+      {dropped > 0 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{dropped > 1 ? `${dropped} articles de votre ancien panier ne sont plus au catalogue : ils ont été retirés.` : "Un article de votre ancien panier n'est plus au catalogue : il a été retiré."}</p>}
       {restored != null && restored > 0 && <p className="mt-4 flex items-center gap-2 rounded-xl bg-leaf-50 p-3 text-sm font-semibold text-leaf-600" role="status"><Check size={18} aria-hidden /> Vos articles sont dans le panier. Vérifiez les quantités avant de commander.</p>}
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_23rem]">
         <ul className="space-y-3">
@@ -92,9 +92,9 @@ export function CartPage() {
                 <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 min-h-6 font-medium leading-snug hover:underline">{l.entry.n}</Link>
                 {l.entry.l !== "Format unique" && <p className="mt-0.5 text-sm text-navy-600">{l.entry.l}</p>}
                 {l.entry.o && <p className="mt-0.5 text-xs text-navy-500">Photo d'un autre modèle de la gamme.</p>}
-                {l.entry.v && <p className="mt-1 text-xs font-semibold text-navy-700">Gamme vétérinaire : sur recommandation de votre vétérinaire.</p>}
-                {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
-                {!l.entry.off && l.entry.q != null && l.qty > l.entry.q && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">{l.entry.q} disponible{l.entry.q > 1 ? "s" : ""} pour le moment : réduisez la quantité pour pouvoir commander.</p>}
+                {l.entry.v && <p className="mt-1 text-xs font-semibold text-navy-700">Gamme vétérinaire : sur recommandation de votre vétérinaire.</p>}
+                {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
+                {!l.entry.off && l.entry.q != null && l.qty > l.entry.q && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">{l.entry.q} disponible{l.entry.q > 1 ? "s" : ""} pour le moment : réduisez la quantité pour pouvoir commander.</p>}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
                   <div className="flex items-center gap-2">
                     <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} max={l.entry.q} />
@@ -140,7 +140,7 @@ export function CartPage() {
             {!flagged && quote?.errors[0] && <p className="mt-3 rounded-xl bg-coral-50 p-3 text-sm font-medium text-coral-800" role="alert">{quote.errors[0]}</p>}
             {settled && settled.shipping == null && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-600">
-                {settled.shippingReason === "heavy" ? `Votre colis dépasse 50 kg${totals.weight && totals.weightExact ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Un article de votre panier est volumineux, ou son poids reste à vérifier : "}
+                {settled.shippingReason === "heavy" ? `Votre colis dépasse 50 kg${totals.weight && totals.weightExact ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Un article de votre panier est volumineux, ou son poids reste à vérifier : "}
                 nous vous confirmons les frais de livraison par téléphone avant l'envoi. Rien n'est facturé sans votre accord.
               </p>
             )}
@@ -152,7 +152,7 @@ export function CartPage() {
             <p className="mt-3 text-center text-xs text-navy-500">Sans création de compte. Vous payez à la réception.</p>
             {(() => {
               // Commande par WhatsApp : proposée seulement si la boutique a renseigné son numéro.
-              const wa = whatsappLink(["Bonjour AURA PET SHOP, je souhaite commander :", ...totals.lines.filter((l) => !l.entry.off).map((l) => `- ${l.qty} × ${l.entry.n}${l.entry.l !== "Format unique" ? ` (${l.entry.l})` : ""}`), `Total hors livraison : ${formatPrice(subtotal)}`].join("\n"));
+              const wa = whatsappLink(["Bonjour AURA PET SHOP, je souhaite commander :", ...totals.lines.filter((l) => !l.entry.off).map((l) => `- ${l.qty} × ${l.entry.n}${l.entry.l !== "Format unique" ? ` (${l.entry.l})` : ""}`), `Total hors livraison : ${formatPrice(subtotal)}`].join("\n"));
               return wa ? <a href={wa} target="_blank" rel="noopener" className="btn btn-outline btn-block mt-3" onClick={() => track("whatsapp_order", { value: totals.subtotal / 1000 })}><MessageCircle size={18} aria-hidden /> Commander sur WhatsApp</a> : null;
             })()}
           </div>

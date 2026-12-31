@@ -8,9 +8,9 @@ export default function Page() {
     <InfoPage title="Politique de confidentialité" intro="Quelles données nous collectons, pourquoi, et comment les faire modifier ou supprimer.">
       <h2>Données collectées</h2>
       <ul>
-        <li>Pour une commande : nom, prénom, téléphone, adresse de livraison, e-mail si vous le fournissez, contenu de la commande.</li>
-        <li>Pour un compte : e-mail, mot de passe chiffré, adresses enregistrées, favoris, historique de commandes.</li>
-        <li>Profil de votre animal, si vous le créez : nom, espèce, race, âge, poids, particularités. Ces informations sont facultatives.</li>
+        <li>Pour une commande : nom, prénom, téléphone, adresse de livraison, e-mail si vous le fournissez, contenu de la commande.</li>
+        <li>Pour un compte : e-mail, mot de passe chiffré, adresses enregistrées, favoris, historique de commandes.</li>
+        <li>Profil de votre animal, si vous le créez : nom, espèce, race, âge, poids, particularités. Ces informations sont facultatives.</li>
       </ul>
       <h2>Utilisation</h2>
       <ul>

@@ -25,7 +25,7 @@ export function ProductReviews({ productRef }: { productRef: string }) {
         )}
       </div>
       {data.count === 0 ? (
-        <p className="mt-3 max-w-2xl text-navy-600">Aucun avis pour le moment. Seuls les clients qui ont reçu ce produit peuvent donner leur avis, depuis « Mes commandes ».</p>
+        <p className="mt-3 max-w-2xl text-navy-600">Aucun avis pour le moment. Seuls les clients qui ont reçu ce produit peuvent donner leur avis, depuis « Mes commandes ».</p>
       ) : (
         <ul className="mt-5 grid gap-4 md:grid-cols-2">
           {data.items.map((r, i) => (

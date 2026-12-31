@@ -42,7 +42,7 @@ export function ContactForm() {
     <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8" role="status">
       <CheckCircle2 size={36} className="animate-pop text-leaf-600" aria-hidden />
       <h2 className="mt-3 font-display text-xl font-extrabold">Message envoyé</h2>
-      <p className="mt-2 text-navy-700">{isDemo ? "Ceci est la démonstration : le message n'a pas été transmis." : "Nous vous répondons au numéro ou à l'adresse indiqués, dès que possible."}</p>
+      <p className="mt-2 text-navy-700">{isDemo ? "Ceci est la démonstration : le message n'a pas été transmis." : "Nous vous répondons au numéro ou à l'adresse indiqués, dès que possible."}</p>
       <button type="button" className="btn btn-outline btn-sm mt-5" onClick={() => { setF((v) => ({ ...v, message: "", orderNumber: "" })); setState("idle"); }}>Écrire un autre message</button>
     </div>
   );

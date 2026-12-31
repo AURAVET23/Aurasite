@@ -40,11 +40,11 @@ function Results() {
 
   const items = found?.q === q ? found.items : null;
   return (
-    <Page title={q ? <>Résultats pour « {q} »</> : "Recherche"}>
+    <Page title={q ? <>Résultats pour « {q} »</> : "Recherche"}>
       {!items ? <Waiting /> : items.length === 0 ? (
         <div className="mt-8 max-w-xl rounded-[var(--radius-card)] bg-white p-8 shadow-[var(--shadow-card)]">
           <p className="font-display text-lg font-bold">{q ? "Aucun produit trouvé" : "Tapez le nom d'un produit ou d'une marque"}</p>
-          <p className="mt-2 text-navy-600">Vérifiez l'orthographe, essayez un terme plus général (« croquettes », « litière ») ou une marque.</p>
+          <p className="mt-2 text-navy-600">Vérifiez l'orthographe, essayez un terme plus général (« croquettes », « litière ») ou une marque.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/chat/" className="chip">Rayon chat</Link>
             <Link href="/chien/" className="chip">Rayon chien</Link>

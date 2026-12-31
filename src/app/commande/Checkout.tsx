@@ -96,7 +96,7 @@ export function Checkout() {
         const next = await askQuote({ items, deliveryMethod: method, governorate: f.governorate, promoCode: typedPromo });
         setPromoApplied(typedPromo);
         if (next.promo && !next.promo.valid) throw new BackendError(next.promo.message ?? "Code promo invalide.", "promo");
-        if (next.total !== quote.total) throw new BackendError(`Votre code promo est pris en compte : le total est maintenant de ${formatPrice(next.total)}. Vérifiez-le, puis confirmez de nouveau.`, "cart");
+        if (next.total !== quote.total) throw new BackendError(`Votre code promo est pris en compte : le total est maintenant de ${formatPrice(next.total)}. Vérifiez-le, puis confirmez de nouveau.`, "cart");
       }
       const send = () => within(20000, backend.placeOrder({ ...f, promoCode: typedPromo, deliveryMethod: method, items, key: useCart.getState().takeKey(), expectedTotal: quote.total }));
       order = await send();
@@ -105,7 +105,7 @@ export function Checkout() {
       const be = err instanceof BackendError ? err : null;
       if (be?.code === "phone") setErrors({ phone: be.message });
       else if (be?.code === "promo") { setErrors({ promoCode: be.message }); setPromoOpen(true); }
-      else if (!be || be.code === "network") setErrors({ form: "Nous n'avons pas reçu de réponse. Vérifiez votre connexion, puis confirmez de nouveau : votre commande ne sera pas enregistrée deux fois." });
+      else if (!be || be.code === "network") setErrors({ form: "Nous n'avons pas reçu de réponse. Vérifiez votre connexion, puis confirmez de nouveau : votre commande ne sera pas enregistrée deux fois." });
       else {
         setErrors({ form: be.message });
         if (be.code !== "cart") { retry(); loadLive(true); }   // prix, stock ou frais changés : on montre le panier tel qu'il est maintenant
@@ -209,7 +209,7 @@ export function Checkout() {
                 <div><label className="field-label" htmlFor="f-postalCode">Code postal <span className="font-normal text-navy-500">(facultatif)</span></label><input className="field" inputMode="numeric" autoComplete="postal-code" maxLength={4} value={f.postalCode} onChange={set("postalCode")} {...aria("postalCode")} />{err("postalCode")}</div>
               </div>
             ) : (
-              <p className="mt-5 rounded-2xl bg-sand p-4 text-sm leading-relaxed text-navy-700">Nous vous prévenons par téléphone dès que votre commande est prête à être retirée à la clinique vétérinaire AURA{site.address ? ` : ${site.address}${site.landmark ? `, ${site.landmark}` : ""}` : ""}. Vous réglez sur place.</p>
+              <p className="mt-5 rounded-2xl bg-sand p-4 text-sm leading-relaxed text-navy-700">Nous vous prévenons par téléphone dès que votre commande est prête à être retirée à la clinique vétérinaire AURA{site.address ? ` : ${site.address}${site.landmark ? `, ${site.landmark}` : ""}` : ""}. Vous réglez sur place.</p>
             )}
             <div className="mt-4">
               <label className="field-label" htmlFor="f-notes">Précision pour notre équipe <span className="font-normal text-navy-500">(facultatif)</span></label>
@@ -273,18 +273,18 @@ export function Checkout() {
             </dl>
             {toConfirm && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-600">
-                {settled!.shippingReason === "heavy" ? `Colis de plus de 50 kg${totals.weight && totals.weightExact ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Article volumineux, ou poids à vérifier : "}nous vous confirmons les frais de livraison lors de l'appel de confirmation, avant tout envoi.
+                {settled!.shippingReason === "heavy" ? `Colis de plus de 50 kg${totals.weight && totals.weightExact ? ` (${formatWeight(totals.weight)})` : ""} : ` : "Article volumineux, ou poids à vérifier : "}nous vous confirmons les frais de livraison lors de l'appel de confirmation, avant tout envoi.
               </p>
             )}
             {failed && (
               <div className="mt-3 rounded-xl bg-coral-50 p-3 text-xs font-medium leading-relaxed text-coral-800" role="alert">
-                {method === "pickup" ? "Le total n'a pas pu être vérifié." : "Les frais de livraison n'ont pas pu être calculés."} Vérifiez votre connexion, puis réessayez : vous confirmerez ensuite le montant exact.
+                {method === "pickup" ? "Le total n'a pas pu être vérifié." : "Les frais de livraison n'ont pas pu être calculés."} Vérifiez votre connexion, puis réessayez : vous confirmerez ensuite le montant exact.
                 <button type="button" className="mt-1 flex min-h-11 items-center text-sm font-semibold underline underline-offset-2" onClick={retry}>Réessayer</button>
               </div>
             )}
             {unavailable.length > 0 && (
               <p className="mt-3 rounded-xl bg-coral-50 p-3 text-xs font-medium leading-relaxed text-coral-800" role="alert">
-                N'est plus disponible : {unavailable.map((l) => l.entry.n).join(", ")}. <Link href="/panier/" className="underline">Modifier mon panier</Link>
+                N'est plus disponible : {unavailable.map((l) => l.entry.n).join(", ")}. <Link href="/panier/" className="underline">Modifier mon panier</Link>
               </p>
             )}
             <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">

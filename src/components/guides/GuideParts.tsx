@@ -5,7 +5,7 @@ import Link from "@/components/ui/Link";
 import { asset } from "@/lib/config";
 import { VetAdvice } from "@/components/ui/VetAdvice";
 import { hand } from "@/components/ui/hand";
-import { fr } from "./fr";
+import { fr } from "@/lib/format";
 import { getProductById } from "@/lib/catalog";
 import { hasImage, imageUrl } from "@/lib/media";
 import { TRANSITION, guideCover } from "@/lib/guides";
@@ -88,7 +88,7 @@ export function TransitionCalendar() {
                 <span className="mt-auto block w-full rounded-full bg-coral-500" style={{ height: `${part}%` }} />
               </span>
               <span className="mt-2 text-xs font-semibold text-navy-600 sm:text-sm" aria-hidden>J{i + 1}</span>
-              <span className="sr-only">Jour {i + 1} : {part === 100 ? "uniquement le nouvel aliment" : `${part} % de nouvel aliment, ${100 - part} % de l'ancien`}.</span>
+              <span className="sr-only">Jour {i + 1} : {part === 100 ? "uniquement le nouvel aliment" : `${part} % de nouvel aliment, ${100 - part} % de l'ancien`}.</span>
             </li>
           ))}
         </ol>
@@ -253,7 +253,7 @@ export function GuideSectionBlock({ s }: { s: GuideSection }) {
 export function VetNote() {
   return (
     <aside aria-labelledby="g-veto" className="mt-14 rounded-[var(--radius-tile)] bg-lagoon-900 p-6 text-white sm:p-9">
-      <h2 id="g-veto" className="font-display text-2xl font-extrabold leading-tight">Un doute ? Parlez-en à votre vétérinaire.</h2>
+      <h2 id="g-veto" className="font-display text-2xl font-extrabold leading-tight">Un doute ? Parlez-en à votre vétérinaire.</h2>
       <p className="mt-3 max-w-[62ch] leading-relaxed text-lagoon-100">Ce guide donne des repères généraux. Il ne remplace pas l&apos;examen de votre animal par un vétérinaire, qui reste le seul à pouvoir adapter ces conseils à son cas.</p>
       <VetAdvice className="mt-3 max-w-[62ch] leading-relaxed text-white" linkClassName="font-semibold text-white underline underline-offset-2" />
     </aside>

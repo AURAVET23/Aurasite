@@ -76,7 +76,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
         <nav aria-label="Compte et panier" className="ml-auto flex items-center gap-1">
           {wa && (
             <a href={wa} target="_blank" rel="noopener" className="hidden h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-navy-900 hover:bg-navy-50 xl:flex" onClick={() => window.dataLayer?.push({ event: "whatsapp_click", location: "header" })}>
-              <MessageCircle size={20} aria-hidden /> Besoin d'aide ?
+              <MessageCircle size={20} aria-hidden /> Besoin d'aide ?
             </a>
           )}
           <Link href="/compte/" className="hidden h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-navy-900 hover:bg-navy-50 sm:flex">

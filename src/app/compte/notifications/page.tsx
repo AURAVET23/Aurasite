@@ -4,6 +4,7 @@ import Link from "@/components/ui/Link";
 import { Bell } from "lucide-react";
 import { backend, type Notice } from "@/lib/backend";
 import { LoadError } from "@/components/account/LoadError";
+import { fr } from "@/lib/format";
 
 export default function NoticesPage() {
   const [list, setList] = useState<Notice[] | null>(null);
@@ -28,8 +29,8 @@ export default function NoticesPage() {
             <li key={n.id} className={`rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] ${n.readAt ? "" : "ring-2 ring-coral-300"}`}>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-display font-bold">{n.title}{!n.readAt && <span className="badge badge-soft ml-2">Nouveau</span>}</p>
-                  <p className="mt-1 text-sm text-navy-700">{n.body}</p>
+                  <p className="font-display font-bold">{fr(n.title)}{!n.readAt && <span className="badge badge-soft ml-2">Nouveau</span>}</p>
+                  <p className="mt-1 text-sm text-navy-700">{fr(n.body)}</p>
                   {n.url && <Link href={n.url} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-coral-700 underline underline-offset-2">Ouvrir</Link>}
                 </div>
                 <time className="shrink-0 text-xs text-navy-500" dateTime={n.createdAt}>{new Date(n.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</time>

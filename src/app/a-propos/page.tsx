@@ -3,7 +3,7 @@ import Link from "@/components/ui/Link";
 import { InfoPage } from "@/components/ui/InfoPage";
 import { brands, products } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "Qui sommes-nous", description: "AURA PET SHOP, l'animalerie en ligne des chats et des chiens en Tunisie : livraison partout, paiement à la réception, retrait gratuit à la clinique vétérinaire AURA.", alternates: { canonical: "/a-propos/" } };
+export const metadata: Metadata = { title: "Qui sommes-nous", description: "AURA PET SHOP, l'animalerie en ligne des chats et des chiens en Tunisie : livraison partout, paiement à la réception, retrait gratuit à la clinique vétérinaire AURA.", alternates: { canonical: "/a-propos/" } };
 
 export default function Page() {
   return (
@@ -13,8 +13,8 @@ export default function Page() {
       <h2>Ce que vous trouvez ici</h2>
       <ul>
         <li>{products.length} produits de {brands.filter((b) => !b.generic).length} marques, dont Royal Canin, Virbac, Josera, Beaphar et Inaba.</li>
-        <li>Des fiches claires : formats, prix au kilo, conseils d'utilisation.</li>
-        <li>Une disponibilité tenue à jour : chaque fiche indique si l'article est en stock ou en rupture.</li>
+        <li>Des fiches claires : formats, prix au kilo, conseils d'utilisation.</li>
+        <li>Une disponibilité tenue à jour : chaque fiche indique si l'article est en stock ou en rupture.</li>
       </ul>
       <h2>Comment nous travaillons</h2>
       <p>Chaque commande est confirmée par téléphone avant d'être préparée, et vous payez à la réception. Consultez nos pages <Link href="/livraison/">Livraison</Link> et <Link href="/retrait-hammamet/">Retrait à la clinique vétérinaire AURA</Link>.</p>

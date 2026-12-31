@@ -109,7 +109,7 @@ export default async function CategoryPage({ params }: Props) {
         </nav>
       )}
 
-      <section className="mt-8" aria-label={`Produits : ${cat.name}`}>
+      <section className="mt-8" aria-label={`Produits : ${cat.name}`}>
         <ProductListing items={items} showSpecies={!path.startsWith("chat") && !path.startsWith("chien")} />
       </section>
 

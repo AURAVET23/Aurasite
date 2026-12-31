@@ -12,8 +12,8 @@ export const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR",
 /** Ce que voit le client : l'attente d'un article chez le fournisseur est une étape interne, montrée « En préparation ». */
 const clientStatus = (status: Order["status"]) => ORDER_STATUS[status === "awaiting_supplier" ? "preparing" : status];
 
-export function StatusBadge({ status }: { status: Order["status"] }) {
-  const s = clientStatus(status);
+export function StatusBadge({ status, team = false }: { status: Order["status"]; team?: boolean }) {
+  const s = team ? ORDER_STATUS[status] : clientStatus(status);
   const tone = s.tone === "ok" ? "badge-ok" : s.tone === "wait" ? "badge-wait" : s.tone === "bad" ? "bg-coral-50 text-coral-800" : "badge-mute";
   return <span className={`badge ${tone}`}>{s.label}</span>;
 }

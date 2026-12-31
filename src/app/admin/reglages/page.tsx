@@ -36,16 +36,16 @@ export default function AdminSettings() {
   async function saveThreshold(e: React.FormEvent) {
     e.preventDefault();
     const v = limit.trim() ? parsePrice(limit) : null;
-    if (limit.trim() && (v == null || v <= 0)) return setError("Seuil de livraison offerte : saisissez un montant, par exemple 99,000, ou laissez vide.");
+    if (limit.trim() && (v == null || v <= 0)) return setError("Seuil de livraison offerte : saisissez un montant, par exemple 99,000, ou laissez vide.");
     if (await run(() => admin.setSetting("shipping.free_threshold_millimes", v), v ? `Livraison offerte dès ${formatPrice(v)} d'achat.` : "Seuil de livraison offerte supprimé.")) setThreshold(null);
   }
   async function addRate(e: React.FormEvent) {
     e.preventDefault();
     let price = parsePrice(nr.price);
     const min = nr.min.trim() ? parseKg(nr.min) : 0, max = nr.max.trim() ? parseKg(nr.max) : null;
-    if (nr.name.trim().length < 3) return setError("Donnez un nom au tarif, par exemple « Colis de 5 à 15 kg ».");
-    if (price == null) return setError("Prix du tarif : saisissez un montant, par exemple 14,000.");
-    if (min == null || (nr.max.trim() && max == null) || (max != null && max <= min)) return setError("Poids : indiquez des kilos valides, le maximum étant supérieur au minimum.");
+    if (nr.name.trim().length < 3) return setError("Donnez un nom au tarif, par exemple « Colis de 5 à 15 kg ».");
+    if (price == null) return setError("Prix du tarif : saisissez un montant, par exemple 14,000.");
+    if (min == null || (nr.max.trim() && max == null) || (max != null && max <= min)) return setError("Poids : indiquez des kilos valides, le maximum étant supérieur au minimum.");
     if (price > 100_000) price = confirmAmount("Prix du tarif", price, 20_000);
     if (price === null) return;
     const rate = { name: nr.name, price_millimes: price, min_weight_g: min, max_weight_g: max, governorate_id: nr.gov ? Number(nr.gov) : null };
@@ -63,7 +63,7 @@ export default function AdminSettings() {
 
       <section className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="r-seuil">
         <h2 id="r-seuil" className="font-display text-lg font-extrabold">Livraison offerte</h2>
-        <p className="mt-1 max-w-2xl text-sm text-navy-600">À partir de ce montant d'achat, la livraison est gratuite pour le client dès qu'un tarif de la grille s'applique. Les articles volumineux, dont les frais sont confirmés par téléphone, ne sont pas concernés. Vérifiez la rentabilité avant de l'activer : laissez vide pour ne pas offrir la livraison.</p>
+        <p className="mt-1 max-w-2xl text-sm text-navy-600">À partir de ce montant d'achat, la livraison est gratuite pour le client dès qu'un tarif de la grille s'applique. Les articles volumineux, dont les frais sont confirmés par téléphone, ne sont pas concernés. Vérifiez la rentabilité avant de l'activer : laissez vide pour ne pas offrir la livraison.</p>
         <form onSubmit={saveThreshold} className="mt-4 flex flex-wrap items-end gap-2">
           <div><label className="field-label" htmlFor="r-th">Seuil (DT)</label><input id="r-th" className="field w-40" inputMode="decimal" value={limit} onChange={(e) => setThreshold(e.target.value)} placeholder="Aucun seuil" /></div>
           <button type="submit" className="btn btn-navy">Enregistrer</button>
@@ -72,9 +72,9 @@ export default function AdminSettings() {
 
       <section className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="r-tarifs">
         <h2 id="r-tarifs" className="font-display text-lg font-extrabold">Tarifs de livraison</h2>
-        <p className="mt-1 max-w-2xl text-sm text-navy-600">Le tarif appliqué dépend du poids du colis et, si vous le précisez, du gouvernorat. Sans tarif correspondant, la commande indique « frais à confirmer » et vous les fixez lors de l'appel.</p>
-        <p className="mt-2 max-w-2xl text-sm text-navy-600">Les prix de livraison écrits sur l'accueil, les fiches produits, la page Livraison et la FAQ ne suivent pas ce tableau : après un changement, demandez la mise à jour de ces textes.</p>
-        {clashes(rates).map(([a, b]) => <p key={a.id + b.id} className="mt-3 max-w-2xl rounded-xl bg-amber-50 p-3 text-sm text-navy-800" role="status">« {a.name} » et « {b.name} » couvrent en partie les mêmes poids dans la même zone : le client paie toujours le moins cher des deux. Changez le prix de l'ancien tarif, ou décochez-le.</p>)}
+        <p className="mt-1 max-w-2xl text-sm text-navy-600">Le tarif appliqué dépend du poids du colis et, si vous le précisez, du gouvernorat. Sans tarif correspondant, la commande indique « frais à confirmer » et vous les fixez lors de l'appel.</p>
+        <p className="mt-2 max-w-2xl text-sm text-navy-600">Les prix de livraison écrits sur l'accueil, les fiches produits, la page Livraison et la FAQ ne suivent pas ce tableau : après un changement, demandez la mise à jour de ces textes.</p>
+        {clashes(rates).map(([a, b]) => <p key={a.id + b.id} className="mt-3 max-w-2xl rounded-xl bg-amber-50 p-3 text-sm text-navy-800" role="status">« {a.name} » et « {b.name} » couvrent en partie les mêmes poids dans la même zone : le client paie toujours le moins cher des deux. Changez le prix de l'ancien tarif, ou décochez-le.</p>)}
         <div className="relative mt-4 overflow-x-auto">
           <table className="w-full min-w-[36rem] text-sm">
             <thead><tr className="border-b border-line text-left text-xs font-semibold text-navy-500"><th className="py-2 pr-3" scope="col">Tarif</th><th className="py-2 pr-3" scope="col">Poids</th><th className="py-2 pr-3" scope="col">Zone</th><th className="py-2 pr-3" scope="col">Prix</th><th className="py-2 pr-3" scope="col">Actif</th><th className="py-2" scope="col"><span className="sr-only">Supprimer</span></th></tr></thead>
@@ -108,13 +108,13 @@ function RateRow({ r, run, onError }: { r: ShippingRate; run: (save: () => Promi
   const dirty = typed !== null && typed.trim() !== priceInput(r.price_millimes);
   const update = async (patch: RatePatch) => {
     const now = await admin.updateRate(r.id, patch, r);
-    if (now) throw new Error(`Le tarif « ${r.name} » vient d'être modifié par une autre personne${now.price_millimes == null ? "" : ` (prix actuel : ${formatPrice(now.price_millimes)})`}. Rien n'a été enregistré : vérifiez, puis recommencez.`);
+    if (now) throw new Error(`Le tarif « ${r.name} » vient d'être modifié par une autre personne${now.price_millimes == null ? "" : ` (prix actuel : ${formatPrice(now.price_millimes)})`}. Rien n'a été enregistré : vérifiez, puis recommencez.`);
   };
   const savePrice = async (e: React.FormEvent) => {
     e.preventDefault();
     let price = parsePrice(typed ?? "");
-    if (price == null) return onError(`Tarif « ${r.name} » : saisissez un montant, par exemple 14,000.`);
-    if (price > 100_000 || price > r.price_millimes * 3 || price < r.price_millimes / 3) price = confirmAmount(`Tarif « ${r.name} »`, price, r.price_millimes || 20_000);
+    if (price == null) return onError(`Tarif « ${r.name} » : saisissez un montant, par exemple 14,000.`);
+    if (price > 100_000 || price > r.price_millimes * 3 || price < r.price_millimes / 3) price = confirmAmount(`Tarif « ${r.name} »`, price, r.price_millimes || 20_000);
     if (price !== null && await run(() => update({ price_millimes: price! }), "Prix du tarif enregistré.")) setTyped(null);
   };
   return (
@@ -129,7 +129,7 @@ function RateRow({ r, run, onError }: { r: ShippingRate; run: (save: () => Promi
         </form>
       </td>
       <td className="py-2.5 pr-3"><input type="checkbox" aria-label={`Tarif ${r.name} actif`} checked={r.is_active} onChange={(e) => { const on = e.target.checked; run(() => update({ is_active: on }), "Tarif mis à jour."); }} className="h-[1.125rem] w-[1.125rem] accent-navy-900" /></td>
-      <td className="py-2.5 text-right"><button type="button" aria-label={`Supprimer le tarif ${r.name}`} className="grid h-9 w-9 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => { if (confirm(`Supprimer le tarif « ${r.name} » ?`)) run(() => admin.deleteRate(r.id), "Tarif supprimé."); }}><Trash2 size={16} aria-hidden /></button></td>
+      <td className="py-2.5 text-right"><button type="button" aria-label={`Supprimer le tarif ${r.name}`} className="grid h-9 w-9 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => { if (confirm(`Supprimer le tarif « ${r.name} » ?`)) run(() => admin.deleteRate(r.id), "Tarif supprimé."); }}><Trash2 size={16} aria-hidden /></button></td>
     </tr>
   );
 }

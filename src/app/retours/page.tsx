@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Retours et échanges", description: 
 
 export default function Page() {
   return (
-    <InfoPage title="Retours et échanges" intro="Un article ne convient pas ou est arrivé abîmé ? Voici comment procéder.">
+    <InfoPage title="Retours et échanges" intro="Un article ne convient pas ou est arrivé abîmé ? Voici comment procéder.">
       <h2>Article abîmé ou erreur de notre part</h2>
       <p>Signalez-le dès la réception, si possible devant le livreur, puis <Link href="/contact/">contactez-nous</Link> avec votre numéro de commande et une photo. Nous remplaçons l'article ou annulons la ligne concernée, sans frais pour vous.</p>
       <h2>L'article ne convient pas</h2>
@@ -18,7 +18,7 @@ export default function Page() {
         <li>Aliments de la gamme vétérinaire, une fois remis.</li>
       </ul>
       <h2>Comment se passe l'échange</h2>
-      <p>Après vérification de l'article retourné, nous l'échangeons contre un autre article de la boutique : le même dans un autre format, ou un produit différent. Nous convenons des détails avec vous par téléphone.</p>
+      <p>Après vérification de l'article retourné, nous l'échangeons contre un autre article de la boutique : le même dans un autre format, ou un produit différent. Nous convenons des détails avec vous par téléphone.</p>
     </InfoPage>
   );
 }

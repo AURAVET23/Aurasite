@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
 import { alternativesFor, builtState, categoryTrail, complementsFor, getProduct, products } from "@/lib/catalog";
+import { fr } from "@/lib/format";
 import { hasImage, imageUrl } from "@/lib/media";
 import { guideCover, guideForFile } from "@/lib/guides";
 import { site, asset } from "@/lib/config";
@@ -92,11 +93,11 @@ export default async function ProductPage({ params }: Props) {
           <div className="prose-aura mt-4">
             {p.blocks.map((b, i) =>
               b.type === "ul" ? (
-                <ul key={i}>{b.items.map((it, j) => <li key={j}>{it}</li>)}</ul>
+                <ul key={i}>{b.items.map((it, j) => <li key={j}>{fr(it)}</li>)}</ul>
               ) : b.type === "h" ? (
-                <h3 key={i}>{b.text}</h3>
+                <h3 key={i}>{fr(b.text)}</h3>
               ) : (
-                <p key={i}>{b.text}</p>
+                <p key={i}>{fr(b.text)}</p>
               ),
             )}
           </div>

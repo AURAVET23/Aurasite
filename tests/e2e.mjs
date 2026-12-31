@@ -751,18 +751,18 @@ await test("Carte produit : « Choisir » ouvre le choix du format et ajoute au 
     const box = await btn.boundingBox();
     assert(box && box.height >= 40, `${label} : bouton « Choisir » trop petit (${box?.height})`);
     const hit = await pg.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label") ?? null, [box.x + box.width / 2, box.y + box.height / 2]);
-    assert(hit === `Choisir un format : ${multi.name}`, `${label} : un autre élément recouvre le bouton « Choisir » (${hit})`);
+    assert(hit?.replace(/\s/g, " ") === `Choisir un format : ${multi.name}`, `${label} : un autre élément recouvre le bouton « Choisir » (${hit})`);
     await pg.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     const sheet = pg.getByRole("dialog", { name: `Choisir un format : ${multi.name}` });
     await sheet.waitFor();
-    await until(async () => (await sheet.getByRole("button", { name: /^Ajouter au panier : / }).count()) === own.length, `${label} : ${own.length} formats attendus dans le choix rapide`, 15000);
+    await until(async () => (await sheet.getByRole("button", { name: /^Ajouter au panier\s: / }).count()) === own.length, `${label} : ${own.length} formats attendus dans le choix rapide`, 15000);
     assert(!pg.url().includes("/p/"), `${label} : « Choisir » ne doit pas quitter la liste`);
     await pg.keyboard.press("Escape");
     await sheet.waitFor({ state: "detached" });
     await pg.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await sheet.waitFor();
-    const first = sheet.getByRole("button", { name: /^Ajouter au panier : / }).first();
-    const chosen = (await first.getAttribute("aria-label")).replace(/^Ajouter au panier : /, "").replace(/, [^,]+,\d{3}.*$/, "");
+    const first = sheet.getByRole("button", { name: /^Ajouter au panier\s: / }).first();
+    const chosen = (await first.getAttribute("aria-label")).replace(/^Ajouter au panier\s: /, "").replace(/, [^,]+,\d{3}.*$/, "");
     await first.click();
     await sheet.waitFor({ state: "detached" });
     const drawer = pg.getByRole("dialog", { name: "Votre panier" });
@@ -842,7 +842,7 @@ await test("Assistant « Trouver la bonne alimentation » : questions, retour ar
   await page.getByRole("button", { name: "Non, aucun", exact: true }).click();
   await page.getByRole("heading", { name: /\d+ aliments? pour votre chat/ }).waitFor();
   // Une fiche qui mêle plusieurs formules n'est proposée que pour les formats que sa carte nomme (« Convient : … ») : ce sont eux qu'on juge.
-  const proposed = () => page.locator("#contenu article").evaluateAll((l) => l.map((a) => ({ name: a.querySelector("h3").innerText.trim(), fits: a.innerText.match(/Convient : (.*)/)?.[1] ?? "" })));
+  const proposed = () => page.locator("#contenu article").evaluateAll((l) => l.map((a) => ({ name: a.querySelector("h3").innerText.trim(), fits: a.innerText.match(/Convient\s: (.*)/)?.[1] ?? "" })));
   const found = await proposed();
   assert(found.length >= 3, "résultats attendus");
   const cards = await (await page.request.get(BASE + "/data/cards.json")).json();
@@ -989,7 +989,7 @@ await test("Mobile, fiche à plusieurs formats : « Choisir » ouvre la liste de
   await bar.getByRole("button", { name: "Choisir" }).click();
   const sheet = m.getByRole("dialog", { name: `Choisir un format : ${multi.name}` });
   await sheet.waitFor();
-  const options = sheet.getByRole("button", { name: /^Ajouter au panier : / });
+  const options = sheet.getByRole("button", { name: /^Ajouter au panier\s: / });
   await until(async () => (await options.count()) >= 2, "formats attendus dans la liste", 15000);
   await options.nth(1).click();
   await sheet.waitFor({ state: "detached" });
@@ -1598,12 +1598,12 @@ await test("Assistant : un seul format adapté suffit et la carte dit lequel ; l
     await choix.first().waitFor();
     for (const t of await choix.allInnerTexts()) assert(/Kitten|Junior/.test(t), `format inadapté à un chaton : ${t}`);
     await p.keyboard.press("Escape");
-    assert((await carte("Miglior Gatto Professional").innerText()).includes("Convient : Junior Veau/Foie"), "la carte doit dire quel format convient");
+    assert((await carte("Miglior Gatto Professional").innerText()).replace(/\s/g, " ").includes("Convient : Junior Veau/Foie"), "la carte doit dire quel format convient");
     await carte("Miglior Gatto Professional").getByRole("button", { name: /, Junior Veau\/Foie, au panier$/ }).click();
     await until(() => p.evaluate(() => JSON.parse(localStorage.getItem("aura-cart")).state.lines.map((l) => l.sku).join() === "AURA-0282-01"), "seul le format adapté va au panier");
     // Animal âgé : les formats « senior » d'une fiche pour adulte sont proposés, jamais les autres.
     assert((await resultats("animal=chat&age=senior&sterilise=non&type=tout&besoin=aucun")).length >= 1, "chat senior : un aliment attendu");
-    assert(/Convient : [^\n]*Senior/.test(await p.locator("#contenu article").first().innerText()), "chat senior : la carte doit nommer le format senior");
+    assert(/Convient\s: [^\n]*Senior/.test(await p.locator("#contenu article").first().innerText()), "chat senior : la carte doit nommer le format senior");
     // Aucun aliment prévu : le lien mène au rayon entier, pas à des filtres qui n'y laissent rien.
     for (const q of ["animal=chat&age=senior&sterilise=oui&type=patees&besoin=aucun", "animal=chien&age=senior&taille=mini&type=patees&besoin=aucun"]) {
       assert((await resultats(q)).length === 0, `${q} : aucun aliment attendu`);
@@ -1707,7 +1707,7 @@ await test("Clavier et lecteur d'écran : l'assistant et le volet des filtres ti
     await until(async () => (await compteur.innerText()).startsWith("2"), "le diaporama défile seul", 7000);
     assert((await dit.innerText()) === "", "le défilement automatique ne doit rien annoncer");
     await photos.getByRole("button", { name: "Photo suivante" }).click();
-    await until(async () => /^Photo \d+ sur \d+ : ./.test(await dit.innerText()), "la photo demandée doit être annoncée");
+    await until(async () => /^Photo \d+ sur \d+\s: ./.test(await dit.innerText()), "la photo demandée doit être annoncée");
   } finally { await ctx.close(); }
 });
 

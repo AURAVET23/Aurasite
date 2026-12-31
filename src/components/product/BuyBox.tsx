@@ -156,7 +156,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
     !selected && (twoAxes ? "choisissez une couleur et une taille" : "choisissez un format"),
     product.isVet && !vetOk && "cochez la confirmation du vétérinaire",
   ].filter(Boolean).join(", puis ");
-  const wa = whatsappLink(`Bonjour, je souhaite commander : ${product.name}${selected && selected.label !== "Format unique" ? ` – ${selected.label}` : ""} (réf. ${selected?.sku ?? product.id}).`);
+  const wa = whatsappLink(`Bonjour, je souhaite commander : ${product.name}${selected && selected.label !== "Format unique" ? ` – ${selected.label}` : ""} (réf. ${selected?.sku ?? product.id}).`);
   const optionTitle = product.optionLabel ?? "Format";
   const useSwatches = variants.length > 1 && variants.every((v) => v.color);
   const colors = twoAxes ? [...new Map(variants.map((v) => [v.axes!.color, { name: v.axes!.color, hex: v.color! }])).values()] : [];
@@ -170,7 +170,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
     // Taille choisie plus tôt mais absente dans cette couleur : on le dit, et la taille est à rechoisir.
     const lost = !!(color && size);
     setAxis({ color, size: lost ? null : size });
-    setAxisNote(lost ? `« ${size} » n'existe pas en ${color} : choisissez une autre taille.` : null);
+    setAxisNote(lost ? `« ${size} » n'existe pas en ${color} : choisissez une autre taille.` : null);
     setSku(""); setAdded(false); setNeedChoice(false);
     const shown = color ? variants.find((v) => v.axes!.color === color && v.image) : null;
     if (shown?.image) setPhoto(photos.shown[shown.image] ?? shown.image);
@@ -217,13 +217,13 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
           <div id="choix-variante" className={`mt-6 scroll-mt-48 space-y-5 ${needChoice ? ALERT_BOX : ""}`}>
             {needChoice && <p className="field-error !mt-0" role="alert">Choisissez une couleur et une taille avant d'ajouter au panier.</p>}
             <fieldset>
-              <legend className="mb-2.5 text-sm font-bold">Couleur : <span className={`font-medium ${axis.color ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.color ?? "à choisir"}</span></legend>
+              <legend className="mb-2.5 text-sm font-bold">Couleur : <span className={`font-medium ${axis.color ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.color ?? "à choisir"}</span></legend>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Couleur">
                 {colors.map((c) => {
                   const on = axis.color === c.name;
                   const exact = having(c.name, axis.size), off = offOf(exact.length ? exact : having(c.name, null));
                   return (
-                    <button key={c.name} type="button" role="radio" aria-checked={on} aria-label={off ? `${c.name} : ${off.toLowerCase()}` : c.name} title={c.name} onClick={() => pickAxis(c.name, axis.size)}
+                    <button key={c.name} type="button" role="radio" aria-checked={on} aria-label={off ? `${c.name} : ${off.toLowerCase()}` : c.name} title={c.name} onClick={() => pickAxis(c.name, axis.size)}
                       className={`relative flex h-11 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-semibold transition ${on ? "bg-navy-900 text-white" : off ? OFF_CHOICE : OPEN_CHOICE}`}>
                       <span className="h-8 w-8 rounded-full ring-1 ring-black/15" style={{ background: c.hex }} aria-hidden /> {c.name}
                       {off && <span className="badge absolute -top-2.5 right-2 whitespace-nowrap bg-navy-100 text-navy-700">{off}</span>}
@@ -233,14 +233,14 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
               </div>
             </fieldset>
             <fieldset>
-              <legend className="mb-2.5 text-sm font-bold">Taille ou modèle : <span className={`font-medium ${axis.size ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.size ?? "à choisir"}</span></legend>
+              <legend className="mb-2.5 text-sm font-bold">Taille ou modèle : <span className={`font-medium ${axis.size ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.size ?? "à choisir"}</span></legend>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Taille ou modèle">
                 {sizes.map((sz) => {
                   const on = axis.size === sz;
                   const list = having(axis.color, sz), match = list.find((v) => !offOf([v])) ?? list[0], off = match ? offOf(list) : null;
                   return (
                     <button key={sz} type="button" role="radio" aria-checked={on} disabled={!match} onClick={() => pickAxis(axis.color, sz)}
-                      aria-label={match ? undefined : `${sz} : non proposé en ${axis.color}`}
+                      aria-label={match ? undefined : `${sz} : non proposé en ${axis.color}`}
                       className={`relative min-h-11 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white" : !match || off ? OFF_CHOICE : OPEN_CHOICE} ${match ? "" : "cursor-not-allowed"}`}>
                       <span className="block font-semibold leading-tight">{sz}</span>
                       <PriceLine on={on} off={off}>{match ? formatPrice(priceOf(match)) : `pas en ${axis.color}`}</PriceLine>
@@ -254,7 +254,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
         ) : variants.length > 1 && (
           <fieldset id="choix-variante" className={`mt-6 scroll-mt-48 ${needChoice ? ALERT_BOX : ""}`}>
             <legend className={`mb-2.5 text-sm font-bold ${needChoice ? "float-left w-full" : ""}`}>
-              {optionTitle} : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected ? selected.label : "à choisir"}</span>
+              {optionTitle} : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected ? selected.label : "à choisir"}</span>
             </legend>
             {needChoice && <p className="field-error clear-both !mt-0 mb-2.5" role="alert">Choisissez une option avant d'ajouter au panier.</p>}
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={optionTitle}>
@@ -291,7 +291,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
         {selected && !avail.orderable && availabilityOf(selected) !== "discontinued" && (
           <form onSubmit={askAlert} className="mt-4 rounded-2xl bg-navy-50 p-4">
             {alertState.done ? (
-              <p className="flex items-center gap-2 text-sm font-semibold text-leaf-600" role="status"><Check size={16} aria-hidden /> C'est noté : nous vous prévenons dès son retour.</p>
+              <p className="flex items-center gap-2 text-sm font-semibold text-leaf-600" role="status"><Check size={16} aria-hidden /> C'est noté : nous vous prévenons dès son retour.</p>
             ) : (
               <>
                 <p className="text-sm font-semibold text-navy-900">Être prévenu de son retour</p>
@@ -312,11 +312,11 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
               <span>Je confirme que cet aliment a été recommandé pour mon animal par un vétérinaire.</span>
             </label>
             {needVet && !vetOk && <p className="field-error" role="alert">Cochez cette confirmation pour ajouter un aliment vétérinaire au panier.</p>}
-            <VetAdvice lead="Pas encore d'avis vétérinaire ?" className="mt-2 pl-[1.875rem] text-xs leading-relaxed text-navy-600" linkClassName="font-semibold text-navy-900 underline underline-offset-2" />
+            <VetAdvice lead="Pas encore d'avis vétérinaire ?" className="mt-2 pl-[1.875rem] text-xs leading-relaxed text-navy-600" linkClassName="font-semibold text-navy-900 underline underline-offset-2" />
           </div>
         )}
 
-        {todo && <p className="mt-5 text-sm font-semibold text-navy-900">Avant d'ajouter au panier : {todo}.</p>}
+        {todo && <p className="mt-5 text-sm font-semibold text-navy-900">Avant d'ajouter au panier : {todo}.</p>}
         <div ref={ctaRef} className={`${todo ? "mt-3" : "mt-6"} flex flex-wrap items-center gap-3`}>
           <QtyStepper value={wanted} onChange={setQty} label={product.name} max={maxQty} />
           <button type="button" onClick={addToCart} disabled={!avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1 px-4 max-[409px]:order-last max-[409px]:basis-full sm:px-7">
@@ -326,7 +326,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
             <Heart size={22} aria-hidden className={fav ? "animate-pop fill-coral-500 text-coral-500" : "text-navy-800"} />
           </button>
         </div>
-        {maxQty != null && maxQty < MAX_QTY && wanted >= maxQty && <p className="mt-2 text-xs text-navy-600" role="status">Quantité maximale disponible pour le moment : {maxQty}.</p>}
+        {maxQty != null && maxQty < MAX_QTY && wanted >= maxQty && <p className="mt-2 text-xs text-navy-600" role="status">Quantité maximale disponible pour le moment : {maxQty}.</p>}
         {added && (
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-leaf-600" role="status">
             <span className="flex items-center gap-1.5"><Check size={16} aria-hidden /> Ajouté au panier.</span>

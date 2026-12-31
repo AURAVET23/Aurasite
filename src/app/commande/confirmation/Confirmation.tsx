@@ -55,15 +55,15 @@ export function Confirmation() {
       <div className="text-center">
         <span className="check-drawn mx-auto grid h-16 w-16 place-items-center rounded-full bg-leaf-50 text-leaf-600"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="10" pathLength={1} /><path d="m8 12.4 2.8 2.8L16.2 9.6" pathLength={1} /></svg></span>
         <h1 className="mt-4 text-3xl font-extrabold">{who ? `Merci ${who.firstName}, votre commande est enregistrée` : "Votre commande était déjà enregistrée"}</h1>
-        <p className="mt-2 text-lg text-navy-700">Numéro de commande : <strong className="font-display font-extrabold text-navy-900">{last.number}</strong></p>
-        {backend.demo && <p className="mt-2 text-sm font-semibold text-amber-600">Commande de test : elle n'a été envoyée à personne.</p>}
+        <p className="mt-2 text-lg text-navy-700">Numéro de commande : <strong className="font-display font-extrabold text-navy-900">{last.number}</strong></p>
+        {backend.demo && <p className="mt-2 text-sm font-semibold text-amber-600">Commande de test : elle n'a été envoyée à personne.</p>}
       </div>
 
       {!who && (
         <section className="mt-8 rounded-[var(--radius-card)] bg-amber-50 p-6 text-[0.9375rem] leading-relaxed text-navy-800" aria-labelledby="t-already">
           <h2 id="t-already" className="font-display text-lg font-extrabold">Vos derniers changements n'y sont pas</h2>
           <p className="mt-2" role="status">
-            {cancelled ? "Cette commande est maintenant annulée." : <>Votre premier envoi nous était bien parvenu : c'est cette commande que nous préparons. {order && !canCancel(order) ? <>Pour la modifier, appelez-nous{phone}.</> : <>Pour la remplacer, annulez-la, puis confirmez de nouveau votre panier. Vous pouvez aussi nous appeler{phone}.</>}</>}{" "}
+            {cancelled ? "Cette commande est maintenant annulée." : <>Votre premier envoi nous était bien parvenu : c'est cette commande que nous préparons. {order && !canCancel(order) ? <>Pour la modifier, appelez-nous{phone}.</> : <>Pour la remplacer, annulez-la, puis confirmez de nouveau votre panier. Vous pouvez aussi nous appeler{phone}.</>}</>}{" "}
             Votre panier et vos coordonnées sont conservés.
           </p>
           <div className="mt-4">
@@ -88,7 +88,7 @@ export function Confirmation() {
         : !failed ? <div className="mt-6 h-72 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />
         : (
           <div className="mt-6 rounded-[var(--radius-card)] bg-white p-5 text-[0.9375rem] text-navy-700 shadow-[var(--shadow-card)]" role="status">
-            <p>Votre commande est bien enregistrée. Son détail n'a pas pu s'afficher ici (connexion interrompue) : vous le retrouverez aussi avec « Suivre ma commande ».</p>
+            <p>Votre commande est bien enregistrée. Son détail n'a pas pu s'afficher ici (connexion interrompue) : vous le retrouverez aussi avec « Suivre ma commande ».</p>
             <button type="button" className="btn btn-navy btn-sm mt-4" onClick={() => setTurn((n) => n + 1)}>Afficher le détail</button>
           </div>
         )}

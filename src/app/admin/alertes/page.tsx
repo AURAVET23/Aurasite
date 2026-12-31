@@ -14,10 +14,10 @@ const tel = (p: string) => p.replace(/^\+216/, "").replace(/(\d{2})(\d{3})(\d{3}
 export default function AdminAlerts() {
   return (
     <>
-      <AdminTitle title="Demandes « prévenez-moi »" />
+      <AdminTitle title="Demandes « prévenez-moi »" />
       <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Les clients qui attendent le retour d'un article. Les articles déjà revenus sont en tête de liste.</p>
-      <Waiting phone title="À rappeler" empty="Personne à rappeler.">Ces personnes n'ont laissé qu'un téléphone : aucun message ne part tout seul. Appelez-les quand l'article est revenu, puis classez la demande.</Waiting>
-      <Waiting phone={false} title="Prévenus automatiquement" empty="Aucune demande en attente.">Ces personnes reçoivent un e-mail dès que l'article est de nouveau en vente, et une notification dans leur compte si elles en ont un. La demande quitte alors cette liste : vous n'avez rien à faire.</Waiting>
+      <Waiting phone title="À rappeler" empty="Personne à rappeler.">Ces personnes n'ont laissé qu'un téléphone : aucun message ne part tout seul. Appelez-les quand l'article est revenu, puis classez la demande.</Waiting>
+      <Waiting phone={false} title="Prévenus automatiquement" empty="Aucune demande en attente.">Ces personnes reçoivent un e-mail dès que l'article est de nouveau en vente, et une notification dans leur compte si elles en ont un. La demande quitte alors cette liste : vous n'avez rien à faire.</Waiting>
     </>
   );
 }
@@ -27,7 +27,7 @@ function Waiting({ phone, title, empty, children }: { phone: boolean; title: str
   const { data, error: unread, reload } = useAnswer("demandes", () => admin.stockAlerts(phone, limit), { size: limit });
   const [error, setError] = useState<string | null>(null);
   const close = (a: StockAlert) => {
-    if (confirm(`Classer la demande du ${tel(a.phone ?? "")} ? Elle quittera cette liste.`)) admin.closeStockAlert(a.id).then(() => setError(null), (e) => setError(e.message)).then(reload);
+    if (confirm(`Classer la demande du ${tel(a.phone ?? "")} ? Elle quittera cette liste.`)) admin.closeStockAlert(a.id).then(() => setError(null), (e) => setError(e.message)).then(reload);
   };
   const id = phone ? "al-tel" : "al-auto";
   return (

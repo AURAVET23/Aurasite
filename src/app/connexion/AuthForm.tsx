@@ -31,7 +31,7 @@ export function AuthForm() {
     if (q.get("mode") === "inscription") setMode("signup");
     if (q.get("mode") === "nouveau-mot-de-passe") setMode("newpass");
     // Lien de confirmation expiré ou déjà utilisé : on explique, et la connexion proposera un nouveau code.
-    if (q.get("mode") === "lien-expire") setInfo("Ce lien a expiré ou a déjà été utilisé. Connectez-vous : si votre adresse n'est pas encore confirmée, nous vous enverrons un nouveau code.");
+    if (q.get("mode") === "lien-expire") setInfo("Ce lien a expiré ou a déjà été utilisé. Connectez-vous : si votre adresse n'est pas encore confirmée, nous vous enverrons un nouveau code.");
   }, []);
   useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait((w) => w - 1), 1000); return () => clearTimeout(t); }, [wait]);
   // Arrivée par un lien de réinitialisation : le client est connecté, mais doit d'abord choisir son mot de passe.
@@ -124,8 +124,8 @@ export function AuthForm() {
         <h1 className="text-2xl font-extrabold">{title}</h1>
         {mode === "verify" && (
           <p className="mt-3 text-[0.9375rem] leading-relaxed text-navy-700">
-            Nous avons envoyé un code à <strong className="break-all">{f.email}</strong>. Saisissez-le ci-dessous, ou ouvrez le lien du message : votre compte s'active aussitôt.
-            {backend.demo && <span className="mt-2 block rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600">Version de test : aucun e-mail n'est envoyé. Le code est 123456.</span>}
+            Nous avons envoyé un code à <strong className="break-all">{f.email}</strong>. Saisissez-le ci-dessous, ou ouvrez le lien du message : votre compte s'active aussitôt.
+            {backend.demo && <span className="mt-2 block rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600">Version de test : aucun e-mail n'est envoyé. Le code est 123456.</span>}
           </p>
         )}
         <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
@@ -142,7 +142,7 @@ export function AuthForm() {
               <div><label className="field-label" htmlFor="a-last">Nom</label><input id="a-last" className="field" autoComplete="family-name" maxLength={80} value={f.lastName} onChange={set("lastName")} required /></div>
             </div>
           )}
-          {expired && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="alert">Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau : il vous sera envoyé par e-mail.</p>}
+          {expired && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="alert">Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau : il vous sera envoyé par e-mail.</p>}
           {mode !== "newpass" && mode !== "verify" && <div><label className="field-label" htmlFor="a-email">E-mail</label><input id="a-email" className="field" type="email" autoComplete="email" maxLength={254} value={f.email} onChange={set("email")} required /></div>}
           {mode === "signup" && <div><label className="field-label" htmlFor="a-phone">Téléphone <span className="font-normal text-navy-500">(facultatif)</span></label><input id="a-phone" className="field" type="tel" inputMode="tel" autoComplete="tel" placeholder="20 123 456" maxLength={30} value={f.phone} onChange={set("phone")} /></div>}
           {mode !== "reset" && mode !== "verify" && !expired && (
@@ -164,7 +164,7 @@ export function AuthForm() {
             : <button type="submit" className="btn btn-primary btn-lg btn-block whitespace-normal px-4 max-[359px]:text-base" disabled={busy || (mode === "newpass" && link !== "ok")}>{busy ? "Un instant…" : mode === "verify" ? "Confirmer mon adresse" : mode === "signin" ? "Me connecter" : mode === "signup" ? "Créer mon compte" : mode === "newpass" ? "Enregistrer le mot de passe" : "Recevoir le lien"}</button>}
         </form>
         <p className="mt-4 text-center text-sm">
-          {mode === "signin" && <button type="button" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("reset"); setError(null); }}>Mot de passe oublié ?</button>}
+          {mode === "signin" && <button type="button" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("reset"); setError(null); }}>Mot de passe oublié ?</button>}
           {mode === "reset" && <button type="button" className="inline-flex min-h-11 items-center font-semibold text-coral-700 underline underline-offset-2" onClick={() => { setMode("signin"); setInfo(null); }}>Revenir à la connexion</button>}
           {mode === "verify" && (
             <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
@@ -181,7 +181,7 @@ export function AuthForm() {
         <ul className="mt-5 space-y-4">
           {[
             { icon: RotateCcw, t: "Commander à nouveau en deux gestes", d: "Votre historique et vos adresses sont enregistrés." },
-            { icon: PawPrint, t: "Le profil de votre animal", d: "Âge, poids, particularités : retrouvez plus vite ce qui lui convient." },
+            { icon: PawPrint, t: "Le profil de votre animal", d: "Âge, poids, particularités : retrouvez plus vite ce qui lui convient." },
             { icon: Bell, t: "Le suivi de vos commandes", d: "Une notification à chaque étape, de la confirmation à la livraison." },
             { icon: Heart, t: "Vos favoris sur tous vos appareils", d: "Mettez de côté sur le téléphone, commandez sur l'ordinateur." },
           ].map((x) => (
@@ -191,7 +191,7 @@ export function AuthForm() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-navy-600">Le compte reste facultatif : vous pouvez commander sans vous inscrire.</p>
+        <p className="mt-6 text-sm text-navy-600">Le compte reste facultatif : vous pouvez commander sans vous inscrire.</p>
       </div>
     </div>
   );

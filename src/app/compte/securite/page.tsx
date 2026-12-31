@@ -61,17 +61,17 @@ export default function SecurityPage() {
           {show ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />} {show ? "Masquer les mots de passe" : "Afficher les mots de passe"}
         </button>
         {pw.error && <p className="field-error" role="alert">{pw.error}</p>}
-        {reset === "sent" && <p className="mt-3 text-sm font-semibold text-leaf-600" role="status">Nous vous avons envoyé un lien à {account.email} pour choisir un nouveau mot de passe.{backend.demo ? " (Démonstration : aucun e-mail n'est réellement envoyé.)" : ""}</p>}
+        {reset === "sent" && <p className="mt-3 text-sm font-semibold text-leaf-600" role="status">Nous vous avons envoyé un lien à {account.email} pour choisir un nouveau mot de passe.{backend.demo ? " (Démonstration : aucun e-mail n'est réellement envoyé.)" : ""}</p>}
         {pw.done && <p className="mt-3 text-sm font-semibold text-leaf-600" role="status">Mot de passe changé. Utilisez-le à votre prochaine connexion.</p>}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <button type="submit" className="btn btn-primary" disabled={pw.busy}>Changer le mot de passe</button>
-          <button type="button" onClick={sendReset} disabled={reset === "busy"} className="inline-flex min-h-11 items-center text-sm font-semibold text-navy-700 underline underline-offset-2 hover:text-coral-700">Mot de passe actuel oublié ?</button>
+          <button type="button" onClick={sendReset} disabled={reset === "busy"} className="inline-flex min-h-11 items-center text-sm font-semibold text-navy-700 underline underline-offset-2 hover:text-coral-700">Mot de passe actuel oublié ?</button>
         </div>
       </form>
 
       <section aria-labelledby="se-devices" className="mt-5 max-w-2xl rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
         <h2 id="se-devices" className="font-display text-lg font-extrabold">Mes appareils</h2>
-        <p className="mt-1 text-sm text-navy-600">Vous vous êtes connecté sur un téléphone ou un ordinateur qui n'est pas le vôtre ? Fermez votre session sur tous vos appareils, celui-ci compris, puis reconnectez-vous.</p>
+        <p className="mt-1 text-sm text-navy-600">Vous vous êtes connecté sur un téléphone ou un ordinateur qui n'est pas le vôtre ? Fermez votre session sur tous vos appareils, celui-ci compris, puis reconnectez-vous.</p>
         {out.error && <p className="field-error" role="alert">{out.error}</p>}
         <button type="button" className="btn btn-outline mt-4" onClick={signOutEverywhere} disabled={out.busy}>Me déconnecter partout</button>
       </section>
@@ -79,7 +79,7 @@ export default function SecurityPage() {
       <section aria-labelledby="se-delete" className="mt-5 max-w-2xl rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
         <h2 id="se-delete" className="font-display text-lg font-extrabold">Supprimer mon compte</h2>
         {del.step === "sent" ? (
-          <p className="mt-2 text-sm font-semibold text-leaf-600" role="status">Demande envoyée. L'équipe vous répond à {account.email} pour confirmer la suppression.{backend.demo ? " (Démonstration : aucun message n'est réellement envoyé.)" : ""}</p>
+          <p className="mt-2 text-sm font-semibold text-leaf-600" role="status">Demande envoyée. L'équipe vous répond à {account.email} pour confirmer la suppression.{backend.demo ? " (Démonstration : aucun message n'est réellement envoyé.)" : ""}</p>
         ) : (
           <>
             <p className="mt-1 text-sm text-navy-600">Votre demande est transmise à l'équipe, qui supprime votre compte, vos adresses, vos favoris et le profil de vos animaux, puis vous le confirme par e-mail. Une commande en cours reste livrée normalement. Le détail figure dans la <Link href="/confidentialite/" className="font-semibold underline underline-offset-2 hover:text-coral-700">politique de confidentialité</Link>.</p>
@@ -88,7 +88,7 @@ export default function SecurityPage() {
               <button type="button" className="btn btn-outline mt-4" onClick={() => setDel({ step: "ask", busy: false, error: null })}>Demander la suppression</button>
             ) : (
               <div className="mt-4 rounded-2xl bg-sand p-4" role="group" aria-label="Confirmer la demande de suppression">
-                <p className="text-sm font-semibold">Envoyer la demande de suppression du compte {account.email} ?</p>
+                <p className="text-sm font-semibold">Envoyer la demande de suppression du compte {account.email} ?</p>
                 <div className="mt-3 flex flex-wrap gap-3">
                   <button type="button" className="btn btn-navy btn-sm" onClick={requestDeletion} disabled={del.busy}>Oui, envoyer la demande</button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDel({ step: "idle", busy: false, error: null })} disabled={del.busy}>Non, garder mon compte</button>

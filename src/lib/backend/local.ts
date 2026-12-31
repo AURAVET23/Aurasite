@@ -39,7 +39,7 @@ async function compute(input: QuoteInput) {
     subtotal: totals.subtotal, discount: 0, shipping: ship?.amount ?? null, shippingReason: ship?.kind === "to-confirm" ? ship.reason : null, shippingLabel: null,
     total: totals.subtotal + (ship?.amount ?? 0),
     promo: code ? { code, valid: false, message: "Ce code promo n'est pas reconnu.", freeShipping: false } : null,
-    errors: tooMany ? ["Un panier est limité à 30 lignes."] : off.map((i) => `« ${index[i.sku].n} – ${index[i.sku].l} » n'est pas disponible à la commande actuellement.`),
+    errors: tooMany ? ["Un panier est limité à 30 lignes."] : off.map((i) => `« ${index[i.sku].n} – ${index[i.sku].l} » n'est pas disponible à la commande actuellement.`),
   };
   return { totals, quote };
 }
@@ -105,7 +105,7 @@ export const localBackend: Backend = {
     if (quote.errors.length) throw new BackendError(quote.errors[0], "variant_unavailable");
     if (quote.promo) throw new BackendError(quote.promo.message!, "promo");
     if (!totals.lines.length) throw new BackendError("Votre panier est vide.", "empty");
-    if (quote.total !== input.expectedTotal) throw new BackendError(`Le total a changé : il est maintenant de ${formatPrice(quote.total)}. Vérifiez-le, puis confirmez de nouveau.`, "total_changed");
+    if (quote.total !== input.expectedTotal) throw new BackendError(`Le total a changé : il est maintenant de ${formatPrice(quote.total)}. Vérifiez-le, puis confirmez de nouveau.`, "total_changed");
     const now = new Date();
     const number = `TEST-${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(db.orders.length + 1).padStart(4, "0")}`;
     const order: DemoOrder = {
@@ -155,7 +155,7 @@ export const localBackend: Backend = {
     const phone = key ? normalizeTnPhone(key) : null;
     if (!o || !((db.session && o.owner === db.session) || (key && o.token === key) || (phone && phone === o.customer.phone))) throw new BackendError("Aucune commande ne correspond à ces informations.", "order_not_found");
     if (o.status === "cancelled") return o;
-    if (o.status !== "new" && o.status !== "pending_confirmation") throw new BackendError("Cette commande est déjà confirmée : contactez-nous pour l'annuler.", "order_not_cancellable");
+    if (o.status !== "new" && o.status !== "pending_confirmation") throw new BackendError("Cette commande est déjà confirmée : contactez-nous pour l'annuler.", "order_not_cancellable");
     o.status = "cancelled";
     o.history.push({ status: "cancelled", at: new Date().toISOString(), note: "Annulée par le client" });
     write(db);

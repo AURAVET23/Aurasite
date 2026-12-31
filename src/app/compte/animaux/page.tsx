@@ -26,7 +26,7 @@ export default function PetsPage() {
 
   const [notice, setNotice] = useState<string | null>(null);
   const remove = async (p: Pet) => {
-    if (!confirm(`Supprimer la fiche de ${p.name} ?`)) return;
+    if (!confirm(`Supprimer la fiche de ${p.name} ?`)) return;
     setNotice(null);
     try { await backend.deletePet(p.id); if (edit?.id === p.id) setEdit(null); await load(); }
     catch { setNotice(`La fiche de ${p.name} n'a pas été supprimée. Vérifiez votre connexion, puis réessayez.`); }

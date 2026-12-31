@@ -30,7 +30,7 @@ export default function AdminMessages() {
   return (
     <>
       <AdminTitle title="Messages" />
-      <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Les messages envoyés depuis la page « Nous contacter ». Répondez par téléphone, WhatsApp ou e-mail, puis classez le message : il quitte la liste « À traiter ».</p>
+      <p className="-mt-3 mb-5 max-w-3xl text-sm text-navy-600">Les messages envoyés depuis la page « Nous contacter ». Répondez par téléphone, WhatsApp ou e-mail, puis classez le message : il quitte la liste « À traiter ».</p>
       <AdminError error={error ?? unread} />
       <div className="mb-4 flex flex-wrap gap-2" role="tablist">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} aria-current={tab === k ? "true" : undefined} className="chip" onClick={() => { setTab(k); setLimit(PAGE); }}>{l}</button>)}</div>
       {data == null ? (!unread && <div className="h-32 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />) : data.rows.length === 0 ? (
@@ -65,7 +65,7 @@ function Message({ m, tab, onUpdate }: { m: ContactMessage; tab: Tab; onUpdate: 
       </div>
       <div className="mt-4 border-t border-line pt-4">
         <label className="field-label" htmlFor={`note-${m.id}`}>Note interne <span className="font-normal text-navy-500">(visible par l'équipe seulement)</span></label>
-        <input id={`note-${m.id}`} className="field" maxLength={500} value={note ?? m.staff_note ?? ""} onChange={(e) => { setNote(e.target.value); setSaved(false); }} onBlur={saveNote} placeholder="Ex. : rappelé le 4, attend le prochain arrivage" />
+        <input id={`note-${m.id}`} className="field" maxLength={500} value={note ?? m.staff_note ?? ""} onChange={(e) => { setNote(e.target.value); setSaved(false); }} onBlur={saveNote} placeholder="Ex. : rappelé le 4, attend le prochain arrivage" />
         {saved && <p className="field-hint" role="status">Note enregistrée.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           {tab !== "answered" && <button type="button" className="btn btn-navy btn-sm" onClick={() => onUpdate(m.id, { status: "answered" })}>Marquer comme répondu</button>}

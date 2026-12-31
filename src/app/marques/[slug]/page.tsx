@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = brands.find((x) => x.slug === slug);
   if (!b) return {};
   return {
-    title: `${b.name} en Tunisie : ${b.count} produit${b.count > 1 ? "s" : ""} pour chien et chat`,
+    title: `${b.name} en Tunisie : ${b.count} produit${b.count > 1 ? "s" : ""} pour chien et chat`,
     description: `Tous les produits ${b.name} disponibles chez AURA PET SHOP. Livraison partout en Tunisie, paiement à la livraison, retrait à la clinique vétérinaire AURA.`,
     alternates: { canonical: `/marques/${b.slug}/` },
   };
@@ -33,7 +33,7 @@ export default async function BrandPage({ params }: Props) {
       <header className="rounded-[var(--radius-tile)] bg-sand px-6 py-8 sm:px-10 sm:py-10">
         <h1 className="text-3xl font-extrabold sm:text-4xl">{b.name}</h1>
         <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-navy-700">
-          {b.count} produit{b.count > 1 ? "s" : ""} {b.name} : {cats.slice(0, 4).join(", ").toLowerCase()}{cats.length > 4 ? "…" : "."}
+          {b.count} produit{b.count > 1 ? "s" : ""} {b.name} : {cats.slice(0, 4).join(", ").toLowerCase()}{cats.length > 4 ? "…" : "."}
         </p>
       </header>
       <section className="mt-8" aria-label={`Produits ${b.name}`}>

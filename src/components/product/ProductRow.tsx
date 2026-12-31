@@ -36,7 +36,7 @@ export function ProductRow({ items: all, label, limit }: { items: ShopCard[]; la
   const arrow = "absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-navy-900 shadow-[var(--shadow-pop)] ring-1 ring-navy-100 transition hover:bg-navy-900 hover:text-white lg:grid";
   return (
     <div className="relative">
-      {can.prev && <button type="button" className={`${arrow} -left-5`} onClick={() => move(-1)} aria-label={`${label} : produits précédents`}><ChevronLeft size={22} aria-hidden /></button>}
+      {can.prev && <button type="button" className={`${arrow} -left-5`} onClick={() => move(-1)} aria-label={`${label} : produits précédents`}><ChevronLeft size={22} aria-hidden /></button>}
       <div ref={ref} className="scroll-row -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0" role="list" aria-label={label}>
         {items.map((p) => (
           <div key={p.id} role="listitem" className="w-[46vw] max-w-[15.5rem] sm:w-[15.5rem]">
@@ -44,7 +44,7 @@ export function ProductRow({ items: all, label, limit }: { items: ShopCard[]; la
           </div>
         ))}
       </div>
-      {can.next && <button type="button" className={`${arrow} -right-5`} onClick={() => move(1)} aria-label={`${label} : produits suivants`}><ChevronRight size={22} aria-hidden /></button>}
+      {can.next && <button type="button" className={`${arrow} -right-5`} onClick={() => move(1)} aria-label={`${label} : produits suivants`}><ChevronRight size={22} aria-hidden /></button>}
     </div>
   );
 }

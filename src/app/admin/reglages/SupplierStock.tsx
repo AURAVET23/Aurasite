@@ -28,7 +28,7 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
     setBusy(false);
   };
   const toggle = () => s && save("supplier_stock.enabled", !s.enabled,
-    s.enabled ? "Relevé du stock fournisseur mis en pause : les disponibilités ne changent plus toutes seules." : "Relevé du stock fournisseur activé.");
+    s.enabled ? "Relevé du stock fournisseur mis en pause : les disponibilités ne changent plus toutes seules." : "Relevé du stock fournisseur activé.");
 
   return (
     <section className="mt-6 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="r-stock">
@@ -36,7 +36,7 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
         <div>
           <h2 id="r-stock" className="font-display text-lg font-extrabold">Stock du fournisseur</h2>
           <p className="mt-1 max-w-2xl text-sm text-navy-600">
-            La boutique relève toute seule, par petits lots, la quantité que le fournisseur peut livrer. Un article qu'il a s'affiche « En stock », avec sa quantité comme plafond ; un article à zéro passe « En rupture » et ne peut plus être commandé.
+            La boutique relève toute seule, par petits lots, la quantité que le fournisseur peut livrer. Un article qu'il a s'affiche « En stock », avec sa quantité comme plafond ; un article à zéro passe « En rupture » et ne peut plus être commandé.
           </p>
         </div>
         {s && <span className={`badge ${s.enabled ? "badge-ok" : "badge-wait"}`}>{s.enabled ? "Actif" : "En pause"}</span>}
@@ -56,34 +56,34 @@ export function SupplierStock({ onError, onSaved }: { onError: (m: string | null
           </dl>
 
           <ul className="mt-4 space-y-1 text-sm text-navy-700">
-            <li>Dernière lecture réussie : {when(s.last_read)}. Lecture la plus ancienne : {when(s.oldest_read)}.</li>
-            <li>Depuis 24 heures : {s.requests_24h > 0 && <>{count(s.requests_24h)} lectures, </>}{plural(s.changes_24h.available, "article redevenu disponible", "articles redevenus disponibles")}, {plural(s.changes_24h.out, "passé en rupture", "passés en rupture")}.</li>
-            {s.last_run?.note && <li>Remarque du dernier passage ({when(s.last_run.at)}) : {s.last_run.note}.</li>}
-            {s.not_followed > 0 && <li>{plural(s.not_followed, "article n'est pas suivi", "articles ne sont pas suivis")} : articles que vous avez mis « En stock (AURA) », « Temporairement indisponible » ou « N'est plus commercialisé ».</li>}
+            <li>Dernière lecture réussie : {when(s.last_read)}. Lecture la plus ancienne : {when(s.oldest_read)}.</li>
+            <li>Depuis 24 heures : {s.requests_24h > 0 && <>{count(s.requests_24h)} lectures, </>}{plural(s.changes_24h.available, "article redevenu disponible", "articles redevenus disponibles")}, {plural(s.changes_24h.out, "passé en rupture", "passés en rupture")}.</li>
+            {s.last_run?.note && <li>Remarque du dernier passage ({when(s.last_run.at)}) : {s.last_run.note}.</li>}
+            {s.not_followed > 0 && <li>{plural(s.not_followed, "article n'est pas suivi", "articles ne sont pas suivis")} : articles que vous avez mis « En stock (AURA) », « Temporairement indisponible » ou « N'est plus commercialisé ».</li>}
           </ul>
 
-          {!s.ready && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-600">Le relevé n'est pas encore relié : aucun fournisseur suivi, ou adresse de la fonction non réglée.</p>}
+          {!s.ready && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-600">Le relevé n'est pas encore relié : aucun fournisseur suivi, ou adresse de la fonction non réglée.</p>}
           {s.suspect_24h > 0 && s.last_suspect && (
             <p className="mt-4 rounded-xl bg-coral-50 p-3 text-sm font-medium text-coral-800" role="alert">
-              Relevé mis de côté le {when(s.last_suspect.at)} : {s.last_suspect.note} Si le fournisseur est vraiment en rupture sur tous ces articles, prévenez la personne qui gère le site ; sinon, rien à faire, le relevé reprendra tout seul.
+              Relevé mis de côté le {when(s.last_suspect.at)} : {s.last_suspect.note} Si le fournisseur est vraiment en rupture sur tous ces articles, prévenez la personne qui gère le site ; sinon, rien à faire, le relevé reprendra tout seul.
             </p>
           )}
           {s.failing_count > 0 && (
             <details className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-600">
               <summary className="cursor-pointer font-semibold">{plural(s.failing_count, "article illisible chez le fournisseur", "articles illisibles chez le fournisseur")} (leur disponibilité n'a pas été modifiée)</summary>
               <ul className="mt-2 space-y-1 text-navy-800">
-                {s.failing.map((f) => <li key={f.sku}><span className="font-semibold">{f.sku}</span> · {f.name}{f.label !== "Format unique" ? ` (${f.label})` : ""} : {f.error ?? "erreur"}, {f.fails} fois de suite</li>)}
+                {s.failing.map((f) => <li key={f.sku}><span className="font-semibold">{f.sku}</span> · {f.name}{f.label !== "Format unique" ? ` (${f.label})` : ""} : {f.error ?? "erreur"}, {f.fails} fois de suite</li>)}
               </ul>
             </details>
           )}
 
-          <Rhythm key={s.interval_seconds} state={s} busy={busy} onSave={(seconds, label) => save("supplier_stock.min_interval_seconds", seconds, `Rythme du relevé enregistré : ${label.toLowerCase()}.`)} />
+          <Rhythm key={s.interval_seconds} state={s} busy={busy} onSave={(seconds, label) => save("supplier_stock.min_interval_seconds", seconds, `Rythme du relevé enregistré : ${label.toLowerCase()}.`)} />
           <StockList onError={onError} />
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button type="button" className={`btn ${s.enabled ? "btn-outline" : "btn-navy"}`} onClick={toggle} disabled={busy}>{s.enabled ? "Mettre le relevé en pause" : "Activer le relevé"}</button>
             <p className="max-w-xl text-xs text-navy-600">
-              Pour bloquer un article quel que soit le stock du fournisseur, mettez-le « Temporairement indisponible » dans Produits : le relevé n'y touche jamais.
+              Pour bloquer un article quel que soit le stock du fournisseur, mettez-le « Temporairement indisponible » dans Produits : le relevé n'y touche jamais.
               La recherche quotidienne des nouveaux articles se règle à part, dans <Link href="/admin/nouveautes/" className="font-semibold underline underline-offset-2">Nouveautés fournisseur</Link>.
             </p>
           </div>
@@ -102,7 +102,7 @@ function Rhythm({ state, busy, onSave }: { state: State; busy: boolean; onSave: 
     <form className="mt-6 border-t border-line pt-5" onSubmit={(e) => { e.preventDefault(); onSave(value, label); }}>
       <h3 className="font-display font-extrabold">Rythme du relevé</h3>
       <p className="mt-1 max-w-2xl text-sm text-navy-600">
-        Plus il est rapide, plus le site du fournisseur est sollicité. Une fois par jour suffit : quand une commande arrive, ses articles sont relus dans les deux minutes, avant votre appel au client.
+        Plus il est rapide, plus le site du fournisseur est sollicité. Une fois par jour suffit : quand une commande arrive, ses articles sont relus dans les deux minutes, avant votre appel au client.
       </p>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <div className="min-w-60">
@@ -114,7 +114,7 @@ function Rhythm({ state, busy, onSave }: { state: State; busy: boolean; onSave: 
         <button type="submit" className="btn btn-outline" disabled={busy || value === state.interval_seconds}>Enregistrer le rythme</button>
       </div>
       <p id="r-stock-rythme-aide" className="mt-2 text-sm text-navy-700" aria-live="polite">
-        {label} : environ {count(readsPerDay(value, state.batch))} lectures par jour chez le fournisseur.{!state.enabled && " Rien n'est lu tant que le relevé est en pause."}
+        {label} : environ {count(readsPerDay(value, state.batch))} lectures par jour chez le fournisseur.{!state.enabled && " Rien n'est lu tant que le relevé est en pause."}
       </p>
     </form>
   );

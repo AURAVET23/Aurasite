@@ -10,13 +10,13 @@ export default function Page() {
     <InfoPage title="Retrait à la clinique vétérinaire AURA" intro="Commandez en ligne, puis récupérez votre commande à la clinique vétérinaire AURA, à Hammamet. C'est gratuit, quel que soit le poids.">
       <h2>En trois étapes</h2>
       <ul>
-        <li>Au moment de commander, choisissez « Retrait à la clinique vétérinaire AURA ».</li>
+        <li>Au moment de commander, choisissez « Retrait à la clinique vétérinaire AURA ».</li>
         <li>Nous vous appelons pour confirmer, puis une seconde fois dès que la commande est prête.</li>
         <li>Vous passez à la clinique avec votre numéro de commande et vous réglez sur place.</li>
       </ul>
       <h2>Bon à savoir</h2>
       <ul>
-        <li>Le retrait évite les frais de livraison sur les articles lourds : sacs de 10 à 20 kg, litières, arbres à chat.</li>
+        <li>Le retrait évite les frais de livraison sur les articles lourds : sacs de 10 à 20 kg, litières, arbres à chat.</li>
         <li>Vous vérifiez votre commande sur place, avant de régler.</li>
       </ul>
       <h2>Où et quand</h2>

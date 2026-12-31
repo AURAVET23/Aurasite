@@ -45,7 +45,7 @@ export function ForYourPet({ className = "" }: { className?: string }) {
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <h2 className="text-2xl font-extrabold sm:text-[1.75rem]">Pour {pet.name}</h2>
-              <p className="mt-1 text-sm text-navy-600">Des aliments {a.age ? "" : "pour adulte, "}choisis d'après sa fiche : {[pet.species, a.age, a.taille && SIZE[a.taille], a.sterilise === "oui" && "stérilisé"].filter(Boolean).join(", ")}.{a.age ? "" : " Ajoutez sa date de naissance pour les affiner."}</p>
+              <p className="mt-1 text-sm text-navy-600">Des aliments {a.age ? "" : "pour adulte, "}choisis d'après sa fiche : {[pet.species, a.age, a.taille && SIZE[a.taille], a.sterilise === "oui" && "stérilisé"].filter(Boolean).join(", ")}.{a.age ? "" : " Ajoutez sa date de naissance pour les affiner."}</p>
             </div>
             <Link href={href} className="group hidden min-h-11 items-center gap-1 text-sm font-bold hover:text-coral-700 sm:inline-flex">Tout voir <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5" /></Link>
           </div>

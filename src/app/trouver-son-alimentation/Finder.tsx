@@ -18,13 +18,13 @@ type Step = { key: keyof Answers; question: string; help?: string; options: [str
 
 /** Questions posées, dans l'ordre. Chaque réponse est une étape de l'historique : le bouton « retour » du navigateur revient à la question précédente. */
 function stepsFor(a: Answers): Step[] {
-  const steps: Step[] = [{ key: "animal", question: "Pour qui cherchez-vous ?", options: [["chat", "Un chat"], ["chien", "Un chien"]] }];
+  const steps: Step[] = [{ key: "animal", question: "Pour qui cherchez-vous ?", options: [["chat", "Un chat"], ["chien", "Un chien"]] }];
   if (!a.animal) return steps;
-  steps.push({ key: "age", question: a.animal === "chat" ? "Quel âge a votre chat ?" : "Quel âge a votre chien ?", options: a.animal === "chat" ? [["chaton", "Chaton (moins d'un an)"], ["adulte", "Adulte"], ["senior", "Senior (7 ans et plus)"]] : [["chiot", "Chiot (moins d'un an)"], ["adulte", "Adulte"], ["senior", "Senior (7 ans et plus)"]] });
-  if (a.animal === "chien") steps.push({ key: "taille", question: "Quelle est sa taille ?", help: "La taille adulte : elle détermine la forme des croquettes et les besoins en énergie.", options: [["mini", "Petit (moins de 10 kg)"], ["medium", "Moyen (10 à 25 kg)"], ["maxi", "Grand (plus de 25 kg)"], ["tous", "Je ne sais pas"]] });
-  else steps.push({ key: "sterilise", question: "Est-il stérilisé ?", help: "Un chat stérilisé prend du poids plus facilement : des aliments lui sont réservés.", options: [["oui", "Oui"], ["non", "Non"]] });
-  steps.push({ key: "type", question: "Quel type d'aliment ?", options: [["croquettes", "Croquettes"], ["patees", "Pâtées"], ["tout", "Les deux"]] });
-  steps.push({ key: "besoin", question: "A-t-il un besoin particulier ?", help: "Pour un problème de santé, demandez d'abord l'avis de votre vétérinaire.", options: NEED_OPTIONS[a.animal] });
+  steps.push({ key: "age", question: a.animal === "chat" ? "Quel âge a votre chat ?" : "Quel âge a votre chien ?", options: a.animal === "chat" ? [["chaton", "Chaton (moins d'un an)"], ["adulte", "Adulte"], ["senior", "Senior (7 ans et plus)"]] : [["chiot", "Chiot (moins d'un an)"], ["adulte", "Adulte"], ["senior", "Senior (7 ans et plus)"]] });
+  if (a.animal === "chien") steps.push({ key: "taille", question: "Quelle est sa taille ?", help: "La taille adulte : elle détermine la forme des croquettes et les besoins en énergie.", options: [["mini", "Petit (moins de 10 kg)"], ["medium", "Moyen (10 à 25 kg)"], ["maxi", "Grand (plus de 25 kg)"], ["tous", "Je ne sais pas"]] });
+  else steps.push({ key: "sterilise", question: "Est-il stérilisé ?", help: "Un chat stérilisé prend du poids plus facilement : des aliments lui sont réservés.", options: [["oui", "Oui"], ["non", "Non"]] });
+  steps.push({ key: "type", question: "Quel type d'aliment ?", options: [["croquettes", "Croquettes"], ["patees", "Pâtées"], ["tout", "Les deux"]] });
+  steps.push({ key: "besoin", question: "A-t-il un besoin particulier ?", help: "Pour un problème de santé, demandez d'abord l'avis de votre vétérinaire.", options: NEED_OPTIONS[a.animal] });
   return steps;
 }
 /** Réponses portées par l'adresse. Une valeur inconnue (lien abîmé) est ignorée : la question est posée. */
@@ -42,7 +42,7 @@ export function Finder() {
     setA(read());
     const onPop = () => { moved.current = true; setA(read()); };
     window.addEventListener("popstate", onPop);
-    allCards().then(setCards);
+    allCards().then(setCards).catch(() => {});
     backend.currentAccount().then((acc) => (acc ? backend.pets() : [])).then(setPets).catch(() => {});
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -102,7 +102,7 @@ export function Finder() {
           </div>
           {current.key === "animal" && pets.length > 0 && (
             <div className="mt-6 border-t border-line pt-5">
-              <p className="text-sm font-semibold text-navy-700">Ou partez du profil enregistré dans votre compte :</p>
+              <p className="text-sm font-semibold text-navy-700">Ou partez du profil enregistré dans votre compte :</p>
               <div className="mt-3 flex flex-wrap gap-2">{pets.map((pet) => <button key={pet.id} type="button" className="chip" onClick={() => fromPet(pet)}>{pet.name}</button>)}</div>
             </div>
           )}
@@ -117,7 +117,7 @@ export function Finder() {
             <Link href={query ? `${aisle}?${query}` : aisle} className="inline-flex min-h-11 items-center text-sm font-bold text-coral-700 underline underline-offset-2">{query ? "Voir tout le rayon avec ces filtres" : "Voir tout le rayon"}</Link>
           </div>
           {results.length === 0 ? (
-            <p className="mt-4 max-w-2xl rounded-[var(--radius-card)] bg-white p-5 text-navy-700 shadow-[var(--shadow-card)]">Le catalogue ne contient pas encore d'aliment prévu précisément pour ce profil. Parcourez le rayon complet, ou écrivez-nous : nous vous aidons à choisir.</p>
+            <p className="mt-4 max-w-2xl rounded-[var(--radius-card)] bg-white p-5 text-navy-700 shadow-[var(--shadow-card)]">Le catalogue ne contient pas encore d'aliment prévu précisément pour ce profil. Parcourez le rayon complet, ou écrivez-nous : nous vous aidons à choisir.</p>
           ) : (
             <>
               {results.length < 4 && <p className="mt-2 text-sm text-navy-600">Peu d'aliments sont prévus précisément pour ce profil. Le rayon complet en propose d'autres, à choisir avec l'aide de votre vétérinaire.</p>}
@@ -126,7 +126,7 @@ export function Finder() {
           )}
           {breeds.length > 0 && (
             <div className="mt-8 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
-              <p className="font-display text-lg font-bold">Votre {a.animal} est de race{giant && ", ou géant"} ?</p>
+              <p className="font-display text-lg font-bold">Votre {a.animal} est de race{giant && ", ou géant"} ?</p>
               <p className="mt-1 text-sm text-navy-600">Certains aliments sont conçus pour une race précise{giant && ", ou pour les chiens de plus de 45 kg"}. Ils ne figurent pas dans la liste ci-dessus.</p>
               <ul className="mt-3 flex flex-wrap gap-2">{breeds.map((b) => <li key={b}><Link href={`/recherche/?q=${encodeURIComponent(b)}`} className="chip">{b}</Link></li>)}</ul>
             </div>
@@ -134,7 +134,7 @@ export function Finder() {
           <div className="mt-8 flex items-start gap-4 rounded-[var(--radius-card)] bg-navy-900 p-5 text-white sm:p-6">
             <Stethoscope size={26} aria-hidden className="mt-0.5 shrink-0 text-coral-400" />
             <div>
-              <p className="font-display text-lg font-bold">Un problème de santé ou un régime particulier ?</p>
+              <p className="font-display text-lg font-bold">Un problème de santé ou un régime particulier ?</p>
               <p className="mt-1 text-sm text-navy-100">Ces suggestions ne remplacent pas un avis vétérinaire. {site.vetMention}</p>
               <VetAdvice className="mt-2 text-sm text-navy-100" linkClassName="font-semibold text-white underline underline-offset-2" />
               <Link href="/nutrition-veterinaire/" className="mt-3 inline-block font-semibold text-coral-300 underline underline-offset-2">Voir la gamme vétérinaire</Link>

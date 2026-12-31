@@ -17,7 +17,7 @@ export const clinic = {
   vetMention: "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.",
   tagline: "Une clinique vétérinaire moderne, humaine et bien équipée à Hammamet.",
   intro:
-    "Aura Clinique Vétérinaire Hammamet a été pensée pour offrir aux animaux une médecine vétérinaire de qualité dans un environnement propre, moderne et rassurant. L'équipe accorde autant d'importance à la rigueur des soins qu'à la manière de les apporter : avec calme, clarté et attention.",
+    "Aura Clinique Vétérinaire Hammamet a été pensée pour offrir aux animaux une médecine vétérinaire de qualité dans un environnement propre, moderne et rassurant. L'équipe accorde autant d'importance à la rigueur des soins qu'à la manière de les apporter : avec calme, clarté et attention.",
   /** Repères que la clinique met elle-même en avant. */
   proofs: [
     "Ouvert 7j/7, de 9h à 20h",

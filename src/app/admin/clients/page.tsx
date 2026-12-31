@@ -17,7 +17,7 @@ export default function AdminCustomers() {
   return (
     <>
       <AdminTitle title="Clients" />
-      <p className="-mt-3 mb-5 text-sm text-navy-600">Les clients ayant créé un compte. Les commandes passées sans compte se retrouvent dans « Commandes ».</p>
+      <p className="-mt-3 mb-5 text-sm text-navy-600">Les clients ayant créé un compte. Les commandes passées sans compte se retrouvent dans « Commandes ».</p>
       <AdminError error={error} />
       <label className="relative mb-4 block w-full sm:w-80">
         <span className="sr-only">Rechercher un client</span>
@@ -36,7 +36,7 @@ export default function AdminCustomers() {
                   <td className="p-3 pl-5 font-medium">{[c.first_name, c.last_name].filter(Boolean).join(" ") || "—"}</td>
                   <td className="p-3"><a href={`mailto:${c.email}`} className="hover:underline">{c.email}</a>{c.phone && <><br /><a href={`tel:${c.phone}`} className="text-xs tabular-nums text-navy-600 hover:underline">{c.phone}</a></>}</td>
                   <td className="p-3">{d(c.created_at)}</td>
-                  <td className="p-3 text-right tabular-nums">{c.orders_count}{c.last_order_at && <><br /><span className="text-xs text-navy-500">dernière : {d(c.last_order_at)}</span></>}</td>
+                  <td className="p-3 text-right tabular-nums">{c.orders_count}{c.last_order_at && <><br /><span className="text-xs text-navy-500">dernière : {d(c.last_order_at)}</span></>}</td>
                   <td className="p-3 text-right font-semibold tabular-nums">{formatPrice(Number(c.delivered_total))}</td>
                   <td className="p-3 tabular-nums">{c.pets_count}</td>
                   <td className="p-3 pr-5">{c.marketing_email ? <span className="badge badge-ok">Accepte</span> : <span className="badge badge-mute">Non</span>}</td>

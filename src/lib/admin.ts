@@ -8,11 +8,11 @@ import { formatPrice, normalizeTnPhone } from "./format";
 
 const db = () => { const c = getSupabase(); if (!c) throw new Error("Base non reliée."); return c; };
 const ok = <T,>(r: { data: T | null; status?: number; error: { message: string; code?: string; details?: string | null } | null }): T => {
-  if (r.error) throw new Error(r.status === 0 ? "Connexion impossible : vérifiez votre accès à internet, puis réessayez." : r.error.code === "P0001" ? r.error.message : r.error.code === "42501" ? "Action réservée à l'équipe." : `Erreur de la base : ${r.error.message}`);
+  if (r.error) throw new Error(r.status === 0 ? "Connexion impossible : vérifiez votre accès à internet, puis réessayez." : r.error.code === "P0001" ? r.error.message : r.error.code === "42501" ? "Action réservée à l'équipe." : `Erreur de la base : ${r.error.message}`);
   return r.data as T;
 };
 /** Une modification que la base ne permet pas ne touche aucune ligne et ne signale rien : sans ce contrôle, la page dirait « Enregistré ». */
-const NOTHING = "Rien n'a été enregistré : cette ligne n'existe plus, ou votre accès a changé. Rechargez la page.";
+const NOTHING = "Rien n'a été enregistré : cette ligne n'existe plus, ou votre accès a changé. Rechargez la page.";
 const saved = (r: Parameters<typeof ok>[0]) => { if (!(ok(r) as unknown[]).length) throw new Error(NOTHING); };
 
 /** Enregistre `patch` seulement si la ligne porte encore les valeurs vues à l'écran (`seen`) : le relevé du stock et les collègues
@@ -193,7 +193,7 @@ export const admin = {
   async saveCampaign(c: CampaignDraft & { id?: string }): Promise<string> {
     const row = { subject: c.subject.trim(), preheader: c.preheader.trim() || null, intro: c.intro.trim(), include_promotions: c.include_promotions, product_refs: c.product_refs, audience: c.audience, cta_label: c.cta_label.trim() || null, cta_path: c.cta_path || null };
     const rows = ok(c.id ? await db().from("email_campaigns").update(row).eq("id", c.id).select("id") : await db().from("email_campaigns").insert(row).select("id")) as { id: string }[];
-    if (!rows.length) throw new Error("Cette campagne a déjà été envoyée : elle ne peut plus être modifiée.");
+    if (!rows.length) throw new Error("Cette campagne a déjà été envoyée : elle ne peut plus être modifiée.");
     return rows[0].id;
   },
   async deleteCampaign(id: string) { saved(await db().from("email_campaigns").delete().eq("id", id).select("id")); },
@@ -301,7 +301,7 @@ export function parsePrice(input: string): number | null {
  *  les mêmes chiffres ramenés près du montant habituel. Rend le montant à enregistrer, ou null si la personne préfère corriger. */
 export function confirmAmount(what: string, typed: number, usual: number): number | null {
   const likely = Math.round(typed / 10 ** Math.max(-3, Math.min(3, Math.round(Math.log10(typed / usual)))));
-  if (likely !== typed && confirm(`${what} : vous avez saisi ${formatPrice(typed)}. Vouliez-vous dire ${formatPrice(likely)} ?`)) return likely;
-  return confirm(`${what} : enregistrer ${formatPrice(typed)} ?`) ? typed : null;
+  if (likely !== typed && confirm(`${what} : vous avez saisi ${formatPrice(typed)}. Vouliez-vous dire ${formatPrice(likely)} ?`)) return likely;
+  return confirm(`${what} : enregistrer ${formatPrice(typed)} ?`) ? typed : null;
 }
 export const priceInput = (millimes: number | null) => (millimes == null ? "" : (millimes / 1000).toFixed(3).replace(".", ","));

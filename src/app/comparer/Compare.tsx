@@ -21,7 +21,7 @@ export function Compare() {
   const toggle = usePrefs((s) => s.toggleCompare);
   const live = useLive();
   const [all, setAll] = useState<SearchDoc[] | null>(null);
-  useEffect(() => { allCards().then(setAll); }, []);
+  useEffect(() => { allCards().then(setAll).catch(() => {}); }, []);
   const items = hydrated && all ? (compare.map((id) => all.find((c) => c.id === id)).filter(Boolean) as SearchDoc[]) : null;
 
   if (items == null) return <div className="container-page py-10"><div className="h-80 animate-pulse rounded-[var(--radius-tile)] bg-white" aria-busy="true" /></div>;

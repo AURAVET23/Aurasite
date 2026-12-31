@@ -7,13 +7,13 @@ import { AdminDone, AdminError, AdminTitle } from "@/components/admin/AdminShell
 // Les droits sont appliqués par la base (migration « roles_equipe ») ; ces textes les décrivent.
 const ROLES: { id: StaffRole; name: string; can: string }[] = [
   { id: "support", name: "Employé", can: "Commandes, préparation et messages. Il ne voit ni les prix d'achat ni le chiffre d'affaires, et ne modifie ni les produits ni les prix." },
-  { id: "manager", name: "Gestionnaire", can: "En plus : produits, prix, disponibilités, codes promo, avis, clients et tableau de bord. Il ne supprime rien et ne voit pas les prix d'achat." },
-  { id: "admin", name: "Administrateur", can: "Tout : aussi les réglages, les tarifs de livraison, les prix d'achat, les e-mails, les campagnes, le journal et l'équipe. À réserver aux personnes de confiance." },
+  { id: "manager", name: "Gestionnaire", can: "En plus : produits, prix, disponibilités, codes promo, avis, clients et tableau de bord. Il ne supprime rien et ne voit pas les prix d'achat." },
+  { id: "admin", name: "Administrateur", can: "Tout : aussi les réglages, les tarifs de livraison, les prix d'achat, les e-mails, les campagnes, le journal et l'équipe. À réserver aux personnes de confiance." },
 ];
 const options = ROLES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>);
 const since = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
-const sure = (role: StaffRole, who: string) => role !== "admin" || confirm(`Donner tous les droits à ${who} ? Cette personne pourra tout modifier, y compris les prix, les réglages et l'équipe.`);
+const sure = (role: StaffRole, who: string) => role !== "admin" || confirm(`Donner tous les droits à ${who} ? Cette personne pourra tout modifier, y compris les prix, les réglages et l'équipe.`);
 
 export default function AdminTeam() {
   const [list, setList] = useState<StaffMember[] | null>(null);
@@ -54,12 +54,12 @@ export default function AdminTeam() {
                 {isAdmin ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <select aria-label={`Rôle de ${name(m)}`} className="field !min-h-10 !w-auto !py-1.5" value={m.role} disabled={busy}
-                      onChange={(e) => leave(m, "Changer votre propre rôle ?") && sure(e.target.value as StaffRole, name(m)) && run(() => admin.saveStaff(m.email, e.target.value as StaffRole, m.is_active), `${name(m)} : rôle mis à jour.`)}>
+                      onChange={(e) => leave(m, "Changer votre propre rôle ?") && sure(e.target.value as StaffRole, name(m)) && run(() => admin.saveStaff(m.email, e.target.value as StaffRole, m.is_active), `${name(m)} : rôle mis à jour.`)}>
                       {options}
                     </select>
-                    <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => leave(m, "Suspendre votre propre accès ?") && run(() => admin.saveStaff(m.email, m.role, !m.is_active), m.is_active ? `Accès de ${name(m)} suspendu.` : `Accès de ${name(m)} rétabli.`)}>{m.is_active ? "Suspendre l'accès" : "Rétablir l'accès"}</button>
+                    <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => leave(m, "Suspendre votre propre accès ?") && run(() => admin.saveStaff(m.email, m.role, !m.is_active), m.is_active ? `Accès de ${name(m)} suspendu.` : `Accès de ${name(m)} rétabli.`)}>{m.is_active ? "Suspendre l'accès" : "Rétablir l'accès"}</button>
                     <button type="button" aria-label={`Retirer ${name(m)} de l'équipe`} className="grid h-10 w-10 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" disabled={busy}
-                      onClick={() => { if (confirm(`Retirer ${name(m)} de l'équipe ? Son compte client reste intact.`)) run(() => admin.removeStaff(m.user_id), `${name(m)} ne fait plus partie de l'équipe.`); }}><Trash2 size={18} aria-hidden /></button>
+                      onClick={() => { if (confirm(`Retirer ${name(m)} de l'équipe ? Son compte client reste intact.`)) run(() => admin.removeStaff(m.user_id), `${name(m)} ne fait plus partie de l'équipe.`); }}><Trash2 size={18} aria-hidden /></button>
                   </div>
                 ) : <span className="badge badge-mute">{ROLES.find((r) => r.id === m.role)?.name}</span>}
               </li>

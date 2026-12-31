@@ -30,7 +30,7 @@ export function Unsubscribe() {
           <>
             <h1 className="text-2xl font-extrabold">Vous êtes désabonné</h1>
             <p className="text-navy-700" role="status">L'adresse <strong>{state.email}</strong> ne recevra plus nos conseils ni nos offres.</p>
-            <p className="text-sm text-navy-600">Les e-mails de suivi de commande continuent d'arriver : ils ne sont envoyés que lorsque vous commandez.</p>
+            <p className="text-sm text-navy-600">Les e-mails de suivi de commande continuent d'arriver : ils ne sont envoyés que lorsque vous commandez.</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
               <Link href="/" className="btn btn-primary">Retour à la boutique</Link>
               <button type="button" className="btn btn-outline" onClick={resubscribe}>Me réabonner</button>

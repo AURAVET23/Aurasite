@@ -23,7 +23,7 @@ const PREFS_KEY = "aura-prefs";
 export function QtyStepper({ value, onChange, label, small = false, max = null }: { value: number; onChange: (n: number) => void; label: string; small?: boolean; max?: number | null }) {
   const b = `grid place-items-center rounded-full text-navy-900 transition hover:bg-navy-50 disabled:opacity-35 ${small ? "h-10 w-10" : "h-11 w-11"}`;
   return (
-    <div className="inline-flex items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" role="group" aria-label={`Quantité : ${label}`}>
+    <div className="inline-flex items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" role="group" aria-label={`Quantité : ${label}`}>
       <button type="button" className={b} onClick={() => onChange(value - 1)} aria-label="Diminuer la quantité" disabled={value <= 1}><Minus size={16} aria-hidden /></button>
       <span className={`min-w-7 text-center font-bold tabular-nums ${small ? "text-sm" : ""}`} aria-live="polite">{value}</span>
       <button type="button" className={b} onClick={() => onChange(value + 1)} aria-label="Augmenter la quantité" disabled={value >= Math.min(MAX_QTY, max ?? MAX_QTY)}><Plus size={16} aria-hidden /></button>
@@ -98,8 +98,8 @@ export function CartDrawer() {
                     <Link href={`/p/${l.entry.s}/`} className="line-clamp-2 text-sm font-medium leading-snug text-navy-900 hover:underline">{l.entry.n}</Link>
                     {l.entry.l !== "Format unique" && <p className="mt-0.5 text-xs text-navy-500">{l.entry.l}</p>}
                     {l.entry.o && <p className="mt-0.5 text-xs text-navy-500">Photo d'un autre modèle de la gamme.</p>}
-                    {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
-                    {!l.entry.off && l.entry.q != null && l.qty > l.entry.q && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">{l.entry.q} disponible{l.entry.q > 1 ? "s" : ""} pour le moment : réduisez la quantité.</p>}
+                    {l.entry.off && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">Cet article n'est plus disponible : retirez-le pour pouvoir commander.</p>}
+                    {!l.entry.off && l.entry.q != null && l.qty > l.entry.q && <p className="mt-1 text-xs font-semibold text-coral-700" role="alert">{l.entry.q} disponible{l.entry.q > 1 ? "s" : ""} pour le moment : réduisez la quantité.</p>}
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <QtyStepper small value={l.qty} onChange={(n) => setQty(l.sku, n)} label={l.entry.n} max={l.entry.q} />
                       <Price value={l.total} size="sm" />

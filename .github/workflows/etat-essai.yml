@@ -54,6 +54,8 @@ jobs:
       - name: Pages, fichiers, sécurité, affichage, panier
         env:
           HOTE: ${{ inputs.hote }}
+          # Le site public s'ouvre aux moteurs de recherche quand le propriétaire met SITE_INDEXABLE à « true » ; les sites d'essai restent fermés.
+          INDEXABLE: ${{ (inputs.hote == 'aura-petshop.com' && vars.SITE_INDEXABLE == 'true') && '1' || '0' }}
         run: |
           case "$HOTE" in *[!a-z0-9.-]*|"") echo "hôte refusé"; exit 1;; esac
           BASE="https://$HOTE" node tests/essai-en-ligne.mjs

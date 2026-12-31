@@ -9,11 +9,11 @@ export default function Page() {
     <InfoPage title="Livraison" intro="Nous livrons à domicile partout en Tunisie. Vous payez en espèces à la réception.">
       <h2>Tarifs</h2>
       <ul>
-        <li>Colis jusqu'à 5 kg : 9 DT.</li>
-        <li>Colis de 5 à 20 kg : 10,700 DT.</li>
-        <li>Colis de 20 à 50 kg : 16,050 DT.</li>
-        <li>Articles volumineux (arbres à chat, cages, couchages, bacs à litière, litières) et colis de plus de 50 kg : les frais dépendent de la taille du colis. Nous vous les confirmons par téléphone avant tout envoi.</li>
-        <li>Retrait à la clinique vétérinaire AURA : gratuit.</li>
+        <li>Colis jusqu'à 5 kg : 9 DT.</li>
+        <li>Colis de 5 à 20 kg : 10,700 DT.</li>
+        <li>Colis de 20 à 50 kg : 16,050 DT.</li>
+        <li>Articles volumineux (arbres à chat, cages, couchages, bacs à litière, litières) et colis de plus de 50 kg : les frais dépendent de la taille du colis. Nous vous les confirmons par téléphone avant tout envoi.</li>
+        <li>Retrait à la clinique vétérinaire AURA : gratuit.</li>
       </ul>
       <p>Le montant de la livraison est toujours affiché ou annoncé avant la validation définitive. Rien n'est expédié sans votre accord.</p>
       <h2>Comment se passe une commande</h2>

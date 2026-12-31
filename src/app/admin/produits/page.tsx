@@ -88,7 +88,7 @@ function ProductEditor({ product, onSaved, onError }: { product: AdminProduct; o
   return (
     <div className="border-t border-line p-4">
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
-        <label className="flex items-center gap-2"><span className="font-semibold">Fiche :</span>
+        <label className="flex items-center gap-2"><span className="font-semibold">Fiche :</span>
           <select className="field !min-h-9 !w-auto !py-1" value={status ?? product.status} onChange={async (e) => { const v = e.target.value as AdminProduct["status"]; setStatus(v); try { await admin.updateProduct(product.id, { status: v }); onError(null); await onSaved(); } catch (err) { onError((err as Error).message); } setStatus(null); }}>
             {Object.entries(STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
@@ -101,7 +101,7 @@ function ProductEditor({ product, onSaved, onError }: { product: AdminProduct; o
           <tbody>{variants.map((v) => <VariantRow key={v.id} v={v} onSaved={onSaved} onError={onError} />)}</tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-navy-500">Prix barré : l'ancien prix, à renseigner uniquement pour une vraie promotion (il doit être supérieur au prix de vente). Laissez vide hors promotion.</p>
+      <p className="mt-3 text-xs text-navy-500">Prix barré : l'ancien prix, à renseigner uniquement pour une vraie promotion (il doit être supérieur au prix de vente). Laissez vide hors promotion.</p>
     </div>
   );
 }
@@ -131,14 +131,14 @@ function VariantRow({ v, onSaved, onError }: { v: AdminVariant; onSaved: () => P
 
   async function save() {
     let price = parsePrice(f.price);
-    if (price == null || price <= 0) return onError(`${v.sku} : le prix de vente doit être un montant positif, par exemple 45,000.`);
+    if (price == null || price <= 0) return onError(`${v.sku} : le prix de vente doit être un montant positif, par exemple 45,000.`);
     if (changed.includes("price") && (price > v.price_millimes * 3 || price < v.price_millimes / 3)) price = confirmAmount(`Prix de vente ${v.sku}`, price, v.price_millimes);
     if (price === null) return;
     let compare = f.compare.trim() ? parsePrice(f.compare) : null;
     if (compare != null && changed.includes("compare") && compare > price * 3) { compare = confirmAmount(`Prix barré ${v.sku}`, compare, price); if (compare === null) return; }
-    if (f.compare.trim() && (compare == null || compare <= price)) return onError(`${v.sku} : le prix barré doit être supérieur au prix de vente (${priceInput(price)}).`);
+    if (f.compare.trim() && (compare == null || compare <= price)) return onError(`${v.sku} : le prix barré doit être supérieur au prix de vente (${priceInput(price)}).`);
     const stock = Number(f.stock);
-    if (!Number.isInteger(stock) || stock < 0) return onError(`${v.sku} : le stock doit être un nombre entier positif ou nul.`);
+    if (!Number.isInteger(stock) || stock < 0) return onError(`${v.sku} : le stock doit être un nombre entier positif ou nul.`);
     const all: Required<VariantPatch> = { price_millimes: price, compare_at_price_millimes: compare, availability: f.availability, stock_qty: stock, is_active: f.active };
     const patch: VariantPatch = Object.fromEntries(changed.map((k) => [COLUMN[k], all[COLUMN[k]]]));
     setState("busy");
@@ -146,9 +146,9 @@ function VariantRow({ v, onSaved, onError }: { v: AdminVariant; onSaved: () => P
       const now = await admin.updateVariant(v.id, patch, seen);
       await onSaved();
       if (now) {
-        const moved = changed.filter((k) => now[COLUMN[k]] !== seen[COLUMN[k]]).map((k) => `${READ[k][0]} : ${READ[k][1](seen)} → ${READ[k][1](now)}`);
+        const moved = changed.filter((k) => now[COLUMN[k]] !== seen[COLUMN[k]]).map((k) => `${READ[k][0]} : ${READ[k][1](seen)} → ${READ[k][1](now)}`);
         setSeen({ ...seen, ...now }); setState("idle");
-        return onError(`${v.sku} a changé pendant votre saisie (${moved.join(", ")}). Rien n'a été enregistré : vérifiez, puis enregistrez de nouveau.`);
+        return onError(`${v.sku} a changé pendant votre saisie (${moved.join(", ")}). Rien n'a été enregistré : vérifiez, puis enregistrez de nouveau.`);
       }
       onError(null); setState("saved");
       setEdit((e) => Object.fromEntries(Object.entries(e).filter(([k, value]) => value !== f[k as Field]))); // garde ce qui a été tapé pendant l'enregistrement
@@ -162,7 +162,7 @@ function VariantRow({ v, onSaved, onError }: { v: AdminVariant; onSaved: () => P
       <td className="py-2 pr-3"><input aria-label={`Prix de vente ${v.sku}`} className="field !min-h-9 w-28 !py-1 tabular-nums" inputMode="decimal" value={f.price} onChange={(e) => set("price", e.target.value)} /></td>
       <td className="py-2 pr-3"><input aria-label={`Prix barré ${v.sku}`} className="field !min-h-9 w-28 !py-1 tabular-nums" inputMode="decimal" value={f.compare} placeholder="—" onChange={(e) => set("compare", e.target.value)} /></td>
       <td className="py-2 pr-3"><select aria-label={`Disponibilité ${v.sku}`} className="field !min-h-9 !py-1" value={f.availability} onChange={(e) => set("availability", e.target.value as Availability)}>{Object.entries(STAFF_AVAILABILITY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        {edit.availability === "out_of_stock" && <p className="mt-1 max-w-60 text-xs text-navy-600" role="status">Le prochain relevé du stock peut remplacer ce choix. Pour bloquer l'article, choisissez « Temporairement indisponible ».</p>}</td>
+        {edit.availability === "out_of_stock" && <p className="mt-1 max-w-60 text-xs text-navy-600" role="status">Le prochain relevé du stock peut remplacer ce choix. Pour bloquer l'article, choisissez « Temporairement indisponible ».</p>}</td>
       <td className="py-2 pr-3"><input aria-label={`Stock ${v.sku}`} className="field !min-h-9 w-20 !py-1 tabular-nums" inputMode="numeric" value={f.stock} onChange={(e) => set("stock", e.target.value)} /></td>
       <td className="py-2 text-right">{state === "saved" && !dirty ? <span className="text-xs font-semibold text-leaf-600" role="status">Enregistré</span> : <button type="button" className="btn btn-navy btn-sm" disabled={!dirty || state === "busy"} onClick={save}>Enregistrer</button>}</td>
     </tr>

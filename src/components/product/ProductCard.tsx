@@ -88,7 +88,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: ShopC
             {p.name}
           </Link>
         </h3>
-        {p.fits ? <p className="mt-1 text-xs text-navy-600"><strong className="font-semibold text-navy-900">Convient :</strong> {fitsText(p.fits.map((f) => f.l))}</p>
+        {p.fits ? <p className="mt-1 text-xs text-navy-600"><strong className="font-semibold text-navy-900">Convient :</strong> {fitsText(p.fits.map((f) => f.l))}</p>
           : p.variantCount > 1 && <p className="mt-1 text-xs text-navy-500">{now.off ? `${p.variantCount} choix` : `${now.choices} choix disponible${now.choices > 1 ? "s" : ""}`}</p>}
 
         {/* Sur une carte étroite, le bouton passe sous le prix plutôt que de le recouvrir. */}
@@ -114,9 +114,9 @@ export function ProductCard({ p, priority = false, compact = false }: { p: ShopC
             </button>
           ) : p.isVet ? (
             // Gamme vétérinaire : le choix se fait sur la fiche, où la recommandation du vétérinaire est confirmée.
-            <Link href={href} aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10 ml-auto">Choisir</Link>
+            <Link href={href} aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10 ml-auto">Choisir</Link>
           ) : (
-            <button type="button" onClick={() => setPicking(true)} aria-haspopup="dialog" aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10 ml-auto">
+            <button type="button" onClick={() => setPicking(true)} aria-haspopup="dialog" aria-label={`Choisir un format : ${p.name}`} className="btn-pick relative z-10 ml-auto">
               Choisir
             </button>
           )}

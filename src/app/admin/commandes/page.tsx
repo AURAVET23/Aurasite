@@ -65,11 +65,11 @@ export default function AdminOrders() {
             <tbody>
               {data.rows.map((o) => (
                 <tr key={o.id} className="cursor-pointer border-b border-line last:border-0 hover:bg-navy-50" onClick={() => setOpenId(o.id)}>
-                  <td className="p-3 pl-5"><button type="button" className="font-display font-bold underline-offset-2 hover:underline" onClick={(e) => { e.stopPropagation(); setOpenId(o.id); }}>{o.number}</button>{o.is_test && <span className="badge badge-mute ml-2">Test</span>}{o.needs_review && (o.status === "new" || o.status === "pending_confirmation") && <span className="badge badge-wait ml-2" title="Commande reçue pendant un afflux inhabituel : aucun e-mail automatique n'a été envoyé. Appelez le client avant de la confirmer.">À vérifier</span>}<br /><span className="text-xs text-navy-500">{when(o.created_at)}</span></td>
+                  <td className="p-3 pl-5"><button type="button" className="font-display font-bold underline-offset-2 hover:underline" onClick={(e) => { e.stopPropagation(); setOpenId(o.id); }}>{o.number}</button>{o.is_test && <span className="badge badge-mute ml-2">Test</span>}{o.needs_review && (o.status === "new" || o.status === "pending_confirmation") && <span className="badge badge-wait ml-2" title="Commande reçue pendant un afflux inhabituel : aucun e-mail automatique n'a été envoyé. Appelez le client avant de la confirmer.">À vérifier</span>}<br /><span className="text-xs text-navy-500">{when(o.created_at)}</span></td>
                   <td className="p-3">{o.customer_first_name} {o.customer_last_name}<br /><span className="text-xs tabular-nums text-navy-500">{tel(o.phone)}</span></td>
                   <td className="p-3">{o.delivery_method === "pickup" ? "Retrait à la clinique" : <>Livraison<br /><span className="text-xs text-navy-500">{[o.city, o.governorates?.name].filter(Boolean).join(", ")}</span></>}</td>
                   <td className="p-3 text-right font-semibold tabular-nums">{formatPrice(o.total_millimes)}{o.delivery_method === "delivery" && o.shipping_millimes == null && <><br /><span className="text-xs font-medium text-amber-600">+ livraison à fixer</span></>}</td>
-                  <td className="p-3 pr-5"><StatusBadge status={o.status} /></td>
+                  <td className="p-3 pr-5"><StatusBadge status={o.status} team /></td>
                 </tr>
               ))}
             </tbody>
@@ -119,20 +119,20 @@ function OrderPanel({ id, onClose, onChanged }: { id: string; onClose: () => voi
   /** Frais saisis, en millimes. null : saisie refusée ou abandonnée, rien ne doit être enregistré. */
   const readFee = (o: AdminOrder) => {
     const typed = parsePrice(ship ?? priceInput(o.shipping_millimes));
-    if (typed == null) { setDone(null); setError("Frais de livraison : saisissez un montant, par exemple 12,000. Rien n'a été enregistré."); return null; }
+    if (typed == null) { setDone(null); setError("Frais de livraison : saisissez un montant, par exemple 12,000. Rien n'a été enregistré."); return null; }
     return typed > 100_000 && typed !== o.shipping_millimes ? confirmAmount("Frais de livraison", typed, 20_000) : typed;
   };
   const readTracking = (o: AdminOrder) => Object.fromEntries(TRACKING.filter((k) => track[k] !== undefined && (track[k]?.trim() || null) !== o[k]).map((k) => [k, track[k]?.trim() || null])) as Tracking;
   /** Change l'état après avoir enregistré les frais et le suivi saisis : le client reçoit leur valeur dans l'e-mail qui part aussitôt. */
   const move = (o: AdminOrder, status: OrderStatus) => {
     const fee = canSetFee && ship !== null && ship.trim() !== priceInput(o.shipping_millimes) ? readFee(o) : undefined;
-    if (fee === null || (danger(status) && !confirm(`${STATUS_ACTION[status]} : confirmer pour la commande ${o.number} ?`))) return;
+    if (fee === null || (danger(status) && !confirm(`${STATUS_ACTION[status]} : confirmer pour la commande ${o.number} ?`))) return;
     const tracking = readTracking(o);
     run(async () => {
       if (fee !== undefined) await admin.setShipping(o.id, fee);
       if (Object.keys(tracking).length) await admin.updateOrder(o.id, tracking);
       await admin.setStatus(o.id, status, note);
-    }, `État enregistré : ${ORDER_STATUS[status].label}.`, () => { setShip(null); setTrack({}); setNote(""); }, 1200);
+    }, `État enregistré : ${ORDER_STATUS[status].label}.`, () => { setShip(null); setTrack({}); setNote(""); }, 1200);
   };
   const next = o ? nextStatuses(o) : [];
   const canSetFee = o?.delivery_method === "delivery" && (o.status === "new" || o.status === "pending_confirmation");
@@ -158,12 +158,12 @@ function OrderPanel({ id, onClose, onChanged }: { id: string; onClose: () => voi
         {o && (
           <div className="space-y-5 p-5">
             <section className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="o-etat">
-              <div className="flex flex-wrap items-center justify-between gap-3"><h3 id="o-etat" className="font-display font-bold">État</h3><StatusBadge status={o.status} /></div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><h3 id="o-etat" className="font-display font-bold">État</h3><StatusBadge status={o.status} team /></div>
               <p className="mt-1 text-sm text-navy-600">{ORDER_STATUS[o.status].help}</p>
               {next.length > 0 ? (
                 <>
                   <label className="field-label mt-4" htmlFor="o-note">Message au client <span className="font-normal text-navy-500">(facultatif)</span></label>
-                  <input id="o-note" className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : Votre colis part demain matin." maxLength={200} aria-describedby="o-note-aide" />
+                  <input id="o-note" className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : Votre colis part demain matin." maxLength={200} aria-describedby="o-note-aide" />
                   <p id="o-note-aide" className="field-hint">Le client lit ce message dans son e-mail, dans son compte et sur sa page de suivi. N'y écrivez rien de réservé à l'équipe.</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {next.map((s) => (
@@ -182,8 +182,8 @@ function OrderPanel({ id, onClose, onChanged }: { id: string; onClose: () => voi
                 <a href={wa} target="_blank" rel="noopener" className="btn btn-outline btn-sm"><MessageCircle size={15} aria-hidden /> WhatsApp</a>
                 {o.email && <a href={`mailto:${o.email}`} className="btn btn-ghost btn-sm">{o.email}</a>}
               </div>
-              {o.delivery_method === "delivery" && <p className="mt-3 text-sm text-navy-700"><strong className="font-semibold">Adresse :</strong> {o.address}, {[o.postal_code, o.city, o.governorates?.name].filter(Boolean).join(" ")}</p>}
-              {o.notes && <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-navy-800"><strong className="font-semibold">Message du client :</strong> {o.notes}</p>}
+              {o.delivery_method === "delivery" && <p className="mt-3 text-sm text-navy-700"><strong className="font-semibold">Adresse :</strong> {o.address}, {[o.postal_code, o.city, o.governorates?.name].filter(Boolean).join(" ")}</p>}
+              {o.notes && <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-navy-800"><strong className="font-semibold">Message du client :</strong> {o.notes}</p>}
             </section>
 
             <section className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]" aria-labelledby="o-articles">
@@ -261,11 +261,11 @@ function DeliverySlip({ o }: { o: AdminOrder }) {
         </div>
         <div>
           <h2>{pickup ? "Retrait" : "Adresse de livraison"}</h2>
-          {pickup ? <p>Retrait à la clinique vétérinaire AURA{site.address ? ` : ${site.address}` : ""}</p> : <><p>{o.address}</p><p>{[o.postal_code, o.city].filter(Boolean).join(" ")}</p><p>{o.governorates?.name}</p></>}
-          {o.carrier && <p>Transporteur : {o.carrier}{o.tracking_number ? ` · ${o.tracking_number}` : ""}</p>}
+          {pickup ? <p>Retrait à la clinique vétérinaire AURA{site.address ? ` : ${site.address}` : ""}</p> : <><p>{o.address}</p><p>{[o.postal_code, o.city].filter(Boolean).join(" ")}</p><p>{o.governorates?.name}</p></>}
+          {o.carrier && <p>Transporteur : {o.carrier}{o.tracking_number ? ` · ${o.tracking_number}` : ""}</p>}
         </div>
       </section>
-      {o.notes && <p className="slip-note"><strong>Message du client :</strong> {o.notes}</p>}
+      {o.notes && <p className="slip-note"><strong>Message du client :</strong> {o.notes}</p>}
       <table>
         <thead><tr><th>Qté</th><th>Article</th><th>Réf.</th><th className="slip-num">Prix</th><th className="slip-num">Total</th></tr></thead>
         <tbody>

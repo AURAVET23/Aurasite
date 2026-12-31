@@ -19,12 +19,12 @@ export default function AdminPromos() {
   async function create(e: React.FormEvent) {
     e.preventDefault();
     const code = f.code.trim().toUpperCase();
-    if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return setError("Le code doit faire 3 à 24 caractères : lettres, chiffres, tiret.");
+    if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return setError("Le code doit faire 3 à 24 caractères : lettres, chiffres, tiret.");
     let value = 0;
     if (f.kind === "percent") { value = Number(f.value); if (!Number.isInteger(value) || value < 1 || value > 90) return setError("Le pourcentage doit être un entier entre 1 et 90."); }
     if (f.kind === "fixed") { const m = parsePrice(f.value); if (m == null || m <= 0) return setError("Indiquez le montant de la remise, par exemple 5,000."); value = m; }
     const min = f.min.trim() ? parsePrice(f.min) : 0;
-    if (min == null) return setError("Minimum de commande : saisissez un montant, par exemple 50,000.");
+    if (min == null) return setError("Minimum de commande : saisissez un montant, par exemple 50,000.");
     const limit = f.limit.trim() ? Number(f.limit) : null;
     if (limit != null && (!Number.isInteger(limit) || limit < 1)) return setError("Le nombre d'utilisations doit être un entier positif.");
     try { await admin.savePromo({ code, kind: f.kind, value, min_order_millimes: min, ends_at: f.ends ? new Date(f.ends + "T23:59:59").toISOString() : null, usage_limit: limit }); setF(blank); setError(null); load(); }
@@ -50,7 +50,7 @@ export default function AdminPromos() {
       </form>
 
       {list == null ? (!unread && <div className="h-32 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" />) : list.length === 0 ? (
-        <p className="rounded-[var(--radius-card)] bg-white p-8 text-center text-navy-600 shadow-[var(--shadow-card)]">Aucun code promo. Créez-en un ci-dessus : il sera utilisable tout de suite à la commande.</p>
+        <p className="rounded-[var(--radius-card)] bg-white p-8 text-center text-navy-600 shadow-[var(--shadow-card)]">Aucun code promo. Créez-en un ci-dessus : il sera utilisable tout de suite à la commande.</p>
       ) : (
         <div className="relative overflow-x-auto rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]">
           <table className="w-full min-w-[40rem] text-sm">
@@ -65,7 +65,7 @@ export default function AdminPromos() {
                     <td className="p-3 text-navy-700">{p.min_order_millimes > 0 ? `Dès ${priceInput(p.min_order_millimes)} DT d'achat` : "Sans minimum"}{p.ends_at ? ` · jusqu'au ${new Date(p.ends_at).toLocaleDateString("fr-FR")}` : ""}</td>
                     <td className="p-3 tabular-nums">{p.used_count}{p.usage_limit ? ` / ${p.usage_limit}` : ""}</td>
                     <td className="p-3"><input type="checkbox" aria-label={`Code ${p.code} actif`} checked={p.is_active} onChange={(e) => admin.savePromo({ ...p, is_active: e.target.checked }).then(() => setError(null), (er) => setError(er.message)).then(load)} className="h-[1.125rem] w-[1.125rem] accent-navy-900" /></td>
-                    <td className="p-3 pr-5 text-right">{role === "admin" && <button type="button" aria-label={`Supprimer le code ${p.code}`} className="grid h-9 w-9 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => { if (confirm(`Supprimer le code ${p.code} ?`)) admin.deletePromo(p.id).then(() => setError(null), (er) => setError(er.message)).then(load); }}><Trash2 size={16} aria-hidden /></button>}</td>
+                    <td className="p-3 pr-5 text-right">{role === "admin" && <button type="button" aria-label={`Supprimer le code ${p.code}`} className="grid h-9 w-9 place-items-center rounded-full text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => { if (confirm(`Supprimer le code ${p.code} ?`)) admin.deletePromo(p.id).then(() => setError(null), (er) => setError(er.message)).then(load); }}><Trash2 size={16} aria-hidden /></button>}</td>
                   </tr>
                 );
               })}

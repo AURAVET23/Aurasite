@@ -35,7 +35,7 @@ export default function AlertsPage() {
           {a.slug ? <Link href={`/p/${a.slug}/`} className="hover:text-coral-700 hover:underline">{a.productName}</Link> : a.productName}
           {a.label !== "Format unique" && <span className="font-normal text-navy-600"> – {a.label}</span>}
         </p>
-        <p className="mt-1 text-xs text-navy-500">{a.notifiedAt ? `De retour : nous vous avons prévenu le ${dateFr(a.notifiedAt)}` : `Demandée le ${dateFr(a.createdAt)}`}</p>
+        <p className="mt-1 text-xs text-navy-500">{a.notifiedAt ? `De retour : nous vous avons prévenu le ${dateFr(a.notifiedAt)}` : `Demandée le ${dateFr(a.createdAt)}`}</p>
         {a.notifiedAt && a.slug && <Link href={`/p/${a.slug}/`} className="btn btn-outline btn-sm mt-3">Voir le produit</Link>}
       </div>
       <button type="button" onClick={() => remove(a)} disabled={busy === a.id} aria-label={`${a.notifiedAt ? "Retirer de la liste" : "Ne plus me prévenir pour"} ${a.productName}`} title={a.notifiedAt ? "Retirer de la liste" : "Ne plus me prévenir"} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-navy-600 hover:bg-navy-50 hover:text-coral-700 disabled:opacity-50">
@@ -54,7 +54,7 @@ export default function AlertsPage() {
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-peach text-coral-700"><BellRing size={22} aria-hidden /></span>
           <div>
             <p className="font-display font-bold">Aucune alerte en cours</p>
-            <p className="mt-1 text-sm text-navy-600">Sur la fiche d'un produit indisponible, le bouton « Me prévenir » enregistre votre demande. Elle apparaît ensuite ici.</p>
+            <p className="mt-1 text-sm text-navy-600">Sur la fiche d'un produit indisponible, le bouton « Me prévenir » enregistre votre demande. Elle apparaît ensuite ici.</p>
           </div>
         </div>
       ) : (

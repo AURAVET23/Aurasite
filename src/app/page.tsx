@@ -167,8 +167,8 @@ export default function HomePage() {
             <div aria-hidden className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-saffron-300/70" />
             <div className="relative">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-white text-saffron-700"><ListChecks size={22} aria-hidden /></span>
-              <h2 className="mt-4 text-[1.75rem] font-extrabold">Vous hésitez ?</h2>
-              <p className="mt-2 text-navy-700">Répondez à quelques questions sur votre compagnon : nous vous montrons les aliments qui lui correspondent.</p>
+              <h2 className="mt-4 text-[1.75rem] font-extrabold">Vous hésitez ?</h2>
+              <p className="mt-2 text-navy-700">Répondez à quelques questions sur votre compagnon : nous vous montrons les aliments qui lui correspondent.</p>
             </div>
             <Link href="/trouver-son-alimentation/" className="btn btn-navy relative self-start">Trouver la bonne alimentation <ArrowRight size={17} aria-hidden /></Link>
           </Reveal>
@@ -177,7 +177,7 @@ export default function HomePage() {
 
       {/* ───── Notre sélection ───── */}
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-sel">
-        <SectionHead id="t-sel" title="Notre sélection" sub="Les indispensables du quotidien, pour un chat comme pour un chien : le repas, la litière, la sortie, la toilette." />
+        <SectionHead id="t-sel" title="Notre sélection" sub="Les indispensables du quotidien, pour un chat comme pour un chien : le repas, la litière, la sortie, la toilette." />
         <ProductRow items={d.selection} label="Notre sélection" limit={ROW} />
       </section>
 
@@ -252,7 +252,7 @@ export default function HomePage() {
             { icon: Banknote, title: "Paiement à la livraison", text: "Vous réglez en espèces à la réception de votre colis.", tone: "bg-peach text-coral-700" },
             { icon: Truck, title: "Livraison partout en Tunisie", text: "À partir de 9 DT. Frais confirmés avant envoi pour les articles volumineux.", tone: "bg-mist text-navy-800" },
             { icon: MapPin, title: "Retrait gratuit à la clinique vétérinaire AURA", text: "Récupérez votre commande à notre point de retrait, 7j/7.", tone: "bg-lagoon-100 text-lagoon-800" },
-            { icon: MessageCircle, title: "Une équipe qui répond", text: "Une question sur un produit ? Nous vous aidons à choisir avant de commander.", tone: "bg-saffron-100 text-saffron-700" },
+            { icon: MessageCircle, title: "Une équipe qui répond", text: "Une question sur un produit ? Nous vous aidons à choisir avant de commander.", tone: "bg-saffron-100 text-saffron-700" },
           ].map((r, i) => (
             <Reveal as="li" key={r.title} delay={i * 70} className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
               <span className={`grid h-12 w-12 place-items-center rounded-full ${r.tone}`}><r.icon size={22} aria-hidden /></span>

@@ -33,7 +33,7 @@ export default function MyReviewsPage() {
   return (
     <div>
       <h1 className="text-3xl font-extrabold">Mes avis</h1>
-      <p className="mt-2 max-w-2xl text-sm text-navy-600">Seuls les articles d'une commande livrée peuvent être notés : chaque avis de la boutique vient d'un achat réel.</p>
+      <p className="mt-2 max-w-2xl text-sm text-navy-600">Seuls les articles d'une commande livrée peuvent être notés : chaque avis de la boutique vient d'un achat réel.</p>
 
       {failed ? <LoadError onRetry={load} /> : !ready ? <div className="mt-6 h-40 animate-pulse rounded-[var(--radius-card)] bg-white" aria-busy="true" /> : (
         <>
@@ -58,7 +58,7 @@ export default function MyReviewsPage() {
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-peach text-coral-700"><Star size={22} aria-hidden /></span>
                 <div>
                   <p className="font-display font-bold">Aucun avis pour le moment</p>
-                  <p className="mt-1 text-sm text-navy-600">{todo.length ? "Notez un article ci-dessus : votre avis aide les autres propriétaires à choisir." : "Après la livraison d'une commande, vous pourrez noter ici chaque article reçu."}</p>
+                  <p className="mt-1 text-sm text-navy-600">{todo.length ? "Notez un article ci-dessus : votre avis aide les autres propriétaires à choisir." : "Après la livraison d'une commande, vous pourrez noter ici chaque article reçu."}</p>
                   {!todo.length && <Link href="/compte/commandes/" className="btn btn-outline btn-sm mt-4">Voir mes commandes</Link>}
                 </div>
               </div>

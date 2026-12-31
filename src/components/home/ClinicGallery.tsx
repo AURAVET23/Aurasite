@@ -18,7 +18,7 @@ export function ClinicGallery({ photos }: { photos: { src: string; alt: string }
   }, [paused, hover, photos.length]);
   if (!photos.length) return null;
   // Seul un changement demandé est annoncé : le défilement automatique interrompait la lecture d'écran toutes les 4,5 s.
-  const go = (d: number) => { const n = (i + d + photos.length) % photos.length; setI(n); setSaid(`Photo ${n + 1} sur ${photos.length} : ${photos[n].alt}`); };
+  const go = (d: number) => { const n = (i + d + photos.length) % photos.length; setI(n); setSaid(`Photo ${n + 1} sur ${photos.length} : ${photos[n].alt}`); };
   return (
     <div className="relative mx-auto w-full max-w-sm" role="group" aria-roledescription="diaporama" aria-label="La clinique en photos" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
       <div className="arch relative aspect-[3/4] bg-lagoon-100">

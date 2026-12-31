@@ -35,10 +35,10 @@ export default function AdminCampaigns() {
     set("product_refs", [...f.product_refs, ref]); setPick(""); setError(null);
   }
   function check(): string | null {
-    if (f.subject.trim().length < 5) return "Objet : écrivez au moins quelques mots, ils s'affichent dans la boîte de réception.";
-    if (f.subject.trim().length > 120) return "Objet : 120 caractères au maximum.";
-    if (f.intro.trim().length < 10) return "Message : écrivez au moins une phrase.";
-    if (!f.include_promotions && f.product_refs.length === 0 && !f.cta_path) return "Ajoutez des produits, les promotions en cours ou un bouton : sinon l'e-mail ne mène nulle part.";
+    if (f.subject.trim().length < 5) return "Objet : écrivez au moins quelques mots, ils s'affichent dans la boîte de réception.";
+    if (f.subject.trim().length > 120) return "Objet : 120 caractères au maximum.";
+    if (f.intro.trim().length < 10) return "Message : écrivez au moins une phrase.";
+    if (!f.include_promotions && f.product_refs.length === 0 && !f.cta_path) return "Ajoutez des produits, les promotions en cours ou un bouton : sinon l'e-mail ne mène nulle part.";
     return null;
   }
   async function save(): Promise<string | null> {
@@ -56,7 +56,7 @@ export default function AdminCampaigns() {
   async function send() {
     setBusy(true);
     const id = await save();
-    if (id && confirm(`Envoyer « ${f.subject.trim()} »${reachable ? ` à ${people(reachable)}` : ""} ? L'envoi ne peut pas être annulé.`)) {
+    if (id && confirm(`Envoyer « ${f.subject.trim()} »${reachable ? ` à ${people(reachable)}` : ""} ? L'envoi ne peut pas être annulé.`)) {
       try { const n = await admin.sendCampaign(id); setF(blank); done(`Campagne envoyée à ${people(n)}.`); } catch (e) { fail(e); }
       await Promise.all([load(), audience.reload()]);
     }
@@ -79,12 +79,12 @@ export default function AdminCampaigns() {
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div><label className="field-label" htmlFor="c-subject">Objet de l'e-mail</label><input id="c-subject" className="field" maxLength={120} value={f.subject} onChange={(e) => set("subject", e.target.value)} placeholder="Les promotions de la semaine" /></div>
           <div><label className="field-label" htmlFor="c-preheader">Aperçu <span className="font-normal text-navy-500">(facultatif)</span></label><input id="c-preheader" className="field" maxLength={160} value={f.preheader} onChange={(e) => set("preheader", e.target.value)} placeholder="Jusqu'à dimanche sur les croquettes" /><p className="field-hint">La phrase affichée à côté de l'objet dans la boîte de réception.</p></div>
-          <div className="lg:col-span-2"><label className="field-label" htmlFor="c-intro">Message</label><textarea id="c-intro" className="field min-h-32" maxLength={2000} value={f.intro} onChange={(e) => set("intro", e.target.value)} placeholder="Quelques lignes, comme si vous écriviez à un client fidèle." /><p className="field-hint">L'e-mail commence par « Bonjour » suivi du prénom quand il est connu.</p></div>
+          <div className="lg:col-span-2"><label className="field-label" htmlFor="c-intro">Message</label><textarea id="c-intro" className="field min-h-32" maxLength={2000} value={f.intro} onChange={(e) => set("intro", e.target.value)} placeholder="Quelques lignes, comme si vous écriviez à un client fidèle." /><p className="field-hint">L'e-mail commence par « Bonjour » suivi du prénom quand il est connu.</p></div>
         </div>
 
         <fieldset className="mt-5 rounded-xl bg-sand p-4">
           <legend className="px-1 text-sm font-semibold text-navy-900">Produits mis en avant</legend>
-          <label className="flex cursor-pointer items-start gap-3 text-sm text-navy-800"><input id="c-promos" type="checkbox" checked={f.include_promotions} onChange={(e) => set("include_promotions", e.target.checked)} className="mt-0.5 h-[1.125rem] w-[1.125rem] accent-navy-900" /><span>Ajouter les promotions en cours <span className="text-navy-600">(produits ayant un prix barré dans « Produits et prix »)</span></span></label>
+          <label className="flex cursor-pointer items-start gap-3 text-sm text-navy-800"><input id="c-promos" type="checkbox" checked={f.include_promotions} onChange={(e) => set("include_promotions", e.target.checked)} className="mt-0.5 h-[1.125rem] w-[1.125rem] accent-navy-900" /><span>Ajouter les promotions en cours <span className="text-navy-600">(produits ayant un prix barré dans « Produits et prix »)</span></span></label>
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <div className="min-w-0 flex-1 basis-72"><label className="field-label" htmlFor="c-pick">Ajouter un produit précis</label><input id="c-pick" className="field" list="c-products" value={pick} onChange={(e) => setPick(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addProduct(); } }} placeholder="Tapez un nom ou une référence" autoComplete="off" /></div>
             <button type="button" className="btn btn-outline" onClick={addProduct}>Ajouter</button>
@@ -98,9 +98,9 @@ export default function AdminCampaigns() {
         </fieldset>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          <div><label className="field-label" htmlFor="c-audience">Destinataires</label><select id="c-audience" className="field" value={f.audience} onChange={(e) => set("audience", e.target.value as Campaign["audience"])}>{Object.entries(AUDIENCE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><p className="field-hint" role="status">{reachable == null ? "Calcul…" : !reachable && !waiting ? "Personne n'a encore donné son accord." : `Joignables maintenant : ${reachable}.${waiting ? ` À laisser de côté aujourd'hui, car déjà contactées depuis moins de 24 heures : ${waiting}.` : ""}`}</p></div>
-          <div><label className="field-label" htmlFor="c-cta-path">Bouton : destination</label><select id="c-cta-path" className="field" value={f.cta_path} onChange={(e) => set("cta_path", e.target.value)}><option value="">Pas de bouton</option>{LINKS.map(([path, label]) => <option key={path} value={path}>{label}</option>)}</select></div>
-          <div><label className="field-label" htmlFor="c-cta-label">Bouton : texte</label><input id="c-cta-label" className="field" maxLength={40} value={f.cta_label} onChange={(e) => set("cta_label", e.target.value)} placeholder="Voir les promotions" disabled={!f.cta_path} /></div>
+          <div><label className="field-label" htmlFor="c-audience">Destinataires</label><select id="c-audience" className="field" value={f.audience} onChange={(e) => set("audience", e.target.value as Campaign["audience"])}>{Object.entries(AUDIENCE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><p className="field-hint" role="status">{reachable == null ? "Calcul…" : !reachable && !waiting ? "Personne n'a encore donné son accord." : `Joignables maintenant : ${reachable}.${waiting ? ` À laisser de côté aujourd'hui, car déjà contactées depuis moins de 24 heures : ${waiting}.` : ""}`}</p></div>
+          <div><label className="field-label" htmlFor="c-cta-path">Bouton : destination</label><select id="c-cta-path" className="field" value={f.cta_path} onChange={(e) => set("cta_path", e.target.value)}><option value="">Pas de bouton</option>{LINKS.map(([path, label]) => <option key={path} value={path}>{label}</option>)}</select></div>
+          <div><label className="field-label" htmlFor="c-cta-label">Bouton : texte</label><input id="c-cta-label" className="field" maxLength={40} value={f.cta_label} onChange={(e) => set("cta_label", e.target.value)} placeholder="Voir les promotions" disabled={!f.cta_path} /></div>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
@@ -126,7 +126,7 @@ export default function AdminCampaigns() {
                     <td className="p-3">{c.status === "sent" ? <><span className="badge badge-ok">Envoyée</span><p className="mt-1 text-xs text-navy-600">{c.sent_at ? when(c.sent_at) : ""} · {people(c.recipients ?? 0)}</p></> : <span className="badge badge-wait">Brouillon</span>}</td>
                     <td className="p-3 pr-5 text-right">
                       {c.status === "draft" && <button type="button" className="btn btn-outline btn-sm" onClick={() => edit(c)}>Modifier</button>}
-                      <button type="button" aria-label={`Supprimer la campagne ${c.subject}`} className="ml-2 inline-grid h-9 w-9 place-items-center rounded-full align-middle text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => { if (confirm(`Supprimer la campagne « ${c.subject} » ?`)) admin.deleteCampaign(c.id).then(() => { if (f.id === c.id) setF(blank); return load(); }).catch(fail); }}><Trash2 size={16} aria-hidden /></button>
+                      <button type="button" aria-label={`Supprimer la campagne ${c.subject}`} className="ml-2 inline-grid h-9 w-9 place-items-center rounded-full align-middle text-navy-600 hover:bg-coral-50 hover:text-coral-700" onClick={() => { if (confirm(`Supprimer la campagne « ${c.subject} » ?`)) admin.deleteCampaign(c.id).then(() => { if (f.id === c.id) setF(blank); return load(); }).catch(fail); }}><Trash2 size={16} aria-hidden /></button>
                     </td>
                   </tr>
                 ))}

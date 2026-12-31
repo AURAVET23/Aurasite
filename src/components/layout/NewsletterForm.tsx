@@ -20,7 +20,7 @@ export function NewsletterForm({ source = "footer", idPrefix = "nl" }: { source?
   }
 
   if (state === "done")
-    return <p className="flex items-start gap-2 rounded-2xl bg-white/10 p-4 font-semibold text-white" role="status"><Check size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <span>Inscription enregistrée. {backend.demo ? "Version de test : aucun e-mail n'est envoyé." : "Ouvrez l'e-mail que nous venons de vous envoyer pour la confirmer."}</span></p>;
+    return <p className="flex items-start gap-2 rounded-2xl bg-white/10 p-4 font-semibold text-white" role="status"><Check size={20} aria-hidden className="mt-0.5 shrink-0 text-coral-400" /> <span>Inscription enregistrée. {backend.demo ? "Version de test : aucun e-mail n'est envoyé." : "Ouvrez l'e-mail que nous venons de vous envoyer pour la confirmer."}</span></p>;
 
   return (
     <form onSubmit={submit} className="w-full">

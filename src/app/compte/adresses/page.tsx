@@ -21,10 +21,10 @@ export default function AddressesPage() {
 
   const [notice, setNotice] = useState<string | null>(null);
   const remove = async (a: Address) => {
-    if (!confirm(`Supprimer l'adresse « ${a.label} » ?`)) return;
+    if (!confirm(`Supprimer l'adresse « ${a.label} » ?`)) return;
     setNotice(null);
     try { await backend.deleteAddress(a.id); if (edit?.id === a.id) setEdit(null); await load(); }
-    catch { setNotice(`L'adresse « ${a.label} » n'a pas été supprimée. Vérifiez votre connexion, puis réessayez.`); }
+    catch { setNotice(`L'adresse « ${a.label} » n'a pas été supprimée. Vérifiez votre connexion, puis réessayez.`); }
   };
   const saving = useRef(false);
   async function save(e: React.FormEvent) {

@@ -34,13 +34,13 @@ export default function AdminNewItems() {
         {state && <button type="button" className={`btn ${state.enabled ? "btn-outline" : "btn-navy"}`} onClick={() => run(() => admin.setSetting("supplier_catalog.enabled", !state.enabled))} disabled={busy}>{state.enabled ? "Mettre la recherche en pause" : "Activer la recherche"}</button>}
       </AdminTitle>
       <p className="-mt-3 mb-2 max-w-3xl text-sm text-navy-600">
-        Une fois par jour, la boutique parcourt le catalogue du fournisseur et range ici les articles qu'elle n'a pas. Rien n'entre dans la boutique sans votre accord : dites oui ou non à chacun.
-        Un article retenu n'apparaît pas tout de suite : sa fiche (rayon, photo, description) est créée à la mise à jour suivante du catalogue.
+        Une fois par jour, la boutique parcourt le catalogue du fournisseur et range ici les articles qu'elle n'a pas. Rien n'entre dans la boutique sans votre accord : dites oui ou non à chacun.
+        Un article retenu n'apparaît pas tout de suite : sa fiche (rayon, photo, description) est créée à la mise à jour suivante du catalogue.
       </p>
       {state && (
         <p className="mb-5 text-sm text-navy-600">
-          {state.enabled ? "Recherche active : elle continue même quand le relevé du stock est en pause, avec environ une centaine de lectures par jour." : "Recherche en pause."} Dernier parcours complet : {day(state.last_full_scan)}.
-          {state.scanning_page ? ` Parcours en cours (page ${state.scanning_page}).` : ""}{state.note ? ` Remarque : ${state.note}.` : ""}
+          {state.enabled ? "Recherche active : elle continue même quand le relevé du stock est en pause, avec environ une centaine de lectures par jour." : "Recherche en pause."} Dernier parcours complet : {day(state.last_full_scan)}.
+          {state.scanning_page ? ` Parcours en cours (page ${state.scanning_page}).` : ""}{state.note ? ` Remarque : ${state.note}.` : ""}
         </p>
       )}
       <AdminError error={error ?? items.error ?? catalog.error} />
@@ -51,7 +51,7 @@ export default function AdminNewItems() {
         </div>
         <div className="min-w-60 flex-1"><label className="field-label" htmlFor="n-q">Chercher dans cette liste</label><input id="n-q" className="field" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="présentoir, Royal Canin, collier…" /></div>
         {tab === "new" && q && list && list.length > 0 && (
-          <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { if (window.confirm(`Écarter les ${list.length} articles affichés ? Vous pourrez les remettre à trier depuis « Écartés ».`)) decide(list.map((c) => c.id), "ignored"); }}>
+          <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { if (window.confirm(`Écarter les ${list.length} articles affichés ? Vous pourrez les remettre à trier depuis « Écartés ».`)) decide(list.map((c) => c.id), "ignored"); }}>
             Écarter les {list.length} affichés
           </button>
         )}
@@ -74,10 +74,10 @@ export default function AdminNewItems() {
                     <p className="font-medium leading-snug">{c.name}</p>
                     <p className="mt-0.5 text-xs text-navy-500">{c.ean ? `Code-barres ${c.ean}` : "Sans code-barres"} · vu le {day(c.first_seen_at)}</p>
                     <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                      <div><dt className="inline text-navy-600">Prix public : </dt><dd className="inline font-semibold tabular-nums">{c.price_millimes ? formatPrice(c.price_millimes) : "inconnu"}</dd></div>
-                      <div><dt className="inline text-navy-600">Prix d'achat : </dt><dd className="inline font-semibold tabular-nums">{c.cost_millimes ? formatPrice(c.cost_millimes) : "inconnu"}</dd></div>
-                      {margin != null && <div><dt className="inline text-navy-600">Marge : </dt><dd className="inline font-semibold tabular-nums">{formatPrice(margin)} ({Math.round((margin / c.price_millimes!) * 100)} %)</dd></div>}
-                      <div><dt className="inline text-navy-600">Chez lui : </dt><dd className="inline font-semibold tabular-nums">{c.stock_qty == null ? "inconnu" : c.stock_qty === 0 ? "rupture" : `${plural(c.stock_qty, "pièce", "pièces")}`}</dd></div>
+                      <div><dt className="inline text-navy-600">Prix public : </dt><dd className="inline font-semibold tabular-nums">{c.price_millimes ? formatPrice(c.price_millimes) : "inconnu"}</dd></div>
+                      <div><dt className="inline text-navy-600">Prix d'achat : </dt><dd className="inline font-semibold tabular-nums">{c.cost_millimes ? formatPrice(c.cost_millimes) : "inconnu"}</dd></div>
+                      {margin != null && <div><dt className="inline text-navy-600">Marge : </dt><dd className="inline font-semibold tabular-nums">{formatPrice(margin)} ({Math.round((margin / c.price_millimes!) * 100)} %)</dd></div>}
+                      <div><dt className="inline text-navy-600">Chez lui : </dt><dd className="inline font-semibold tabular-nums">{c.stock_qty == null ? "inconnu" : c.stock_qty === 0 ? "rupture" : `${plural(c.stock_qty, "pièce", "pièces")}`}</dd></div>
                     </dl>
                     <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
                       {tab === "new" && <><button type="button" className="btn btn-navy" disabled={busy} onClick={() => decide([c.id], "wanted")}>Je le veux</button><button type="button" className="btn btn-outline" disabled={busy} onClick={() => decide([c.id], "ignored")}>Écarter</button></>}
