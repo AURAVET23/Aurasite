@@ -5,8 +5,11 @@ on:
       hote: { default: "aura-petshop.com" }
 jobs:
   regarder:
-    runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04, macos-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 3
     steps:
-      - run: |
-          for h in aura-petshop.com www.aura-petshop.com; do echo "== $h par 82.198.228.21"; curl -sSL -m 15 --resolve $h:443:82.198.228.21 --resolve $h:80:82.198.228.21 --resolve aura-petshop.com:443:82.198.228.21 -o /tmp/h -w "%{http_code} %{url_effective} ssl=%{ssl_verify_result}\n" http://$h/; grep -o -i -m1 "<title>[^<]*" /tmp/h; done; echo fin
+      - shell: bash
+        run: |
+          set +e
+          for i in 1 2 3 4 5 6; do for u in https://aura-petshop.com/ https://aura-petshop.com/data/variants.json https://test.aura-petshop.com/ https://www.hostinger.com/; do curl -sS -m 8 -o /dev/null -w "RES $i $u %{http_code} %{remote_ip} connexion=%{time_connect} total=%{time_total}\n" $u 2>&1 | tr '\n' ' '; echo; done; done; echo RES fin
