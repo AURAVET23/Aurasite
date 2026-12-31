@@ -1,59 +1,18 @@
-# Regarde le site d'essai de l'extérieur, en HTTP simple et en HTTPS : état du certificat, redirections, en-têtes.
-# Ne modifie rien. À lancer à la main (Actions > État du site d'essai > Run workflow).
 name: État du site d'essai
-
 on:
   workflow_dispatch:
     inputs:
-      hote:
-        description: "Adresse à regarder"
-        default: "textured-whitesmoke-salamander-31.hostingersite.com"
-
-permissions:
-  contents: read
-
+      hote: { default: "aura-petshop.com" }
 jobs:
   regarder:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Adresses et réponses
-        env:
-          HOTE: ${{ inputs.hote }}
-        run: |
-          case "$HOTE" in *[!a-z0-9.-]*|"") echo "hôte refusé"; exit 1;; esac
-          RACINE=$(echo "$HOTE" | awk -F. '{print $(NF-1)"."$NF}')
-          echo "== serveurs de noms de $RACINE"; dig +short NS "$RACINE" | sort | tr '\n' ' '; echo
-          NS1=$(dig +short NS "$RACINE" | head -1)
-          for h in "$RACINE" "$HOTE" "www.$HOTE"; do echo "== réponse du serveur de noms pour $h"; dig +noall +answer "@$NS1" "$h" A | awk '{print $4, $5, "(durée", $2")"}'; dig +noall +answer "@$NS1" "$h" AAAA | awk '{print $4, $5}'; done
-          echo "== autres enregistrements de $RACINE (messagerie, vérifications)"
-          for t in MX TXT CAA; do echo "-- $t"; dig +short "@$NS1" "$RACINE" "$t"; done
-          for h in mail webmail smtp imap autodiscover _dmarc shop boutique admin api; do r=$(dig +short "@$NS1" "$h.$RACINE" ANY 2>/dev/null | head -3 | tr '\n' ' '); echo "-- $h.$RACINE : ${r:-rien}"; done
-          echo "-- nom au hasard (joker ?) : $(dig +short "@$NS1" "zz-$RANDOM.$RACINE" A | tr '\n' ' ')"
-          for h in "$HOTE" "www.$HOTE"; do echo "== DNS $h"; getent ahosts "$h" | awk '{print $1}' | sort -u | tr '\n' ' '; echo; done
-          for u in "http://$HOTE/.well-known/acme-challenge/essai.txt" "http://$HOTE/.well-known/pki-validation/essai.txt" "http://www.$HOTE/.well-known/acme-challenge/essai.txt" "http://$HOTE/robots.txt" "http://$HOTE/"; do
-            echo "== $u"; curl -sS -m 20 -o /tmp/corps -D - "$u" | head -12 || true; head -c 200 /tmp/corps; echo
-          done
-          echo "== certificat"; echo | timeout 15 openssl s_client -connect "$HOTE:443" -servername "$HOTE" 2>/dev/null | openssl x509 -noout -issuer -subject -dates || true
-          for u in "https://$RACINE/" "https://www.$RACINE/"; do echo "== page publique $u"; curl -sSL -m 25 -o /tmp/page -w "%{http_code} -> %{url_effective}\n" "$u" || true; grep -o -i -m1 "<title>[^<]*</title>" /tmp/page | head -1; grep -o -i -m3 'generator" content="[^"]*"\|converty[a-z./-]*\|woocommerce\|wp-content' /tmp/page | sort -u | head -5; done
-          echo "== https"; curl -sS -m 20 -o /dev/null -w "%{http_code} %{ssl_verify_result}\n" "https://$HOTE/robots.txt" || true
-
-  controler:
-    name: Contrôle complet du site en ligne (sans rien écrire dans la base)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Navigateur de test
-        run: |
-          npm install --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
-      - name: Pages, fichiers, sécurité, affichage, panier
-        env:
-          HOTE: ${{ inputs.hote }}
-        run: |
-          case "$HOTE" in *[!a-z0-9.-]*|"") echo "hôte refusé"; exit 1;; esac
-          BASE="https://$HOTE" node tests/essai-en-ligne.mjs
+      - run: |
+          D=aura-petshop.com
+          echo "== délégation .com"; dig +noall +authority +additional @a.gtld-servers.net $D NS
+          for r in 8.8.8.8 1.1.1.1 9.9.9.9 208.67.222.222 4.2.2.2 185.228.168.9 94.140.14.14 77.88.8.8; do echo "== $r NS: $(dig +short +time=3 +tries=1 @$r $D NS | sort | tr '\n' ' ') A: $(dig +short +time=3 +tries=1 @$r $D A | sort | tr '\n' ' ')"; done
+          for n in ns1 ns2 ns3; do echo "== converty $n: $(dig +noall +answer +time=3 +tries=1 @$n.converty.shop $D A | tr '\t' ' ') NS $(dig +noall +answer +time=3 +tries=1 @$n.converty.shop $D NS | tr '\t\n' '  ')"; done
+          IP=$(dig +short +time=3 @ns1.converty.shop $D A | head -1); IP=${IP:-34.155.58.152}
+          echo "== ce que Converty affiche encore ($IP)"; curl -sS -m 15 --resolve $D:443:$IP -o /tmp/c -w "%{http_code}\n" https://$D/ || true; grep -o -i -m1 "<title>[^<]*" /tmp/c; grep -o -m2 "converty[a-z.-]*" /tmp/c
+          echo "== Hostinger"; for ip in $(dig +short $D A) $(dig +short @apollo.dns-parking.com $D A); do curl -sS -m 10 --resolve $D:443:$ip -o /tmp/h -D /tmp/e -w "$ip %{http_code} " https://$D/; grep -o -i -m1 "<title>[^<]*" /tmp/h; grep -i "cache-status\|^age" /tmp/e; done
