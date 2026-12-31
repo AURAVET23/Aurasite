@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { backend, type Order } from "@/lib/backend";
+import { backend, BackendError, type Order } from "@/lib/backend";
 import { OrderCard } from "@/components/account/OrderCard";
 import { CancelOrder } from "@/components/account/CancelOrder";
 
@@ -8,17 +8,22 @@ export function Tracking() {
   const [number, setNumber] = useState("");
   const [phone, setPhone] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
-  const [state, setState] = useState<"idle" | "busy" | "notfound" | "error">("idle");
+  const [state, setState] = useState<"idle" | "busy" | "notfound">("idle");
+  const [error, setError] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null); // jeton du lien ou téléphone qui a ouvert la commande
 
   async function lookup(n: string, k: string) {
-    setState("busy");
+    setState("busy"); setError(null);
     try {
       const o = await backend.trackOrder(n, k);
       setOrder(o);
       setKey(o ? k : null);
       setState(o ? "idle" : "notfound");
-    } catch { setState("error"); }
+    } catch (err) {
+      // La base explique elle-même un refus (trop d'essais) : ce n'est pas une panne de connexion.
+      setState("idle");
+      setError(err instanceof BackendError && err.code !== "network" ? err.message : "La recherche n'a pas abouti. Vérifiez votre connexion et réessayez.");
+    }
   }
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -37,7 +42,7 @@ export function Tracking() {
         <button type="submit" className="btn btn-navy" disabled={state === "busy"}>{state === "busy" ? "Recherche…" : "Voir ma commande"}</button>
       </form>
       {state === "notfound" && <p className="mt-5 rounded-2xl bg-coral-50 p-4 text-[0.9375rem] font-medium text-coral-800" role="alert">Aucune commande ne correspond à ce numéro et à ce téléphone. Vérifiez les deux, ou contactez-nous.</p>}
-      {state === "error" && <p className="mt-5 rounded-2xl bg-coral-50 p-4 text-[0.9375rem] font-medium text-coral-800" role="alert">La recherche n'a pas abouti. Vérifiez votre connexion et réessayez.</p>}
+      {error && <p className="mt-5 rounded-2xl bg-coral-50 p-4 text-[0.9375rem] font-medium text-coral-800" role="alert">{error}</p>}
       {order && <div className="mt-6"><OrderCard order={order} /><div className="mt-3"><CancelOrder order={order} accessKey={key} onDone={setOrder} /></div></div>}
     </div>
   );

@@ -16,7 +16,8 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
   const visit = useGo();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
-  const [results, setResults] = useState<SearchDoc[]>([]);
+  const [found, setFound] = useState<{ q: string; list: SearchDoc[] | null }>({ q: "", list: [] });   // dernière réponse ; list null : catalogue non chargé
+  const results = found.list ?? [];
   const [active, setActive] = useState(-1);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -25,8 +26,8 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
 
   useEffect(() => {
     let alive = true;
-    if (q.trim().length < 2) { setResults([]); return; }
-    const t = setTimeout(() => searchProducts(q, 6).then((r) => { if (alive) { setResults(r); setActive(-1); } }), 90);
+    if (q.trim().length < 2) { setFound({ q, list: [] }); return; }
+    const t = setTimeout(() => searchProducts(q, 6).catch(() => null).then((list) => { if (alive) { setFound({ q, list }); setActive(-1); } }), 90);
     return () => { alive = false; clearTimeout(t); };
   }, [q]);
 
@@ -63,7 +64,7 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
-          onFocus={() => { setOpen(true); loadSearch(); }}
+          onFocus={() => { setOpen(true); loadSearch().catch(() => {}); }}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(results.length - 1, a + 1)); }
@@ -117,6 +118,8 @@ export function SearchBox({ autoFocus = false, className = "" }: { autoFocus?: b
                 Voir tous les résultats pour « {q.trim()} »
               </button>
             </>
+          ) : found.q !== q || !found.list ? (
+            <p className="p-4 text-sm text-navy-600" role="status">{found.q !== q ? "Recherche en cours…" : "La recherche n'a pas pu se charger. Vérifiez votre connexion, puis réessayez."}</p>
           ) : (
             <p className="p-4 text-sm text-navy-600">
               Aucun produit ne correspond à « {q.trim()} ». Vérifiez l'orthographe ou essayez un terme plus général, par exemple une marque.
