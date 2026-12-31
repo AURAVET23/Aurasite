@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
 import { Banknote, Check, Clock, Heart, MapPin, MessageCircle, ShoppingBag, Stethoscope, Truck, X, ZoomIn } from "lucide-react";
 import type { Variant } from "@/lib/types";
@@ -19,7 +19,7 @@ import { Price } from "@/components/ui/Price";
 import { QuickPick } from "./QuickPick";
 import { VetAdvice } from "@/components/ui/VetAdvice";
 import { QtyStepper } from "@/components/cart/CartDrawer";
-import { AVAILABILITY, type Availability } from "@/lib/availability";
+import { AVAILABILITY, offLabel, type Availability } from "@/lib/availability";
 
 interface Props {
   product: { id: string; slug: string; name: string; brand: string | null; brandSlug: string; isVet: boolean; optionLabel: string | null; alt: string; category: string };
@@ -34,6 +34,16 @@ const url = (file: string, size: "s" | "l" = "l") => asset(`/media/p/${size === 
 /** Cadre d'un choix oublié : impossible à manquer quand le bouton ramène dessus. */
 const ALERT_BOX = "rounded-2xl bg-coral-50 p-4 shadow-[inset_0_0_0_2px_var(--color-coral-700)]";
 const NO_PHOTOS = { shown: {}, thumb: {} };
+/** Bouton d'un format, d'une taille ou d'une couleur qu'on ne peut pas commander : plus discret, mais lisible. */
+const OFF_CHOICE = "bg-navy-50 text-navy-600 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] enabled:hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]";
+const OPEN_CHOICE = "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]";
+/** Seconde ligne d'un de ces boutons : le prix, ou l'état s'il ne peut pas être commandé. Le prix caché garde sa place : l'arrivée
+ *  des disponibilités ne déplace rien. */
+const PriceLine = ({ on, off, children }: { on: boolean; off: string | null; children: ReactNode }) => (
+  <span className={`relative block text-xs tabular-nums ${on ? "text-navy-200" : off ? "text-navy-600" : "text-navy-500"}`}>
+    {off ? <><span className="invisible">{children}</span><span className="absolute left-0 top-0 whitespace-nowrap font-semibold">{off}</span></> : children}
+  </span>
+);
 
 export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props) {
   const hydrated = useHydrated();
@@ -79,25 +89,34 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   const priceOf = (v: Variant) => live[v.sku]?.price ?? v.price;
   // une variante absente de la réponse de la base a été retirée de la vente
   const availabilityOf = (v: Variant | null): Availability => (v && live[v.sku]?.availability) || (v && liveLoaded ? "discontinued" : "on_order");
-  const avail = AVAILABILITY[availabilityOf(selected)];
+  /** « En rupture » ou « Indisponible » si aucun de ces formats ne peut être commandé, sinon null. */
+  const offOf = (list: Variant[]) => offLabel(list.map(availabilityOf));
+  // Rien n'est encore choisi et rien ne peut l'être : la fiche le dit d'emblée, avec le même mot que la carte.
+  const soldOut = selected ? null : offOf(variants);
+  const avail = !soldOut ? AVAILABILITY[availabilityOf(selected)] : {
+    label: soldOut, tone: "mute", orderable: false,
+    help: variants.every((v) => availabilityOf(v) === "discontinued") ? AVAILABILITY.discontinued.help : "Aucun format ne peut être commandé pour le moment. Choisissez le vôtre pour être prévenu de son retour.",
+  };
   // Article « chez le fournisseur » : pas plus que la quantité relevée chez lui.
   const maxQtyOf = (v: Variant | null) => (v ? live[v.sku]?.maxQty ?? null : null);
   const maxQty = maxQtyOf(selected);
   const wanted = maxQty != null ? Math.min(qty, maxQty) : qty;
-  const prices = variants.map(priceOf);
-  const minPrice = Math.min(...prices);
+  // « À partir de » et « Le moins cher » ne parlent que de ce qui peut être commandé.
+  const open = variants.filter((v) => !offOf([v]));
+  const minPrice = Math.min(...(open.length ? open : variants).map(priceOf));
   const price = selected ? priceOf(selected) : minPrice;
   const compareAt = selected ? live[selected.sku]?.compareAt ?? null : null;
   const unit = selected?.qty && selected.unitPrice != null ? { value: Math.round((price * 1000) / selected.qty.value), label: selected.qty.unit === "ml" ? "L" : "kg" } : null;
   // Prix au kilo ou au litre recalculé sur le prix du moment : une baisse faite dans l'administration le change aussi.
   const unitOf = (v: Variant) => (v.unitPrice == null ? null : v.qty ? Math.round((priceOf(v) * 1000) / v.qty.value) : v.unitPrice);
   const bestUnit = useMemo(() => {
-    const u = variants.filter((v) => v.unitPrice != null).map((v) => ({ sku: v.sku, unit: unitOf(v)! }));
+    const priced = open.filter((v) => v.unitPrice != null), kind = priced.some((v) => v.qty?.unit === "g") ? "g" : "ml";
+    const u = priced.filter((v) => v.qty?.unit === kind).map((v) => ({ sku: v.sku, unit: unitOf(v)! }));
     if (u.length < 2) return null;
     const best = u.reduce((a, b) => (a.unit <= b.unit ? a : b));
-    return u.some((v) => v.unit > best.unit) ? best.sku : null;
+    return u.some((v) => v.unit > best.unit) ? { sku: best.sku, text: kind === "ml" ? "Le moins cher au litre" : "Le moins cher au kilo" } : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variants, live]);
+  }, [variants, live, liveLoaded]);
   const fav = hydrated && isFav;
 
   // Le format choisi n'a pas de photo à lui : la grande photo reste celle d'un autre format, et la fiche le dit.
@@ -132,15 +151,17 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   };
   const twoAxes = variants.length > 1 && variants.every((v) => v.axes);
   // Ce qu'il reste à faire avant l'ajout, écrit au-dessus du bouton : sans cela, un appui sans effet passe pour une panne.
-  const todo = [
+  const todo = !avail.orderable ? "" : [
     !selected && (twoAxes ? "choisissez une couleur et une taille" : "choisissez un format"),
-    product.isVet && !vetOk && (!selected || avail.orderable) && "cochez la confirmation du vétérinaire",
+    product.isVet && !vetOk && "cochez la confirmation du vétérinaire",
   ].filter(Boolean).join(", puis ");
   const wa = whatsappLink(`Bonjour, je souhaite commander : ${product.name}${selected && selected.label !== "Format unique" ? ` – ${selected.label}` : ""} (réf. ${selected?.sku ?? product.id}).`);
   const optionTitle = product.optionLabel ?? "Format";
   const useSwatches = variants.length > 1 && variants.every((v) => v.color);
   const colors = twoAxes ? [...new Map(variants.map((v) => [v.axes!.color, { name: v.axes!.color, hex: v.color! }])).values()] : [];
   const sizes = twoAxes ? [...new Set(variants.map((v) => v.axes!.size))] : [];
+  /** Formats de cette couleur et de cette taille ; un choix encore à faire (null) ne restreint rien. */
+  const having = (color: string | null, size: string | null) => variants.filter((v) => (!color || v.axes!.color === color) && (!size || v.axes!.size === size));
   /** Choix sur deux axes : le format n'est retenu que lorsque la couleur ET la taille ont été choisies par le client. */
   const pickAxis = (color: string | null, size: string | null) => {
     const exact = color && size ? variants.find((v) => v.axes!.color === color && v.axes!.size === size) : null;
@@ -199,10 +220,12 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Couleur">
                 {colors.map((c) => {
                   const on = axis.color === c.name;
+                  const exact = having(c.name, axis.size), off = offOf(exact.length ? exact : having(c.name, null));
                   return (
-                    <button key={c.name} type="button" role="radio" aria-checked={on} aria-label={c.name} title={c.name} onClick={() => pickAxis(c.name, axis.size)}
-                      className={`flex h-11 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-semibold transition ${on ? "bg-navy-900 text-white" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"}`}>
+                    <button key={c.name} type="button" role="radio" aria-checked={on} aria-label={off ? `${c.name} : ${off.toLowerCase()}` : c.name} title={c.name} onClick={() => pickAxis(c.name, axis.size)}
+                      className={`relative flex h-11 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-sm font-semibold transition ${on ? "bg-navy-900 text-white" : off ? OFF_CHOICE : OPEN_CHOICE}`}>
                       <span className="h-8 w-8 rounded-full ring-1 ring-black/15" style={{ background: c.hex }} aria-hidden /> {c.name}
+                      {off && <span className="badge absolute -top-2.5 right-2 whitespace-nowrap bg-navy-100 text-navy-700">{off}</span>}
                     </button>
                   );
                 })}
@@ -213,13 +236,13 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Taille ou modèle">
                 {sizes.map((sz) => {
                   const on = axis.size === sz;
-                  const match = variants.find((v) => v.axes!.size === sz && (!axis.color || v.axes!.color === axis.color));
+                  const list = having(axis.color, sz), match = list.find((v) => !offOf([v])) ?? list[0], off = match ? offOf(list) : null;
                   return (
                     <button key={sz} type="button" role="radio" aria-checked={on} disabled={!match} onClick={() => pickAxis(axis.color, sz)}
                       aria-label={match ? undefined : `${sz} : non proposé en ${axis.color}`}
-                      className={`min-h-11 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"} ${match ? "" : "cursor-not-allowed opacity-45"}`}>
+                      className={`relative min-h-11 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white" : !match || off ? OFF_CHOICE : OPEN_CHOICE} ${match ? "" : "cursor-not-allowed"}`}>
                       <span className="block font-semibold leading-tight">{sz}</span>
-                      <span className={`block text-xs tabular-nums ${on ? "text-navy-200" : "text-navy-500"}`}>{match ? formatPrice(priceOf(match)) : `pas en ${axis.color}`}</span>
+                      <PriceLine on={on} off={off}>{match ? formatPrice(priceOf(match)) : `pas en ${axis.color}`}</PriceLine>
                     </button>
                   );
                 })}
@@ -236,7 +259,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={optionTitle}>
               {variants.map((v) => {
                 const on = v.sku === sku;
-                const off = !AVAILABILITY[availabilityOf(v)].orderable;
+                const off = offOf([v]);
                 return (
                   <button
                     key={v.sku}
@@ -244,16 +267,14 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
                     role="radio"
                     aria-checked={on}
                     onClick={() => choose(v)}
-                    className={`relative flex min-h-12 items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white shadow-none" : "bg-white text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)]"} ${off ? "opacity-55" : ""}`}
+                    className={`relative flex min-h-12 items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left text-sm transition ${on ? "bg-navy-900 text-white shadow-none" : off ? OFF_CHOICE : OPEN_CHOICE}`}
                   >
                     {useSwatches && <span className="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/15" style={{ background: v.color }} aria-hidden />}
                     <span>
                       <span className="block font-semibold leading-tight">{v.label}</span>
-                      <span className={`block text-xs tabular-nums ${on ? "text-navy-200" : "text-navy-500"}`}>
-                        {formatPrice(priceOf(v))}{unitOf(v) != null ? ` · ${formatPrice(unitOf(v)!)}/${v.qty?.unit === "ml" ? "L" : "kg"}` : ""}
-                      </span>
+                      <PriceLine on={on} off={off}>{formatPrice(priceOf(v))}{unitOf(v) != null ? ` · ${formatPrice(unitOf(v)!)}/${v.qty?.unit === "ml" ? "L" : "kg"}` : ""}</PriceLine>
                     </span>
-                    {bestUnit === v.sku && <span className="badge badge-ok absolute -top-2.5 right-2 whitespace-nowrap">Le moins cher au kilo</span>}
+                    {bestUnit?.sku === v.sku && <span className="badge badge-ok absolute -top-2.5 right-2 whitespace-nowrap">{bestUnit.text}</span>}
                   </button>
                 );
               })}
@@ -264,9 +285,9 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
         <p className={`badge mt-6 ${avail.tone === "ok" ? "badge-ok" : avail.tone === "wait" ? "badge-wait" : "badge-mute"} !px-3 !py-1.5 !text-[0.8125rem]`}>
           {avail.tone === "ok" ? <Check size={15} aria-hidden /> : <Clock size={15} aria-hidden />} {avail.label}
         </p>
-        <p className="mt-2 text-sm text-navy-600">{product.isVet ? `${site.vetMention} Nous vous appelons pour confirmer la commande avant de la préparer.` : avail.help}</p>
+        <p className="mt-2 text-sm text-navy-600">{product.isVet ? `${site.vetMention} ${avail.orderable ? "Nous vous appelons pour confirmer la commande avant de la préparer." : avail.help}` : avail.help}</p>
 
-        {selected && !avail.orderable && (
+        {selected && !avail.orderable && availabilityOf(selected) !== "discontinued" && (
           <form onSubmit={askAlert} className="mt-4 rounded-2xl bg-navy-50 p-4">
             {alertState.done ? (
               <p className="flex items-center gap-2 text-sm font-semibold text-leaf-600" role="status"><Check size={16} aria-hidden /> C'est noté : nous vous prévenons dès son retour.</p>
@@ -297,7 +318,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
         {todo && <p className="mt-5 text-sm font-semibold text-navy-900">Avant d'ajouter au panier : {todo}.</p>}
         <div ref={ctaRef} className={`${todo ? "mt-3" : "mt-6"} flex flex-wrap items-center gap-3`}>
           <QtyStepper value={wanted} onChange={setQty} label={product.name} max={maxQty} />
-          <button type="button" onClick={addToCart} disabled={!!selected && !avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1 px-4 max-[409px]:order-last max-[409px]:basis-full sm:px-7">
+          <button type="button" onClick={addToCart} disabled={!avail.orderable} className="btn btn-primary btn-lg min-w-0 flex-1 px-4 max-[409px]:order-last max-[409px]:basis-full sm:px-7">
             <ShoppingBag size={20} aria-hidden /> {added ? "Ajouté au panier" : "Ajouter au panier"}
           </button>
           <button type="button" onClick={() => toggleFav(product.id)} aria-pressed={fav} aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"} className="grid h-[3.375rem] w-[3.375rem] shrink-0 place-items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--color-navy-200)] transition hover:shadow-[inset_0_0_0_1.5px_var(--color-navy-900)] max-[409px]:ml-auto">
@@ -327,7 +348,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
       </div>
 
       {/* Barre d'achat collante sur mobile : présente tant que le bouton principal n'est pas à l'écran, jamais pour un article indisponible. */}
-      {hydrated && ctaHidden && (!selected || avail.orderable) && (
+      {hydrated && ctaHidden && avail.orderable && (
         <div className="fixed inset-x-0 bottom-16 z-20 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2.5 shadow-[0_-8px_24px_rgba(15,42,77,0.08)] backdrop-blur lg:hidden" role="region" aria-label="Ajout rapide au panier">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-navy-600">{selected ? (selected.label === "Format unique" ? product.name : selected.label) : `${variants.length} choix`}</p>

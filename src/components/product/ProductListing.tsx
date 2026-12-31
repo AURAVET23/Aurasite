@@ -1,14 +1,17 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { ProductCardData, Species } from "@/lib/types";
+import type { ShopCard } from "@/lib/catalog";
 import { plural } from "@/lib/format";
 import { useLockBody, useEscape } from "@/lib/hooks";
-import { useLive } from "@/lib/live";
+import { useLive, type Live } from "@/lib/live";
 import { ProductCard } from "./ProductCard";
 
 type Filters = { brand: string[]; price: string[]; species: string[]; life: string[]; size: string[]; flags: string[] };
 const EMPTY: Filters = { brand: [], price: [], species: [], life: [], size: [], flags: [] };
+const KEYS = Object.keys(EMPTY) as (keyof Filters)[];
 const PRICE_BUCKETS: [string, string, number, number][] = [
   ["0-25", "Moins de 25 DT", 0, 25000], ["25-50", "25 à 50 DT", 25000, 50000], ["50-100", "50 à 100 DT", 50000, 100000],
   ["100-200", "100 à 200 DT", 100000, 200000], ["200+", "Plus de 200 DT", 200000, Infinity],
@@ -30,40 +33,66 @@ function matches(p: ProductCardData, f: Filters, skip?: keyof Filters): boolean 
   return true;
 }
 
-export function ProductListing({ items: staticItems, showSpecies = false, emptyHint }: { items: ProductCardData[]; showSpecies?: boolean; emptyHint?: string }) {
+/** Prévient la liste que l'adresse a changé sans changer de page : lien du menu vers le même rayon, retour arrière.
+ *  Lui seul attend le navigateur : la liste, elle, est écrite dans la page construite. */
+function AddressWatch({ onChange }: { onChange: () => void }) {
+  const query = useSearchParams();
+  useEffect(onChange, [query, onChange]);
+  return null;
+}
+
+/** Disponibilités déjà reçues, et pages où le client avait commencé à défiler avant elles : au retour d'une fiche, chaque
+ *  liste reprend d'emblée l'ordre qu'il lui connaît. La page est celle de `usePathname` : quand on arrive par un lien,
+ *  `window.location` donne encore la précédente au premier affichage. */
+let known: Live | null = null;
+const leftAsBuilt = new Set<string>();
+
+export function ProductListing({ items: staticItems, showSpecies = false, emptyHint }: { items: ShopCard[]; showSpecies?: boolean; emptyHint?: string }) {
   // Filtre et tri par prix sur les prix du moment (relus dans la base), pas sur ceux du jour de la construction du site.
-  const live = useLive();
+  const live = useLive() ?? known;
   const items = useMemo(() => (live ? staticItems.map((p) => { const lp = live.byRef[p.id]; return lp ? { ...p, priceMin: lp.min, priceMax: lp.max } : p; }) : staticItems), [staticItems, live]);
   const [f, setF] = useState<Filters>(EMPTY);
   const [sort, setSort] = useState<string>("pertinence");
   const [shown, setShown] = useState(PAGE);
   const [sheet, setSheet] = useState(false);
-  useLockBody(sheet);
-  useEscape(sheet, () => setSheet(false));
-  // « Afficher plus de produits » : le nombre affiché est gardé pour cette page, afin de retrouver sa place au retour d'une fiche.
+  // Les articles qu'on ne peut pas commander passent en fin de liste, sauf si le client est déjà en train de la parcourir.
+  const path = usePathname();
+  const [sink, setSink] = useState(() => known !== null && !leftAsBuilt.has(path));
   useEffect(() => {
-    try { const n = Number(sessionStorage.getItem(`aura-shown:${window.location.pathname}`)); if (n > PAGE) setShown(n); } catch { /* stockage indisponible */ }
-  }, []);
+    if (!live) return;
+    if (!known) { if (window.scrollY < 40) setSink(true); else leftAsBuilt.add(path); }
+    known = live;
+  }, [live, path]);
+  // « Afficher plus de produits » : le nombre affiché est gardé pour cette page, afin de retrouver sa place au retour d'une fiche.
   const showMore = () => setShown((n) => { const next = n + PAGE; try { sessionStorage.setItem(`aura-shown:${window.location.pathname}`, String(next)); } catch { /* idem */ } return next; });
 
-  // État des filtres dans l'URL (partageable) ; l'URL canonique reste celle de la catégorie.
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
+  // État des filtres dans l'URL (partageable) ; l'URL canonique reste celle de la catégorie. `address` : l'adresse dont la liste
+  // tient déjà compte, pour ne pas relire celle qu'elle vient d'écrire.
+  const address = useRef<string | null>(null);
+  const readAddress = useCallback(() => {
+    const q = new URLSearchParams(window.location.search), at = q.toString();
+    if (at === address.current) return;
+    if (address.current !== null) { setSink(true); leftAsBuilt.delete(path); }
+    address.current = at;
+    try { setShown(Math.max(PAGE, Number(sessionStorage.getItem(`aura-shown:${window.location.pathname}`)) || 0)); } catch { /* stockage indisponible */ }
     const next = { ...EMPTY };
-    (Object.keys(EMPTY) as (keyof Filters)[]).forEach((k) => { const v = q.get(k); if (v) next[k] = v.split(","); });
+    KEYS.forEach((k) => { const v = q.get(k); if (v) next[k] = v.split(","); });
     // Un lien ancien ou abîmé peut porter une tranche de prix ou un tri inconnus : on les ignore au lieu de casser la page.
     next.price = next.price.filter((k) => PRICE_BUCKETS.some((b) => b[0] === k));
     setF(next);
     const tri = q.get("tri");
-    if (tri && SORTS.some((s) => s[0] === tri)) setSort(tri);
-  }, []);
-  useEffect(() => {
+    setSort(tri && SORTS.some((s) => s[0] === tri) ? tri : "pertinence");
+  }, [path]);
+  useEffect(readAddress, [readAddress]);
+  /** Choix du client : la liste d'abord, puis l'adresse. */
+  const change = (filters: Filters, order: string) => {
+    setF(filters); setSort(order); setSink(true); leftAsBuilt.delete(path);
     const q = new URLSearchParams(window.location.search);
-    (Object.keys(EMPTY) as (keyof Filters)[]).forEach((k) => (f[k].length ? q.set(k, f[k].join(",")) : q.delete(k)));
-    if (sort !== "pertinence") q.set("tri", sort); else q.delete("tri");
-    const s = q.toString();
+    KEYS.forEach((k) => (filters[k].length ? q.set(k, filters[k].join(",")) : q.delete(k)));
+    if (order !== "pertinence") q.set("tri", order); else q.delete("tri");
+    const s = address.current = q.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${s ? `?${s}` : ""}`);
-  }, [f, sort]);
+  };
 
   const groups = useMemo(() => {
     const count = (key: keyof Filters, pred: (p: ProductCardData) => boolean) => items.filter((p) => matches(p, f, key) && pred(p)).length;
@@ -90,12 +119,13 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
     if (sort === "prix-asc") r.sort((a, b) => a.priceMin - b.priceMin);
     else if (sort === "prix-desc") r.sort((a, b) => b.priceMin - a.priceMin);
     else if (sort === "nom") r.sort((a, b) => a.name.localeCompare(b.name, "fr"));
-    return r;
-  }, [items, f, sort]);
+    const off = (p: ShopCard) => Number(!!live && !live.byRef[p.id]?.orderable);
+    return sink ? r.sort((a, b) => off(a) - off(b)) : r;
+  }, [items, f, sort, sink, live]);
 
-  const active = (Object.keys(f) as (keyof Filters)[]).flatMap((k) => f[k].map((v) => ({ k, v, label: groups.find((g) => g.key === k)?.options.find((o) => o.value === v)?.label ?? v })));
-  const toggle = (k: keyof Filters, v: string) => { setShown(PAGE); setF((s) => ({ ...s, [k]: s[k].includes(v) ? s[k].filter((x) => x !== v) : [...s[k], v] })); };
-  const reset = () => { setF(EMPTY); setShown(PAGE); };
+  const active = KEYS.flatMap((k) => f[k].map((v) => ({ k, v, label: groups.find((g) => g.key === k)?.options.find((o) => o.value === v)?.label ?? v })));
+  const toggle = (k: keyof Filters, v: string) => { setShown(PAGE); change({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] }, sort); };
+  const reset = () => { setShown(PAGE); change(EMPTY, sort); };
 
   const panel = (
     <div className="space-y-7">
@@ -120,6 +150,7 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
 
   return (
     <div className="grid gap-8 lg:grid-cols-[15rem_1fr]">
+      <Suspense fallback={null}><AddressWatch onChange={readAddress} /></Suspense>
       {groups.length > 0 && (
         <aside className="hidden lg:block" aria-label="Filtres">
           <div className="sticky top-44 max-h-[calc(100dvh-12rem)] overflow-y-auto pr-2">
@@ -142,7 +173,7 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
           )}
           <label className="flex items-center gap-2 text-sm">
             <span className="hidden font-medium text-navy-700 sm:inline">Trier par</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-11 rounded-full bg-white pl-3.5 pr-8 text-sm font-semibold lg:h-9 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" aria-label="Trier les produits">
+            <select value={sort} onChange={(e) => change(f, e.target.value)} className="h-11 rounded-full bg-white pl-3.5 pr-8 text-sm font-semibold lg:h-9 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" aria-label="Trier les produits">
               {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
@@ -183,22 +214,40 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
         )}
       </div>
 
-      {sheet && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filtres">
-          <button className="absolute inset-0 bg-navy-950/50" aria-label="Fermer les filtres" onClick={() => setSheet(false)} />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[86dvh] flex-col rounded-t-3xl bg-cream" style={{ animation: "sheet-in 0.28s var(--ease-out-soft)" }}>
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <h2 className="font-display text-lg font-extrabold">Filtrer</h2>
-              <button className="grid h-10 w-10 place-items-center rounded-full hover:bg-navy-50" onClick={() => setSheet(false)} aria-label="Fermer les filtres"><X size={22} aria-hidden /></button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-5">{panel}</div>
-            <div className="flex gap-3 border-t border-line bg-white px-5 py-4">
-              <button type="button" className="btn btn-outline flex-1" onClick={reset}>Effacer</button>
-              <button type="button" className="btn btn-navy flex-[2]" onClick={() => setSheet(false)}>Voir {plural(result.length, "produit", "produits")}</button>
-            </div>
-          </div>
+      {sheet && <FilterSheet count={result.length} onReset={reset} onClose={() => setSheet(false)}>{panel}</FilterSheet>}
+    </div>
+  );
+}
+
+/** Filtres sur téléphone. Le focus entre dans le volet à l'ouverture, y reste, et revient au bouton « Filtrer » à la fermeture. */
+function FilterSheet({ count, onReset, onClose, children }: { count: number; onReset: () => void; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLockBody(true);
+  useEscape(true, onClose);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    box.current?.querySelector("button")?.focus();
+    return () => opener?.focus();
+  }, []);
+  const stayInside = (e: KeyboardEvent) => {
+    if (e.key !== "Tab") return;
+    const all = [...box.current!.querySelectorAll<HTMLElement>("button, input:enabled")], edge = e.shiftKey ? all[0] : all[all.length - 1];
+    if (document.activeElement === edge) { e.preventDefault(); (e.shiftKey ? all[all.length - 1] : all[0]).focus(); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filtres">
+      <button className="absolute inset-0 bg-navy-950/50" aria-label="Fermer les filtres" tabIndex={-1} onClick={onClose} />
+      <div ref={box} onKeyDown={stayInside} className="absolute inset-x-0 bottom-0 flex max-h-[86dvh] flex-col rounded-t-3xl bg-cream" style={{ animation: "sheet-in 0.28s var(--ease-out-soft)" }}>
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="font-display text-lg font-extrabold">Filtrer</h2>
+          <button className="grid h-10 w-10 place-items-center rounded-full hover:bg-navy-50" onClick={onClose} aria-label="Fermer les filtres"><X size={22} aria-hidden /></button>
         </div>
-      )}
+        <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
+        <div className="flex gap-3 border-t border-line bg-white px-5 py-4">
+          <button type="button" className="btn btn-outline flex-1" onClick={onReset}>Effacer</button>
+          <button type="button" className="btn btn-navy flex-[2]" onClick={onClose}>Voir {plural(count, "produit", "produits")}</button>
+        </div>
+      </div>
     </div>
   );
 }

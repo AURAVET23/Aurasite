@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/ui/Link";
 import { ArrowLeft, Cat, Dog, RotateCcw, Stethoscope } from "lucide-react";
 import { allCards, type SearchDoc } from "@/lib/search";
@@ -7,6 +7,8 @@ import { backend, type Pet } from "@/lib/backend";
 import { site } from "@/lib/config";
 import { track } from "@/lib/analytics";
 import { scrollToTop } from "@/lib/smooth-scroll";
+import { sells } from "@/lib/availability";
+import { useLive } from "@/lib/live";
 import { ProductCard } from "@/components/product/ProductCard";
 import { VetAdvice } from "@/components/ui/VetAdvice";
 
@@ -25,16 +27,20 @@ function stepsFor(a: Answers): Step[] {
   steps.push({ key: "besoin", question: "A-t-il un besoin particulier ?", help: "Pour un problème de santé, demandez d'abord l'avis de votre vétérinaire.", options: NEED_OPTIONS[a.animal] });
   return steps;
 }
-const read = (): Answers => { const q = new URLSearchParams(window.location.search), a: Answers = {}; for (const k of KEYS) { const v = q.get(k); if (v) (a as Record<string, string>)[k] = v; } return a; };
+/** Réponses portées par l'adresse. Une valeur inconnue (lien abîmé) est ignorée : la question est posée. */
+const read = (): Answers => { const q = new URLSearchParams(window.location.search), a: Answers = {}; for (const k of KEYS) { const v = q.get(k); if (v && stepsFor(a).some((s) => s.key === k && s.options.some(([o]) => o === v))) (a as Record<string, string>)[k] = v; } return a; };
 
 export function Finder() {
   const [a, setA] = useState<Answers>({});
   const [cards, setCards] = useState<SearchDoc[] | null>(null);
   const [pets, setPets] = useState<Pet[]>([]);
+  const live = useLive();
+  // Après une réponse, le bouton touché disparaît : le focus passe au titre de la suite, sinon il retombe en haut de page.
+  const title = useRef<HTMLHeadingElement>(null), moved = useRef(false);
 
   useEffect(() => {
     setA(read());
-    const onPop = () => setA(read());
+    const onPop = () => { moved.current = true; setA(read()); };
     window.addEventListener("popstate", onPop);
     allCards().then(setCards);
     backend.currentAccount().then((acc) => (acc ? backend.pets() : [])).then(setPets).catch(() => {});
@@ -43,16 +49,18 @@ export function Finder() {
 
   const steps = stepsFor(a);
   const current = steps.find((s) => !a[s.key]);
-  const go = (next: Answers) => { window.history.pushState(null, "", window.location.pathname + toQuery(next)); setA(next); scrollToTop(); };
+  const go = (next: Answers) => { moved.current = true; window.history.pushState(null, "", window.location.pathname + toQuery(next)); setA(next); scrollToTop(); };
   const answer = (key: keyof Answers, value: string) => { const next = { ...a, [key]: value } as Answers; if (key === "animal") { delete next.age; delete next.taille; delete next.sterilise; delete next.type; delete next.besoin; } go(next); };
   const fromPet = (pet: Pet) => { track("finder_pet", { species: pet.species }); go(petAnswers(pet)); };
 
   // Résultats : aliments du rayon (hors gamme vétérinaire), classés par nombre de critères explicitement remplis.
   const results = useMemo(() => {
     if (!cards || current || !a.animal) return null;
-    return matchFoods(cards, a);
-  }, [cards, current, a]);
-  const breeds = useMemo(() => (cards && a.animal ? breedsWithFood(cards, a.animal) : []), [cards, a.animal]);
+    return matchFoods(cards, a, (sku) => sells(live, sku));
+  }, [cards, current, a, live]);
+  const step = current?.key ?? (results ? "resultats" : null);
+  useEffect(() => { if (moved.current && step) { moved.current = false; title.current?.focus({ preventScroll: true }); } }, [step, a]);
+  const breeds = useMemo(() => (cards && a.animal ? breedsWithFood(cards, a.animal) : []), [cards, a.animal]), giant = breeds.includes("Chien géant");
   useEffect(() => { if (results) track("finder_results", { animal: a.animal, count: results.length }); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [results?.length]);
 
   const labelOf = (s: Step) => (s.key === "besoin" && a.besoin === "aucun" ? "Sans besoin particulier" : s.key === "sterilise" ? (a.sterilise === "oui" ? "Stérilisé" : "Non stérilisé") : s.key === "taille" && a.taille === "tous" ? "Toutes tailles" : s.options.find(([v]) => v === a[s.key])?.[1] ?? "");
@@ -61,6 +69,9 @@ export function Finder() {
   if (a.age && a.age !== "adulte") filters.set("life", a.age);
   if (a.taille && a.taille !== "tous") filters.set("size", a.taille);
   if (a.sterilise === "oui") filters.set("flags", "sterilise");
+  // Le lien vers le rayon garde les filtres s'il y reste des produits, sinon il mène au rayon entier.
+  const inAisle = (cards ?? []).some((c) => `/${c.category}/`.startsWith(aisle) && (!filters.has("life") || c.lifeStage.includes(a.age!)) && (!filters.has("size") || c.dogSize.includes(a.taille!)) && (!filters.has("flags") || c.sterilised));
+  const query = inAisle ? filters.toString() : "";
 
   return (
     <div className="container-page pb-14 pt-8">
@@ -79,7 +90,7 @@ export function Finder() {
       {current ? (
         <section className="mx-auto mt-6 max-w-3xl rounded-[var(--radius-tile)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8" aria-labelledby="t-question">
           <p className="text-sm font-semibold text-navy-500">Question {steps.indexOf(current) + 1} sur {a.animal ? steps.length : 5}</p>
-          <h2 id="t-question" className="mt-1 text-2xl font-extrabold">{current.question}</h2>
+          <h2 id="t-question" ref={title} tabIndex={-1} className="mt-1 text-2xl font-extrabold">{current.question}</h2>
           {current.help && <p className="mt-1.5 text-navy-600">{current.help}</p>}
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {current.options.map(([value, label]) => (
@@ -102,21 +113,21 @@ export function Finder() {
       ) : (
         <section className="mt-8" aria-labelledby="t-resultats">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="t-resultats" className="text-2xl font-extrabold" aria-live="polite">{results.length === 0 ? "Aucun aliment ne correspond exactement" : `${results.length} aliment${results.length > 1 ? "s" : ""} pour votre ${a.animal}`}</h2>
-            <Link href={`${aisle}${filters.toString() ? `?${filters}` : ""}`} className="inline-flex min-h-11 items-center text-sm font-bold text-coral-700 underline underline-offset-2">Voir tout le rayon avec ces filtres</Link>
+            <h2 id="t-resultats" ref={title} tabIndex={-1} className="text-2xl font-extrabold" aria-live="polite">{results.length === 0 ? "Aucun aliment ne correspond exactement" : `${results.length} aliment${results.length > 1 ? "s" : ""} pour votre ${a.animal}`}</h2>
+            <Link href={query ? `${aisle}?${query}` : aisle} className="inline-flex min-h-11 items-center text-sm font-bold text-coral-700 underline underline-offset-2">{query ? "Voir tout le rayon avec ces filtres" : "Voir tout le rayon"}</Link>
           </div>
           {results.length === 0 ? (
             <p className="mt-4 max-w-2xl rounded-[var(--radius-card)] bg-white p-5 text-navy-700 shadow-[var(--shadow-card)]">Le catalogue ne contient pas encore d'aliment prévu précisément pour ce profil. Parcourez le rayon complet, ou écrivez-nous : nous vous aidons à choisir.</p>
           ) : (
             <>
               {results.length < 4 && <p className="mt-2 text-sm text-navy-600">Peu d'aliments sont prévus précisément pour ce profil. Le rayon complet en propose d'autres, à choisir avec l'aide de votre vétérinaire.</p>}
-              <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{results.slice(0, 20).map((c, i) => <li key={c.id}><ProductCard p={c} priority={i < 4} /></li>)}</ul>
+              <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{results.map((c, i) => <li key={c.id}><ProductCard p={c} priority={i < 4} /></li>)}</ul>
             </>
           )}
           {breeds.length > 0 && (
             <div className="mt-8 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
-              <p className="font-display text-lg font-bold">Votre {a.animal} est de race ?</p>
-              <p className="mt-1 text-sm text-navy-600">Certains aliments sont conçus pour une race précise. Ils ne figurent pas dans la liste ci-dessus.</p>
+              <p className="font-display text-lg font-bold">Votre {a.animal} est de race{giant && ", ou géant"} ?</p>
+              <p className="mt-1 text-sm text-navy-600">Certains aliments sont conçus pour une race précise{giant && ", ou pour les chiens de plus de 45 kg"}. Ils ne figurent pas dans la liste ci-dessus.</p>
               <ul className="mt-3 flex flex-wrap gap-2">{breeds.map((b) => <li key={b}><Link href={`/recherche/?q=${encodeURIComponent(b)}`} className="chip">{b}</Link></li>)}</ul>
             </div>
           )}

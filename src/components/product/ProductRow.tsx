@@ -1,12 +1,21 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ProductCardData } from "@/lib/types";
+import type { ShopCard } from "@/lib/catalog";
+import { cardNow } from "@/lib/availability";
+import { useLive } from "@/lib/live";
 import { ProductCard } from "./ProductCard";
+
+/** Les `limit` premiers articles qui peuvent être commandés : une carte de réserve prend la place d'un article en rupture. */
+export function useInStock(items: ShopCard[], limit?: number): ShopCard[] {
+  const live = useLive();
+  return limit ? items.filter((p) => !cardNow(p, live).off).slice(0, limit) : items;
+}
 
 /** Rangée horizontale défilante de produits (accueil, fiches produit). Flèches à la souris, glissé au doigt.
  *  Une flèche n'apparaît que s'il reste des produits de son côté : jamais de flèche qui ne fait rien. */
-export function ProductRow({ items, label }: { items: ProductCardData[]; label: string }) {
+export function ProductRow({ items: all, label, limit }: { items: ShopCard[]; label: string; limit?: number }) {
+  const items = useInStock(all, limit);
   const ref = useRef<HTMLDivElement>(null);
   const [can, setCan] = useState({ prev: false, next: false });
   useEffect(() => {

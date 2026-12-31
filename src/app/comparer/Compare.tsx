@@ -6,10 +6,11 @@ import Link from "@/components/ui/Link";
 import { Scale, X } from "lucide-react";
 import { allCards, type SearchDoc } from "@/lib/search";
 import { speciesLabel } from "@/lib/types";
+import { cardNow } from "@/lib/availability";
 import { useLive } from "@/lib/live";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated } from "@/lib/hooks";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, plural } from "@/lib/format";
 
 const LIFE: Record<string, string> = { chaton: "Chaton", chiot: "Chiot", adulte: "Adulte", senior: "Senior" };
 const img = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
@@ -36,16 +37,18 @@ export function Compare() {
       </div>
     );
 
-  const price = (p: SearchDoc) => live?.byRef[p.id]?.min ?? p.priceMin;
-  const cheapestUnit = Math.min(...items.map((p) => p.unitPriceMin ?? Infinity));
+  const now = new Map(items.map((p) => [p.id, cardNow(p, live)]));
+  const unit = (p: SearchDoc) => now.get(p.id)!.unit;
+  /** Le moins cher parmi les produits qui se comparent : au kilo entre eux, au litre entre eux. */
+  const best = (p: SearchDoc) => { const same = items.filter((x) => x.unitLabel === p.unitLabel && unit(x) != null).map((x) => unit(x)!); return same.length > 1 && unit(p) === Math.min(...same); };
   const rows: [string, (p: SearchDoc) => React.ReactNode][] = [
     ["Marque", (p) => p.brand ?? "—"],
-    ["Prix", (p) => <span className="font-display text-lg font-extrabold tabular-nums">{p.variantCount > 1 ? "dès " : ""}{formatPrice(price(p))}</span>],
-    ["Prix au kilo ou au litre", (p) => p.unitPriceMin == null ? "—" : <span className={p.unitPriceMin === cheapestUnit && items.filter((x) => x.unitPriceMin != null).length > 1 ? "font-bold text-leaf-600" : ""}>{formatPrice(p.unitPriceMin)}/{p.unitLabel}{p.unitPriceMin === cheapestUnit && items.filter((x) => x.unitPriceMin != null).length > 1 ? " · le moins cher" : ""}</span>],
+    ["Prix", (p) => <span className="font-display text-lg font-extrabold tabular-nums">{p.variantCount > 1 ? "dès " : ""}{formatPrice(now.get(p.id)!.min)}</span>],
+    ["Prix au kilo ou au litre", (p) => unit(p) == null ? "—" : <span className={best(p) ? "font-bold text-leaf-600" : ""}>{formatPrice(unit(p)!)}/{p.unitLabel}{best(p) ? " · le moins cher" : ""}</span>],
     ["Rayon", (p) => p.categoryName],
     ["Pour", (p) => speciesLabel(p.species)],
     ["Âge", (p) => (p.lifeStage.length ? p.lifeStage.map((l) => LIFE[l] ?? l).join(", ") : "—")],
-    ["Choix disponibles", (p) => (p.variantCount > 1 ? `${p.variantCount} formats ou modèles` : "Format unique")],
+    ["Choix disponibles", (p) => now.get(p.id)!.off ?? (p.variantCount > 1 ? plural(now.get(p.id)!.choices, "format ou modèle", "formats ou modèles") : "Format unique")],
     ["Gamme vétérinaire", (p) => (p.isVet ? "Oui, sur recommandation vétérinaire" : "Non")],
   ];
 

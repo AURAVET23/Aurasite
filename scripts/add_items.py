@@ -96,10 +96,11 @@ def merge(products, cats, brands, files):
 
 
 def main():
-    from build_catalog import ship_class, write_public
+    from build_catalog import corriger_fiches, ship_class, write_public
     path = ROOT / "data/catalog.json"
     c = json.loads(path.read_text(encoding="utf-8"))
     merge(c["products"], cats := {x["path"]: x for x in c["categories"]}, brands := {b["slug"]: b for b in c["brands"]}, c["imageFiles"])
+    corriger_fiches(c["products"])
     c["categories"], c["brands"] = list(cats.values()), sorted(brands.values(), key=lambda b: -b["count"])
     c["counts"] = {"products": len(c["products"]), "variants": sum(len(p["variants"]) for p in c["products"])}
     for p in c["products"]:

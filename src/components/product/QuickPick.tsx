@@ -10,6 +10,8 @@ import { formatPrice } from "@/lib/format";
 import { Price } from "@/components/ui/Price";
 import { useCart } from "@/store/cart";
 import { useLockBody, useVariants } from "@/lib/hooks";
+import { useLive } from "@/lib/live";
+import { offLabel } from "@/lib/availability";
 import { track } from "@/lib/analytics";
 import { flyToCart } from "@/lib/fly";
 
@@ -17,14 +19,17 @@ const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(
 
 /** Choix rapide du format depuis une carte produit : la liste des formats avec leur prix, un appui ajoute au panier.
  *  Volet en bas de l'écran sur téléphone, fenêtre centrée sur ordinateur. */
-export function QuickPick({ p, onClose, onPick }: {
+export function QuickPick({ p, only, onClose, onPick }: {
   p: Pick<ProductCardData, "slug" | "name" | "brand" | "image">;
+  /** Suggestion de l'assistant : seuls ces formats conviennent à l'animal. */
+  only?: string[];
   onClose: () => void;
   /** Sur la fiche produit : la fiche ajoute elle-même au panier (quantité choisie, format mémorisé). */
   onPick?: (sku: string) => void;
 }) {
   const add = useCart((s) => s.add);
   const index = useVariants(true);
+  const live = useLive();
   const closeRef = useRef<HTMLButtonElement>(null);
   useLockBody(true);
   useEffect(() => {
@@ -34,7 +39,7 @@ export function QuickPick({ p, onClose, onPick }: {
     window.addEventListener("keydown", onKey);
     return () => { window.removeEventListener("keydown", onKey); previous?.focus?.(); };
   }, [onClose]);
-  const variants = useMemo(() => (index ? Object.entries(index).filter(([, e]) => e.s === p.slug) : null), [index, p.slug]);
+  const variants = useMemo(() => (index ? Object.entries(index).filter(([sku, e]) => e.s === p.slug && (!only || only.includes(sku))) : null), [index, p.slug, only]);
   const href = `/p/${p.slug}/`;
   const pick = (sku: string, price: number, from: Element) => {
     if (onPick) onPick(sku);
@@ -54,28 +59,31 @@ export function QuickPick({ p, onClose, onPick }: {
           </div>
           <button ref={closeRef} className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-navy-50" aria-label="Fermer le choix du format" onClick={onClose}><X size={22} aria-hidden /></button>
         </div>
-        <p className="px-5 pt-3 text-sm font-semibold text-navy-900">Quel format ?</p>
+        <p className="px-5 pt-3 text-sm font-semibold text-navy-900">Quel format ?{only && <span className="block font-normal text-navy-600">Seuls ceux qui conviennent à votre animal sont montrés.</span>}</p>
         <ul className="flex-1 space-y-2 overflow-y-auto px-4 py-3" aria-busy={!variants}>
           {!variants && [0, 1, 2].map((i) => <li key={i} className="h-16 animate-pulse rounded-2xl bg-white" aria-hidden />)}
-          {variants?.map(([sku, e]) => (
-            <li key={sku}>
-              <button
-                type="button"
-                disabled={e.off}
-                onClick={(ev) => pick(sku, e.p, ev.currentTarget)}
-                aria-label={e.off ? `${e.l} : indisponible` : `Ajouter au panier : ${e.l}, ${formatPrice(e.p)}`}
-                className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-2.5 text-left shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)] disabled:opacity-55 disabled:shadow-none"
-              >
-                <img src={thumb(e.i)} alt="" width={48} height={48} loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
-                <span className="min-w-0 flex-1 text-sm font-medium leading-snug text-navy-900">{e.l}</span>
-                <span className="shrink-0 text-right">
-                  {e.off ? <span className="text-xs font-semibold text-navy-500">Indisponible</span> : <Price value={e.p} size="sm" />}
-                  {!e.off && e.c != null && e.c > e.p && <span className="block text-xs text-navy-500 line-through">{formatPrice(e.c)}</span>}
-                </span>
-                {!e.off && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-coral-500 text-navy-950" aria-hidden><Plus size={18} strokeWidth={2.5} /></span>}
-              </button>
-            </li>
-          ))}
+          {variants?.map(([sku, e]) => {
+            const off = live && offLabel([live.bySku[sku]?.a ?? "discontinued"]);
+            return (
+              <li key={sku}>
+                <button
+                  type="button"
+                  disabled={!!off}
+                  onClick={(ev) => pick(sku, e.p, ev.currentTarget)}
+                  aria-label={off ? `${e.l} : ${off.toLowerCase()}` : `Ajouter au panier : ${e.l}, ${formatPrice(e.p)}`}
+                  className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-2.5 text-left text-navy-900 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)] disabled:bg-navy-50 disabled:text-navy-600 disabled:shadow-none"
+                >
+                  <img src={thumb(e.i)} alt="" width={48} height={48} loading="lazy" className={`h-12 w-12 shrink-0 rounded-lg object-contain ${off ? "opacity-55 mix-blend-multiply" : ""}`} />
+                  <span className="min-w-0 flex-1 text-sm font-medium leading-snug">{e.l}</span>
+                  <span className="shrink-0 text-right">
+                    {off ? <span className="text-xs font-semibold">{off}</span> : <Price value={e.p} size="sm" />}
+                    {!off && e.c != null && e.c > e.p && <span className="block text-xs text-navy-500 line-through">{formatPrice(e.c)}</span>}
+                  </span>
+                  {!off && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-coral-500 text-navy-950" aria-hidden><Plus size={18} strokeWidth={2.5} /></span>}
+                </button>
+              </li>
+            );
+          })}
           {variants?.length === 0 && <li className="rounded-2xl bg-white p-4 text-sm text-navy-600">Les formats de ce produit ne sont pas disponibles pour le moment.</li>}
         </ul>
         <div className="border-t border-line px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">

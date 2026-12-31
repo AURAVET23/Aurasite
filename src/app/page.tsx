@@ -1,15 +1,17 @@
 /* eslint-disable @next/next/no-img-element */
+import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { ArrowRight, Banknote, ListChecks, MapPin, MessageCircle, Stethoscope, Truck } from "lucide-react";
-import { homeData } from "@/lib/home";
+import { ROW, VET, homeData } from "@/lib/home";
 import { guideCover, guides } from "@/lib/guides";
 import { asset, site } from "@/lib/config";
 import { Reveal } from "@/components/motion/Reveal";
 import { Marquee } from "@/components/motion/Marquee";
 import { Parallax } from "@/components/motion/Parallax";
 import { ProductRow } from "@/components/product/ProductRow";
-import { ProductCard } from "@/components/product/ProductCard";
+import { VetPicks } from "@/components/home/VetPicks";
 import { ForYourPet } from "@/components/product/ForYourPet";
+import { hand } from "@/components/ui/hand";
 
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
 
@@ -39,6 +41,8 @@ function SectionHead({ id, title, sub, href, link }: { id?: string; title: strin
   );
 }
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default function HomePage() {
   const d = homeData();
   const promises = ["Paiement à la livraison", "Livraison partout en Tunisie", "Retrait gratuit à la clinique vétérinaire AURA", "Commande sans compte", "Une équipe qui répond à vos questions"];
@@ -61,7 +65,7 @@ export default function HomePage() {
               <Link href="/chat/" className="btn btn-primary btn-lg">Le rayon chat <ArrowRight size={19} aria-hidden /></Link>
               <Link href="/chien/" className="btn btn-navy btn-lg">Le rayon chien <ArrowRight size={19} aria-hidden /></Link>
             </div>
-            <p className="animate-rise hand mt-5 flex items-start gap-2 text-balance !leading-[1.15] text-coral-700 sm:items-center" style={{ animationDelay: "420ms" }}>
+            <p className={`animate-rise ${hand} mt-5 flex items-start gap-2 text-balance !leading-[1.15] text-coral-700 sm:items-center`} style={{ animationDelay: "420ms" }}>
               <svg viewBox="0 0 40 30" width="34" height="26" aria-hidden className="-mt-2 shrink-0 sm:-mt-3"><path d="M36 26C22 26 8 20 6 5m0 0-4 7m4-7 7 3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               <span>Commandez en quelques clics, on s'occupe du reste</span>
             </p>
@@ -174,13 +178,13 @@ export default function HomePage() {
       {/* ───── Notre sélection ───── */}
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-sel">
         <SectionHead id="t-sel" title="Notre sélection" sub="Les indispensables du quotidien, pour un chat comme pour un chien : le repas, la litière, la sortie, la toilette." />
-        <ProductRow items={d.selection} label="Notre sélection" />
+        <ProductRow items={d.selection} label="Notre sélection" limit={ROW} />
       </section>
 
       {/* ───── Chat ───── */}
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-chat">
         <SectionHead id="t-chat" title="Pour votre chat" href="/chat/" link="Tout le rayon chat" />
-        <ProductRow items={d.cat} label="Produits pour chat" />
+        <ProductRow items={d.cat} label="Produits pour chat" limit={ROW} />
       </section>
 
       {/* ───── Nutrition vétérinaire ───── */}
@@ -194,11 +198,7 @@ export default function HomePage() {
               <p className="mt-3 font-display text-lg font-semibold leading-snug text-coral-300">{site.vetMention}</p>
               <Link href="/nutrition-veterinaire/" className="btn btn-primary mt-6">Voir la gamme vétérinaire <ArrowRight size={17} aria-hidden /></Link>
             </div>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {d.vet.map((p) => (
-                <li key={p.id}><ProductCard p={p} compact /></li>
-              ))}
-            </ul>
+            <VetPicks items={d.vet} limit={VET} />
           </div>
         </Reveal>
       </section>
@@ -206,7 +206,7 @@ export default function HomePage() {
       {/* ───── Chien ───── */}
       <section className="container-page mt-16 lg:mt-20" aria-labelledby="t-chien">
         <SectionHead id="t-chien" title="Pour votre chien" href="/chien/" link="Tout le rayon chien" />
-        <ProductRow items={d.dog} label="Produits pour chien" />
+        <ProductRow items={d.dog} label="Produits pour chien" limit={ROW} />
       </section>
 
       {/* ───── Marques : un grand défilé de noms, puis la grille ───── */}

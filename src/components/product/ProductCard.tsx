@@ -4,7 +4,8 @@ import { asset } from "@/lib/config";
 import { useState } from "react";
 import Link from "@/components/ui/Link";
 import { Heart, Plus, Scale, Stethoscope } from "lucide-react";
-import type { ProductCardData } from "@/lib/types";
+import type { ShopCard } from "@/lib/catalog";
+import { cardNow } from "@/lib/availability";
 import { formatPrice } from "@/lib/format";
 import { PriceRange } from "@/components/ui/Price";
 import { useCart } from "@/store/cart";
@@ -16,8 +17,15 @@ import { useLive } from "@/lib/live";
 import { QuickPick } from "./QuickPick";
 
 const img = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
+/** Les formats retenus par l'assistant, sans allonger la carte : les premiers en toutes lettres, puis le nombre des autres. */
+function fitsText(labels: string[]): string {
+  let n = 1;
+  while (n < labels.length && labels.slice(0, n + 1).join(", ").length <= 48) n++;
+  const rest = labels.length - n;
+  return labels.slice(0, n).join(", ") + (rest ? ` et ${rest} autre${rest > 1 ? "s" : ""}` : "");
+}
 
-export function ProductCard({ p, priority = false, compact = false }: { p: ProductCardData; priority?: boolean; compact?: boolean }) {
+export function ProductCard({ p, priority = false, compact = false }: { p: ShopCard; priority?: boolean; compact?: boolean }) {
   const add = useCart((s) => s.add);
   const hydrated = useHydrated();
   const isFav = usePrefs((s) => s.favorites.includes(p.id));
@@ -28,13 +36,11 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
   const comparing = hydrated && inCompare;
   const href = `/p/${p.slug}/`;
   // Prix, promotion et disponibilité relus en direct quand la base est reliée
-  const live = useLive();
-  const lp = live?.byRef[p.id];
-  const priceMin = lp?.min ?? p.priceMin;
-  const priceMax = lp?.max ?? p.priceMax;
-  const promo = !!lp && lp.discount > 0;
-  const unavailable = !!live && (!lp || !lp.orderable); // absent de la base en direct = retiré de la vente
+  const now = cardNow(p, useLive());
   const [picking, setPicking] = useState(false);
+  // Un seul format convient : la carte l'ajoute directement, en le nommant.
+  const only = p.fits?.length === 1 ? p.fits[0] : null;
+  const single = p.singleSku ?? only?.s;
 
   return (
     <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)] sm:p-4">
@@ -51,8 +57,8 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
         {/* Carte étroite (deux par ligne sur téléphone) : les pastilles passent en bas pour ne pas glisser sous le cœur. */}
         <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1 @min-[13rem]:bottom-auto @min-[13rem]:top-2">
           {p.isVet && <span className="badge badge-vet whitespace-nowrap"><Stethoscope size={12} aria-hidden /> <span className="@min-[10rem]:hidden">Vétérinaire</span><span className="hidden @min-[10rem]:inline">Gamme vétérinaire</span></span>}
-          {promo && <span className="badge bg-coral-500 font-bold text-navy-950">− {lp!.discount} %</span>}
-          {unavailable && <span className="badge badge-mute">Indisponible</span>}
+          {now.discount > 0 && <span className="badge bg-coral-500 font-bold text-navy-950">− {now.discount} %</span>}
+          {now.off && <span className="badge badge-mute">{now.off}</span>}
         </div>
       </div>
       <button
@@ -82,25 +88,26 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
             {p.name}
           </Link>
         </h3>
-        {p.variantCount > 1 && <p className="mt-1 text-xs text-navy-500">{p.variantCount} choix disponibles</p>}
+        {p.fits ? <p className="mt-1 text-xs text-navy-600"><strong className="font-semibold text-navy-900">Convient :</strong> {fitsText(p.fits.map((f) => f.l))}</p>
+          : p.variantCount > 1 && <p className="mt-1 text-xs text-navy-500">{now.off ? `${p.variantCount} choix` : `${now.choices} choix disponible${now.choices > 1 ? "s" : ""}`}</p>}
 
         {/* Sur une carte étroite, le bouton passe sous le prix plutôt que de le recouvrir. */}
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-2 pt-3">
           <div className="shrink-0">
-            <PriceRange min={priceMin} max={priceMax} />
-            {promo && lp!.compareAt && <p className="text-xs text-navy-500 line-through">{formatPrice(lp!.compareAt)}</p>}
-            {p.unitPriceMin != null && priceMin === p.priceMin && (
+            <PriceRange min={now.min} max={now.max} />
+            {now.discount > 0 && now.compareAt && <p className="text-xs text-navy-500 line-through">{formatPrice(now.compareAt)}</p>}
+            {now.unit != null && (
               <p className="text-xs text-navy-500">
-                {p.variantCount > 1 ? "dès " : ""}
-                {formatPrice(p.unitPriceMin)}/{p.unitLabel}
+                {(p.fits?.length ?? p.variantCount) > 1 ? "dès " : ""}
+                {formatPrice(now.unit)}/{p.unitLabel}
               </p>
             )}
           </div>
-          {unavailable ? null : p.singleSku ? (
+          {now.off ? null : single ? (
             <button
               type="button"
-              onClick={(e) => { add(p.singleSku!); flyToCart(e.currentTarget.closest("article"), p.singleSku!); track("add_to_cart", { item_id: p.singleSku, value: priceMin / 1000 }); }}
-              aria-label={`Ajouter ${p.name} au panier`}
+              onClick={(e) => { add(single); flyToCart(e.currentTarget.closest("article"), single); track("add_to_cart", { item_id: single, value: now.min / 1000 }); }}
+              aria-label={`Ajouter ${p.name}${only ? `, ${only.l},` : ""} au panier`}
               className="relative z-10 ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-coral-500 text-navy-950 transition hover:bg-coral-400 active:scale-95"
             >
               <Plus size={22} strokeWidth={2.5} aria-hidden />
@@ -115,7 +122,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
           )}
         </div>
       </div>
-      {picking && <QuickPick p={p} onClose={() => setPicking(false)} />}
+      {picking && <QuickPick p={p} only={p.fits?.map((f) => f.s)} onClose={() => setPicking(false)} />}
     </article>
   );
 }

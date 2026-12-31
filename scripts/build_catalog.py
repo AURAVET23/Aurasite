@@ -42,6 +42,24 @@ LABEL_FIXES = json.loads((ROOT / "data/label-fixes.json").read_text())
 ALNUM = "A-Za-zÀ-ÿ0-9"
 
 
+def corriger_fiches(products):
+    """Corrections de data/corrections.json qui portent sur une fiche déjà construite : nom, filtres, prix au kilo.
+    Rejouable ; appelée ici et par add_items.py. L'adresse de la fiche et ses SKU ne changent pas."""
+    by_id = {p["id"]: p for p in products}
+    for pid, name in CORRECTIONS["noms"].items():
+        p = by_id[pid]
+        p["name"] = name
+        for v in p["variants"]:
+            v["alt"] = f"{name} – {v['label']}"
+        p["alt"] = next(v["alt"] for v in p["variants"] if v["image"] == p["image"])
+    for pid, attrs in CORRECTIONS["attributs"].items():
+        by_id[pid]["attrs"].update(attrs)
+    for p in products:
+        for v in p["variants"]:
+            if v["sku"] in CORRECTIONS["sans_prix_unitaire"]:
+                v.pop("unitPrice", None)
+
+
 def fix_label(label):
     """Fautes de frappe sûres et espaces manquants (data/label-fixes.json). Même règle que dans la base."""
     for wrong, right in LABEL_FIXES["mots"].items():
@@ -824,6 +842,7 @@ def main():
     # Articles ajoutés après les deux fichiers Excel (data/ajouts.json)
     import add_items
     add_items.merge(products, cats, brands, files)
+    corriger_fiches(products)
 
     # Friandises : pas de prix au kilo (demande du propriétaire). Il reste sur les croquettes, pâtées et litières.
     for p in products:

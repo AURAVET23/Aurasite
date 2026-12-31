@@ -1,15 +1,15 @@
-import { cards, getCategory, products, toCard, brands } from "./catalog";
+import { cards, getCategory, products, listCard, brands, type ShopCard } from "./catalog";
 import { hasImage } from "./media";
-import type { Product, ProductCardData } from "./types";
+import type { Product } from "./types";
 
 const withPhoto = (list: Product[]) => list.filter((p) => hasImage(p.image));
 const inCat = (path: string) => products.filter((p) => p.category === path || p.category.startsWith(path + "/"));
 
 /** Mélange les catégories pour qu'une rangée ne montre pas dix fois le même rayon. */
-function diversify(list: ProductCardData[], limit: number, perBrand = 2): ProductCardData[] {
-  const byCat = new Map<string, ProductCardData[]>();
+function diversify(list: ShopCard[], limit: number, perBrand = 2): ShopCard[] {
+  const byCat = new Map<string, ShopCard[]>();
   for (const c of list) byCat.set(c.category, [...(byCat.get(c.category) ?? []), c]);
-  const out: ProductCardData[] = [];
+  const out: ShopCard[] = [];
   const brandCount = new Map<string, number>();
   for (let i = 0; out.length < limit && i < 8; i++)
     for (const group of byCat.values()) {
@@ -69,23 +69,25 @@ const DOG_ROW = [
   "beaphar-shampooing-pour-chien-250-ml",
 ];
 const bySlug = new Map(products.map((p) => [p.slug, p]));
-function composed(slugs: string[], fallback: ProductCardData[], limit = 10): ProductCardData[] {
-  const out = slugs.map((s) => bySlug.get(s)).filter((p): p is Product => !!p && !p.isVet && hasImage(p.image)).slice(0, limit).map(toCard);
+/** Cartes montrées par rangée, et cartes de réserve : elles prennent la place des articles qui ne sont plus en stock. */
+export const ROW = 10, SPARE = 3, VET = 4;
+function composed(slugs: string[], fallback: ShopCard[], limit = ROW + SPARE): ShopCard[] {
+  const out = slugs.map((s) => bySlug.get(s)).filter((p): p is Product => !!p && !p.isVet && hasImage(p.image)).slice(0, limit).map(listCard);
   for (const c of fallback) { if (out.length >= limit) break; if (!out.some((x) => x.id === c.id)) out.push(c); }
   return out;
 }
 
 export function homeData() {
-  const cat = composed(CAT_ROW, diversify(cards(withPhoto(products.filter((p) => p.species.includes("chat") && !p.isVet && p.category.startsWith("chat/")))), 10));
-  const dog = composed(DOG_ROW, diversify(cards(withPhoto(products.filter((p) => p.species.includes("chien") && !p.isVet && p.category.startsWith("chien/")))), 10));
-  const vet = diversify(cards(withPhoto(products.filter((p) => p.isVet))), 4, 2);
+  const cat = composed(CAT_ROW, diversify(cards(withPhoto(products.filter((p) => p.species.includes("chat") && !p.isVet && p.category.startsWith("chat/")))), ROW + SPARE));
+  const dog = composed(DOG_ROW, diversify(cards(withPhoto(products.filter((p) => p.species.includes("chien") && !p.isVet && p.category.startsWith("chien/")))), ROW + SPARE));
+  const vet = diversify(cards(withPhoto(products.filter((p) => p.isVet))), VET + SPARE, 2);
 
   const pick = (pred: (p: Product) => boolean) => { const p = cards(withPhoto(products.filter(pred)))[0]; return p ?? null; };
   const hero = [
     pick((p) => p.brandSlug === "royal-canin" && p.category === "chat/alimentation/croquettes"),
     pick((p) => p.brandSlug === "josera" && p.category === "chien/alimentation/croquettes"),
     pick((p) => p.brandSlug === "inaba"),
-  ].filter(Boolean) as ProductCardData[];
+  ].filter(Boolean) as ShopCard[];
 
   const popular = [
     ["chat/alimentation/croquettes", "Croquettes chat"],
@@ -103,18 +105,18 @@ export function homeData() {
 
   // « Acheter par besoin » : entrées vers les rayons d'alimentation déjà filtrés. Un besoin n'apparaît
   // que si au moins trois fiches du catalogue y répondent explicitement.
-  const food = (species: "chat" | "chien") => products.filter((p) => !p.isVet && p.category.startsWith(`${species}/alimentation/`));
+  const food = (species: "chat" | "chien") => cards(products.filter((p) => !p.isVet && p.category.startsWith(`${species}/alimentation/`)));
   const needs = ([
-    ["Chaton", "/chat/alimentation/?life=chaton", food("chat").filter((p) => p.attrs.lifeStage.includes("chaton"))],
-    ["Chat stérilisé", "/chat/alimentation/?flags=sterilise", food("chat").filter((p) => p.attrs.sterilised)],
-    ["Chiot", "/chien/alimentation/?life=chiot", food("chien").filter((p) => p.attrs.lifeStage.includes("chiot"))],
-    ["Petit chien", "/chien/alimentation/?size=mini", food("chien").filter((p) => p.attrs.dogSize.includes("mini"))],
-    ["Grand chien", "/chien/alimentation/?size=maxi", food("chien").filter((p) => p.attrs.dogSize.includes("maxi"))],
-    ["Chien senior", "/chien/alimentation/?life=senior", food("chien").filter((p) => p.attrs.lifeStage.includes("senior"))],
-    ["Chat senior", "/chat/alimentation/?life=senior", food("chat").filter((p) => p.attrs.lifeStage.includes("senior"))],
-  ] as [string, string, Product[]][]).filter(([, , list]) => list.length >= 3).map(([label, href, list]) => ({ label, href, count: list.length }));
+    ["Chaton", "/chat/alimentation/?life=chaton", food("chat").filter((p) => p.lifeStage.includes("chaton"))],
+    ["Chat stérilisé", "/chat/alimentation/?flags=sterilise", food("chat").filter((p) => p.sterilised)],
+    ["Chiot", "/chien/alimentation/?life=chiot", food("chien").filter((p) => p.lifeStage.includes("chiot"))],
+    ["Petit chien", "/chien/alimentation/?size=mini", food("chien").filter((p) => p.dogSize.includes("mini"))],
+    ["Grand chien", "/chien/alimentation/?size=maxi", food("chien").filter((p) => p.dogSize.includes("maxi"))],
+    ["Chien senior", "/chien/alimentation/?life=senior", food("chien").filter((p) => p.lifeStage.includes("senior"))],
+    ["Chat senior", "/chat/alimentation/?life=senior", food("chat").filter((p) => p.lifeStage.includes("senior"))],
+  ] as [string, string, ShopCard[]][]).filter(([, , list]) => list.length >= 3).map(([label, href, list]) => ({ label, href, count: list.length }));
 
-  const selection = composed(SELECTION, diversify(cards(withPhoto(products.filter((p) => !p.isVet))), 10, 1));
+  const selection = composed(SELECTION, diversify(cards(withPhoto(products.filter((p) => !p.isVet))), ROW + SPARE, 1));
   const topBrands = brands.filter((b) => !b.generic).slice(0, 12);
-  return { cat, dog, vet, hero, popular, needs, selection, topBrands, total: products.length, toCard };
+  return { cat, dog, vet, hero, popular, needs, selection, topBrands, total: products.length };
 }
