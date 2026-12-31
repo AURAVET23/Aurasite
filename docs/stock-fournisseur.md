@@ -15,9 +15,23 @@ La boutique n'a pas de stock propre : le stock affiché au client est celui du f
 
 ## Rythme
 
-Toutes les 2 minutes, 80 articles sont relevés, avec une pause entre deux lectures (un passage dure environ une minute). Les 2 218 articles suivis sont ainsi relus en une heure environ. Les 45 articles de l'autre fournisseur (sans site de commande) ne sont pas suivis.
+Un passage lit 80 articles, un par un, avec une pause entre deux lectures (un peu plus d'une minute). Le temps laissé entre deux passages se choisit dans l'administration, page **Réglages** :
 
-Historique : 40 articles toutes les 5 minutes à la mise en service (un tour en 5 heures), puis 90 (2 heures), puis ce rythme, à la demande du propriétaire le 29/12. Réglages : `supplier_stock.batch_size`, `supplier_stock.min_interval_seconds` et la tâche planifiée `aura-supplier-stock`.
+| Relire tous les articles | Délai entre deux passages | Lectures par jour chez le fournisseur |
+|---|---|---|
+| Toutes les heures | 2 minutes | 57 600 |
+| Toutes les 6 heures | 12 minutes | 9 600 |
+| Toutes les 12 heures | 24 minutes | 4 800 |
+| **Une fois par jour** (réglage actuel) | 48 minutes | 2 400 |
+| Une fois par semaine | 5 heures 36 | 340 |
+
+**Une fois par jour suffit.** Le 30/12, au rythme d'une heure, 40 640 lectures ont trouvé 6 changements en tout. Et quand une vraie commande arrive, ses articles sont relus dans les deux minutes, quel que soit le rythme (sauf pendant une pause) : l'équipe appelle le client avec le stock du moment. Une commande de plusieurs articles ne demande qu'un seul petit passage ; si le site du fournisseur ne répond pas, la boutique attend une demi-heure avant de réessayer.
+
+Le relevé ne se cache pas et ne cherche pas à contourner une limite : si le fournisseur demande de ralentir ou d'arrêter, on ralentit ou on arrête.
+
+Les 45 articles de l'autre fournisseur (sans site de commande) ne sont pas suivis. Réglages dans la base : `supplier_stock.min_interval_seconds` (le rythme), `supplier_stock.batch_size` (la taille d'un passage) ; la tâche planifiée `aura-supplier-stock` se réveille toutes les 2 minutes et ne fait rien tant que ce n'est pas l'heure.
+
+Historique : un tour en 5 heures à la mise en service, puis 2 heures, puis 1 heure le 29/12 à la demande du propriétaire. Mis en pause par l'équipe le 30/12, par prudence envers le site du fournisseur. Rythme ramené à une fois par jour le 31/12.
 
 ## Une base qui reste légère
 
@@ -31,8 +45,9 @@ La boutique utilise l'offre gratuite de Supabase (500 Mo). Le relevé n'écrit d
 
 - **Ce que le relevé ne touche jamais** : un article que l'équipe a mis à la main « En stock (AURA) », et un article qu'elle a mis « Temporairement indisponible » ou « N'est plus commercialisé ». Pour bloquer un article quel que soit le stock du fournisseur : « Temporairement indisponible ».
 - **Une lecture ratée ne change rien** : site en panne, page modifiée, réponse vide ou incohérente. Un article n'est jamais mis en rupture sur un doute.
-- **Garde-fou** : si plus de 90 % d'un lot passe à zéro d'un coup, le lot est mis de côté et rien n'est changé. L'administration l'affiche.
-- **Quantité** : le client ne peut pas commander plus que la quantité relevée. Le relevé a au plus quelques heures : la disponibilité reste confirmée par téléphone avant l'envoi.
+- **Une fiche abîmée ou supprimée** chez le fournisseur ne bloque plus un passage : elle est notée en échec, les autres articles sont lus.
+- **Garde-fou** : si plus de 60 % des articles d'un passage qui étaient disponibles sont lus à zéro d'un coup (et qu'il y en a au moins 10), le passage est mis de côté et rien n'est changé. L'administration l'affiche.
+- **Quantité** : le client ne peut pas commander plus que la quantité relevée. Entre deux relevés, elle peut avoir changé : la disponibilité reste confirmée par téléphone avant l'envoi.
 
 ## Nouveaux articles du fournisseur
 
@@ -45,14 +60,17 @@ Une fois par jour, la boutique parcourt aussi le catalogue du fournisseur, du pl
 
 ## Dans l'administration
 
-Page **Réglages**, rubrique « Stock du fournisseur » : articles suivis, disponibles, en rupture, date du dernier relevé, lectures en échec, lot mis de côté, et le bouton **Mettre le relevé en pause / Activer le relevé**.
+Page **Réglages**, rubrique « Stock du fournisseur » : articles suivis, disponibles, en rupture, date du dernier relevé, nombre de lectures depuis 24 heures, lectures en échec, passage mis de côté, le choix du **rythme** (avec le nombre de lectures par jour qu'il représente) et le bouton **Mettre le relevé en pause / Activer le relevé**.
+
+La pause arrête le relevé du stock, pas la recherche quotidienne des nouveaux articles (une centaine de lectures) : celle-ci a son propre bouton, page **Nouveautés fournisseur**.
 
 La même rubrique liste le stock **article par article** : recherche par nom ou par référence AURA, filtre « En stock » / « En rupture », quantité et heure du dernier relevé, et un lien vers la fiche du fournisseur pour le chiffre de l'instant.
 
 ## Côté technique
 
 - Fonction Edge `supabase/functions/sync-supplier-stock/` (`core.ts` : lecture ; `index.ts` : appel de la base). Aucun secret propre.
-- Base : migration `20261229110000_stock_fournisseur.sql` (voir `docs/base-de-donnees.md`).
+- Base : migrations `20261229110000_stock_fournisseur.sql` et `20261231092000_releve_doux.sql` (voir `docs/base-de-donnees.md`).
+- La réponse de la fonction, ouverte avec la clé publique du projet, ne donne que des nombres ; le détail d'une erreur reste dans la base.
 - Tests : `npm run test:stock` (faux site, pannes simulées) et `supabase/tests/95_stock_fournisseur.test.sql`.
 - Ni le nom ni l'adresse du fournisseur ne figurent dans ce dépôt public : ils sont lus dans les tables privées.
 
@@ -60,6 +78,11 @@ La même rubrique liste le stock **article par article** : recherche par nom ou 
 
 La quantité lue est celle que le site renvoie à tout visiteur. Le propriétaire l'a comparée, sur six articles, à celle que montre son compte connecté : ce sont les mêmes.
 
+## Essai du 31/12
+
+Relevé activé avec l'accord du propriétaire, un seul passage, puis remis en pause : 80 articles lus sur 80 en 70 secondes, aucune erreur, aucun changement de quantité depuis la veille.
+
 ## Reste à faire par le propriétaire
 
-Prévenir le fournisseur que la boutique consulte son site à ce rythme. S'il préfère envoyer un fichier de stock, le relevé peut être remplacé par un import.
+1. Choisir le rythme et réactiver le relevé (page Réglages). Tant qu'il est en pause, les disponibilités affichées sont celles du dernier relevé.
+2. Prévenir le fournisseur que la boutique consulte son site, et à quel rythme. S'il préfère envoyer un fichier de stock, le relevé peut être remplacé par un import.

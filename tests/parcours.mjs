@@ -11,10 +11,14 @@ const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const BASE = (process.env.BASE || "http://localhost:4173").replace(/\/$/, "");
 const ORIGIN = new URL(BASE).origin, PREFIX = new URL(BASE).pathname.replace(/\/$/, "");
 const bare = (href) => (PREFIX && href.startsWith(PREFIX) ? href.slice(PREFIX.length) || "/" : href);
-const results = []; let failures = 0;
-async function test(name, fn) {
-  try { const note = await fn(); results.push(`  ok   ${name}${note ? ` — ${note}` : ""}`); }
-  catch (e) { failures++; results.push(`  FAIL ${name}\n       ${String(e.message || e).split("\n").slice(0, 6).join("\n       ")}`); }
+const results = [], jobs = []; let failures = 0;
+/** Inscrit un contrôle ; ils ont chacun leur fenêtre et sont lancés ensemble à la fin du fichier, trois à la fois (WORKERS=1 pour un seul). */
+function test(name, fn) {
+  const rank = jobs.length;
+  jobs.push(async () => {
+    try { const note = await fn(); results[rank] = `  ok   ${name}${note ? ` — ${note}` : ""}`; }
+    catch (e) { failures++; results[rank] = `  FAIL ${name}\n       ${String(e.message || e).split("\n").slice(0, 6).join("\n       ")}`; }
+  });
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
@@ -29,7 +33,7 @@ const CART = skus.map((sku, i) => ({ sku, qty: i + 1 }));
 const DEMO_TOKEN = "00000000-0000-4000-8000-000000000001";
 
 // ───────────────────────── 1. Liens et images ─────────────────────────
-await test("Liens : toutes les pages du site se répondent entre elles, aucune image manquante", async () => {
+test("Liens : toutes les pages du site se répondent entre elles, aucune image manquante", async () => {
   const seen = new Set(["/"]), queue = ["/"], assets = new Set(), broken = [];
   while (queue.length) {
     const path = queue.shift();
@@ -114,7 +118,7 @@ async function signUp(page, tag) {
 }
 
 for (const [name, descriptor] of DEVICES) {
-  await test(`Appareil ${name} : ${PAGES.length + ACCOUNT_PAGES.length} pages`, async () => {
+  test(`Appareil ${name} : ${PAGES.length + ACCOUNT_PAGES.length} pages`, async () => {
     const ctx = await browser.newContext({ ...descriptor });
     const page = await ctx.newPage();
     const errors = [], problems = [];
@@ -138,8 +142,8 @@ for (const [name, descriptor] of DEVICES) {
 
 // ───────────────────────── 3. Boutons ─────────────────────────
 const SKIP = /déconnecter|supprimer|vider|réabonner/i;   // actions qui changent l'état du compte : couvertes par tests/e2e.mjs
-async function pressEverything(label, descriptor, paths, prepare) {
-  await test(`Boutons (${label}) : chaque bouton visible est pressé sans rien casser`, async () => {
+function pressEverything(label, descriptor, paths, prepare) {
+  test(`Boutons (${label}) : chaque bouton visible est pressé sans rien casser`, async () => {
     const ctx = await browser.newContext({ ...descriptor });
     const page = await ctx.newPage();
     const errors = [];
@@ -172,13 +176,13 @@ async function pressEverything(label, descriptor, paths, prepare) {
   });
 }
 const KEY_PAGES = ["/", "/chat/alimentation/croquettes/", `/p/${multi.slug}/`, "/panier/", "/commande/", "/connexion/", "/trouver-son-alimentation/", "/comparer/", "/infolettre/", "/suivi-commande/", "/faq/"];
-await pressEverything("ordinateur", { viewport: { width: 1366, height: 768 } }, KEY_PAGES);
-await pressEverything("iPhone", dev("iPhone 14", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), KEY_PAGES);
-await pressEverything("compte client", { viewport: { width: 1366, height: 768 } }, ["/compte/", "/compte/favoris/", "/compte/animaux/", "/compte/adresses/", "/compte/avis/", "/compte/alertes/", "/compte/notifications/", "/compte/profil/"], (page) => signUp(page, "boutons"));
+pressEverything("ordinateur", { viewport: { width: 1366, height: 768 } }, KEY_PAGES);
+pressEverything("iPhone", dev("iPhone 14", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), KEY_PAGES);
+pressEverything("compte client", { viewport: { width: 1366, height: 768 } }, ["/compte/", "/compte/favoris/", "/compte/animaux/", "/compte/adresses/", "/compte/avis/", "/compte/alertes/", "/compte/notifications/", "/compte/profil/"], (page) => signUp(page, "boutons"));
 
 // ───────────────────────── 4. Retour et suivant ─────────────────────────
 for (const [label, descriptor] of [["ordinateur", { viewport: { width: 1366, height: 768 } }], ["iPhone", dev("iPhone 14", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })]]) {
-  await test(`Retour (${label}) : accueil → rayon → fiche, puis précédent et suivant`, async () => {
+  test(`Retour (${label}) : accueil → rayon → fiche, puis précédent et suivant`, async () => {
     const ctx = await browser.newContext({ ...descriptor });
     const page = await ctx.newPage();
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
@@ -198,7 +202,7 @@ for (const [label, descriptor] of [["ordinateur", { viewport: { width: 1366, hei
     await ctx.close();
   });
 
-  await test(`Retour (${label}) : les filtres d'un rayon sont conservés au retour d'une fiche`, async () => {
+  test(`Retour (${label}) : les filtres d'un rayon sont conservés au retour d'une fiche`, async () => {
     const ctx = await browser.newContext({ ...descriptor });
     const page = await ctx.newPage();
     await page.goto(BASE + "/chat/alimentation/croquettes/?brand=royal-canin&tri=prix-asc", { waitUntil: "networkidle" });
@@ -215,7 +219,7 @@ for (const [label, descriptor] of [["ordinateur", { viewport: { width: 1366, hei
     await ctx.close();
   });
 
-  await test(`Retour (${label}) : recherche → fiche → retour, la recherche est toujours là`, async () => {
+  test(`Retour (${label}) : recherche → fiche → retour, la recherche est toujours là`, async () => {
     const ctx = await browser.newContext({ ...descriptor });
     const page = await ctx.newPage();
     await page.goto(BASE + "/recherche/?q=royal%20canin", { waitUntil: "networkidle" });
@@ -230,7 +234,7 @@ for (const [label, descriptor] of [["ordinateur", { viewport: { width: 1366, hei
     await ctx.close();
   });
 
-  await test(`Retour (${label}) : panier → commande → retour, le panier et la saisie sont intacts`, async () => {
+  test(`Retour (${label}) : panier → commande → retour, le panier et la saisie sont intacts`, async () => {
     const ctx = await browser.newContext({ ...descriptor });
     const page = await ctx.newPage();
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
@@ -249,7 +253,9 @@ for (const [label, descriptor] of [["ordinateur", { viewport: { width: 1366, hei
   });
 }
 
+const total = jobs.length;
+await Promise.all(Array.from({ length: Number(process.env.WORKERS || 3) }, async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close();
 console.log(results.join("\n"));
-console.log(`\n${results.length - failures}/${results.length} contrôles du parcours réussis`);
-process.exit(failures ? 1 : 0);
+console.log(`\n${results.length - failures}/${total} contrôles du parcours réussis`);
+process.exit(failures || results.filter(Boolean).length !== total ? 1 : 0);

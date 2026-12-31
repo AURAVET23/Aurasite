@@ -3,21 +3,22 @@
 Boutique e-commerce pour chats et chiens : livraison en Tunisie, retrait gratuit à la clinique vétérinaire AURA (Hammamet).
 Site statique Next.js (hébergeable sur Hostinger) + Supabase (base, comptes, commandes).
 
-## État au 29/11/2026
+## État au 31/12/2026
 
 | Élément | État |
 |---|---|
 | Catalogue (546 fiches, 2 388 variantes) | Normalisé depuis les deux fichiers Excel : base 1 (369 fiches, dont 17 scindées croquettes / humide) et base 2 (138 fiches nouvelles, dont 1 scindée, et 356 variantes ajoutées à 105 fiches existantes), audité (`docs/audit-donnees.md`) |
 | Photos | 2 257 photos (2 188 référencées dans la base, 69 retrouvées sur les pages du fournisseur), optimisées en 1 200 px ; celles de moins de 900 px sont agrandies (`tools/photos`). 32 variantes sans photo chez le fournisseur |
 | Site | Accueil (dont « Acheter par besoin »), rayons + filtres, fiches produit, recherche, assistant « Trouver la bonne alimentation », panier (reprise depuis un e-mail ou un autre appareil), commande, suivi, compte client avec vérification de l'adresse, « Commander à nouveau », promotions, comparateur, avis vérifiés, alerte de retour en stock, infolettre à double confirmation, désabonnement en un clic, guides, pages d'information |
-| Administration (`/admin/`) | Tableau de bord, commandes, articles à préparer, messages, produits et prix, codes promo, clients, avis, e-mails (scénarios, résultats), campagnes, réglages. Les changements de prix et de disponibilité sont visibles sur la boutique sans reconstruire le site |
-| Base Supabase | **Appliquée au projet AURAVET23** : 18 migrations enregistrées, référentiels, 546 fiches, 2 388 variantes, fournisseurs, fonction d'envoi d'e-mails. Sécurité (RLS) active sur toutes les tables |
-| E-mails automatiques | Vérification de l'adresse, suivi de commande, retour en stock, 7 scénarios d'offres (tous éteints) et campagnes : construits et testés ; l'envoi attend le domaine et les identifiants (`docs/mise-en-route.md`, `docs/strategie-emails.md`) |
+| Administration (`/admin/`) | Tableau de bord, commandes, articles à préparer, messages, produits et prix, nouveautés du fournisseur, codes promo, clients, avis, e-mails (scénarios, résultats), campagnes, recherches, journal, équipe (employé, gestionnaire, administrateur), réglages. Les changements de prix et de disponibilité sont visibles sur la boutique sans reconstruire le site |
+| Base Supabase | **Appliquée au projet AURAVET23** : 28 migrations enregistrées, référentiels, 546 fiches, 2 388 variantes, fournisseurs, fonctions d'envoi d'e-mails et de relevé du stock. Sécurité (RLS) active sur toutes les tables |
+| E-mails automatiques | En service depuis le 31/12 (`commandes@aura-petshop.com`) : vérification de l'adresse, suivi de commande, alerte de nouvelle commande, retour en stock. Les 7 scénarios d'offres sont construits, testés et éteints (`docs/strategie-emails.md`) |
+| Stock | Disponibilités relevées chez le fournisseur, au rythme choisi dans les réglages (`docs/stock-fournisseur.md`). En pause au 31/12 |
 | Tests | 68 parcours client, contrôle de tous les liens et boutons sur 11 appareils (23 contrôles sur 11 appareils), 13 600 éléments cliquables vérifiés sur 6 appareils, 411 assertions SQL, 41 vérifications d'e-mails : tous au vert, en local et sur GitHub à chaque modification. 14 essais boutique et 15 étapes d'administration sur la vraie base (avant les ajouts de la session 5) |
 | Design | Fichier Figma : design system (couleurs, textes, 15 composants, photothèque), écrans accueil ordinateur et mobile, rayon, fiche produit, commande, vérification de l'adresse, assistant de choix (mobile et ordinateur), panier, infolettre, désabonnement, comparatif concurrents |
-| Mise à jour | Tout passe par GitHub : contrôle qualité, base Supabase, site de test, puis Hostinger à la demande (`docs/mise-en-route.md`). Secrets à saisir une fois par le propriétaire |
+| Mise à jour | Tout passe par GitHub : contrôle qualité, puis, s'il réussit, base Supabase, site de test et version Hostinger (`docs/mise-en-route.md`) |
 | Site de test | En ligne, non référencé : https://auravet23.github.io/Aurasite/ (branché sur la base) et https://auravet23.github.io/Aurasite/demo/ (démonstration, tout est simulé dans le navigateur) |
-| Mise en ligne | Aucune. Workflow Hostinger manuel, à lancer après validation. Le site bloque l'indexation tant qu'il n'est pas validé |
+| Mise en ligne | **https://aura-petshop.com** depuis le 30/12/2026. Fermé aux moteurs de recherche jusqu'à la décision du propriétaire (variable `SITE_INDEXABLE`) |
 
 **À faire de votre côté : `docs/mise-en-route.md`.**
 
@@ -40,9 +41,9 @@ NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= npm run build   # build
 python3 tests/serve.py 4173 &         # sert out/ (ajouter « /aurasite » pour simuler le sous-dossier du site de test)
 npm run test:e2e                      # 68 parcours client complets (démonstration)
 npm run test:cliquable                # tout ce qui a l'air cliquable l'est : rien de recouvert, aucun faux bouton, aucun bouton sans effet
-npm run test:parcours                 # tous les liens, tous les boutons, 10 appareils, retour arrière (5 minutes)
+npm run test:parcours                 # tous les liens, tous les boutons, 11 appareils, retour arrière (WORKERS=1 : un appareil à la fois)
 POSTGREST=/chemin/postgrest npm run test:repetition   # vraie commande et 15 pages d'administration sur une base locale (2 minutes, voir tests/repetition.sh)
-npm run test:sql                      # 570 assertions : schéma, sécurité, commandes, e-mails, scénarios, fusion du catalogue, contact, annulation, équipe (PostgreSQL 16 local)
+npm run test:sql                      # 686 assertions : schéma, sécurité, commandes, e-mails, scénarios, fusion du catalogue, contact, annulation, équipe, revue de code (PostgreSQL 16 local)
 npm run test:emails                   # 41 vérifications des modèles d'e-mail (ajouter un dossier pour obtenir les aperçus HTML)
 AURA_SLOW_MS=900 python3 tests/serve.py 4175 &   # même site sur une connexion lente : BASE=http://localhost:4175 npm run test:e2e
 
@@ -64,7 +65,7 @@ src/app/            pages (Next.js App Router, export statique)
 src/components/     interface (en-tête, cartes produit, panier, compte…)
 src/lib/backend/    accès aux données : supabase.ts (réel) / local.ts (démonstration)
 supabase/           migrations, seed, tests SQL, fonction d'envoi d'e-mails
-.github/workflows/   contrôle qualité, base Supabase, site de test (automatiques), mise en ligne Hostinger (à la demande)
+.github/workflows/   contrôle qualité, puis base Supabase, site de test et version Hostinger
 docs/               audit des données, architecture, base de données, mise en route, stratégie e-mails, journal
 tests/              tests de bout en bout
 .claude/skills/     compétences de Claude Code : spec-kit (/speckit-…)

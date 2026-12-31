@@ -22,6 +22,8 @@ Le site de la clinique n'est jamais touché : AURA PET SHOP est un dossier de fi
 - **Panier, favoris, produits consultés** : stockés sur l'appareil ; les favoris sont synchronisés avec le compte.
 - **Commande** : fonction SQL `create_order`. Les prix, frais de livraison et remises sont recalculés côté base : un prix modifié dans le navigateur est ignoré.
 - **Comptes** : Supabase Auth (e-mail + mot de passe). La commande sans compte reste possible.
+- **Défilement** : [Lenis](https://github.com/darkroomengineering/lenis) adoucit la molette et le pavé tactile, sur ordinateur seulement ; il est chargé une fois la page affichée. Au doigt, le défilement du téléphone est gardé tel quel ; en « animations réduites », rien n'est chargé. Tout passe par `src/lib/smooth-scroll.ts` : les animations liées au défilement (décor de l'accueil, bandeaux) y suivent la même horloge, et les volets (panier, menu, filtres) y immobilisent la page.
+- **Changement de page** : une page n'est préparée que lorsqu'on s'apprête à l'ouvrir (souris arrêtée, doigt posé, focus) ; un filet corail en haut de l'écran montre l'attente sur un réseau lent (`src/components/ui/Link.tsx`, à utiliser pour tout lien interne).
 
 ## Règles métier codées
 

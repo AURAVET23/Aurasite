@@ -18,8 +18,9 @@ let rank = 0;
 async function test(name, fn) {
   rank++;
   if ((ONLY && !name.includes(ONLY)) || rank < FROM || rank > TO) return;
-  try { await fn(); results.push(`  ok   ${name}`); }
-  catch (e) { failures++; results.push(`  FAIL ${name}\n       ${String(e.message || e).split("\n")[0]}`); }
+  const start = Date.now(), took = () => `(${((Date.now() - start) / 1000).toFixed(1)} s)`;   // pour équilibrer les tranches de tests/e2e.sh
+  try { await fn(); results.push(`  ok   ${name} ${took()}`); }
+  catch (e) { failures++; results.push(`  FAIL ${name} ${took()}\n       ${String(e.message || e).split("\n")[0]}`); }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 const num = (s) => Number(String(s).replace(/[^\d,]/g, "").replace(",", "."));
@@ -37,7 +38,7 @@ const consoleErrors = [];
 page.on("pageerror", (e) => consoleErrors.push(`${page.url()} : ${e.message}`));
 page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) consoleErrors.push(`${page.url()} : ${m.text()}`); });
 const go = (p) => page.goto(BASE + p, { waitUntil: "networkidle" });
-if (FROM > 1) await go("/");   // une tranche commence sur le site, comme la série entière
+if (FROM > 1 || ONLY) await go("/");   // une tranche (ou un parcours seul) commence sur le site, comme la série entière
 
 await test("Accueil : titre, H1 unique, sections clés", async () => {
   await go("/");
@@ -153,6 +154,30 @@ await test("Recherche par code EAN", async () => {
 await test("Recherche sans résultat : message utile", async () => {
   await go("/recherche/?q=zzzzqqqq");
   await page.getByText("Aucun produit trouvé").waitFor();
+});
+
+await test("Recherche : une autre recherche depuis les résultats, le retour arrière, un catalogue qui ne se charge pas", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } }); const p = await ctx.newPage();
+  const errors = []; p.on("pageerror", (e) => errors.push(e.message));
+  const title = (q) => p.getByRole("heading", { level: 1, name: `Résultats pour « ${q} »` }).waitFor({ timeout: 8000 });
+  try {
+    await p.goto(BASE + "/recherche/?q=yorkshire", { waitUntil: "networkidle" });
+    await title("yorkshire"); await p.locator("main article").first().waitFor();
+    await p.getByRole("combobox").first().fill("zzzzqqqq"); await p.getByRole("combobox").first().press("Enter");
+    await title("zzzzqqqq"); await p.getByText("Aucun produit trouvé").waitFor();
+    await p.goBack();
+    await title("yorkshire"); await p.locator("main article").first().waitFor();
+    // Catalogue injoignable : la page le dit au lieu d'annoncer « Aucun produit trouvé », et reprend dès qu'il répond.
+    await p.route("**/data/cards.json", (r) => r.abort());
+    await p.goto(BASE + "/recherche/?q=yorkshire");
+    const notice = p.getByRole("alert").filter({ hasText: "Connexion instable" });
+    await notice.waitFor({ timeout: 10000 });
+    assert(!(await p.getByText("Aucun produit trouvé").count()), "un catalogue non chargé passe pour une recherche sans résultat");
+    await p.unroute("**/data/cards.json");
+    await notice.getByRole("button", { name: "Réessayer" }).click();
+    await p.locator("main article").first().waitFor({ timeout: 10000 });
+    assert(!errors.length, "erreur dans la page : " + errors[0]);
+  } finally { await ctx.close(); }
 });
 
 await test("Catégorie : filtre marque + tri prix croissant", async () => {
@@ -1577,6 +1602,23 @@ await test("Préchargement : une liste ne demande aucune page d'avance ; s'arrê
     await p.waitForTimeout(300);
     await link.hover();
     await until(async () => asked.some((u) => u.startsWith(target)), `la page ${target} n'est pas préparée quand la souris s'arrête sur son lien`);
+  } finally { await ctx.close(); }
+});
+
+await test("Réseau lent : l'appui sur un lien montre tout de suite un filet d'attente, retiré quand la page arrive", async () => {
+  const ctx = await browser.newContext(devices["iPhone 13"]); const p = await ctx.newPage();
+  try {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const waiting = () => p.evaluate(() => document.documentElement.hasAttribute("data-nav-pending"));
+    assert(!(await waiting()), "le filet d'attente est affiché sans raison");
+    await p.route(/\.txt(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+    await p.locator('main a[href$="/chien/"]').first().tap();
+    await until(waiting, "rien ne montre que l'appui a compté", 1000);
+    await p.waitForTimeout(500);
+    const drawn = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.body, "::after").transform).a);
+    assert(drawn > 0.1 && drawn < 1, `le filet n'avance pas (${drawn})`);
+    await p.waitForURL(/\/chien\//); await p.locator("main h1").waitFor();
+    await until(async () => !(await waiting()), "le filet d'attente reste après l'arrivée de la page");
   } finally { await ctx.close(); }
 });
 

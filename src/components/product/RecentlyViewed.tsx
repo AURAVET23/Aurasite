@@ -10,7 +10,7 @@ export function RecentlyViewed({ currentId }: { currentId: string }) {
   const [items, setItems] = useState<SearchDoc[]>([]);
   useEffect(() => {
     const ids = usePrefs.getState().recent.filter((id) => id !== currentId);
-    if (ids.length) allCards().then((all) => setItems(ids.map((id) => all.find((c) => c.id === id)).filter(Boolean) as SearchDoc[]));
+    if (ids.length) allCards().then((all) => setItems(ids.map((id) => all.find((c) => c.id === id)).filter(Boolean) as SearchDoc[])).catch(() => {});
     push(currentId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId]);

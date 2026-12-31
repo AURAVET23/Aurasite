@@ -1,6 +1,6 @@
 # Base de données Supabase
 
-Fichiers : `supabase/migrations/` (24 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
+Fichiers : `supabase/migrations/` (28 fichiers, à appliquer dans l'ordre), `supabase/seed/` (référentiels + catalogue), `supabase/functions/send-emails/` (envoi des e-mails), `supabase/tests/` (validation locale).
 
 ## État du projet Supabase AURAVET23 (29/11/2026)
 
@@ -95,7 +95,7 @@ Migration `20261229090000_protections.sql`. Rien n'y modifie une commande exista
 - **Suivi « numéro + téléphone »** : dix essais manqués par heure, par téléphone et par connexion ; ensuite refus pendant une heure. Le lien de suivi et le compte client ne sont pas concernés.
 - **Commandes de visiteurs** (déclencheur `orders_guard`) : pas d'adresse de site dans le prénom, le nom, la ville ou l'adresse ; 3 commandes par heure et par adresse e-mail ; 30 par heure et par connexion ; au-delà de 60 commandes par heure, la commande est gardée mais marquée `needs_review` (« À vérifier » dans l'administration) et n'envoie aucun e-mail automatique à la réception. L'équipe n'est pas limitée.
 - **Alertes « retour en stock » des visiteurs** (déclencheur `stock_alerts_guard`) : pas de doublon, 20 alertes en attente par adresse ou numéro, 200 par article, 30 par heure et par connexion.
-- **Contact** : 10 messages par heure et par connexion pour un visiteur ; un client connecté n'est jamais refusé ; l'e-mail à l'équipe s'arrête au-delà de 10 messages en un quart d'heure (les messages restent dans l'administration).
+- **Contact** : 10 messages par heure et par connexion pour un visiteur ; 20 messages par jour pour un client connecté ; l'e-mail à l'équipe s'arrête au-delà de 10 messages en un quart d'heure (les messages restent dans l'administration).
 - **Connexion du visiteur** : seule une empreinte (SHA-256) de l'adresse transmise par l'API est gardée, dans `private.rate_events`, vidée au bout d'un jour.
 - **Réglages** : tous ces plafonds se changent dans `public.settings` (clés `orders.max_per_email_per_hour`, `orders.max_per_ip_per_hour`, `orders.review_above_per_hour`, `tracking.max_failures_per_hour`, `stock_alerts.*`, `contact.max_*`).
 
@@ -110,9 +110,9 @@ Migration `20261229100000_livraison.sql` et seed `003_classes_expedition.sql` (g
 ### Stock du fournisseur (ajout du 29/12)
 Migration `20261229110000_stock_fournisseur.sql`, fonction Edge `sync-supplier-stock`. Mode d'emploi : `docs/stock-fournisseur.md`.
 - **Colonnes** : `suppliers.stock_sync` (fournisseur suivi), `variant_suppliers.stock_seen_qty / stock_checked_at / stock_tried_at / stock_error / stock_fail_count` (privées), `product_variants.max_order_qty` (plafond par commande).
-- **Relevé** : `pg_cron` réveille la fonction Edge toutes les 5 minutes ; elle demande un lot (`supplier_stock_claim`), lit les quantités sur le site du fournisseur, rend son compte rendu (`supplier_stock_report`). Ces deux fonctions sont réservées à `service_role`. Le rythme est imposé par la base (`supplier_stock.min_interval_seconds`).
+- **Relevé** : `pg_cron` réveille la fonction Edge toutes les 2 minutes ; elle demande un lot (`supplier_stock_claim`), lit les quantités sur le site du fournisseur, rend son compte rendu (`supplier_stock_report`). Ces deux fonctions sont réservées à `service_role`. Le rythme est imposé par la base (`supplier_stock.min_interval_seconds`).
 - **Règle** : quantité > 0 → `supplier` (affiché « En stock ») avec plafond ; 0 → `out_of_stock` (« En rupture »). Seuls `on_order`, `supplier` et `out_of_stock` sont suivis : le stock AURA et les décisions de l'équipe (`unavailable`, `discontinued`) ne sont jamais modifiés.
-- **Prudence** : une lecture en erreur ne change rien ; un lot où plus de 90 % des articles passeraient à zéro d'un coup est mis de côté (`suspect`) ; journal dans `private.supplier_stock_runs`.
+- **Prudence** : une lecture en erreur ne change rien ; un passage où plus de 60 % des articles vus disponibles seraient lus à zéro d'un coup est mis de côté (`suspect`) ; journal dans `private.supplier_stock_runs`.
 - **Panier** : `compute_cart` refuse une quantité supérieure au plafond (`insufficient_stock`) ; `catalog_live` publie le plafond en 5e position.
 - **Alerte « prévenez-moi »** : elle part aussi quand une rupture prend fin (titre « De nouveau disponible » ; « De retour en stock » reste réservé au stock AURA).
 - **Réglages** : `supplier_stock.enabled` (false par défaut), `batch_size`, `min_interval_seconds`, `max_off_share_percent`, `endpoint`.
@@ -121,7 +121,7 @@ Migration `20261229110000_stock_fournisseur.sql`, fonction Edge `sync-supplier-s
 Migration `20261229120000_base_legere_releve_une_heure.sql`.
 - `private.audit_row()` ignore les colonnes de mesure du relevé (`stock_*`, `max_order_qty`) : elles ajoutaient près de 20 000 lignes par jour au journal.
 - `private.housekeeping()`, chaque nuit à 3 h 17 (tâche `aura-menage`) : lignes de mesure restantes, journal de plus d'un an, passages du relevé de plus de 14 jours, historique `cron.job_run_details` de plus de 2 jours.
-- Relevé : 80 articles toutes les 2 minutes (tâche `aura-supplier-stock`).
+- Relevé : 80 articles par passage ; la tâche `aura-supplier-stock` se réveille toutes les 2 minutes et respecte `supplier_stock.min_interval_seconds`.
 
 ### Nouveaux articles du fournisseur (ajout du 29/12)
 Migration `20261229130000_nouveautes_fournisseur.sql` ; la fonction Edge `sync-supplier-stock` appelée avec `?catalogue=1`.
@@ -141,12 +141,34 @@ Migration `20261230090000_roles_equipe.sql`. Trois fonctions disent qui est conn
 
 Toute nouvelle table ou fonction de l'administration doit choisir l'un de ces trois niveaux ; `is_staff()` ouvre aux employés.
 
+### Revue de code du 31/12 (quatre migrations)
+
+**`20261231090000_commandes_fiables.sql`** — une seule commande par achat.
+- `create_order` garde l'empreinte de la demande (`orders.request_hash`). La même clé (`idempotency_key`) renvoyée après une coupure rend la commande déjà enregistrée, avec `already_created` ; `changed` signale que le client avait corrigé quelque chose entre-temps. Deux envois simultanés de la même clé s'attendent.
+- `expected_total_millimes` (facultatif) : le total vu par le client. S'il a changé, refus `total_changed` avec le nouveau montant, avant tout enregistrement.
+- Un code « livraison offerte » accepté vaut pour tous les colis, volumineux compris ; `set_order_shipping` refuse d'ajouter des frais à une telle commande (`free_shipping_code`). Conseil : donner à ces codes un montant minimum d'achat.
+- Commandes de test : administrateurs seulement (`set_order_test`, ou `is_test` dans `create_order`).
+
+**`20261231091000_protections_formulaires.sql`**
+- Infolettre : 10 demandes par heure et par connexion, 20 par heure et 60 par jour pour tout le site (`newsletter.max_*`). Seul le titulaire de l'adresse annule un désabonnement, en cliquant le lien reçu ou depuis son compte. La case « offres » du compte et l'infolettre disent toujours la même chose.
+- Recherches : écrites par `log_search` seulement (120 par heure et par connexion, 600 pour le site), effacées après 90 jours.
+- Tailles maximales sur profils, adresses, animaux et paniers ; au plus 30 adresses, 30 animaux, 500 favoris et 100 rappels par compte (`too_many_items`) ; 100 alertes de stock en attente, toujours vers l'adresse du compte.
+- E-mails : six essais espacés de 10, 20, 30… minutes ; un envoi interrompu est repris 10 minutes plus tard (`private.email_ready`).
+- Un avis garde le nom affiché au moment où il a été écrit ; l'alerte « de nouveau disponible » attend que la fiche soit publiée.
+
+**`20261231092000_releve_doux.sql`** — voir `docs/stock-fournisseur.md`.
+
+**`20261231093000_administration.sql`**
+- `admin_dashboard` : jours à l'heure de Tunis, inscrits confirmés et toujours abonnés.
+- `admin_customers(p_search, p_limit)` : recherche par mots, avec le nombre total (`total_count`).
+- `campaign_audience_detail(p_audience)` : personnes joignables maintenant, et personnes déjà contactées il y a moins de 24 heures. `send_campaign` sans destinataire laisse la campagne en brouillon (`campaign_nobody`).
+
 ## Appliquer sur un autre projet Supabase
 
 Dans l'éditeur SQL du projet, ou avec la CLI (`supabase db push`) :
 1. toutes les migrations, dans l'ordre des noms ;
 2. `seed/000_reference.sql` (24 gouvernorats, tarif de livraison, réglages) ;
-3. `seed/001_catalogue.sql` (525 fiches, 2 301 variantes, images) ;
+3. `seed/001_catalogue.sql` (546 fiches, 2 388 variantes, images) ;
 4. `seed/002_fournisseurs.private.sql` (fournisseurs et références : fichier privé, non versionné, généré par `scripts/build_seed.py`).
 5. `seed/003_classes_expedition.sql` (classes d'expédition des rayons, généré depuis `data/shipping-classes.json` ; à rejouer après chaque changement de classement).
 
@@ -184,13 +206,13 @@ Commande : `new` → `pending_confirmation` → `confirmed` → `preparing` → 
 | Fonction | Rôle |
 |---|---|
 | `quote_cart(p_items, p_delivery_method, p_governorate_id, p_promo_code)` | Devis : lignes au prix de la base, remise, livraison (ou « à confirmer »), total |
-| `create_order(p_payload)` | Crée la commande. Clés : `items[{sku, quantity}]`, `first_name`, `last_name`, `phone`, `email`, `delivery_method`, `governorate_id`, `city`, `postal_code`, `address`, `notes`, `promo_code`, `idempotency_key`. Renvoie `number`, `public_token`, totaux, `status` |
+| `create_order(p_payload)` | Crée la commande. Clés : `items[{sku, quantity}]`, `first_name`, `last_name`, `phone`, `email`, `delivery_method`, `governorate_id`, `city`, `postal_code`, `address`, `notes`, `promo_code`, `idempotency_key`, `expected_total_millimes`. Renvoie `number`, `public_token`, totaux, `status`, `already_created`, `changed` |
 | `get_order_tracking(p_number, p_token)` | Suivi par lien de confirmation |
 | `get_order_tracking_by_phone(p_number, p_phone)` | Suivi par numéro de commande + téléphone |
 | `set_order_status(p_order_id, p_status, p_note)` | Équipe : change le statut, historise, notifie le client |
 | `search_products(p_query, p_limit)` | Recherche tolérante (texte, EAN, SKU) |
 
-Erreurs métier : code SQL `P0001`, message en français, code dans `details` (`invalid_phone`, `missing_address`, `variant_not_found`, `invalid_quantity`, `promo_invalid`, `too_many_orders`…).
+Erreurs métier : code SQL `P0001`, message en français, code dans `details` (`invalid_phone`, `missing_address`, `variant_not_found`, `invalid_quantity`, `promo_invalid`, `total_changed`, `too_many_orders`…).
 
 ## Valeurs laissées vides, à confirmer par AURA
 
@@ -198,6 +220,6 @@ Numéro WhatsApp (`contact.whatsapp`), adresse e-mail de l'équipe (`notificatio
 
 ## Validation
 
-`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 570 assertions (12 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
+`bash supabase/tests/run_local.sh` : crée une base PostgreSQL 16 vide, applique migrations et seeds deux fois (idempotence), puis 686 assertions (13 fichiers) : comptages, fusion de la base 2 (adresses et SKU d'origine, numérotation, doublons, nouvelles espèces, rejeu du seed sans écraser prix ni disponibilité), accès anonyme, isolation entre clients, devis et frais de livraison, création et rejets de commande, double envoi, transitions de statut, avis, codes promo, limite anti-abus, recherche, alerte de retour en stock.
 
 Non validé en local : tout ce qui dépend du vrai Supabase (Auth, e-mails, Storage, Realtime). À tester dès que le projet est accessible.
