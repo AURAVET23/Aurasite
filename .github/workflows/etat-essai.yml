@@ -9,10 +9,4 @@ jobs:
     timeout-minutes: 3
     steps:
       - run: |
-          D=aura-petshop.com
-          echo "== délégation .com"; dig +noall +authority +additional @a.gtld-servers.net $D NS
-          for r in 8.8.8.8 1.1.1.1 9.9.9.9 208.67.222.222 4.2.2.2 185.228.168.9 94.140.14.14 77.88.8.8; do echo "== $r NS: $(dig +short +time=3 +tries=1 @$r $D NS | sort | tr '\n' ' ') A: $(dig +short +time=3 +tries=1 @$r $D A | sort | tr '\n' ' ')"; done
-          for n in ns1 ns2 ns3; do echo "== converty $n: $(dig +noall +answer +time=3 +tries=1 @$n.converty.shop $D A | tr '\t' ' ') NS $(dig +noall +answer +time=3 +tries=1 @$n.converty.shop $D NS | tr '\t\n' '  ')"; done
-          IP=$(dig +short +time=3 @ns1.converty.shop $D A | head -1); IP=${IP:-34.155.58.152}
-          echo "== ce que Converty affiche encore ($IP)"; curl -sS -m 15 --resolve $D:443:$IP -o /tmp/c -w "%{http_code}\n" https://$D/ || true; grep -o -i -m1 "<title>[^<]*" /tmp/c; grep -o -m2 "converty[a-z.-]*" /tmp/c
-          echo "== Hostinger"; for ip in $(dig +short $D A) $(dig +short @apollo.dns-parking.com $D A); do curl -sS -m 10 --resolve $D:443:$ip -o /tmp/h -D /tmp/e -w "$ip %{http_code} " https://$D/; grep -o -i -m1 "<title>[^<]*" /tmp/h; grep -i "cache-status\|^age" /tmp/e; done
+          for h in aura-petshop.com www.aura-petshop.com; do echo "== $h par 82.198.228.21"; curl -sSL -m 15 --resolve $h:443:82.198.228.21 --resolve $h:80:82.198.228.21 --resolve aura-petshop.com:443:82.198.228.21 -o /tmp/h -w "%{http_code} %{url_effective} ssl=%{ssl_verify_result}\n" http://$h/; grep -o -i -m1 "<title>[^<]*" /tmp/h; done; echo fin
