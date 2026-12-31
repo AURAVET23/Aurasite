@@ -15,9 +15,7 @@ Liste à jour au 31/12/2026. Rien de ce qui suit n'a été décidé à votre pla
 
 | # | Question | Ce que cela débloque |
 |---|---|---|
-| 24 | À quel rythme relire le stock ? Conseil : **une fois par jour** (2 400 lectures par jour au lieu de 57 600) ; les articles d'une commande sont relus tout de suite, quel que soit le rythme (sauf pendant une pause). Le relevé est en pause : le bouton et le choix du rythme sont dans Réglages | Des disponibilités qui suivent de nouveau le fournisseur |
 | 25 | Prévenir le fournisseur, ou lui demander un fichier de stock ? | Un relevé sans risque de blocage, ou plus de relevé du tout |
-| 26 | Garder la recherche quotidienne des nouveaux articles (une centaine de lectures par jour) pendant que le relevé est en pause ? Elle est restée active ; son bouton est dans Nouveautés fournisseur | — |
 | 14 | Rayon poissons : à ouvrir plus tard (183 articles gardés « à trier »). « Barre à lancer » à 110 DT : demander au fournisseur si c'est une barre ou un disque | Rien pour le moment |
 
 ## Catalogue et photos
@@ -45,10 +43,10 @@ Qui traite les commandes et sur quel téléphone ; colis refusés et rembourseme
 
 ## Fait
 
-30/12 : domaine `aura-petshop.com` relié, nouvelle boutique en ligne à la place de l'ancienne (WordPress effacé à votre demande, sauvegarde prise juste avant). 31/12 : boîte `commandes@aura-petshop.com`, adresse de l'équipe, « Send Email hook » et adresses de retour de connexion réglés ; deux commandes d'essai réelles reçues par l'équipe et par le client.
+30/12 : domaine `aura-petshop.com` relié, nouvelle boutique en ligne à la place de l'ancienne (WordPress effacé à votre demande, sauvegarde prise juste avant). 31/12 : boîte `commandes@aura-petshop.com`, adresse de l'équipe, « Send Email hook » et adresses de retour de connexion réglés ; deux commandes d'essai réelles reçues par l'équipe et par le client ; relevé du stock du fournisseur remis en marche le soir, une fois par jour, à votre demande.
 
 ## Ce qui tourne tout seul
 
-- **Relevé du stock du fournisseur** : en pause depuis le 30/12 (décision de l'équipe, par prudence). Page Réglages, rubrique « Stock du fournisseur » : rythme et bouton d'activation.
+- **Relevé du stock du fournisseur** : actif, une fois par jour (2 400 lectures) ; les articles d'une vraie commande sont relus dans les deux minutes. Page Réglages, rubrique « Stock du fournisseur » : rythme et mise en pause.
 - **Recherche quotidienne des nouveaux articles** : active. Page Nouveautés fournisseur.
 - **Alerte de nouvelle commande** : pastille, titre de l'onglet et signal sonore dans l'administration.

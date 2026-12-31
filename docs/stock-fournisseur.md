@@ -31,7 +31,7 @@ Le relevé ne se cache pas et ne cherche pas à contourner une limite : si le fo
 
 Les 45 articles de l'autre fournisseur (sans site de commande) ne sont pas suivis. Réglages dans la base : `supplier_stock.min_interval_seconds` (le rythme), `supplier_stock.batch_size` (la taille d'un passage) ; la tâche planifiée `aura-supplier-stock` se réveille toutes les 2 minutes et ne fait rien tant que ce n'est pas l'heure.
 
-Historique : un tour en 5 heures à la mise en service, puis 2 heures, puis 1 heure le 29/12 à la demande du propriétaire. Mis en pause par l'équipe le 30/12, par prudence envers le site du fournisseur. Rythme ramené à une fois par jour le 31/12.
+Historique : un tour en 5 heures à la mise en service, puis 2 heures, puis 1 heure le 29/12 à la demande du propriétaire. Mis en pause par l'équipe le 30/12, par prudence envers le site du fournisseur. Rythme ramené à une fois par jour le 31/12, puis relevé remis en marche le soir même à la demande du propriétaire.
 
 ## Une base qui reste légère
 
