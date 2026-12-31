@@ -1580,6 +1580,23 @@ await test("Préchargement : une liste ne demande aucune page d'avance ; s'arrê
   } finally { await ctx.close(); }
 });
 
+await test("Réseau lent : l'appui sur un lien montre tout de suite un filet d'attente, retiré quand la page arrive", async () => {
+  const ctx = await browser.newContext(devices["iPhone 13"]); const p = await ctx.newPage();
+  try {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const waiting = () => p.evaluate(() => document.documentElement.hasAttribute("data-nav-pending"));
+    assert(!(await waiting()), "le filet d'attente est affiché sans raison");
+    await p.route(/\.txt(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+    await p.locator('main a[href$="/chien/"]').first().tap();
+    await until(waiting, "rien ne montre que l'appui a compté", 1000);
+    await p.waitForTimeout(500);
+    const drawn = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.body, "::after").transform).a);
+    assert(drawn > 0.1 && drawn < 1, `le filet n'avance pas (${drawn})`);
+    await p.waitForURL(/\/chien\//); await p.locator("main h1").waitFor();
+    await until(async () => !(await waiting()), "le filet d'attente reste après l'arrivée de la page");
+  } finally { await ctx.close(); }
+});
+
 await browser.close();
 console.log(results.join("\n"));
 console.log(`\n${results.length - failures}/${results.length} tests réussis`);
