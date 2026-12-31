@@ -38,6 +38,20 @@ jobs:
           for u in "https://$RACINE/" "https://www.$RACINE/"; do echo "== page publique $u"; curl -sSL -m 25 -o /tmp/page -w "%{http_code} -> %{url_effective}\n" "$u" || true; grep -o -i -m1 "<title>[^<]*</title>" /tmp/page | head -1; grep -o -i -m3 'generator" content="[^"]*"\|converty[a-z./-]*\|woocommerce\|wp-content' /tmp/page | sort -u | head -5; done
           echo "== https"; curl -sS -m 20 -o /dev/null -w "%{http_code} %{ssl_verify_result}\n" "https://$HOTE/robots.txt" || true
 
+      - name: Version en ligne (la dernière construite ?)
+        env:
+          HOTE: ${{ inputs.hote }}
+          DEPOT: https://github.com/${{ github.repository }}
+        run: |
+          case "$HOTE" in *[!a-z0-9.-]*|"") echo "hôte refusé"; exit 1;; esac
+          for f in "" infolettre/ data/cards.json; do curl -sS -f -m 25 --compressed "https://$HOTE/$f?v=$RANDOM" | sha256sum; done > /tmp/en-ligne
+          for b in hostinger-site hostinger-essai; do
+            rm -rf /tmp/b; git clone -q --depth 1 --no-checkout --branch "$b" "$DEPOT" /tmp/b
+            for f in index.html infolettre/index.html data/cards.json; do git -C /tmp/b show "HEAD:$f" | sha256sum; done > /tmp/construite
+            if cmp -s /tmp/en-ligne /tmp/construite; then echo "$HOTE montre la dernière version construite : $(git -C /tmp/b log -1 --format=%s)"; exit 0; fi
+          done
+          echo "$HOTE ne montre pas la dernière version construite : relancer l'installation chez l'hébergeur, puis vider son cache."; exit 1
+
   controler:
     name: Contrôle complet du site en ligne (sans rien écrire dans la base)
     runs-on: ubuntu-24.04
