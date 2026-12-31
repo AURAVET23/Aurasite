@@ -22,9 +22,9 @@ async function login(email, password, viewport) {
   return { page, seen };
 }
 
-const TITLES = { "": "Tableau de bord", avis: "Avis clients", campagnes: "Campagnes", clients: "Clients", "codes-promo": "Codes promo", commandes: "Commandes", emails: "E-mails automatiques", equipe: "Équipe", journal: "Journal", messages: "Messages", nouveautes: "Nouveautés du fournisseur", preparation: "À préparer", produits: "Produits et prix", recherches: "Recherches", reglages: "Réglages" };
+const TITLES = { "": "Tableau de bord", alertes: "Demandes « prévenez-moi »", avis: "Avis clients", campagnes: "Campagnes", clients: "Clients", "codes-promo": "Codes promo", commandes: "Commandes", emails: "E-mails automatiques", equipe: "Équipe", journal: "Journal", messages: "Messages", nouveautes: "Nouveautés du fournisseur", preparation: "À préparer", produits: "Produits et prix", recherches: "Recherches", reglages: "Réglages" };
 
-const desk = await login(STAFF_EMAIL, STAFF_PASSWORD, { width: 1440, height: 900 });
+const desk = await login(STAFF_EMAIL, STAFF_PASSWORD, { width: 1440, height: 900 }); desk.page.on("dialog", (d) => d.accept());
 await test("connexion d'un membre de l'équipe : arrivée dans l'administration", () => desk.page.waitForURL(/\/admin\/$/, { timeout: 10000 }));
 await test("un membre de l'équipe n'a pas d'espace client : « Compte » et toute page du compte ouvrent l'administration", async () => {
   for (const p of ["/compte/", "/compte/commandes/", "/compte/profil/"]) {
@@ -76,9 +76,9 @@ await Promise.all([(async () => { for (const f of folders) await visit(desk, f, 
 
 await test("menu rangé en cinq rubriques, dans l'ordre du travail", async () => {
   const groups = await desk.page.getByRole("navigation", { name: "Administration" }).getByRole("group").evaluateAll((g) => g.map((x) => x.querySelector("p").textContent + " : " + x.querySelectorAll("a").length));
-  assert(groups.join(" | ") === "Au quotidien : 4 | Catalogue : 3 | Clients : 3 | Communication : 2 | Gestion : 3", groups.join(" | "));
+  assert(groups.join(" | ") === "Au quotidien : 4 | Catalogue : 3 | Clients : 4 | Communication : 2 | Gestion : 3", groups.join(" | "));
 });
-await test("téléphone : le menu se déplie, montre les 15 pages et la déconnexion, puis se referme", async () => {
+await test(`téléphone : le menu se déplie, montre les ${folders.length} pages et la déconnexion, puis se referme`, async () => {
   const { page } = phone; await page.goto(BASE + "/admin/journal/", { waitUntil: "networkidle" });
   const nav = page.getByRole("navigation", { name: "Administration" }); assert(!(await nav.isVisible()), "menu déplié d'office");
   await page.getByRole("button", { name: /^Menu/ }).click();
@@ -87,7 +87,7 @@ await test("téléphone : le menu se déplie, montre les 15 pages et la déconne
   await nav.getByRole("link", { name: "Réglages" }).click(); await page.waitForURL(/reglages/); await page.waitForTimeout(500); assert(!(await nav.isVisible()), "menu resté ouvert");
 });
 await test("Nouveautés : « Je le veux », « Écarter » et écart groupé par recherche", async () => {
-  const { page } = desk; page.on("dialog", (d) => d.accept());
+  const { page } = desk;
   await page.goto(BASE + "/admin/nouveautes/", { waitUntil: "networkidle" });
   const item = page.locator("li", { hasText: "Collier d'essai" }); await item.waitFor({ timeout: 8000 });
   assert(/50,000 DT/.test(await item.innerText()) && /23 %/.test(await item.innerText()), "prix d'achat ou marge absents : " + (await item.innerText()).slice(0, 200));
@@ -106,8 +106,19 @@ await test("Stock du fournisseur : recherche d'un article et filtre « En ruptur
   const rows = await box.locator("tbody tr").allInnerTexts(); assert(rows.length === 1 && /Rupture/.test(rows[0]), "une seule rupture attendue : " + rows.length);
 });
 
+await test("Prévenez-moi : la personne à rappeler, avec son article et son téléphone, puis demande classée", async () => {
+  const { page } = desk;
+  await page.goto(BASE + "/admin/alertes/", { waitUntil: "networkidle" });
+  const section = (title) => page.locator("section", { has: page.getByRole("heading", { level: 2, name: title }) });
+  const row = section(/^À rappeler/).locator("li"); await row.waitFor({ timeout: 8000 });
+  const said = await row.innerText(); assert(/AURA-0006-01/.test(said) && /22 333 444/.test(said), "article ou téléphone absent : " + said);
+  assert(/attente@essai\.test/.test(await section("Prévenus automatiquement").innerText()), "demande par e-mail absente");
+  await row.getByRole("button", { name: "Classer" }).click(); await page.getByText("Personne à rappeler.").waitFor({ timeout: 8000 });
+  assert(/attente@essai\.test/.test(await section("Prévenus automatiquement").innerText()), "l'autre demande a été classée aussi");
+});
+
 // Droits : chaque rôle ouvre ses pages sans erreur, et seulement elles.
-const PAGES = { "employe@essai.test": ["commandes", "messages", "preparation"], "gestion@essai.test": ["", "avis", "clients", "codes-promo", "commandes", "messages", "preparation", "produits", "recherches"] };
+const PAGES = { "employe@essai.test": ["commandes", "messages", "preparation"], "gestion@essai.test": ["", "alertes", "avis", "clients", "codes-promo", "commandes", "messages", "preparation", "produits", "recherches"] };
 await Promise.all(Object.entries(PAGES).map(([email, mine]) => test(`droits de ${email} : ${mine.length} pages, les autres fermées`, async () => {
   const { page, seen } = await login(email, STAFF_PASSWORD, { width: 1280, height: 850 });
   await page.waitForURL(mine.includes("") ? /\/admin\/$/ : /\/admin\/commandes\/$/, { timeout: 12000 });

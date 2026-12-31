@@ -25,7 +25,7 @@ async function signIn(email, password) {
 const admin = await signIn(STAFF_EMAIL, STAFF_PASSWORD), clientToken = await signIn(CLIENT_EMAIL, CLIENT_PASSWORD);
 
 const readVariant = async () => (await db(`product_variants?sku=eq.${SKU}&select=price_millimes,compare_at_price_millimes,availability,max_order_qty,stock_qty,is_active`))[0];
-const readSettings = () => db('settings?key=in.("site.url","notifications.staff_email","shipping.free_threshold_millimes")&select=key,value&order=key');
+const readSettings = () => db('settings?key=in.("site.url","notifications.staff_email","shipping.free_threshold_millimes","supplier_stock.min_interval_seconds")&select=key,value&order=key');
 const before = { variant: await readVariant(), settings: await readSettings() };
 const setVariant = (data) => db(`product_variants?sku=eq.${SKU}`, { method: "PATCH", data });
 const setSetting = (k, v) => rpc("set_setting", { p_key: k, p_value: v });
@@ -269,6 +269,22 @@ await test("Administration : seuil de livraison offerte, appliqué puis retiré"
   await staff.page.locator("#r-th").fill("");
   await staff.page.locator("form", { has: staff.page.locator("#r-th") }).getByRole("button", { name: "Enregistrer" }).click();
   await staff.page.getByText("Seuil de livraison offerte supprimé.").waitFor({ timeout: 15000 });
+});
+
+await test("Administration : rythme du relevé du stock, enregistré, retrouvé au rechargement, puis rétabli", async () => {
+  await staff.go("/admin/reglages/");
+  const choice = staff.page.locator("#r-stock-rythme"), help = staff.page.locator("#r-stock-rythme-aide");
+  const save = staff.page.getByRole("button", { name: "Enregistrer le rythme" });
+  await choice.waitFor({ timeout: 15000 });
+  const was = await choice.inputValue(), other = was === "20140" ? "2860" : "20140";
+  assert(await save.isDisabled(), "rythme inchangé : le bouton doit rester éteint");
+  const set = async (seconds) => { await choice.selectOption(seconds); await save.click(); await staff.page.getByText(/Rythme du relevé enregistré : /).waitFor({ timeout: 15000 }); };
+  await set(other);
+  await staff.go("/admin/reglages/");
+  await choice.waitFor({ timeout: 15000 });
+  assert((await choice.inputValue()) === other, "le rythme choisi n'est pas retrouvé au rechargement : " + (await choice.inputValue()));
+  assert(/environ [\d\s]+ lectures par jour/.test(await help.innerText()), "le nombre de lectures par jour manque : " + (await help.innerText()));
+  await set(was);
 });
 
 await test("Client : notifications de suivi reçues, avis déposé sur la commande livrée", async () => {

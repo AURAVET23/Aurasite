@@ -127,7 +127,7 @@ await test("Alertes : « Me prévenir » sur un article en rupture, retrouvée d
   const waiting = page.getByRole("region", { name: "En attente du retour" }); await waiting.getByText(variants[OUT].n).waitFor({ timeout: 8000 });
   await waiting.getByRole("button", { name: /Ne plus me prévenir pour/ }).click();
   await page.waitForFunction(() => !document.querySelector('[aria-labelledby="al-wait"]'), null, { timeout: 8000 });
-  assert(sql("select count(*) from stock_alerts where notified_at is null") === "0", "alerte non retirée de la base");
+  assert(sql("select count(*) from stock_alerts where user_id is not null and notified_at is null") === "0", "alerte non retirée de la base");
 });
 
 await test("Notifications : le suivi des commandes y figure, la pastille « non lu » disparaît après lecture", async () => {
