@@ -4,7 +4,7 @@
 // boutique ne connaît pas, on lit sa fiche : nom, code-barres, photo, prix public, prix d'achat, quantité.
 // Rien n'est ajouté à la boutique ici : la base range ces articles dans une liste que le propriétaire trie.
 // Le prix d'achat reste dans une table privée ; il n'est jamais publié.
-import { CookieJar, type Fetcher, csrfToken, readQuantity } from "./core.ts";
+import { CookieJar, type Fetcher, csrfToken, readQuantity, reason } from "./core.ts";
 
 export type Claim = { base: string; page: number; pages: number; known: number[] };
 export type Candidate = { pid: string; name: string; ean: string | null; price: number | null; cost: number | null; qty: number | null; image: string | null };
@@ -91,7 +91,6 @@ export async function scanCatalog(claim: Claim, fetcher: Fetcher, opt: ScanOptio
     }
     return { items, nextPage: page, done: false, note: null };
   } catch (e) {
-    const why = e instanceof Error ? (e.name === "TimeoutError" || e.name === "AbortError" ? "délai dépassé" : e.message) : String(e);
-    return { items, nextPage: page, done: false, note: `site injoignable (${why.slice(0, 100)})` };
+    return { items, nextPage: page, done: false, note: `site injoignable (${reason(e)})` };
   }
 }

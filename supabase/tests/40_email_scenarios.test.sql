@@ -67,7 +67,12 @@ do $$ declare t uuid; e public.email_outbox; begin
   perform public.subscribe_newsletter('non@test.tn', 'compte');
   reset role;
   perform test.ok((select confirmed_at is not null from public.newsletter_subscribers where email = 'non@test.tn') and (select count(*) from public.email_outbox where to_email = 'non@test.tn') = 0, 'adresse du compte déjà vérifiée : confirmée d''office');
-  update public.newsletter_subscribers set unsubscribed_at = now() where email = 'non@test.tn';
+  perform test.ok((select marketing_email from public.profiles where id = '00000000-0000-4000-8000-0000000000c2') and private.has_marketing_consent('non@test.tn'), 'la case « offres » de son compte suit');
+  -- la case décochée dans le compte vaut pour l'adresse entière : l'infolettre s'arrête aussi
+  perform test.login('00000000-0000-4000-8000-0000000000c2');
+  update public.profiles set marketing_email = false where id = '00000000-0000-4000-8000-0000000000c2';
+  reset role;
+  perform test.ok((select unsubscribed_at is not null from public.newsletter_subscribers where email = 'non@test.tn') and not private.has_marketing_consent('non@test.tn'), 'case décochée : infolettre arrêtée aussi');
   delete from public.email_outbox;
 end $$;
 

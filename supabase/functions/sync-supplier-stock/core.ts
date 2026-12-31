@@ -51,13 +51,22 @@ export class CookieJar {
 }
 
 type Session = { token: string; jar: CookieJar };
-const reason = (e: unknown) => (e instanceof Error ? (e.name === "TimeoutError" || e.name === "AbortError" ? "délai dépassé" : e.message) : String(e)).slice(0, 120);
+/** Raison lisible. Une erreur réseau cite souvent l'adresse demandée : elle est retirée, ce texte s'affiche et s'enregistre. */
+export const reason = (e: unknown): string =>
+  (e instanceof Error ? (e.name === "TimeoutError" || e.name === "AbortError" ? "délai dépassé" : e.message) : String(e))
+    .replace(/https?:\/\/\S+/gi, "…").replace(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\b/gi, "…").slice(0, 120);
+
+/** La fiche n'existe plus : c'est le problème de cet article, pas une panne du site. */
+class PageGone extends Error {}
+/** Au-delà, le site est tenu pour injoignable pendant ce passage : on n'insiste pas. */
+const OPEN_TRIES = 3;
 
 async function openSession(fetcher: Fetcher, pageUrl: string, timeoutMs: number): Promise<Session> {
   const jar = new CookieJar();
   const res = await fetcher(pageUrl, { headers: { Accept: "text/html" }, signal: AbortSignal.timeout(timeoutMs) });
   jar.store(res.headers);
   const token = csrfToken(await res.text());
+  if (res.status === 404 || res.status === 410) throw new PageGone(`fiche introuvable (réponse ${res.status})`);
   if (res.status !== 200 || !token) throw new Error(`fiche d'ouverture : réponse ${res.status}${token ? "" : ", jeton absent"}`);
   return { token, jar };
 }
@@ -75,33 +84,47 @@ async function ask(fetcher: Fetcher, endpoint: string, productId: string, s: Ses
   return { status: res.status, body: await res.text() };
 }
 
-/** Relève un lot. Ne lève jamais d'erreur : chaque article a son résultat (quantité, erreur, ou « non traité »). */
+/** Relève un lot. Ne lève jamais d'erreur : chaque article a son résultat (quantité, erreur, ou « non traité »), dans l'ordre du lot. */
 export async function readBatch(items: Item[], fetcher: Fetcher, opt: Options = {}): Promise<{ results: Result[]; note: string | null }> {
   const delayMs = opt.delayMs ?? 600, budgetMs = opt.budgetMs ?? 100_000, timeoutMs = opt.timeoutMs ?? 12_000;
   const now = opt.now ?? Date.now, sleep = opt.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const started = now();
-  const results: Result[] = [];
-  const sessions = new Map<string, Session | null>(); // null = site injoignable pendant ce passage
+  // « Non traité » tant qu'on ne sait rien d'un article : il est reporté, jamais compté comme un échec ni comme une rupture.
+  const results: Result[] = items.map((i) => ({ id: i.id, skipped: true }));
+  const sessions = new Map<string, Session>();
+  const failed = new Map<string, { at: number; why: string; gone: boolean }[]>(); // ouvertures manquées, par site
   const notes = new Set<string>();
-  let first = true;
+  let calls = 0;
+  const pause = async () => { if (calls++) await sleep(delayMs); };
 
-  for (const item of items) {
+  for (const [at, item] of items.entries()) {
     const target = endpointOf(item.url);
-    if (!target) { results.push({ id: item.id, error: "adresse de fiche non reconnue" }); continue; }
-    if (now() - started > budgetMs) { results.push({ id: item.id, skipped: true }); notes.add("temps écoulé : fin du lot reportée"); continue; }
+    if (!target) { results[at] = { id: item.id, error: "adresse de fiche non reconnue" }; continue; }
+    if (now() - started > budgetMs) { notes.add("temps écoulé : fin du lot reportée"); break; }
 
+    const misses = failed.get(target.endpoint) ?? [];
     let session = sessions.get(target.endpoint);
-    if (session === undefined) {
-      try { session = await openSession(fetcher, item.url, timeoutMs); }
-      catch (e) { session = null; notes.add(`site injoignable (${reason(e)})`); }
-      sessions.set(target.endpoint, session);
+    if (!session) {
+      if (misses.length >= OPEN_TRIES) continue;
+      // La session s'ouvre avec la fiche d'un article. Si elle échoue, on essaie avec la suivante :
+      // une seule fiche abîmée ne doit pas bloquer tout le lot, passage après passage.
+      try {
+        await pause();
+        session = await openSession(fetcher, item.url, timeoutMs);
+        sessions.set(target.endpoint, session);
+      } catch (e) {
+        const why = reason(e), gone = e instanceof PageGone;
+        misses.push({ at, why, gone });
+        failed.set(target.endpoint, misses);
+        if (gone) results[at] = { id: item.id, error: why };
+        continue;
+      }
+      // Le site répond : les fiches qui viennent d'échouer sont en cause, elles seules.
+      for (const m of misses) results[m.at] = { id: items[m.at].id, error: m.why };
     }
-    // Site injoignable : rien n'est compté comme un échec de l'article, il sera relu au prochain passage.
-    if (session === null) { results.push({ id: item.id, skipped: true }); continue; }
 
-    if (!first) await sleep(delayMs);
-    first = false;
     try {
+      await pause();
       let answer = await ask(fetcher, target.endpoint, target.productId, session, timeoutMs);
       if (answer.status === 419) { // session expirée : on en rouvre une, une seule fois
         session = await openSession(fetcher, item.url, timeoutMs);
@@ -109,10 +132,15 @@ export async function readBatch(items: Item[], fetcher: Fetcher, opt: Options = 
         answer = await ask(fetcher, target.endpoint, target.productId, session, timeoutMs);
       }
       const read = readQuantity(answer.status, answer.body);
-      results.push("qty" in read ? { id: item.id, qty: read.qty } : { id: item.id, error: read.error });
+      results[at] = "qty" in read ? { id: item.id, qty: read.qty } : { id: item.id, error: read.error };
     } catch (e) {
-      results.push({ id: item.id, error: reason(e) });
+      results[at] = { id: item.id, error: reason(e) };
     }
+  }
+  for (const [endpoint, misses] of failed) {
+    if (sessions.has(endpoint)) continue;
+    const last = misses[misses.length - 1].why;
+    notes.add(misses.every((m) => m.gone) ? last : `site injoignable (${last})`);
   }
   return { results, note: notes.size ? [...notes].join(" ; ").slice(0, 300) : null };
 }

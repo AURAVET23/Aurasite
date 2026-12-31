@@ -137,11 +137,20 @@ do $$ declare ids uuid[]; n int; one uuid; begin
   perform public.email_mark(ids[1], false, 'trop tard');
   perform test.ok((select status = 'sent' from public.email_outbox where id = ids[1]), 'un message envoyé ne redevient pas « en échec »');
   one := ids[2];
-  perform test.ok((select array_agg(id) from public.email_claim(50, true)) = array[one], '2e tentative du message en échec');
-  perform public.email_mark(one, false, 'encore');
-  perform test.ok((select count(*) from public.email_claim(50, true)) = 1, '3e tentative');
-  perform public.email_mark(one, false, 'toujours');
-  perform test.ok((select count(*) from public.email_claim(50, true)) = 0, 'abandon après 3 tentatives');
+  perform test.ok((select count(*) from public.email_claim(50, true)) = 0, 'échec : pas de nouvel essai dans la minute');
+  for n in 1..5 loop   -- essais suivants : 10, 20, 30, 40 puis 50 minutes après le précédent
+    reset role;
+    update public.email_outbox set tried_at = now() - make_interval(mins => 10 * n - 1) where id = one;
+    perform test.ok(not (select private.email_ready(e) from public.email_outbox e where e.id = one), format('essai %s : trop tôt avant %s minutes', n + 1, 10 * n));
+    update public.email_outbox set tried_at = now() - make_interval(mins => 10 * n + 1) where id = one;
+    set local role service_role;
+    perform test.ok((select array_agg(id) from public.email_claim(50, true)) = array[one], format('essai %s, après %s minutes', n + 1, 10 * n));
+    perform public.email_mark(one, false, 'encore');
+  end loop;
+  reset role;
+  update public.email_outbox set tried_at = now() - interval '5 hours' where id = one;
+  set local role service_role;
+  perform test.ok((select count(*) from public.email_claim(50, true)) = 0, 'abandon après 6 essais');
   reset role;
 
   insert into public.email_outbox (kind, to_email, subject, created_at) values ('test', 'vieux@exemple.tn', 'Ancien', now() - interval '13 hours');

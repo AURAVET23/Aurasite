@@ -10,15 +10,15 @@ insert into public.staff (user_id, role) values ('00000000-0000-4000-8000-000000
 insert into public.suppliers (id, name, stock_sync) values
   ('f0000000-0000-4000-8000-000000000001', 'Fournisseur d''essai suivi', true),
   ('f0000000-0000-4000-8000-000000000002', 'Fournisseur d''essai non suivi', false);
--- Identifiants fixes, dans l'ordre des numéros : les lots sont pris dans l'ordre L01, L02… (aucun hasard dans le test).
+-- Déjà relevés il y a deux jours, L01 le plus ancien : les lots sont pris dans l'ordre L01, L02… (aucun hasard dans le test).
 create temp table t_links on commit drop as
   select x.n, x.variant_id, x.sku, ('f1000000-0000-4000-8000-' || lpad(x.n::text, 12, '0'))::uuid as link_id
   from (select row_number() over (order by pv.sku) as n, pv.id as variant_id, pv.sku
           from public.product_variants pv where pv.is_active and pv.availability = 'on_order' order by pv.sku limit 16) x;
 grant select on t_links to public;
-insert into public.variant_suppliers (id, variant_id, supplier_id, supplier_product_id, supplier_url)
+insert into public.variant_suppliers (id, variant_id, supplier_id, supplier_product_id, supplier_url, stock_tried_at)
   select link_id, variant_id, 'f0000000-0000-4000-8000-000000000001', (1000 + n)::text,
-         'https://fournisseur.exemple/web/product/' || (1000 + n) from t_links;
+         'https://fournisseur.exemple/web/product/' || (1000 + n), now() - interval '2 days' + n * interval '1 minute' from t_links;
 -- Aide : compte rendu « quantité q » pour les articles n1..n2, et pause entre deux passages.
 create function pg_temp.lus(n1 integer, n2 integer, q integer) returns jsonb language sql as
   $$ select coalesce(jsonb_agg(jsonb_build_object('id', link_id, 'qty', q) order by n), '[]'::jsonb) from t_links where n between n1 and n2 $$;
@@ -63,14 +63,14 @@ do $$ declare c jsonb; begin
   perform test.ok((c -> 'items' -> 0 ->> 'url') ~ '^https://fournisseur\.exemple/web/product/[0-9]+$' and (c -> 'items' -> 0 ->> 'id') is not null, 'chaque article : identifiant et adresse de sa fiche');
   perform test.ok(public.supplier_stock_claim() ->> 'reason' = 'too_soon', 'un second appel trop rapproché repart les mains vides');
   reset role;
-  perform test.ok((select count(*) from public.variant_suppliers vs join t_links t on t.link_id = vs.id where vs.stock_tried_at is not null) = 4, 'les articles pris sont marqués');
+  perform test.ok((select count(*) from public.variant_suppliers vs join t_links t on t.link_id = vs.id where vs.stock_tried_at = now()) = 4, 'les articles pris sont marqués');
 end $$;
 
 -- 3. Compte rendu : disponible, rupture, erreur, non traité ----------------------------------------
 do $$ declare c jsonb; r jsonb; run bigint; ids uuid[]; begin
   reset role;
   select id into run from private.supplier_stock_runs order by id desc limit 1;
-  select array_agg(vs.id order by vs.id) into ids from public.variant_suppliers vs join t_links t on t.link_id = vs.id where vs.stock_tried_at is not null;
+  select array_agg(vs.id order by vs.id) into ids from public.variant_suppliers vs join t_links t on t.link_id = vs.id where vs.stock_tried_at = now();
   perform test.ok(ids = (select array_agg(link_id order by n) from t_links where n <= 4), 'le premier lot prend les articles dans l''ordre de la file');
   set local role service_role;
   r := public.supplier_stock_report(run, jsonb_build_array(
@@ -119,18 +119,17 @@ end $$;
 -- 5. Garde-fou : trop de passages à zéro d'un coup, rien n'est appliqué -----------------------------
 do $$ declare c jsonb; r jsonb; begin
   reset role;
-  perform test.ok((select value from public.settings where key = 'supplier_stock.max_off_share_percent') = '90'::jsonb, 'seuil du garde-fou par défaut : 90 % (une vraie rupture touche souvent la moitié d''un lot)');
-  update public.settings set value = '60'::jsonb where key = 'supplier_stock.max_off_share_percent';   -- seuil abaissé pour l'essai
+  perform test.ok((select value from public.settings where key = 'supplier_stock.max_off_share_percent') = '60'::jsonb, 'seuil du garde-fou par défaut : 60 % des articles vus disponibles');
   perform pg_temp.plus_tard();
   set local role service_role;
   c := public.supplier_stock_claim();
-  r := public.supplier_stock_report((c ->> 'run')::bigint, pg_temp.lus(1, 4, 9) || pg_temp.lus(6, 12, 0));   -- 7 zéros sur 11 lus
+  r := public.supplier_stock_report((c ->> 'run')::bigint, pg_temp.lus(1, 4, 9) || pg_temp.lus(6, 12, 0));   -- 7 zéros sur 11 vus disponibles
   reset role;
   perform test.ok(r ->> 'status' = 'suspect' and (r ->> 'became_unavailable')::int = 0, 'lot suspect : signalé');
   perform test.ok((select count(*) from t_links t where pg_temp.etat(t.n::int) = 'supplier/9') = 11, 'lot suspect : aucune disponibilité changée');
   perform test.ok((select count(*) from public.variant_suppliers vs join t_links t on t.link_id = vs.id where vs.stock_seen_qty = 0) = 0, 'lot suspect : aucune quantité enregistrée');
   perform test.ok((select note ~ '7 article\(s\) sur 11' from private.supplier_stock_runs where status = 'suspect'), 'raison notée pour l''équipe');
-  -- Le même constat, en dessous du seuil (5 zéros sur 11), est appliqué.
+  -- Le même constat, en dessous du seuil (6 zéros sur 11), est appliqué.
   perform pg_temp.plus_tard();
   set local role service_role;
   c := public.supplier_stock_claim();

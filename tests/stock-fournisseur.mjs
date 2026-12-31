@@ -1,6 +1,6 @@
 // Essai du relevé de stock fournisseur, sans toucher au vrai site : node --experimental-strip-types tests/stock-fournisseur.mjs
 // Un faux site répond comme le vrai (page avec jeton, puis quantité) et joue les pannes possibles.
-import { CookieJar, csrfToken, endpointOf, readBatch, readQuantity } from "../supabase/functions/sync-supplier-stock/core.ts";
+import { CookieJar, csrfToken, endpointOf, readBatch, readQuantity, reason } from "../supabase/functions/sync-supplier-stock/core.ts";
 import { listingIds, millimes, readCandidate, scanCatalog } from "../supabase/functions/sync-supplier-stock/catalog.ts";
 
 let passed = 0, failed = 0;
@@ -13,15 +13,17 @@ const page = (token = "JETON-1") => `<html><head><meta name="csrf-token" content
 const answer = (o) => JSON.stringify({ price: "12.500  TND", variant: "", variation: "", ...o });
 const stock = (qty) => answer({ quantity: qty, max_limit: qty, in_stock: qty > 0 ? 1 : 0 });
 
-/** Faux site : `replies` associe un numéro de fiche à [statut, corps] ; garde la trace des appels. */
-function fakeSite(replies, { pageStatus = 200, token = "JETON-1", expireOnce = false } = {}) {
+/** Faux site : `replies` associe un numéro de fiche à [statut, corps], `pages` à l'état de sa page ; garde la trace des appels. */
+function fakeSite(replies, { pageStatus = 200, pages = {}, token = "JETON-1", expireOnce = false } = {}) {
   const calls = [];
   let expired = expireOnce;
   const fetcher = async (url, init = {}) => {
     calls.push({ url, method: init.method ?? "GET", headers: init.headers ?? {}, body: init.body ?? null });
     if ((init.method ?? "GET") === "GET") {
       const h = new Headers(); h.append("set-cookie", "session=abc; path=/; httponly"); h.append("set-cookie", "XSRF-TOKEN=xyz; path=/");
-      return new Response(pageStatus === 200 ? page(token) : "panne", { status: pageStatus, headers: h });
+      const own = pages[url.split("/").pop()] ?? pageStatus; // état propre à une fiche, sinon celui du site
+      if (own instanceof Error) throw own;
+      return new Response(own === 200 ? page(token) : "panne", { status: own, headers: h });
     }
     if (expired) { expired = false; return new Response("Page Expired", { status: 419 }); }
     const id = new URLSearchParams(init.body).get("id");
@@ -89,10 +91,38 @@ await check("article inconnu du site, délai dépassé : une erreur pour lui seu
 
 await check("site en panne : tout le lot est reporté, rien n'est compté comme une rupture ni comme un échec", async () => {
   const { fetcher, calls } = fakeSite({ 10: [200, stock(6)] }, { pageStatus: 503 });
-  const { results, note } = await readBatch(items(10, 11, 12), fetcher, fast);
-  eq(results, [{ id: "id-10", skipped: true }, { id: "id-11", skipped: true }, { id: "id-12", skipped: true }], "lot reporté");
+  const { results, note } = await readBatch(items(10, 11, 12, 13, 14), fetcher, fast);
+  eq(results, items(10, 11, 12, 13, 14).map((i) => ({ id: i.id, skipped: true })), "lot reporté");
   assert(/site injoignable/.test(note ?? ""), "remarque attendue");
-  assert(calls.length === 1, "une seule tentative d'ouverture, pas d'acharnement");
+  assert(calls.length === 3, `trois tentatives au plus, pas d'acharnement : ${calls.length}`);
+});
+
+await check("première fiche abîmée : elle seule est en échec, le reste du lot est lu", async () => {
+  for (const bad of [500, 404, Object.assign(new Error("lent"), { name: "TimeoutError" })]) {
+    const { fetcher, calls } = fakeSite({ 11: [200, stock(6)], 12: [200, stock(0)] }, { pages: { 10: bad } });
+    const { results, note } = await readBatch(items(10, 11, 12), fetcher, fast);
+    assert(results[0].id === "id-10" && results[0].error && !results[0].skipped, `échec attendu pour la fiche abîmée : ${JSON.stringify(results[0])}`);
+    eq(results.slice(1), [{ id: "id-11", qty: 6 }, { id: "id-12", qty: 0 }], "les autres sont lus, dans l'ordre");
+    assert(note === null, "le site répond : aucune remarque");
+    eq(calls.map((c) => c.method), ["GET", "GET", "POST", "POST"], "appels");
+  }
+});
+
+await check("fiches disparues en tête de lot : notées une à une, elles ne reviennent pas bloquer le passage suivant", async () => {
+  const { fetcher, calls } = fakeSite({}, { pages: { 10: 404, 11: 410, 12: 404 } });
+  const { results, note } = await readBatch(items(10, 11, 12, 13), fetcher, fast);
+  assert(results.slice(0, 3).every((r) => /introuvable/.test(r.error ?? "")), "trois échecs");
+  eq(results[3], { id: "id-13", skipped: true }, "la suite est reportée");
+  assert(calls.length === 3 && !/injoignable/.test(note ?? ""), "le site n'est pas déclaré en panne");
+});
+
+await check("une erreur ne cite jamais l'adresse du fournisseur", async () => {
+  const leak = new TypeError("error sending request for url (https://fournisseur.exemple/web/product/10): dns error: fournisseur.exemple:443");
+  assert(!/fournisseur|exemple|https?:/.test(reason(leak)), reason(leak));
+  const { fetcher } = fakeSite({ 11: [200, stock(1)], 12: leak }, { pages: { 10: leak } });
+  const r = await readBatch(items(10, 11, 12), fetcher, fast);
+  assert(!/fournisseur\.exemple|https?:/.test(JSON.stringify(r)), JSON.stringify(r));
+  assert(reason(new Error("fiche d'ouverture : réponse 503, jeton absent")) === "fiche d'ouverture : réponse 503, jeton absent", "un message ordinaire reste entier");
 });
 
 await check("page sans jeton (site modifié) : lot reporté", async () => {
@@ -122,7 +152,7 @@ await check("une pause est respectée entre deux demandes", async () => {
   const waits = [];
   const { fetcher } = fakeSite({ 10: [200, stock(6)], 11: [200, stock(2)], 12: [200, stock(1)] });
   await readBatch(items(10, 11, 12), fetcher, { delayMs: 600, sleep: async (ms) => { waits.push(ms); } });
-  eq(waits, [600, 600], "pauses");
+  eq(waits, [600, 600, 600], "une pause avant chaque appel, sauf le premier");
 });
 
 await check("adresse non reconnue : erreur pour cet article, aucun appel vers elle", async () => {

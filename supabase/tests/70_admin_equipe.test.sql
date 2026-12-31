@@ -62,7 +62,7 @@ end $$;
 -- 3. Recherches : fréquence, casse et espaces regroupés, recherches sans résultat --------------------------
 do $$ declare j jsonb; begin
   perform test.login();
-  insert into public.search_log (query, results_count) values ('Croquettes chat', 12), (' croquettes   CHAT ', 14), ('hamster', 0), ('Hamster', 0), ('hamster', 0), ('litière', 5);
+  perform public.log_search('Croquettes chat', 12), public.log_search(' croquettes   CHAT ', 14), public.log_search('hamster', 0), public.log_search('Hamster', 0), public.log_search('hamster', 0), public.log_search('litière', 5);
   perform test.expect_error('select public.admin_search_insights(30)', '42501');
   reset role;
   update public.search_log set created_at = now() - interval '40 days' where query = 'litière';
