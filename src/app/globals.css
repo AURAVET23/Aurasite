@@ -306,7 +306,7 @@
   .porte[data-bouge] .porte-vue { clip-path: none; transform-origin: 50% 80%; transform: scale(var(--taille)); }
   .porte[data-bouge][data-plat] .porte-vue { clip-path: inset(-20% 0 0 0); }
   /* La porte : sa couleur, son cadre, son hublot (un vrai trou, on voit l'animal derrière) et son bouton. */
-  .porte-battant { --r: calc(var(--u) * 18); position: absolute; inset: 0; visibility: hidden; border-radius: 999px 999px 0 0; transform-origin: var(--gond) 50%; transform: rotateY(var(--battant, 0deg));
+  .porte-battant { --r: calc(var(--u) * 18); position: absolute; inset: 0; visibility: hidden; pointer-events: none; border-radius: 999px 999px 0 0; transform-origin: var(--gond) 50%; transform: rotateY(var(--battant, 0deg));
     background: radial-gradient(circle at var(--bouton), #fff3d6 0, var(--color-saffron-300) calc(var(--u) * 2.4), transparent calc(var(--u) * 2.9)),
       radial-gradient(circle at var(--hublot), transparent var(--r), #fff calc(var(--r) + 0.5px), #fff calc(var(--r) + var(--u) * 1.8), transparent calc(var(--r) + var(--u) * 2.2)),
       linear-gradient(calc(90deg * var(--sens)), rgb(6 18 37 / 0.22), transparent 34%), var(--porte-c);

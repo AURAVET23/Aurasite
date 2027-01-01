@@ -8,9 +8,9 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const between = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-/** Ressort amorti : `to` avance d'une image et dit s'il bouge encore. */
+/** Ressort amorti : `to` avance d'une image et dit s'il bouge encore. Une image longue (téléphone lent) est découpée : le ressort reste juste. */
 function spring(stiff: number, damp: number) {
-  const s = { x: 0, v: 0, to(target: number, dt: number) { s.v += ((target - s.x) * stiff - s.v * damp) * dt; s.x += s.v * dt; if (Math.abs(target - s.x) < 0.02 && Math.abs(s.v) < 0.1) { s.x = target; s.v = 0; return false; } return true; } };
+  const s = { x: 0, v: 0, to(target: number, dt: number) { for (let left = dt; left > 0; left -= 0.03) { const t = Math.min(left, 0.03); s.v += ((target - s.x) * stiff - s.v * damp) * t; s.x += s.v * t; } if (Math.abs(target - s.x) < 0.02 && Math.abs(s.v) < 0.1) { s.x = target; s.v = 0; return false; } return true; } };
   return s;
 }
 /** La tête : trois angles, en degrés, chacun sur son ressort. */
@@ -23,7 +23,7 @@ const still = (h: Head) => Math.abs(h.yaw.x) < 0.15 && Math.abs(h.pitch.x) < 0.1
 function scene(box: Element, prepare: () => void, step: (dt: number, dy: number, now: number) => boolean) {
   let asked = 0, last = 0, y = window.scrollY, seen = false;
   const frame = (now: number) => {
-    const dt = between((now - last) / 1000, 0.004, 0.04), dy = window.scrollY - y; last = now; y = window.scrollY;
+    const dt = between((now - last) / 1000, 0.004, 0.25), dy = window.scrollY - y; last = now; y = window.scrollY;
     asked = step(dt, dy, now / 1000) && seen ? requestAnimationFrame(frame) : 0;
   };
   const wake = () => { if (!asked && seen) { last = performance.now() - 16; asked = requestAnimationFrame(frame); } };
@@ -36,7 +36,7 @@ function scene(box: Element, prepare: () => void, step: (dt: number, dy: number,
 /** Quand le navigateur a fini d'afficher la page : le relief ne retarde rien. */
 const later = (f: () => void) => { if ("requestIdleCallback" in window) window.requestIdleCallback(f, { timeout: 1500 }); else setTimeout(f, 500); };
 
-/** Un aller (ou un retour) dure une seconde : l'animal recule pendant les deux premiers tiers, la porte se ferme ensuite. */
+/** Un aller (ou un retour) dure une seconde, même sur un téléphone lent : l'animal recule pendant les deux premiers tiers, la porte se ferme ensuite. */
 const TRIP = 1;
 /** Taille de l'animal au fond de sa porte ; ouverture de la porte, en degrés (de profil, on ne la voit plus). */
 const DEEP = 0.58, AJAR = 97;
@@ -44,20 +44,20 @@ const DEEP = 0.58, AJAR = 97;
 /** Les deux portes de l'accueil. */
 export function petDoors(portes: HTMLElement): () => void {
   if (calm() || typeof IntersectionObserver === "undefined") return () => {};
-  const pets = [...portes.querySelectorAll<HTMLElement>(".porte")].map((el, i) => ({ el, img: el.querySelector<HTMLImageElement>(".porte-vue > img")!, side: i ? -1 : 1, relief: null as Relief | null, head: headSprings(), q: 0, pointed: false, shut: 0 }));
-  const look = { x: 0, y: 0 };
+  const pets = [...portes.querySelectorAll<HTMLElement>(".porte")].map((el, i) => ({ el, img: el.querySelector<HTMLImageElement>(".porte-vue > img")!, side: i ? -1 : 1, relief: null as Relief | null, head: headSprings(), q: 0, under: false, shut: 0 }));
+  const look = { x: 0, y: 0 }, mouse = { x: 0, y: 0, run: 0 };
   let home = window.scrollY > 240, run = 0, hello = 0, over = false;
   if (home) pets.forEach((pet) => { pet.q = 1; });
 
   const stage = scene(portes, () => pets.forEach((pet) => later(async () => { const r = await relief(pet.img); if (over) r?.stop(); else { pet.relief = r; if (!r) pet.el.setAttribute("data-plat", ""); stage.wake(); } })), (dt, dy, now) => {
     // Le sens du défilement décide : vers le bas ils rentrent, vers le haut (ou tout en haut) ils sortent.
-    if (dy) run = dy > 0 === run > 0 ? run + dy : dy;
+    if (dy) { run = dy > 0 === run > 0 ? run + dy : dy; mouse.run = 0; }
     if (window.scrollY < 12 || run < -16) home = false; else if (run > 20) home = true;
     // À l'arrivée, un petit salut : le chat regarde le chien, le chien penche la tête.
     if (!hello && pets.every((pet) => pet.relief)) hello = now + 0.9;
     const since = hello && !home ? now - hello : -1, greeting = since > -1 && since < 2.6;
     const moving = pets.map((pet, i) => {
-      const goal = home && !pet.pointed ? 1 : 0, before = pet.q; pet.q += between(goal - pet.q, -dt / TRIP, dt / TRIP);
+      const goal = home && !(pet.under && mouse.run > 12) ? 1 : 0, before = pet.q; pet.q += between(goal - pet.q, -dt / TRIP, dt / TRIP);
       if (pet.q === 1 && before < 1) pet.shut = now;
       const { q, side } = pet, walk = between(q / 0.64), leaf = between((q - 0.34) / 0.66), scale = 1 - (1 - DEEP) * smooth(walk) + 0.05 * Math.sin(Math.PI * between(walk / 0.34));
       pet.el.toggleAttribute("data-bouge", q > 0);
@@ -73,13 +73,15 @@ export function petDoors(portes: HTMLElement): () => void {
     return moving || greeting || dy !== 0;
   });
 
-  // Ordinateur : les têtes suivent la souris dans le haut de la page, et la porte qu'on désigne s'ouvre.
+  // Ordinateur : les têtes suivent la souris dans le haut de la page, et la porte qu'on désigne s'ouvre. Désigner, c'est bouger la
+  // souris dessus : une page qui glisse sous une souris immobile ne désigne rien, le défilement passe d'abord.
   const hero = portes.closest("section") ?? portes, fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches, off: (() => void)[] = [];
   const on = <E extends Event>(el: HTMLElement, type: string, f: (e: E) => void) => { el.addEventListener(type, f as EventListener); off.push(() => el.removeEventListener(type, f as EventListener)); };
   if (fine) {
     on<PointerEvent>(hero, "pointermove", (e) => { const r = portes.getBoundingClientRect(); look.x = between((e.clientX - r.left - r.width / 2) / r.width, -1, 1); look.y = between((e.clientY - r.top - r.height / 3) / r.height, -1, 1); stage.wake(); });
     on(hero, "pointerleave", () => { look.x = look.y = 0; stage.wake(); });
-    pets.forEach((pet) => { on(pet.el, "pointerenter", () => { pet.pointed = true; stage.wake(); }); on(pet.el, "pointerleave", () => { pet.pointed = false; stage.wake(); }); });
+    on<PointerEvent>(document.documentElement, "pointermove", (e) => { mouse.run += Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y); mouse.x = e.clientX; mouse.y = e.clientY; });
+    pets.forEach((pet) => { on(pet.el, "pointermove", () => { pet.under = true; stage.wake(); }); on(pet.el, "pointerleave", () => { pet.under = false; stage.wake(); }); });
   }
   return () => { over = true; stage.stop(); off.forEach((f) => f()); pets.forEach((pet) => { pet.relief?.stop(); pet.el.removeAttribute("data-bouge"); }); };
 }

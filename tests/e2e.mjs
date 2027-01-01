@@ -2315,7 +2315,8 @@ const changement = (p, a, b, haut, bas) => p.evaluate(async ([x, y, h0, h1]) => 
 await test("Accueil, les deux portes vivantes : en descendant ils rentrent et la porte se ferme, en remontant ils ressortent ; la page ne s'arrête jamais ; seule la tête tourne ; rien en « animations réduites »", async () => {
   const etat = (p) => p.evaluate(() => [...document.querySelectorAll(".portes > .porte")].map((d) => ({ bouge: d.hasAttribute("data-bouge"), taille: +d.style.getPropertyValue("--taille") || 1, battant: Math.abs(parseFloat(d.style.getPropertyValue("--battant")) || 0), porte: getComputedStyle(d.querySelector(".porte-battant")).visibility, vus: [...d.querySelectorAll(".porte-vue > *")].filter((e) => getComputedStyle(e).visibility === "visible").length })));
   const dehors = (l) => l.every((d) => !d.bouge && d.porte === "hidden" && d.vus === 1), dedans = (l) => l.every((d) => d.bouge && d.battant === 0 && Math.abs(d.taille - 0.58) < 0.01 && d.porte === "visible" && d.vus === 1);
-  const quand = (p, bon, quoi) => until(async () => { const l = await etat(p); return bon(l) || JSON.stringify(l); }, (l) => `${quoi} (${l})`, 7000), va = (p, y) => p.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y);
+  const quand = (p, bon, quoi) => until(async () => { const l = await etat(p); return bon(l) || JSON.stringify(l); }, (l) => `${quoi} (${l})`, 7000), // Trois images dessinées à chaque position : sur une machine lente, la page n'en saute aucune.
+    va = (p, y) => p.evaluate((v) => new Promise((fini) => { scrollTo({ top: v, behavior: "instant" }); let n = 3; const image = () => (n-- ? requestAnimationFrame(image) : fini()); image(); }), y);
   for (const [nom, opts] of [["téléphone", { ...TOUCH, viewport: { width: 390, height: 664 } }], ["ordinateur", { viewport: { width: 1366, height: 768 } }]]) {
     const ctx = await browser.newContext(opts), p = await ctx.newPage();
     try {
@@ -2333,8 +2334,12 @@ await test("Accueil, les deux portes vivantes : en descendant ils rentrent et la
         // La bande des promesses défile toujours, même sous la souris.
         const bande = await p.locator(".marquee").first().boundingBox(); await p.mouse.move(600, bande.y + bande.height / 2); await p.waitForTimeout(150);
         const x = () => p.evaluate(() => document.querySelector(".marquee > ul").getBoundingClientRect().left), x0 = await x(); await p.waitForTimeout(500); assert(x0 - (await x()) > 3, "la bande s'arrête sous la souris");
-        // La porte qu'on désigne s'ouvre.
-        await p.locator('[data-porte="chat"]').hover(); await until(async () => !(await etat(p))[0].bouge, "ordinateur : la porte désignée doit s'ouvrir", 4000);
+        // Une souris posée sur une porte, ou juste à côté, ne la retient pas : le défilement passe d'abord. La porte qu'on désigne ensuite (la souris bouge dessus) s'ouvre.
+        for (const [porte, ou] of [["chat", 0.5], ["chien", 1.06]]) {
+          await va(p, 0); const r = await p.locator(`[data-porte="${porte}"]`).boundingBox(), ici = [r.x + r.width * ou, r.y + r.height * 0.5]; await p.mouse.move(...ici); await quand(p, dehors, "ordinateur, en haut : ils doivent être dehors");
+          await va(p, 60); await va(p, 150); await quand(p, dedans, `ordinateur, souris posée près de la porte du ${porte} : ils doivent rentrer quand même`);
+          if (ou < 1) { await p.mouse.move(ici[0] + 30, ici[1] + 10, { steps: 4 }); await until(async () => !(await etat(p))[0].bouge, "ordinateur : la porte désignée doit s'ouvrir", 4000); }
+        }
         // Seule la tête suit la souris : le corps ne change pas d'un point.
         await va(p, 0); await p.mouse.move(700, 100); await quand(p, dehors, "ordinateur, en haut : ils doivent ressortir");
         if (await p.evaluate(() => !!document.createElement("canvas").getContext("webgl"))) {
