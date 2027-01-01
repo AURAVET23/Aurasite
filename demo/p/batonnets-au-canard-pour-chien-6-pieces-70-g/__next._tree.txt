@@ -1,0 +1,8 @@
+:HL["/Aurasite/demo/_next/static/chunks/3bwksgy5wq3ap.css","style"]
+:HL["/Aurasite/demo/_next/static/chunks/2vathjjwhpgc9.css","style"]
+:HL["/Aurasite/demo/_next/static/media/412d22d82d9fccc4-s.p.1jake7ccbq8_p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Aurasite/demo/_next/static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"d","k":"batonnets-au-canard-pour-chien-6-pieces-70-g","s":[]},"h":65632,"c":"$Q3"}]]
+1:[["children",{"s":"p","h":131136,"c":"$Q2"}]]
+0:{"b":"n6RWiL2L0Hf9eR_v4vene","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
