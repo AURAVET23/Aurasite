@@ -82,13 +82,6 @@ export function homeData() {
   const dog = composed(DOG_ROW, diversify(cards(withPhoto(products.filter((p) => p.species.includes("chien") && !p.isVet && p.category.startsWith("chien/")))), ROW + SPARE));
   const vet = diversify(cards(withPhoto(products.filter((p) => p.isVet))), VET + SPARE, 2);
 
-  const pick = (pred: (p: Product) => boolean) => { const p = cards(withPhoto(products.filter(pred)))[0]; return p ?? null; };
-  const hero = [
-    pick((p) => p.brandSlug === "royal-canin" && p.category === "chat/alimentation/croquettes"),
-    pick((p) => p.brandSlug === "josera" && p.category === "chien/alimentation/croquettes"),
-    pick((p) => p.brandSlug === "inaba"),
-  ].filter(Boolean) as ShopCard[];
-
   const popular = [
     ["chat/alimentation/croquettes", "Croquettes chat"],
     ["chien/alimentation/croquettes", "Croquettes chien"],
@@ -118,5 +111,5 @@ export function homeData() {
 
   const selection = composed(SELECTION, diversify(cards(withPhoto(products.filter((p) => !p.isVet))), ROW + SPARE, 1));
   const topBrands = brands.filter((b) => !b.generic).slice(0, 12);
-  return { cat, dog, vet, hero, popular, needs, selection, topBrands, total: products.length };
+  return { cat, dog, vet, popular, needs, selection, topBrands };
 }

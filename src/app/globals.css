@@ -292,7 +292,7 @@
   .bandeau-vue { position: absolute; inset: 0; clip-path: inset(-3rem 0 0 0 round 0 0 var(--radius-tile) var(--radius-tile)); }
   .bandeau-vue > img { position: absolute; top: -1rem; right: 2%; height: 15.5rem; width: auto; max-width: none; }
   @media (min-width: 40rem) { .bandeau { min-height: 11rem; } .bandeau-vue > img { right: 4%; height: 20rem; } }
-  @media (min-width: 64rem) { .bandeau { min-height: clamp(9.5rem, 22vh, 13.5rem); } .bandeau-vue > img { top: -1.75rem; right: 6%; height: 27rem; } }
+  @media (min-width: 64rem) { .bandeau { min-height: clamp(9rem, 20vh, 13.5rem); } .bandeau-vue > img { top: -1.75rem; right: 6%; height: 27rem; } }
 
   /* Petite porte d'une rubrique : la photo du produit, posée au milieu de son arche. */
   .petite-porte { position: relative; display: grid; place-items: center; width: 100%; padding-top: 12%; border-radius: 999px 999px 0.75rem 0.75rem; overflow: hidden; isolation: isolate; }

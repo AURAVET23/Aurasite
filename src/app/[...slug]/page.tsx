@@ -65,7 +65,7 @@ export default async function CategoryPage({ params }: Props) {
       {pet ? (
         <header data-bandeau={pet} className={`bandeau mt-3 flex flex-col justify-center px-5 py-6 sm:px-10 lg:mt-4 lg:px-14 lg:py-5 ${pet === "chat" ? "bg-coral-500 text-navy-950" : "bg-navy-900 text-white"}`}>
           <span aria-hidden className="bandeau-vue"><img {...petCutout(pet)} sizes="(min-width: 1024px) 360px, 50vw" alt="" fetchPriority="high" /></span>
-          <h1 className={`relative max-w-[9ch] text-[2.125rem] font-extrabold leading-none sm:max-w-none sm:text-5xl lg:text-[3.5rem] ${pet === "chien" ? "text-white" : ""}`}>{copy?.h1 ?? cat.name}</h1>
+          <h1 className={`relative max-w-[9ch] text-[2.125rem] font-extrabold leading-none sm:max-w-none sm:text-5xl lg:text-[clamp(2.75rem,6.3vh,3.5rem)] ${pet === "chien" ? "text-white" : ""}`}>{copy?.h1 ?? cat.name}</h1>
           <p className={`relative mt-3 hidden max-w-[30rem] text-[1.0625rem] leading-relaxed sm:block lg:max-w-[42rem] ${pet === "chien" ? "text-navy-200" : ""}`}>{intro}</p>
         </header>
       ) : (

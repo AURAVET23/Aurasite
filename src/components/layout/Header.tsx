@@ -167,7 +167,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
 
         {current && (
           <div id="mega-panel" className="absolute inset-x-0 top-full z-40 border-t border-line bg-white shadow-[var(--shadow-pop)]" onMouseEnter={() => hoverOpen(current.path)} style={{ animation: "fade-in 0.15s ease-out" }}>
-            <div className="container-page grid grid-cols-[1fr_17rem] gap-10 py-8">
+            <div className="container-page grid grid-cols-[1fr_18.5rem] gap-10 py-8">
               <div className="columns-3 gap-10 xl:columns-4">
                 {current.children.map((c) => (
                   <div key={c.path} className="mb-5 break-inside-avoid">
@@ -189,7 +189,7 @@ export function Header({ nav }: { nav: NavNode[] }) {
                 </span>
                 <span className="inline-flex max-w-[7.5rem] items-center gap-1 text-sm font-bold">{current.count} produit{current.count > 1 ? "s" : ""} <ChevronRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>
                 {(current.path === "chat" || current.path === "chien") && (
-                  <span aria-hidden className="bandeau-vue"><img {...petCutout(current.path)} sizes="180px" alt="" loading="lazy" className="!right-[2%] !top-[-1rem] !h-[17rem] origin-bottom transition-transform duration-500 group-hover:scale-[1.03]" /></span>
+                  <span aria-hidden className="bandeau-vue"><img {...petCutout(current.path)} sizes="180px" alt="" loading="lazy" className="!right-[2%] !top-[-1rem] !h-[16.25rem] origin-bottom transition-transform duration-500 group-hover:scale-[1.03]" /></span>
                 )}
               </Link>
             </div>

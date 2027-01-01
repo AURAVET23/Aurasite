@@ -8,7 +8,7 @@ import { petCutout } from "@/lib/pets";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SitePhoto } from "@/components/ui/SitePhoto";
 
-export const metadata: Metadata = { title: "Qui sommes-nous", description: "AURA PET SHOP, l'animalerie en ligne des chats et des chiens en Tunisie : livraison partout, paiement à la réception, retrait gratuit à la clinique vétérinaire AURA.", alternates: { canonical: "/a-propos/" } };
+export const metadata: Metadata = { title: "Qui sommes-nous", description: "AURA PET SHOP, l'animalerie en ligne des chats et des chiens en Tunisie : livraison partout, paiement à la réception, retrait gratuit à la clinique vétérinaire AURA.", alternates: { canonical: "/a-propos/" } };
 
 const STEPS = [
   { icon: ShoppingBag, title: "Vous commandez", text: "Avec ou sans compte, depuis votre téléphone ou votre ordinateur." },
@@ -67,8 +67,8 @@ export default function Page() {
           <h2 id="t-ici" className="title-xl">Ce que vous trouvez ici</h2>
           <ul className="prose-aura mt-4 grid gap-2">
             <li>Des marques reconnues, dont Royal Canin, Virbac, Josera, Beaphar et Inaba.</li>
-            <li>Des fiches claires : formats, prix au kilo, conseils d'utilisation.</li>
-            <li>Une disponibilité tenue à jour : chaque fiche indique si l'article est en stock ou en rupture.</li>
+            <li>Des fiches claires : formats, prix au kilo, conseils d'utilisation.</li>
+            <li>Une disponibilité tenue à jour : chaque fiche indique si l'article est en stock ou en rupture.</li>
           </ul>
           <div className="mt-6 flex flex-wrap gap-3"><Link href="/marques/" className="btn btn-navy">Voir les marques</Link><Link href="/contact/" className="btn btn-outline">Nous écrire</Link></div>
         </div>

@@ -104,7 +104,7 @@ export default function HomePage() {
 
       {/* ───── Notre sélection ───── */}
       <section className="container-page mt-12 lg:mt-20" aria-labelledby="t-sel">
-        <SectionHead id="t-sel" title="Notre sélection" sub="Les indispensables du quotidien, pour un chat comme pour un chien : le repas, la litière, la sortie, la toilette." />
+        <SectionHead id="t-sel" title="Notre sélection" sub="Les indispensables du quotidien, pour un chat comme pour un chien : le repas, la litière, la sortie, la toilette." />
         <ProductRow items={d.selection} label="Notre sélection" limit={ROW} />
       </section>
 
@@ -126,7 +126,7 @@ export default function HomePage() {
           <Reveal delay={100} className="relative mt-5 rounded-[var(--radius-tile)] bg-saffron-300 p-6 sm:p-9 lg:mt-0">
             <span aria-hidden className="bandeau-vue"><img {...petCutout("chat")} sizes="220px" alt="" loading="lazy" className="!right-[-3%] !top-auto !h-[13.5rem] bottom-[-3.5rem] sm:!right-[24%] sm:!h-[19rem]" /><img {...petCutout("chien")} sizes="240px" alt="" loading="lazy" className="!right-[1%] !top-auto !hidden !h-[21rem] bottom-[-3.5rem] sm:!block" /></span>
             <div className="relative max-w-[15rem] sm:max-w-[17rem]">
-              <h2 className="title-xl">Vous hésitez ?</h2>
+              <h2 className="title-xl">Vous hésitez ?</h2>
               <p className="mt-2 text-navy-800">Quelques questions sur votre compagnon, et vous voyez les aliments qui lui correspondent.</p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <Link href="/trouver-son-alimentation/?animal=chat" className="btn btn-navy">Pour mon chat</Link>

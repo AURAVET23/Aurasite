@@ -6,7 +6,7 @@ import { asset } from "@/lib/config";
 import { scrollToY } from "@/lib/smooth-scroll";
 
 const MOMENTS: { hour: string; title: string; text: string; photo: [string, number]; alt: string; focus: string; links: [string, string][] }[] = [
-  { hour: "7 h 30", title: "Le repas", text: "Croquettes, pâtées et gamelles : le premier rendez-vous de la journée.", photo: ["guides/transition", 1200], alt: "Chien devant ses deux gamelles", focus: "object-[50%_70%]",
+  { hour: "7 h 30", title: "Le repas", text: "Croquettes, pâtées et gamelles : le premier rendez-vous de la journée.", photo: ["guides/transition", 1200], alt: "Chien devant ses deux gamelles", focus: "object-[50%_70%]",
     links: [["Croquettes chat", "/chat/alimentation/croquettes/"], ["Croquettes chien", "/chien/alimentation/croquettes/"], ["Gamelles", "/chien/gamelles-et-distributeurs/"]] },
   { hour: "11 h", title: "La litière", text: "Un bac à sa taille et une litière adaptée, pendant que la maison est calme.", photo: ["guides/litiere", 1200], alt: "Chat à côté de son bac à litière", focus: "object-[60%_60%]",
     links: [["Litières", "/chat/litieres-et-accessoires/"], ["Bacs et toilettes", "/chat/toilettes-et-bacs-a-litiere/"]] },
@@ -19,6 +19,8 @@ const LAST = MOMENTS.length - 1;
 /** Ordinateur : la scène reste à l'écran pendant que la page défile. Même condition que dans globals.css. */
 const PINNED = "(min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference)";
 const unit = (v: number) => Math.min(1, Math.max(0, v));
+/** Course de la scène (px de page) entre le premier et le dernier moment. */
+const span = (scene: HTMLElement, box: HTMLElement) => scene.offsetHeight - box.offsetHeight || 1;
 /** Repos, passage en douceur, repos : le passage tient en un cran de molette, on ne s'arrête presque jamais entre deux moments. */
 const settle = (at: number) => { const i = Math.min(LAST - 1, Math.floor(at)), f = unit((at - i - 0.34) / 0.32); return i + f * f * (3 - 2 * f); };
 
@@ -29,11 +31,9 @@ export function Journee() {
   const root = useRef<HTMLElement>(null), frame = useRef<HTMLDivElement>(null), track = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
 
-  /** Course de la scène (px de page) entre le premier et le dernier moment. */
-  const span = () => (root.current!.offsetHeight - frame.current!.offsetHeight) || 1;
   const goTo = (i: number) => {
-    const row = track.current!;
-    if (window.matchMedia(PINNED).matches) scrollToY(window.scrollY + root.current!.getBoundingClientRect().top - parseFloat(getComputedStyle(frame.current!).top) + (i / LAST) * span());
+    const scene = root.current!, box = frame.current!, row = track.current!;
+    if (window.matchMedia(PINNED).matches) scrollToY(window.scrollY + scene.getBoundingClientRect().top - parseFloat(getComputedStyle(box).top) + (i / LAST) * span(scene, box));
     else row.scrollTo({ left: ((row.scrollWidth - row.clientWidth) * i) / LAST, behavior: "smooth" });
   };
 
@@ -46,7 +46,7 @@ export function Journee() {
       const r = scene.getBoundingClientRect();
       if (last >= 0 && (r.bottom < 0 || r.top > window.innerHeight)) return;   // hors de l'écran : rien à redessiner
       const far = row.scrollWidth - row.clientWidth;
-      const t = pinned.matches ? settle(unit((parseFloat(getComputedStyle(box).top) - r.top) / span()) * LAST) : far > 0 ? unit(row.scrollLeft / far) * LAST : 0;
+      const t = pinned.matches ? settle(unit((parseFloat(getComputedStyle(box).top) - r.top) / span(scene, box)) * LAST) : far > 0 ? unit(row.scrollLeft / far) * LAST : 0;
       if (t === last) return;
       last = t;
       scene.style.setProperty("--moment", String(t));
@@ -58,11 +58,14 @@ export function Journee() {
     };
     const ask = () => { asked ||= requestAnimationFrame(paint); };
     paint();
+    // Les photos des moments suivants attendent hors du cadre : sans ceci, elles ne se chargeraient qu'en y entrant.
+    const near = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([e]) => { if (e.isIntersecting) { near!.disconnect(); row.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }); } }, { rootMargin: "100% 0px" });
+    near?.observe(scene);
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", ask);
     row.addEventListener("scroll", ask, { passive: true });
     pinned.addEventListener("change", ask);
-    return () => { cancelAnimationFrame(asked); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); row.removeEventListener("scroll", ask); pinned.removeEventListener("change", ask); };
+    return () => { cancelAnimationFrame(asked); near?.disconnect(); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); row.removeEventListener("scroll", ask); pinned.removeEventListener("change", ask); };
   }, []);
 
   return (
@@ -74,7 +77,7 @@ export function Journee() {
 
         <div className="container-page">
           <h2 id="t-jour" className="title-xl">Une journée avec lui</h2>
-          <p className="mt-2 max-w-xl text-[0.9375rem] leading-relaxed opacity-85">Du premier repas au dernier câlin : ce qu'il lui faut, au bon moment.</p>
+          <p className="mt-2 max-w-xl text-[0.9375rem] leading-relaxed opacity-85">Du premier repas au dernier câlin : ce qu'il lui faut, au bon moment.</p>
         </div>
 
         <ol ref={track} className="jour-piste" aria-label="Les moments de la journée">

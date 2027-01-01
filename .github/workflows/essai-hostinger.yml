@@ -4,7 +4,7 @@
 #                    variable SITE_INDEXABLE du dépôt ne vaut pas « true » (décision du propriétaire).
 # Même base Supabase pour les deux. Hostinger récupère ensuite la branche par Git dans le dossier du site
 # (dépôt Git du site, « pull »). Rien n'est envoyé chez Hostinger par ce fichier : il ne fait que préparer les branches.
-# Se lance tout seul quand « Contrôle qualité » réussit sur main, ou à la main (onglet Actions).
+# Se lance tout seul quand « Contrôle qualité » réussit sur main, ou à la main (onglet Actions). Depuis une autre branche : la version d'essai seulement.
 name: Essai Hostinger
 
 on:
@@ -32,9 +32,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { nom: "la version d'essai", branche: hostinger-essai, url: "https://textured-whitesmoke-salamander-31.hostingersite.com", public: false }
-          - { nom: "le site public", branche: hostinger-site, url: "https://aura-petshop.com", public: true }
+        # Le site public ne se construit que depuis main. Lancé à la main depuis une autre branche (une nouveauté que le
+        # propriétaire veut voir avant la mise en ligne), ce fichier ne prépare que la version d'essai.
+        include: ${{ fromJSON((github.event_name == 'workflow_run' || github.ref == 'refs/heads/main') && '[{"nom":"la version d''essai","branche":"hostinger-essai","url":"https://textured-whitesmoke-salamander-31.hostingersite.com","public":false},{"nom":"le site public","branche":"hostinger-site","url":"https://aura-petshop.com","public":true}]' || '[{"nom":"la version d''essai","branche":"hostinger-essai","url":"https://textured-whitesmoke-salamander-31.hostingersite.com","public":false}]') }}
     steps:
       - uses: actions/checkout@v4
         with:

@@ -101,6 +101,7 @@ await test("Accueil : le grand titre est dans sa forme finale dès le début, m�
       for (const width of [320, 360, 375, 390, 412, 430, 768, 1024, 1366, 1920]) {
         await p.setViewportSize({ width, height: 844 });
         await p.evaluate((w) => new Promise((ok) => (function wait() { requestAnimationFrame(innerWidth === w ? () => requestAnimationFrame(ok) : wait); })()), width);
+        await p.waitForTimeout(150);   // la taille du titre suit la largeur de l'écran : on la lit une fois la fenêtre posée
         out[width] = await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector("h1")); return [...r.getClientRects()].map((c) => `${Math.round(c.width)}×${Math.round(c.height)}`).join(" "); });
       }
       return out;
@@ -1512,7 +1513,8 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
     for (const url of ["/", "/chat/", "/chien/"]) {
       await page.setViewportSize({ width: 1366, height: 850 });
       await page.goto(BASE + url, { waitUntil: "networkidle" });
-      await page.evaluate(async () => { for (let y = 0; y < 2400; y += 400) { window.scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 80))); } });
+      await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 80))); } });
+      await page.waitForLoadState("networkidle");
       const imgs = await page.locator('img[src*="/media/site/"]').evaluateAll((els) => els.map((el) => ({ src: el.currentSrc || el.src, ok: el.complete && el.naturalWidth > 0, visible: el.getBoundingClientRect().width > 0 })));
       assert(imgs.length >= 1, `${url} : une image d'ambiance attendue`);
       for (const im of imgs) assert(real.test(new URL(im.src).pathname), `${url} : image d'ambiance inattendue ${im.src}`);
@@ -2388,7 +2390,7 @@ await test("Rayons : chaque rubrique derrière sa petite porte, photo au milieu,
     const ctx = await browser.newContext({ viewport: { width, height } }), p = await ctx.newPage();
     try {
       for (const url of racines) {
-        await p.goto(BASE + url, { waitUntil: "networkidle" });
+        await p.goto(BASE + url, { waitUntil: "networkidle" }); await p.evaluate(() => document.fonts.ready.then(() => true));
         const fautes = await p.evaluate(() => {
           const l = [], coupes = (e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) for (const m of t.data.matchAll(/[^\s\u00a0’'-]+/g)) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size > 1) l.push(`« ${m[0]} » coupé`); } };
           for (const d of document.querySelectorAll(".petite-porte")) { const a = d.getBoundingClientRect(), b = d.querySelector("img").getBoundingClientRect(); if (Math.abs(a.left + a.width / 2 - b.left - b.width / 2) > 1.5) l.push(`photo décentrée de ${Math.round(b.left + b.width / 2 - a.left - a.width / 2)} px`); coupes(d.parentElement); }
