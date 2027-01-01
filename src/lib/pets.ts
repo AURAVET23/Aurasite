@@ -1,6 +1,6 @@
 import { asset } from "@/lib/config";
 
-/** Le chat et le chien de la boutique, détourés (fond transparent), en deux tailles. */
+/** Le chat et le chien de la boutique, détourés (fond transparent), en deux tailles. Photos d'origine : design/photos-origine. */
 export type Animal = "chat" | "chien";
 const CUTOUTS = { chat: { w: 557, s: 390 }, chien: { w: 606, s: 424 } } as const;
 export function petCutout(animal: Animal) {
