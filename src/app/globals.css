@@ -224,7 +224,6 @@
   .marquee > ul { display: flex; flex-shrink: 0; align-items: center; min-width: 100%; justify-content: space-around; animation: marquee var(--marquee-speed, 38s) linear infinite; }
   .marquee { position: relative; }
   .marquee:focus-within > ul, html[data-bands-paused] .marquee > ul { animation-play-state: paused; }
-  @media (hover: hover) { .marquee:hover > ul { animation-play-state: paused; } }
   /* Bouton « pause » : invisible tant qu'il n'a pas le focus du clavier, comme un lien d'évitement. */
   .marquee-toggle { position: absolute; left: 0.75rem; top: 50%; z-index: 1; transform: translateY(-50%); min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; background: #fff; color: var(--color-navy-900); font-size: 0.875rem; font-weight: 700; box-shadow: var(--shadow-pop); opacity: 0; pointer-events: none; }
   .marquee-toggle:focus-visible { opacity: 1; pointer-events: auto; }
@@ -269,8 +268,8 @@
      La tête dépasse de l'arche ; plus bas, le corps s'arrête aux montants (la découpe s'y raccorde en biais, sans marche). */
   .portes { display: flex; gap: 0.75rem; }
   .porte { position: relative; display: block; flex: 1 1 0; min-width: 0; height: var(--porte-h); container-type: inline-size; transition: flex-grow 0.5s var(--ease-out-soft); -webkit-tap-highlight-color: transparent; }
-  .porte-chat { --sens: 1; --tranche: #b9503f; --porte-c: var(--color-coral-500); --bete-x: -55%; --repere: var(--color-navy-900); }
-  .porte-chien { --sens: -1; --tranche: #234a7d; --porte-c: var(--color-navy-900); --bete-x: -63%; --repere: var(--color-coral-500); }
+  .porte-chat { --sens: 1; --piece: #7d3328; --porte-c: var(--color-coral-500); --bete-x: -55%; --repere: var(--color-navy-900); }
+  .porte-chien { --sens: -1; --piece: #06142a; --porte-c: var(--color-navy-900); --bete-x: -63%; --repere: var(--color-coral-500); }
   .porte-fond { position: absolute; inset: 0; border-radius: 999px 999px 0 0; background: var(--porte-c); }
   .porte-vue { position: absolute; inset: 0; clip-path: polygon(-9% -60%, 109% -60%, 109% 28%, 100% 48%, 100% 100%, 0 100%, 0 48%, -9% 28%); }
   .porte-vue > img { position: absolute; bottom: 0; left: 50%; height: 116%; width: auto; max-width: none; transform: translate(var(--bete-x), 0); transform-origin: 50% 100%; transition: transform 0.5s var(--ease-out-soft); }
@@ -293,37 +292,30 @@
     .porte:hover .porte-nom > svg { transform: translateX(4px); }
   }
 
-  /* ── Les portes en trois dimensions, au défilement (lib/au-defilement) ── `--p` va de 0 (au repos) à 1, `--sort` dit si l'animal
-     est sorti. Comme dans un livre animé : la porte bascule en arrière, l'animal en sort et reste debout, face au visiteur.
-     `data-relief` n'existe que pendant le mouvement : au repos, rien de tout ceci ne s'applique.
-     Chaque porte a sa perspective, vue du milieu des deux, et ses plans restent dans l'ordre de la page. Pas de `preserve-3d` : en triant des plans
-     qui se touchent, Chrome coupait les têtes et passait la porte devant l'animal. L'épaisseur est une pile d'ombres nettes. */
-  .porte-ombre { display: none; }
-  .portes[data-relief] > .porte { perspective: calc(var(--porte-h) * 2); perspective-origin: calc(50% + var(--sens) * 55%) 20%; }
-  .portes[data-relief] .porte-fond { --dx: calc(var(--p) * var(--sens) * -0.16rem); --dy: calc(var(--p) * 0.13rem); overflow: hidden; transform-origin: 50% 100%;
-    transform: rotateX(calc(var(--p) * 36deg)) rotateY(calc(var(--p) * var(--sens) * 32deg));
-    box-shadow: var(--dx) var(--dy) var(--tranche), calc(var(--dx) * 2) calc(var(--dy) * 2) var(--tranche), calc(var(--dx) * 3) calc(var(--dy) * 3) var(--tranche), calc(var(--dx) * 4) calc(var(--dy) * 4) var(--tranche), calc(var(--dx) * 5) calc(var(--dy) * 5) var(--tranche), calc(var(--dx) * 6) calc(var(--dy) * 6) var(--tranche), calc(var(--dx) * 7) calc(var(--dy) * 7) var(--tranche); }
-  /* La queue du chien passe derrière la porte du chat : elle ne cache pas son nom. */
-  .portes[data-relief] > .porte-chat { z-index: 1; }
-  /* La lumière glisse sur la porte quand elle tourne. */
-  .portes[data-relief] .porte-fond::after { content: ""; position: absolute; inset: 0; background: linear-gradient(calc(90deg * var(--sens)), rgb(255 255 255 / 0.28), transparent 45%, rgb(6 18 37 / 0.3)); opacity: var(--p); }
-  .portes[data-relief] .porte-ombre { display: block; position: absolute; bottom: -11%; left: 50%; height: 133%; aspect-ratio: 113 / 184; background: var(--ombre) center / 100% 100% no-repeat; opacity: calc(var(--sort) * 0.42); transform: translate(calc(var(--bete-x) + var(--p) * var(--sens) * 24%), calc(var(--p) * 4%)); }
-  .portes[data-relief] .porte-chien .porte-ombre { aspect-ratio: 121 / 184; opacity: calc(var(--sort) * 0.7); }
-  /* L'animal avance vers le visiteur (il grandit), son nom reste à sa place. La découpe des montants se fait dans le dessin (lib/relief). */
-  .portes[data-relief] .porte-vue { clip-path: none; transform-origin: calc(50% + var(--sens) * 30%) var(--appui, 62%); transform: scale(calc(1 + var(--p) * 0.15)); }
-  .portes[data-relief] .porte-nom { box-shadow: 0 calc(0.25rem + var(--p) * 0.75rem) calc(1rem + var(--p) * 1.25rem) -0.25rem rgb(6 18 37 / 0.35); }
+  /* ── La maison du chat et celle du chien ── Quand on descend, l'animal recule dans sa porte, elle se ferme, et il regarde par le
+     hublot ; quand on remonte, elle s'ouvre et il ressort. lib/au-defilement donne `--taille` (l'animal), `--battant` (l'angle de
+     la porte) et `--dedans` (0 dehors, 1 dedans). `data-bouge` n'existe que hors du repos : porte ouverte, rien ne s'ajoute.
+     Chaque plan reste dans l'ordre de la page. Pas de `preserve-3d` : en triant des plans qui se touchent, Chrome coupait les têtes. */
+  .porte { perspective: calc(var(--porte-h) * 2.6); perspective-origin: 50% 42%; --u: 0.11rem; }
+  @supports (width: 1cqw) { .porte { --u: 1cqw; } }
+  .porte-chat { --gond: 0%; --hublot: 49% 39%; --bouton: 88% 64%; }
+  .porte-chien { --gond: 100%; --hublot: 54% 35%; --bouton: 12% 64%; }
+  .porte-fond { overflow: hidden; }
+  /* L'intérieur : une pièce sombre, et son sol. */
+  .porte-fond::before { content: ""; position: absolute; inset: 0; opacity: var(--dedans, 0); background: linear-gradient(180deg, transparent 84%, rgb(255 255 255 / 0.16) 84%), radial-gradient(120% 80% at 50% 92%, transparent, rgb(6 18 37 / 0.35)), var(--piece); }
+  .porte[data-bouge] .porte-vue { clip-path: none; transform-origin: 50% 80%; transform: scale(var(--taille)); }
+  .porte[data-bouge][data-plat] .porte-vue { clip-path: inset(-20% 0 0 0); }
+  /* La porte : sa couleur, son cadre, son hublot (un vrai trou, on voit l'animal derrière) et son bouton. */
+  .porte-battant { --r: calc(var(--u) * 18); position: absolute; inset: 0; visibility: hidden; border-radius: 999px 999px 0 0; transform-origin: var(--gond) 50%; transform: rotateY(var(--battant, 0deg));
+    background: radial-gradient(circle at var(--bouton), #fff3d6 0, var(--color-saffron-300) calc(var(--u) * 2.4), transparent calc(var(--u) * 2.9)),
+      radial-gradient(circle at var(--hublot), transparent var(--r), #fff calc(var(--r) + 0.5px), #fff calc(var(--r) + var(--u) * 1.8), transparent calc(var(--r) + var(--u) * 2.2)),
+      linear-gradient(calc(90deg * var(--sens)), rgb(6 18 37 / 0.22), transparent 34%), var(--porte-c);
+    box-shadow: inset 0 0 0 calc(var(--u) * 2.2) rgb(255 255 255 / 0.16);
+    -webkit-mask: radial-gradient(circle at var(--hublot), transparent var(--r), #000 calc(var(--r) + 0.5px)); mask: radial-gradient(circle at var(--hublot), transparent var(--r), #000 calc(var(--r) + 0.5px)); }
+  .porte[data-bouge] .porte-battant { visibility: visible; }
   /* Le dessin en relief, posé sur la photo avec 16 % de marge de chaque côté. */
   .en-relief { position: absolute; max-width: none; pointer-events: none; }
   .porte-vue > .en-relief { bottom: -18.56%; left: 50%; height: 153.12%; width: auto; transform: translate(calc((var(--bete-x) - 16%) / 1.32), 0); transform-origin: 50% 87.9%; transition: transform 0.5s var(--ease-out-soft); }
-
-  /* Ordinateur : l'accueil tient l'écran (entre le menu et le bas de la fenêtre) pendant que les portes s'ouvrent, puis la page continue. */
-  .scene-course { display: none; }
-  @media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
-    .js .scene-cadre { position: sticky; top: 9.875rem; display: flex; flex-direction: column; min-height: calc(100vh - 9.875rem); }
-    .js .scene-cadre > section:first-child { flex: 1 0 auto; display: grid; align-items: end; }
-    .js .scene-course { display: block; height: 55vh; }
-    .js .scene { --appui: 0%; }
-  }
 
   /* Haut de l'accueil. Téléphone tenu droit : le titre et les portes tiennent ensemble dans la hauteur vraiment visible
      (svh : barres du navigateur affichées), entre l'en-tête et la barre du bas. Le titre garde sa taille, les portes prennent
@@ -417,10 +409,13 @@
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 .animate-arch { animation: arch-in 1s var(--ease-out-soft) both; }
 /* Accueil : la porte se lève, puis l'animal en sort. Il est visible dès la première image, seulement plus bas. */
-@keyframes porte-in { from { clip-path: inset(60% 0 0 0 round 999px 999px 0 0); } to { clip-path: inset(0 0 0 0 round 999px 999px 0 0); } }
-@keyframes bete-in { from { transform: translate(var(--bete-x), 26%); } to { transform: translate(var(--bete-x), 0); } }
-.animate-porte .porte-fond { animation: porte-in 0.8s var(--porte-delai, 0ms) var(--ease-out-soft) backwards; }
-.animate-porte .porte-vue > img { animation: bete-in 0.9s var(--porte-delai, 0ms) var(--ease-out-soft) backwards; }
+/* À l'arrivée sur l'accueil : la porte s'ouvre, l'animal en sort. */
+@keyframes battant-ouvre { from { visibility: visible; transform: rotateY(0deg); } to { visibility: visible; transform: rotateY(calc(var(--sens) * -97deg)); } }
+@keyframes dedans-sort { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bete-sort { from { transform: translate(var(--bete-x), -7.8%) scale(0.58); } to { transform: translate(var(--bete-x), 0) scale(1); } }
+.animate-porte .porte-battant { animation: battant-ouvre 0.95s var(--porte-delai, 0ms) cubic-bezier(0.5, 0, 0.3, 1) backwards; }
+.animate-porte .porte-fond::before { animation: dedans-sort 1.05s var(--porte-delai, 0ms) ease-in backwards; }
+.animate-porte .porte-vue > img { animation: bete-sort 0.85s calc(var(--porte-delai, 0ms) + 0.34s) cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
 .animate-bob { animation: bob 5.5s ease-in-out infinite; }
 .animate-spin-slow { animation: spin-slow 40s linear infinite; }
 @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }

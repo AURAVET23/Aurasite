@@ -4,7 +4,6 @@ import type { CSSProperties, MouseEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { openDoor } from "@/lib/ouvrir-porte";
-import { asset } from "@/lib/config";
 import { petCutout, type Animal } from "@/lib/pets";
 
 const plainClick = (e: MouseEvent) => !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
@@ -12,9 +11,10 @@ const plainClick = (e: MouseEvent) => !e.defaultPrevented && e.button === 0 && !
 function Inside({ animal, label, sizes, priority }: { animal: Animal; label: string; sizes: string; priority: boolean }) {
   return (
     <>
-      {/* L'ombre de l'animal sur sa porte : invisible au repos, elle apparaît quand il en sort. */}
-      <span aria-hidden className="porte-fond"><i className="porte-ombre" style={{ "--ombre": `url("${asset(`/media/site/${animal}-ombre.webp`)}")` } as CSSProperties} /></span>
+      <span aria-hidden className="porte-fond" />
       <span aria-hidden className="porte-vue"><img {...petCutout(animal)} sizes={sizes} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} /></span>
+      {/* La porte elle-même, avec son hublot : grande ouverte au repos, elle se ferme derrière l'animal quand on descend. */}
+      <span aria-hidden className="porte-battant" />
       <span className="porte-nom">{label} <ArrowRight size={18} aria-hidden /></span>
     </>
   );

@@ -55,10 +55,7 @@ export default function HomePage() {
 
   return (
     <>
-      {/* ───── Haut de page : deux portes, le chat et le chien en sortent ─────
-          Ordinateur : la scène reste à l'écran pendant que les portes basculent (`.scene` dans globals.css), puis la page continue. */}
-      <div className="scene">
-      <div className="scene-cadre">
+      {/* ───── Haut de page : deux portes, le chat et le chien en sortent ; quand on descend, ils y rentrent ───── */}
       <section className="relative overflow-hidden">
         <Parallax decorative speed={0.14} className="pointer-events-none absolute -left-48 top-[44%] h-[30rem] w-[30rem] rounded-full bg-mist/70" />
         <Parallax decorative speed={0.26} className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-saffron-100 lg:-right-28 lg:h-64 lg:w-64" />
@@ -87,9 +84,6 @@ export default function HomePage() {
       <section aria-label="Nos engagements en bref" className="bg-navy-900 py-4 text-white">
         <Marquee control label="Nos engagements" speed={42} items={promises.map((t) => <span key={t} className="flex items-center gap-4 px-5 font-display text-base font-bold sm:text-lg"><Crescent className="text-coral-400" /> {t}</span>)} />
       </section>
-      </div>
-      <div aria-hidden className="scene-course" />
-      </div>
 
       {/* ───── Grands rayons : chaque rayon derrière sa petite porte ───── */}
       <section className="container-page mt-12 lg:mt-20" aria-labelledby="t-cats">

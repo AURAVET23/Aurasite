@@ -1,28 +1,34 @@
 import { relief, type Relief } from "./relief";
 
-/** Le chat et le chien suivent le défilement, en trois dimensions.
- *  Accueil : comme dans un livre animé, les deux portes basculent quand on descend, les animaux en sortent et se tournent l'un
- *  vers l'autre ; quand on remonte, ils rentrent. Ailleurs (bandeau d'un rayon) : l'animal tourne la tête et suit la page.
- *  Un ressort donne l'élan et l'amorti. Rien en « animations réduites », rien hors de l'écran ; au repos, la page est la même. */
+/** Le chat et le chien réagissent au défilement.
+ *  Accueil : quand on descend, ils reculent dans leur porte, qui se ferme ; ils regardent par le hublot. Quand on remonte, la
+ *  porte s'ouvre et ils ressortent. Le mouvement se joue en entier à chaque changement de sens : la page, elle, ne s'arrête jamais.
+ *  Partout : seule la tête tourne, le corps reste immobile. Rien en « animations réduites », rien hors de l'écran. */
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const between = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** Ressort amorti : `to` avance d'une image et dit s'il bouge encore. */
 function spring(stiff: number, damp: number) {
-  const s = { x: 0, v: 0, to(target: number, dt: number) { s.v += ((target - s.x) * stiff - s.v * damp) * dt; s.x += s.v * dt; if (Math.abs(target - s.x) < 0.0008 && Math.abs(s.v) < 0.004) { s.x = target; s.v = 0; return false; } return true; } };
+  const s = { x: 0, v: 0, to(target: number, dt: number) { s.v += ((target - s.x) * stiff - s.v * damp) * dt; s.x += s.v * dt; if (Math.abs(target - s.x) < 0.02 && Math.abs(s.v) < 0.1) { s.x = target; s.v = 0; return false; } return true; } };
   return s;
 }
+/** La tête : trois angles, en degrés, chacun sur son ressort. */
+const headSprings = () => ({ yaw: spring(70, 12), pitch: spring(70, 12), roll: spring(50, 9) });
+type Head = ReturnType<typeof headSprings>;
+const turnTo = (h: Head, yaw: number, pitch: number, roll: number, dt: number) => [h.yaw.to(yaw, dt), h.pitch.to(pitch, dt), h.roll.to(roll, dt)].some(Boolean);
+const still = (h: Head) => Math.abs(h.yaw.x) < 0.15 && Math.abs(h.pitch.x) < 0.15 && Math.abs(h.roll.x) < 0.15;
 
-/** Boucle d'animation partagée par les deux scènes : elle ne tourne que si `step` a quelque chose à faire, et si `box` est à l'écran. */
-function scene(box: Element, prepare: () => void, step: (dt: number, speed: number) => boolean) {
+/** Boucle d'animation : elle ne tourne que si `step` a quelque chose à faire, et si `box` est à l'écran. `dy` : px défilés depuis l'image d'avant. */
+function scene(box: Element, prepare: () => void, step: (dt: number, dy: number, now: number) => boolean) {
   let asked = 0, last = 0, y = window.scrollY, seen = false;
   const frame = (now: number) => {
-    const dt = between((now - last) / 1000, 0.004, 0.034), speed = (window.scrollY - y) / dt; last = now; y = window.scrollY;
-    asked = step(dt, speed) && seen ? requestAnimationFrame(frame) : 0;
+    const dt = between((now - last) / 1000, 0.004, 0.04), dy = window.scrollY - y; last = now; y = window.scrollY;
+    asked = step(dt, dy, now / 1000) && seen ? requestAnimationFrame(frame) : 0;
   };
   const wake = () => { if (!asked && seen) { last = performance.now() - 16; asked = requestAnimationFrame(frame); } };
   const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); prepare(); } }, { rootMargin: "60% 0px" });
-  const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { y = window.scrollY; wake(); } });
+  const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); });
   near.observe(box); eye.observe(box);
   window.addEventListener("scroll", wake, { passive: true });
   return { wake, stop() { cancelAnimationFrame(asked); near.disconnect(); eye.disconnect(); window.removeEventListener("scroll", wake); } };
@@ -30,47 +36,65 @@ function scene(box: Element, prepare: () => void, step: (dt: number, speed: numb
 /** Quand le navigateur a fini d'afficher la page : le relief ne retarde rien. */
 const later = (f: () => void) => { if ("requestIdleCallback" in window) window.requestIdleCallback(f, { timeout: 1500 }); else setTimeout(f, 500); };
 
+/** Un aller (ou un retour) dure une seconde : l'animal recule pendant les deux premiers tiers, la porte se ferme ensuite. */
+const TRIP = 1;
+/** Taille de l'animal au fond de sa porte ; ouverture de la porte, en degrés (de profil, on ne la voit plus). */
+const DEEP = 0.58, AJAR = 97;
+
 /** Les deux portes de l'accueil. */
-export function doorsInRelief(portes: HTMLElement): () => void {
+export function petDoors(portes: HTMLElement): () => void {
   if (calm() || typeof IntersectionObserver === "undefined") return () => {};
-  const pets = [...portes.querySelectorAll<HTMLImageElement>(".porte-vue > img")].map((img, i) => ({ img, side: i ? -1 : 1, relief: null as Relief | null }));
-  const open = spring(95, 12), nod = spring(70, 10), lookX = spring(60, 13), lookY = spring(60, 13), mouse = { x: 0, y: 0 };
-  let over = false;
-  const stage = scene(portes, () => pets.forEach((pet) => later(async () => { const r = await relief(pet.img); if (over) r?.stop(); else { pet.relief = r; stage.wake(); } })), (dt, speed) => {
-    // Ordinateur : le temps que la scène reste à l'écran. Téléphone : le temps que les portes montent du bas vers le haut de l'écran.
-    const held = portes.closest(".scene")?.querySelector<HTMLElement>(".scene-course")?.offsetHeight, course = held ? held * 0.92 : (portes.getBoundingClientRect().bottom + window.scrollY) * 0.5, moving = [
-      open.to(between(window.scrollY / course), dt), nod.to(between(speed / 2600, -1, 1), dt), lookX.to(mouse.x, dt), lookY.to(mouse.y, dt),
-    ].some(Boolean);
-    const p = open.x, out = between(p * 3), flat = p < 0.003 && Math.abs(nod.x) < 0.004;
-    portes.toggleAttribute("data-relief", !flat);
-    portes.style.setProperty("--p", flat ? "0" : p.toFixed(4)); portes.style.setProperty("--sort", out.toFixed(4));
-    for (const { relief: r, side } of pets) {
-      if (!r) continue;
-      if (flat && Math.abs(lookX.x) < 0.004 && Math.abs(lookY.x) < 0.004) { r.rest(); continue; }
-      r.draw({ yaw: side * p * 22 + lookX.x * 9, pitch: p * 4 + nod.x * 12 + lookY.x * 7, near: between(p) * 0.7, light: [side * p * 2.4 + lookX.x, -p * 1.2], out });
-    }
-    return moving;
+  const pets = [...portes.querySelectorAll<HTMLElement>(".porte")].map((el, i) => ({ el, img: el.querySelector<HTMLImageElement>(".porte-vue > img")!, side: i ? -1 : 1, relief: null as Relief | null, head: headSprings(), q: 0, pointed: false, shut: 0 }));
+  const look = { x: 0, y: 0 };
+  let home = window.scrollY > 240, run = 0, hello = 0, over = false;
+  if (home) pets.forEach((pet) => { pet.q = 1; });
+
+  const stage = scene(portes, () => pets.forEach((pet) => later(async () => { const r = await relief(pet.img); if (over) r?.stop(); else { pet.relief = r; if (!r) pet.el.setAttribute("data-plat", ""); stage.wake(); } })), (dt, dy, now) => {
+    // Le sens du défilement décide : vers le bas ils rentrent, vers le haut (ou tout en haut) ils sortent.
+    if (dy) run = dy > 0 === run > 0 ? run + dy : dy;
+    if (window.scrollY < 12 || run < -16) home = false; else if (run > 20) home = true;
+    // À l'arrivée, un petit salut : le chat regarde le chien, le chien penche la tête.
+    if (!hello && pets.every((pet) => pet.relief)) hello = now + 0.9;
+    const since = hello && !home ? now - hello : -1, greeting = since > -1 && since < 2.6;
+    const moving = pets.map((pet, i) => {
+      const goal = home && !pet.pointed ? 1 : 0, before = pet.q; pet.q += between(goal - pet.q, -dt / TRIP, dt / TRIP);
+      if (pet.q === 1 && before < 1) pet.shut = now;
+      const { q, side } = pet, walk = between(q / 0.64), leaf = between((q - 0.34) / 0.66), scale = 1 - (1 - DEEP) * smooth(walk) + 0.05 * Math.sin(Math.PI * between(walk / 0.34));
+      pet.el.toggleAttribute("data-bouge", q > 0);
+      pet.el.style.setProperty("--taille", scale.toFixed(4)); pet.el.style.setProperty("--battant", `${(-side * AJAR * (1 - smooth(leaf))).toFixed(2)}deg`); pet.el.style.setProperty("--dedans", smooth(between(q * 1.7)).toFixed(3));
+      // La tête : elle se tourne vers l'autre en passant la porte ; derrière le hublot, elle regarde à gauche et à droite un moment.
+      const peek = q === 1 && now - pet.shut < 7 ? Math.sin((now - pet.shut) * 1.9) * 15 : 0;
+      const yaw = side * 26 * Math.sin(Math.PI * q) + peek + look.x * 20 * (1 - q) + (greeting && i === 0 && since > 0.1 && since < 1.1 ? 24 : 0), roll = greeting && i === 1 && since > 0.8 && since < 1.9 ? -11 : 0;
+      const turning = turnTo(pet.head, yaw, between(dy * 0.6, -14, 14) + look.y * 12 * (1 - q), roll, dt);
+      if (q === 0 && !turning && still(pet.head)) pet.relief?.rest();
+      else pet.relief?.draw({ yaw: pet.head.yaw.x, pitch: pet.head.pitch.x, roll: pet.head.roll.x, scale, day: 1 - 0.22 * smooth(walk) });
+      return turning || q !== goal || (q === 1 && now - pet.shut < 7.5);
+    }).some(Boolean);
+    return moving || greeting || dy !== 0;
   });
-  // Ordinateur : les deux têtes suivent aussi la souris, dans le haut de la page.
-  const hero = portes.closest("section") ?? portes, fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const follow = (e: PointerEvent) => { const r = portes.getBoundingClientRect(); mouse.x = between((e.clientX - r.left - r.width / 2) / r.width, -1, 1); mouse.y = between((e.clientY - r.top - r.height / 3) / r.height, -1, 1); stage.wake(); };
-  const leave = () => { mouse.x = mouse.y = 0; stage.wake(); };
-  if (fine) { hero.addEventListener("pointermove", follow as EventListener); hero.addEventListener("pointerleave", leave); }
-  return () => { over = true; stage.stop(); hero.removeEventListener("pointermove", follow as EventListener); hero.removeEventListener("pointerleave", leave); pets.forEach((pet) => pet.relief?.stop()); portes.removeAttribute("data-relief"); };
+
+  // Ordinateur : les têtes suivent la souris dans le haut de la page, et la porte qu'on désigne s'ouvre.
+  const hero = portes.closest("section") ?? portes, fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches, off: (() => void)[] = [];
+  const on = <E extends Event>(el: HTMLElement, type: string, f: (e: E) => void) => { el.addEventListener(type, f as EventListener); off.push(() => el.removeEventListener(type, f as EventListener)); };
+  if (fine) {
+    on<PointerEvent>(hero, "pointermove", (e) => { const r = portes.getBoundingClientRect(); look.x = between((e.clientX - r.left - r.width / 2) / r.width, -1, 1); look.y = between((e.clientY - r.top - r.height / 3) / r.height, -1, 1); stage.wake(); });
+    on(hero, "pointerleave", () => { look.x = look.y = 0; stage.wake(); });
+    pets.forEach((pet) => { on(pet.el, "pointerenter", () => { pet.pointed = true; stage.wake(); }); on(pet.el, "pointerleave", () => { pet.pointed = false; stage.wake(); }); });
+  }
+  return () => { over = true; stage.stop(); off.forEach((f) => f()); pets.forEach((pet) => { pet.relief?.stop(); pet.el.removeAttribute("data-bouge"); }); };
 }
 
-/** Un animal seul, dans un bandeau : de face à l'ouverture (ou au milieu de l'écran), puis il tourne et baisse la tête vers la suite de la page. */
-export function petInRelief(img: HTMLImageElement): () => void {
+/** Un animal dans un bandeau : de face à l'ouverture (ou au milieu de l'écran), puis il tourne la tête vers la suite de la page. */
+export function petHead(img: HTMLImageElement): () => void {
   if (calm() || typeof IntersectionObserver === "undefined") return () => {};
-  const turn = spring(80, 13), nod = spring(70, 10);
-  let r: Relief | null = null, over = false;
-  const stage = scene(img.parentElement!, () => later(async () => { const made = await relief(img); if (over) made?.stop(); else { r = made; stage.wake(); } }), (dt, speed) => {
-    // De face au milieu de l'écran ; en haut d'une page, de face à l'ouverture, et il tourne dès les premiers pixels : le menu le cache vite.
+  const head = headSprings(); let r: Relief | null = null, over = false;
+  const stage = scene(img.parentElement!, () => later(async () => { const made = await relief(img); if (over) made?.stop(); else { r = made; stage.wake(); } }), (dt, dy) => {
+    // En haut d'une page, il tourne dès les premiers pixels : le menu le cache vite.
     const box = img.parentElement!.getBoundingClientRect(), middle = box.top + box.height / 2, half = window.innerHeight / 2, atTop = middle + window.scrollY < half;
-    const moving = [turn.to(between(atTop ? -window.scrollY / ((middle + window.scrollY) * 0.45) : (middle - half) / half, -1, 1), dt), nod.to(between(speed / 2600, -1, 1), dt)].some(Boolean), t = turn.x;
-    if (Math.abs(t) < 0.004 && Math.abs(nod.x) < 0.004) r?.rest();
-    else r?.draw({ yaw: t * 20, pitch: -t * 8 + nod.x * 9, near: Math.abs(t) * 0.8, light: [t * 2, -Math.abs(t)] });
-    return moving;
+    const t = between(atTop ? -window.scrollY / ((middle + window.scrollY) * 0.45) : (middle - half) / half, -1, 1);
+    const turning = turnTo(head, t * 28, between(-t * 9 + dy * 0.6, -14, 14), 0, dt);
+    if (!turning && still(head)) r?.rest(); else r?.draw({ yaw: head.yaw.x, pitch: head.pitch.x, roll: head.roll.x });
+    return turning || dy !== 0;
   });
   return () => { over = true; stage.stop(); r?.stop(); };
 }

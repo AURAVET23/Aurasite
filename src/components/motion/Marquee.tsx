@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { followScroll } from "@/lib/smooth-scroll";
 
 /** Bandeau défilant. La liste est doublée pour boucler sans couture ; la copie est masquée aux lecteurs d'écran.
- *  Le défilement s'arrête au survol. Un toucher (ou un clic) sur un bandeau met tous les bandeaux de la page en pause,
- *  un second les relance ; `control` ajoute le même réglage pour le clavier, visible seulement quand il a le focus.
+ *  Il ne s'arrête jamais tout seul, ni sous la souris ni pendant qu'on descend. Un toucher (ou un clic) sur un bandeau met tous
+ *  les bandeaux de la page en pause, un second les relance ; `control` ajoute le même réglage pour le clavier, visible seulement quand il a le focus.
  *  À la souris, le bandeau suit le défilement de la page : il accélère avec elle, puis reprend son allure. */
 export function Marquee({ items, label, reverse = false, speed = 38, className = "", control = false }: { items: ReactNode[]; label: string; reverse?: boolean; speed?: number; className?: string; control?: boolean }) {
   const [paused, setPaused] = useState(false);

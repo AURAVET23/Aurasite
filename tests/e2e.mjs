@@ -2305,42 +2305,54 @@ await test("Accueil, les deux portes : visibles dès l'ouverture sur tous les é
   }
 });
 
-await test("Accueil en trois dimensions : en descendant, les portes basculent, le chat et le chien en sortent ; en remontant, tout reprend sa place ; rien en « animations réduites »", async () => {
-  const etat = (p) => p.evaluate(() => {
-    const portes = document.querySelector(".portes"), rect = (e) => { const r = e.getBoundingClientRect(); return [r.width, r.height].map((v) => Math.round(v)).join("×"); };
-    return { p: parseFloat(portes.style.getPropertyValue("--p")) || 0, bouge: portes.hasAttribute("data-relief"), fonds: [...portes.querySelectorAll(".porte-fond")].map(rect).join(" "), photos: [...portes.querySelectorAll(".porte-vue > img")].map((i) => getComputedStyle(i).visibility).join(" "), dessins: [...portes.querySelectorAll(".en-relief")].map((c) => getComputedStyle(c).visibility).join(" "), large: document.documentElement.scrollWidth - innerWidth };
-  });
-  for (const [nom, opts, y] of [["téléphone", { ...TOUCH, viewport: { width: 390, height: 664 } }, 200], ["ordinateur", { viewport: { width: 1366, height: 768 } }, 330]]) {
+/** Part des points qui changent entre deux photos d'écran, dans une bande horizontale (0 en haut, 1 en bas). */
+const changement = (p, a, b, haut, bas) => p.evaluate(async ([x, y, h0, h1]) => {
+  const lire = async (s) => { const i = new Image(); i.src = "data:image/png;base64," + s; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext("2d"); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height); };
+  const A = await lire(x), B = await lire(y); let n = 0, t = 0;
+  for (let k = Math.round(A.height * h0) * A.width * 4; k < Math.round(A.height * h1) * A.width * 4; k += 4, t++) if (Math.abs(A.data[k] - B.data[k]) + Math.abs(A.data[k + 1] - B.data[k + 1]) + Math.abs(A.data[k + 2] - B.data[k + 2]) > 24) n++;
+  return (100 * n) / t;
+}, [a.toString("base64"), b.toString("base64"), haut, bas]);
+await test("Accueil, les deux portes vivantes : en descendant ils rentrent et la porte se ferme, en remontant ils ressortent ; la page ne s'arrête jamais ; seule la tête tourne ; rien en « animations réduites »", async () => {
+  const etat = (p) => p.evaluate(() => [...document.querySelectorAll(".portes > .porte")].map((d) => ({ bouge: d.hasAttribute("data-bouge"), taille: +d.style.getPropertyValue("--taille") || 1, battant: Math.abs(parseFloat(d.style.getPropertyValue("--battant")) || 0), porte: getComputedStyle(d.querySelector(".porte-battant")).visibility, vus: [...d.querySelectorAll(".porte-vue > *")].filter((e) => getComputedStyle(e).visibility === "visible").length })));
+  const dehors = (l) => l.every((d) => !d.bouge && d.porte === "hidden" && d.vus === 1), dedans = (l) => l.every((d) => d.bouge && d.battant === 0 && Math.abs(d.taille - 0.58) < 0.01 && d.porte === "visible" && d.vus === 1);
+  const quand = (p, bon, quoi) => until(async () => { const l = await etat(p); return bon(l) || JSON.stringify(l); }, (l) => `${quoi} (${l})`, 7000), va = (p, y) => p.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y);
+  for (const [nom, opts] of [["téléphone", { ...TOUCH, viewport: { width: 390, height: 664 } }], ["ordinateur", { viewport: { width: 1366, height: 768 } }]]) {
     const ctx = await browser.newContext(opts), p = await ctx.newPage();
     try {
-      await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(1800);   // le relief se prépare quand la page a fini de s'afficher
-      const repos = await etat(p), webgl = await p.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
-      assert(!repos.bouge && repos.photos === "visible visible" && !/visible/.test(repos.dessins), `${nom}, au repos : la photo seule (${JSON.stringify(repos)})`);
-      assert(!webgl || repos.dessins === "hidden hidden", `${nom} : deux dessins en relief attendus (${repos.dessins})`);
-      await p.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y);
-      await until(async () => (await etat(p)).p > 0.6, `${nom} : les portes ne basculent pas`, 4000);
-      const ouvert = await etat(p);
-      assert(ouvert.bouge && ouvert.fonds !== repos.fonds && ouvert.large <= 0, `${nom}, ouvert : portes basculées sans élargir la page (${JSON.stringify(ouvert)})`);
-      assert(webgl ? ouvert.dessins === "visible visible" && ouvert.photos === "hidden hidden" : ouvert.photos === "visible visible", `${nom}, ouvert : l'animal se voit une seule fois (${JSON.stringify(ouvert)})`);
-      // Le nom du rayon reste lisible et se clique, même ouvert.
-      const dessus = await p.evaluate(() => [...document.querySelectorAll(".porte-nom")].map((n) => { const r = n.getBoundingClientRect(), t = [0.1, 0.5, 0.9].map((k) => document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2)); return t.every((e) => e && n.contains(e)); }));
-      assert(dessus.every(Boolean), `${nom} : un nom de rayon est couvert pendant le mouvement`);
+      await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(2500); await quand(p, dehors, `${nom}, à l'arrivée : ils doivent être dehors, porte ouverte`);
+      // La page avance toujours d'autant que le doigt ou la molette : rien ne la retient.
+      const haut = () => p.evaluate(() => document.querySelector(".portes").getBoundingClientRect().top), depart = await haut();
+      for (const y of [60, 140, 230, 400]) { await va(p, y); await p.waitForTimeout(60); const ecart = depart - (await haut()) - y; assert(Math.abs(ecart) <= 1, `${nom} : à ${y} px, l'accueil est retenu de ${Math.round(-ecart)} px`); }
+      await va(p, 140); await p.waitForTimeout(80); await va(p, 190); await quand(p, dedans, `${nom}, en descendant : ils doivent rentrer et la porte se fermer`);
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nom} : la porte élargit la page`);
+      const libres = await p.evaluate(() => [...document.querySelectorAll(".porte-nom")].map((n) => { const r = n.getBoundingClientRect(); return [0.1, 0.5, 0.9].every((k) => { const e = document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2); return e && n.contains(e); }); }));
+      assert(libres.every(Boolean), `${nom} : porte fermée, le nom d'un rayon est couvert`);
+      await va(p, 130); await quand(p, dehors, `${nom}, en remontant un peu : la porte doit s'ouvrir et ils doivent ressortir`);
+      await va(p, 190); await quand(p, dedans, `${nom} : en redescendant, ils doivent rentrer de nouveau`);
       if (nom === "ordinateur") {
-        const scene = await p.evaluate(() => { const s = document.querySelector(".scene-cadre").getBoundingClientRect(), h = document.querySelector("header").getBoundingClientRect(); return [Math.round(s.top - h.bottom), document.querySelector(".scene-course").offsetHeight]; });
-        assert(Math.abs(scene[0]) <= 1 && scene[1] > 300, `ordinateur : l'accueil doit rester à l'écran pendant la scène (${scene})`);
-        await p.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), scene[1] + 200); await p.waitForTimeout(300);
-        assert(await p.evaluate(() => document.querySelector(".scene-cadre").getBoundingClientRect().top < document.querySelector("header").getBoundingClientRect().bottom - 150), "ordinateur : après la scène, la page doit continuer");
+        // La bande des promesses défile toujours, même sous la souris.
+        const bande = await p.locator(".marquee").first().boundingBox(); await p.mouse.move(600, bande.y + bande.height / 2); await p.waitForTimeout(150);
+        const x = () => p.evaluate(() => document.querySelector(".marquee > ul").getBoundingClientRect().left), x0 = await x(); await p.waitForTimeout(500); assert(x0 - (await x()) > 3, "la bande s'arrête sous la souris");
+        // La porte qu'on désigne s'ouvre.
+        await p.locator('[data-porte="chat"]').hover(); await until(async () => !(await etat(p))[0].bouge, "ordinateur : la porte désignée doit s'ouvrir", 4000);
+        // Seule la tête suit la souris : le corps ne change pas d'un point.
+        await va(p, 0); await p.mouse.move(700, 100); await quand(p, dehors, "ordinateur, en haut : ils doivent ressortir");
+        if (await p.evaluate(() => !!document.createElement("canvas").getContext("webgl"))) {
+          const r = await p.locator(".portes").boundingBox(), clip = { x: r.x, y: r.y - r.height * 0.16, width: r.width, height: r.height * 1.16 };
+          await p.mouse.move(r.x - 300, r.y + 120, { steps: 3 }); await p.waitForTimeout(1300); const gauche = await p.screenshot({ clip });
+          await p.mouse.move(r.x + r.width + 30, r.y + 120, { steps: 3 }); await p.waitForTimeout(1300); const droite = await p.screenshot({ clip });
+          const [tetes, corps] = [await changement(p, gauche, droite, 0, 0.3), await changement(p, gauche, droite, 0.52, 0.97)];
+          assert(tetes > 8 && corps < 0.05, `la tête doit tourner seule : ${tetes.toFixed(1)} % de changement en haut, ${corps.toFixed(2)} % sur le corps`);
+        }
+        await va(p, 120); await quand(p, dedans, "ordinateur : ils doivent rentrer avant le clic");
       }
-      await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-      await until(async () => { const r = await etat(p); return (!r.bouge && r.fonds === repos.fonds && r.photos === "visible visible" && !/visible/.test(r.dessins)) || JSON.stringify(r); }, (r) => `${nom}, en haut : tout doit reprendre sa place (${r})`, 6000);
-      await p.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y / 2); await p.waitForTimeout(400);
       await p.locator('[data-porte="chien"] .porte-nom').click(); await p.waitForURL(/\/chien\/$/); await until(async () => (await calques(p)) === 0, `${nom} : la couleur de la porte reste sur la page`);
     } finally { await ctx.close(); }
   }
   const ctx = await browser.newContext({ ...LARGE, reducedMotion: "reduce" }), p = await ctx.newPage();
   try {
-    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(1200); await p.evaluate(() => scrollTo({ top: 200, behavior: "instant" })); await p.waitForTimeout(500);
-    const r = await etat(p); assert(!r.bouge && !r.dessins && await p.evaluate(() => document.querySelector(".scene-course").offsetHeight === 0), "« animations réduites » : ni mouvement, ni scène tenue à l'écran");
+    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(800); await va(p, 200); await p.waitForTimeout(600);
+    assert(dehors(await etat(p)) && !(await p.locator(".en-relief").count()), "« animations réduites » : porte ouverte, animal immobile");
   } finally { await ctx.close(); }
 });
 

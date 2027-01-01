@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""Relief du chat et du chien de l'accueil (src/lib/relief.ts) : calcule, pour chaque animal, sa carte de profondeur et son ombre.
+"""Relief du chat et du chien de l'accueil (src/lib/relief.ts) : calcule, pour chaque animal, sa carte de profondeur.
 
   python3 tools/photos/relief.py <depth_anything_v2_vits_dynamic.onnx>      (pip install onnxruntime pillow numpy scipy)
 
 Modèle : Depth Anything V2, petit modèle, licence Apache 2.0 (github.com/fabio-sim/Depth-Anything-ONNX, version v2.0.0). Il ne sert
 qu'ici : le site ne charge que les petites images produites. À relancer seulement si la photo d'un animal change.
   public/media/site/<animal>-relief.webp   97 × 169, clair = près (un point de la grille par pixel)
-  public/media/site/<animal>-ombre.webp    sa silhouette floue, projetée sur la porte
 """
 import sys
 from pathlib import Path
 import numpy as np
 import onnxruntime as ort
-from PIL import Image, ImageFilter
+from PIL import Image
 from scipy import ndimage as nd
 from scipy.signal import fftconvolve
 
@@ -55,9 +54,7 @@ def main(path):
         d = nd.gaussian_filter(d, BLUR[name], mode="nearest"); yy, xx = np.mgrid[0:ROWS, 0:COLS]
         z = nd.map_coordinates(d, [yy / (ROWS - 1) * (h - 1), xx / (COLS - 1) * (w - 1)], order=1); z = (z - z.min()) / (z.max() - z.min())
         Image.fromarray((z * 255).round().astype(np.uint8)).convert("RGB").save(SITE / f"{name}-relief.webp", lossless=True, method=6)
-        small = alpha.resize((round(w * 160 / h), 160), Image.LANCZOS); sheet = Image.new("L", (small.width + 24, 184), 0); sheet.paste(small, (12, 12))
-        shade = Image.new("RGBA", sheet.size, (6, 18, 37, 0)); shade.putalpha(sheet.filter(ImageFilter.GaussianBlur(4))); shade.save(SITE / f"{name}-ombre.webp", quality=60, alpha_quality=70, method=6)
-        print(name, "relief et ombre écrits")
+        print(name, "relief écrit")
 
 
 if __name__ == "__main__":
