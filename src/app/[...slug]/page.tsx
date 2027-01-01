@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { asset, site } from "@/lib/config";
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
@@ -9,7 +10,7 @@ import { guideCover, guides } from "@/lib/guides";
 import { hasImage } from "@/lib/media";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductListing } from "@/components/product/ProductListing";
-import { SitePhoto } from "@/components/ui/SitePhoto";
+import { petCutout } from "@/lib/pets";
 import { VetAdvice } from "@/components/ui/VetAdvice";
 
 export const dynamicParams = false;
@@ -19,6 +20,8 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string[] }> };
 const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
+/** Fonds des petites portes, à tour de rôle. */
+const TINTS = ["bg-peach", "bg-mist", "bg-saffron-100", "bg-lagoon-100"];
 /** Description pour les moteurs de recherche : trop longue, elle s'arrête après un mot entier. */
 const clip = (text: string, max = 158) => (text.length <= max ? text : `${text.slice(0, max).replace(/[\s,;:]+\S*$/, "")}…`);
 const animalOf = (path: string) => (path.startsWith("chat") ? "chat" : path.startsWith("chien") ? "chien" : "chat et chien");
@@ -49,15 +52,27 @@ export default async function CategoryPage({ params }: Props) {
   const isRoot = cat.depth === 0;
   const guide = guides.find((g) => g.category === path || (g.category.startsWith(path + "/") && !isRoot));
   const tint = path.startsWith("chien") ? "bg-mist" : path.startsWith("chat") ? "bg-peach" : "bg-sand";
+  // Les deux grands rayons : le bandeau a la couleur de la porte de l'accueil, et l'animal y attend (voir lib/ouvrir-porte).
+  const pet = path === "chat" || path === "chien" ? path : null;
+  const intro = copy?.intro ?? `${cat.name} pour ${animalOf(path)}, livraison partout en Tunisie et retrait à la clinique vétérinaire AURA.`;
+  // Téléphone : la première phrase suffit, pour que les produits arrivent plus vite.
+  const [lead, more] = [intro.slice(0, intro.indexOf(". ") + 1) || intro, intro.includes(". ") ? intro.slice(intro.indexOf(". ") + 1) : ""];
 
   return (
     <div className="container-page pb-8">
       <Breadcrumb items={trail.map((c) => ({ name: c.name, href: `/${c.path}/` }))} />
 
-      <header className={`relative overflow-hidden rounded-[var(--radius-tile)] ${tint} px-6 py-8 sm:px-10 sm:py-10`}>
+      {pet ? (
+        <header data-bandeau={pet} className={`bandeau mt-3 flex flex-col justify-center px-5 py-6 sm:px-10 lg:mt-4 lg:px-14 lg:py-5 ${pet === "chat" ? "bg-coral-500 text-navy-950" : "bg-navy-900 text-white"}`}>
+          <span aria-hidden className="bandeau-vue"><img {...petCutout(pet)} sizes="(min-width: 1024px) 360px, 50vw" alt="" fetchPriority="high" /></span>
+          <h1 className={`relative max-w-[9ch] text-[2.125rem] font-extrabold leading-none sm:max-w-none sm:text-5xl lg:text-[3.5rem] ${pet === "chien" ? "text-white" : ""}`}>{copy?.h1 ?? cat.name}</h1>
+          <p className={`relative mt-3 hidden max-w-[30rem] text-[1.0625rem] leading-relaxed sm:block lg:max-w-[42rem] ${pet === "chien" ? "text-navy-200" : ""}`}>{intro}</p>
+        </header>
+      ) : (
+      <header className={`relative overflow-hidden rounded-[var(--radius-tile)] ${tint} px-5 py-5 sm:px-10 sm:py-10`}>
         <div className="max-w-2xl">
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{copy?.h1 ?? cat.name}</h1>
-          <p className="mt-3 text-[1.0625rem] leading-relaxed text-navy-700">{copy?.intro ?? `${cat.name} pour ${animalOf(path)}, livraison partout en Tunisie et retrait à la clinique vétérinaire AURA.`}</p>
+          <h1 className="text-[1.75rem] font-extrabold sm:text-4xl">{copy?.h1 ?? cat.name}</h1>
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-navy-700 sm:mt-3 sm:text-[1.0625rem]">{lead}{more && <span className="max-sm:hidden">{more}</span>}</p>
           {/* Rayon de la gamme vétérinaire : la mention obligatoire, mot pour mot, et le conseil de la clinique. */}
           {vetRange && (
             <>
@@ -66,28 +81,23 @@ export default async function CategoryPage({ params }: Props) {
             </>
           )}
         </div>
-        {(path === "chat" || path === "chien") && (
-          <div className="arch absolute bottom-0 right-8 top-5 hidden w-52 !rounded-b-none md:block lg:w-60">
-            <SitePhoto name={path === "chat" ? "chat-maison" : "chien-promenade"} sizes="240px" priority className={path === "chat" ? "object-[80%_50%]" : "object-[72%_45%]"} />
-          </div>
-        )}
       </header>
+      )}
 
       {kids.length > 0 && (
-        <nav aria-label={`Sous-rayons de ${cat.name}`} className="mt-6">
+        <nav aria-label={`Sous-rayons de ${cat.name}`} className="mt-5 lg:mt-6">
           {isRoot ? (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {kids.map((k) => {
+            // Une rangée de petites portes : on la fait glisser au doigt ; sur un grand écran, tout tient sur une ligne. Chaque
+            // porte est assez large pour le mot le plus long (« Antiparasitaires ») : aucun nom n'est coupé en deux.
+            <ul className="scroll-row scroll-row-bleed !gap-3 lg:grid lg:grid-cols-[repeat(var(--sur-deux-lignes),minmax(0,8.5rem))] lg:overflow-visible xl:grid-cols-[repeat(var(--sur-une-ligne),minmax(0,8.5rem))]" style={{ "--sur-deux-lignes": Math.min(Math.max(kids.length, 6), 8), "--sur-une-ligne": Math.max(kids.length, 6) } as CSSProperties}>
+              {kids.map((k, i) => {
                 const first = cards(productsInCategory(k.path).filter((p) => hasImage(p.image)))[0];
                 return (
-                  <li key={k.path} className="min-w-0">
-                    {/* Téléphone : le nom prend toute la largeur, l'image passe dessous. À côté d'elle, « Antiparasitaires » sortait de la case. */}
-                    <Link href={`/${k.path}/`} className="group grid h-full grid-cols-[1fr_auto] content-between items-end gap-x-1 gap-y-1 rounded-2xl bg-white p-3 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)] md:flex md:items-center md:gap-3">
-                      <img src={thumb(first?.image ?? null)} alt="" width={56} height={56} loading="lazy" className="order-last h-11 w-11 shrink-0 object-contain md:order-none md:h-14 md:w-14" />
-                      <span className="contents md:block md:min-w-0">
-                        <span className="col-span-2 block self-start font-display text-sm font-bold leading-tight group-hover:text-coral-700">{k.name}</span>
-                        <span className="text-xs text-navy-500">{k.count} produit{k.count > 1 ? "s" : ""}</span>
-                      </span>
+                  <li key={k.path} className="w-[6.625rem] lg:w-auto">
+                    <Link href={`/${k.path}/`} className="group block text-center">
+                      <span className={`petite-porte aspect-[6/7] transition-transform duration-300 group-hover:-translate-y-1 ${TINTS[i % 4]}`}><img src={thumb(first?.image ?? null)} alt="" width={96} height={96} loading="lazy" /></span>
+                      <span className="mt-1.5 block font-display text-[0.8125rem] font-bold leading-tight group-hover:text-coral-700">{k.name}</span>
+                      <span className="text-xs text-navy-500">{k.count} produit{k.count > 1 ? "s" : ""}</span>
                     </Link>
                   </li>
                 );
@@ -103,14 +113,14 @@ export default async function CategoryPage({ params }: Props) {
         </nav>
       )}
       {kids.length === 0 && siblings.length > 1 && (
-        <nav aria-label="Rayons voisins" className="scroll-row mt-6 !gap-2">
+        <nav aria-label="Rayons voisins" className="scroll-row mt-4 !gap-2 lg:mt-6">
           {siblings.map((s) => (
             <Link key={s.path} href={`/${s.path}/`} className="chip" aria-current={s.path === path ? "true" : undefined}>{s.name}</Link>
           ))}
         </nav>
       )}
 
-      <section className="mt-8" aria-label={`Produits : ${cat.name}`}>
+      <section className="mt-4 lg:mt-6" aria-label={`Produits : ${cat.name}`}>
         <ProductListing items={items} showSpecies={!path.startsWith("chat") && !path.startsWith("chien")} />
       </section>
 

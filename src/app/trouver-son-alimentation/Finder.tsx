@@ -1,13 +1,16 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+/* eslint-disable @next/next/no-img-element */
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
-import { ArrowLeft, Cat, Dog, RotateCcw, Stethoscope } from "lucide-react";
+import { ArrowLeft, CircleHelp, RotateCcw, Stethoscope } from "lucide-react";
 import { allCards, type SearchDoc } from "@/lib/search";
 import { backend, type Pet } from "@/lib/backend";
-import { site } from "@/lib/config";
+import { asset, site } from "@/lib/config";
+import { petCutout, type Animal } from "@/lib/pets";
 import { track } from "@/lib/analytics";
 import { scrollToTop } from "@/lib/smooth-scroll";
 import { useLive } from "@/lib/live";
+import { PorteBouton } from "@/components/home/Porte";
 import { ProductCard } from "@/components/product/ProductCard";
 import { VetAdvice } from "@/components/ui/VetAdvice";
 
@@ -26,10 +29,22 @@ function stepsFor(a: Answers): Step[] {
   steps.push({ key: "besoin", question: "A-t-il un besoin particulier ?", help: "Pour un problème de santé, demandez d'abord l'avis de votre vétérinaire.", options: NEED_OPTIONS[a.animal] });
   return steps;
 }
+export type FoodPictures = Record<Animal, { croquettes: string | null; patees: string | null }>;
+/** Hauteur de l'animal dessiné pour une réponse : un chiot est plus petit, un grand chien plus grand. */
+const PET_SIZE: Record<string, string> = { chaton: "h-[55%]", chiot: "h-[55%]", adulte: "h-[90%]", senior: "h-[90%]", mini: "h-[46%]", medium: "h-[68%]", maxi: "h-[95%]" };
+/** L'image d'une réponse, quand elle aide à choisir : la taille de l'animal, ou un vrai produit du rayon. */
+function Picture({ step, value, animal, pictures }: { step: Step["key"]; value: string; animal: Animal; pictures: FoodPictures }) {
+  const food = (kind: "croquettes" | "patees") => { const f = pictures[animal][kind]; return f && <img src={asset(`/media/p/s/${f.replace(/\.[^.]+$/, "")}.webp`)} alt="" width={72} height={72} className="h-[88%] w-auto min-w-0 flex-1 object-contain mix-blend-multiply" />; };
+  let inside: ReactNode = null;
+  if (step === "type") inside = value === "tout" ? <>{food("croquettes")}{food("patees")}</> : food(value as "croquettes" | "patees");
+  else if (PET_SIZE[value] && (step === "age" || step === "taille")) inside = <img {...petCutout(animal)} sizes="60px" alt="" className={`w-auto ${PET_SIZE[value]}`} />;
+  else if (step === "taille") inside = <CircleHelp size={30} aria-hidden className="self-center text-navy-500" />;
+  return inside && <span aria-hidden className={`flex h-20 w-20 shrink-0 justify-center overflow-hidden rounded-2xl bg-white ${step === "type" ? "items-center p-1" : "items-end"}`}>{inside}</span>;
+}
 /** Réponses portées par l'adresse. Une valeur inconnue (lien abîmé) est ignorée : la question est posée. */
 const read = (): Answers => { const q = new URLSearchParams(window.location.search), a: Answers = {}; for (const k of KEYS) { const v = q.get(k); if (v && stepsFor(a).some((s) => s.key === k && s.options.some(([o]) => o === v))) (a as Record<string, string>)[k] = v; } return a; };
 
-export function Finder() {
+export function Finder({ pictures }: { pictures: FoodPictures }) {
   const [a, setA] = useState<Answers>({});
   const [cards, setCards] = useState<SearchDoc[] | null>(null);
   const [pets, setPets] = useState<Pet[]>([]);
@@ -76,7 +91,8 @@ export function Finder() {
     <div className="container-page pb-14 pt-8">
       <div className="mx-auto max-w-3xl">
         <h1 className="text-3xl font-extrabold sm:text-4xl">Trouver la bonne alimentation</h1>
-        <p className="mt-2 text-lg text-navy-700">Quelques questions sur votre compagnon, et nous vous montrons ce qui lui correspond dans le catalogue.</p>
+        {/* Téléphone : une fois les questions commencées, la place revient aux réponses. */}
+        <p className={`mt-2 text-navy-700 sm:text-lg ${a.animal ? "max-sm:hidden" : ""}`}>Quelques questions sur votre compagnon, et nous vous montrons ce qui lui correspond dans le catalogue.</p>
 
         {steps.some((s) => a[s.key]) && (
           <ul className="mt-5 flex flex-wrap items-center gap-2" aria-label="Vos réponses">
@@ -87,25 +103,36 @@ export function Finder() {
       </div>
 
       {current ? (
-        <section className="mx-auto mt-6 max-w-3xl rounded-[var(--radius-tile)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8" aria-labelledby="t-question">
-          <p className="text-sm font-semibold text-navy-500">Question {steps.indexOf(current) + 1} sur {a.animal ? steps.length : 5}</p>
-          <h2 id="t-question" ref={title} tabIndex={-1} className="mt-1 text-2xl font-extrabold">{current.question}</h2>
-          {current.help && <p className="mt-1.5 text-navy-600">{current.help}</p>}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {current.options.map(([value, label]) => (
-              <button key={value} type="button" onClick={() => answer(current.key, value)} className="flex min-h-16 items-center gap-3 rounded-2xl bg-sand px-5 py-4 text-left font-display text-lg font-bold text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-line)] transition hover:bg-peach hover:shadow-[inset_0_0_0_2px_var(--color-coral-500)]">
-                {current.key === "animal" && (value === "chat" ? <Cat size={26} aria-hidden className="shrink-0 text-coral-700" /> : <Dog size={26} aria-hidden className="shrink-0 text-coral-700" />)}
-                {label}
-              </button>
-            ))}
+        // Première question : les deux portes de l'accueil. Ensuite, l'animal choisi est assis sur les réponses.
+        <section className={`relative mx-auto max-w-3xl rounded-[var(--radius-tile)] ${a.animal ? "mt-14 bg-white p-5 shadow-[var(--shadow-card)] sm:mt-16 sm:p-8" : "mt-6"}`} aria-labelledby="t-question">
+          <div className={`relative ${a.animal ? "min-h-[8.5rem] pr-[7rem] sm:min-h-[10.5rem] sm:pr-44" : ""}`}>
+            {a.animal && <img {...petCutout(a.animal)} sizes="160px" alt="" className="pointer-events-none absolute -bottom-6 right-0 h-[11.5rem] w-auto max-w-none sm:-bottom-8 sm:right-2 sm:h-[15.5rem]" />}
+            <div aria-hidden className="mb-3 flex max-w-52 gap-1.5">{Array.from({ length: a.animal ? steps.length : 5 }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= steps.indexOf(current) ? "bg-coral-500" : "bg-navy-100"}`} />)}</div>
+            <p className="text-sm font-semibold text-navy-500">Question {steps.indexOf(current) + 1} sur {a.animal ? steps.length : 5}</p>
+            <h2 id="t-question" ref={title} tabIndex={-1} className="mt-1 text-2xl font-extrabold sm:text-[1.75rem]">{current.question}</h2>
+            {current.help && <p className="mt-1.5 text-[0.9375rem] text-navy-600 sm:text-base">{current.help}</p>}
           </div>
+          {current.key === "animal" ? (
+            <div className="portes mt-[clamp(3.25rem,14vw,5rem)] [--porte-h:clamp(14rem,70vw,24rem)] lg:[--porte-h:clamp(14rem,calc(100vh-33rem),24rem)]">
+              {current.options.map(([value, label]) => <PorteBouton key={value} animal={value as Animal} label={label} sizes="(min-width: 768px) 380px, 50vw" onClick={() => answer("animal", value)} />)}
+            </div>
+          ) : (
+            <div className="relative mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2">
+              {current.options.map(([value, label]) => (
+                <button key={value} type="button" onClick={() => answer(current.key, value)} className="flex min-h-16 items-center gap-4 rounded-2xl bg-sand px-3 py-3 text-left font-display text-lg font-bold text-navy-900 shadow-[inset_0_0_0_1.5px_var(--color-line)] transition hover:bg-peach hover:shadow-[inset_0_0_0_2px_var(--color-coral-500)]">
+                  <Picture step={current.key} value={value} animal={a.animal!} pictures={pictures} />
+                  <span className="px-1">{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {current.key === "animal" && pets.length > 0 && (
             <div className="mt-6 border-t border-line pt-5">
               <p className="text-sm font-semibold text-navy-700">Ou partez du profil enregistré dans votre compte :</p>
               <div className="mt-3 flex flex-wrap gap-2">{pets.map((pet) => <button key={pet.id} type="button" className="chip" onClick={() => fromPet(pet)}>{pet.name}</button>)}</div>
             </div>
           )}
-          {steps.indexOf(current) > 0 && <button type="button" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-700 underline underline-offset-2" onClick={() => window.history.back()}><ArrowLeft size={15} aria-hidden /> Question précédente</button>}
+          {steps.indexOf(current) > 0 && <button type="button" className="relative mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-700 underline underline-offset-2" onClick={() => window.history.back()}><ArrowLeft size={15} aria-hidden /> Question précédente</button>}
         </section>
       ) : results == null ? (
         <div className="mx-auto mt-6 h-64 max-w-3xl animate-pulse rounded-[var(--radius-tile)] bg-white" aria-busy="true" />

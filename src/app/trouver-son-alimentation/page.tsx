@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Finder } from "./Finder";
+import { cards, products } from "@/lib/catalog";
+import { hasImage } from "@/lib/media";
+import { Finder, type FoodPictures } from "./Finder";
 
 export const metadata: Metadata = {
   title: "Trouver la bonne alimentation",
@@ -7,6 +9,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/trouver-son-alimentation/" },
 };
 
+/** Une vraie photo du catalogue par type d'aliment, pour répondre en images. */
+const picture = (path: string) => cards(products.filter((p) => p.category === path && !p.isVet && hasImage(p.image)))[0]?.image ?? null;
+const pictures: FoodPictures = {
+  chat: { croquettes: picture("chat/alimentation/croquettes"), patees: picture("chat/alimentation/patees") },
+  chien: { croquettes: picture("chien/alimentation/croquettes"), patees: picture("chien/alimentation/patees") },
+};
+
 export default function Page() {
-  return <Finder />;
+  return <Finder pictures={pictures} />;
 }

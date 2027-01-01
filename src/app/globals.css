@@ -211,7 +211,6 @@
   .crescent-underline { position: relative; display: inline-block; white-space: nowrap; }
   .crescent-underline > svg { position: absolute; left: -2%; right: -2%; bottom: -0.32em; width: 104%; height: 0.42em; overflow: visible; color: var(--color-coral-500); pointer-events: none; }
   .crescent-underline > svg { clip-path: inset(-40% 100% -40% 0); animation: wipe 0.9s 0.6s var(--ease-out-soft) forwards; }
-  .hero-crescent path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.5s 0.25s var(--ease-out-soft) forwards; }
   /* Annotation manuscrite : deux ou trois par page, jamais plus. */
   .hand { font-family: var(--font-hand-face), "Segoe Print", cursive; font-weight: 700; font-size: 1.5rem; line-height: 1; letter-spacing: 0; }
 
@@ -261,6 +260,76 @@
   .aura-blue::before { background: var(--color-mist); }
   .aura-plain::after { display: none; }
 
+  /* ── Les deux portes de l'accueil ── l'arche devient une porte : l'animal en sort, et la porte entière est le lien.
+     La tête dépasse de l'arche ; plus bas, le corps s'arrête aux montants (la découpe s'y raccorde en biais, sans marche). */
+  .portes { display: flex; gap: 0.75rem; }
+  .porte { position: relative; display: block; flex: 1 1 0; min-width: 0; height: var(--porte-h); container-type: inline-size; transition: flex-grow 0.5s var(--ease-out-soft); -webkit-tap-highlight-color: transparent; }
+  .porte-chat { --porte-c: var(--color-coral-500); --bete-x: -55%; --repere: var(--color-navy-900); }
+  .porte-chien { --porte-c: var(--color-navy-900); --bete-x: -63%; --repere: var(--color-coral-500); }
+  .porte-fond { position: absolute; inset: 0; border-radius: 999px 999px 0 0; background: var(--porte-c); }
+  .porte-vue { position: absolute; inset: 0; clip-path: polygon(-9% -60%, 109% -60%, 109% 28%, 100% 48%, 100% 100%, 0 100%, 0 48%, -9% 28%); }
+  .porte-vue > img { position: absolute; bottom: 0; left: 50%; height: 116%; width: auto; max-width: none; transform: translate(var(--bete-x), 0); transform-origin: 50% 100%; transition: transform 0.5s var(--ease-out-soft); }
+  .porte-nom { position: absolute; inset: auto 0.5rem 0.625rem; display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; min-height: 2.75rem; padding: 0 0.875rem; border-radius: 999px; background: #fff; color: var(--color-navy-900); font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; line-height: 1.1; white-space: nowrap; box-shadow: 0 6px 18px rgb(15 42 77 / 0.14); transition: box-shadow 0.2s; }
+  .porte-nom > svg { transition: transform 0.2s var(--ease-out-soft); }
+  @container (max-width: 10.75rem) { .porte-nom { justify-content: center; padding: 0 0.5rem; font-size: 0.875rem; } .porte-nom > svg { display: none; } }
+  /* Le contour du focus serait coupé par la découpe de l'animal : le clavier le voit sur l'étiquette. */
+  .porte:focus-visible { outline: none; }
+  .porte:focus-visible .porte-nom { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--repere); }
+  @media (min-width: 64rem) {
+    .portes { gap: 1.25rem; }
+    .porte-nom { inset: auto 1rem 1rem; min-height: 3.25rem; padding: 0 1.25rem; font-size: 1.0625rem; }
+    @container (max-width: 14.5rem) { .porte-nom { justify-content: center; padding: 0 0.5rem; } .porte-nom > svg { display: none; } }
+  }
+  @media (hover: hover) and (min-width: 64rem) {
+    .portes:hover > .porte { flex-grow: 0.88; }
+    .portes > .porte:hover { flex-grow: 1.2; }
+    .porte:hover .porte-vue > img { transform: translate(var(--bete-x), 0) scale(1.04); }
+    .porte:hover .porte-nom > svg { transform: translateX(4px); }
+  }
+
+  /* Bandeau d'un grand rayon : la porte ouverte. L'animal s'y penche, ses oreilles dépassent du cadre. */
+  .bandeau { position: relative; border-radius: var(--radius-tile); min-height: 8.25rem; }
+  .bandeau-vue { position: absolute; inset: 0; clip-path: inset(-3rem 0 0 0 round 0 0 var(--radius-tile) var(--radius-tile)); }
+  .bandeau-vue > img { position: absolute; top: -1rem; right: 2%; height: 15.5rem; width: auto; max-width: none; }
+  @media (min-width: 40rem) { .bandeau { min-height: 11rem; } .bandeau-vue > img { right: 4%; height: 20rem; } }
+  @media (min-width: 64rem) { .bandeau { min-height: clamp(9.5rem, 22vh, 13.5rem); } .bandeau-vue > img { top: -1.75rem; right: 6%; height: 27rem; } }
+
+  /* Petite porte d'une rubrique : la photo du produit, posée au milieu de son arche. */
+  .petite-porte { position: relative; display: grid; place-items: center; width: 100%; padding-top: 12%; border-radius: 999px 999px 0.75rem 0.75rem; overflow: hidden; isolation: isolate; }
+  .petite-porte > img { width: 68%; height: 62%; object-fit: contain; mix-blend-mode: multiply; }
+
+  /* ── Une journée avec lui ── le ciel change par couches superposées (seule leur opacité bouge).
+     Au doigt : une rangée qu'on fait glisser. Ordinateur : la scène reste à l'écran et la page fait avancer l'heure. */
+  .jour { position: relative; color: var(--color-navy-900); transition: color 0.35s; }
+  .jour[data-nuit] { color: var(--color-cream); }
+  .jour-cadre { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 1.25rem; padding-block: 2.75rem 2rem; }
+  .jour-ciel { position: absolute; inset: 0; z-index: -2; }
+  .jour-astre { position: absolute; left: -2.5rem; top: -2.5rem; z-index: -1; width: 5rem; height: 5rem; border-radius: 50%; background: var(--color-saffron-300); transform: translate(50vw, 30%); }
+  .jour-astre > span { display: block; height: 100%; border-radius: 50%; background: var(--color-navy-100); opacity: 0; }
+  .jour-piste { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: 1rem; scroll-padding-inline: 1rem; }
+  .jour-piste::-webkit-scrollbar { display: none; }
+  .jour-moment { flex: 0 0 88%; max-width: 34rem; scroll-snap-align: start; display: grid; align-content: start; gap: 1rem; }
+  .jour-photo { aspect-ratio: 4 / 3; }
+  .jour-heure { font-family: var(--font-display); font-weight: 800; font-size: 2.75rem; line-height: 0.95; letter-spacing: -0.045em; font-variation-settings: "wdth" 86; }
+  .jour-heures { display: flex; gap: 0.5rem; }
+  .jour-heures > button { flex: 1 1 0; min-height: 2.75rem; border-radius: 999px; background: rgb(255 255 255 / 0.7); color: var(--color-navy-900); font-weight: 700; font-size: 0.875rem; white-space: nowrap; transition: background-color 0.2s; }
+  .jour-heures > button[aria-current] { background: #fff; box-shadow: 0 0 0 2px var(--color-coral-500); }
+  @media (min-width: 40rem) { .jour-piste { padding-inline: 1.5rem; scroll-padding-inline: 1.5rem; } .jour-moment { flex-basis: 60%; } }
+  @media (min-width: 64rem) {
+    .jour-astre { left: -4rem; top: -4rem; width: 8rem; height: 8rem; }
+    .jour-moment { flex-basis: 46%; }
+    .jour-heures > button { flex: 0 0 7rem; }
+  }
+  @media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    /* 9.875rem : hauteur de l'en-tête, qui reste au-dessus. */
+    .js .jour { height: calc(100vh - 9.875rem + 150vh); }
+    .js .jour-cadre { position: sticky; top: 9.875rem; height: calc(100vh - 9.875rem); overflow: clip; justify-content: center; gap: clamp(1rem, 3vh, 2rem); padding-block: 1.5rem; }
+    .js .jour-piste { overflow: visible; gap: 0; padding-inline: 0; transform: translateX(calc(var(--moment, 0) * -100%)); }
+    .js .jour-moment { flex-basis: 100%; max-width: none; grid-template-columns: 1fr 1.05fr; align-items: center; align-content: center; column-gap: 4rem; padding-inline: max(2rem, calc(50% - 39rem)); }
+    .js .jour-photo { order: 1; height: clamp(15rem, 46vh, 27rem); aspect-ratio: auto; }
+    .js .jour-heure { font-size: clamp(4.5rem, 14vh, 8.5rem); }
+  }
+
   .scroll-row { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 0.5rem; -webkit-overflow-scrolling: touch; }
   .scroll-row::-webkit-scrollbar { display: none; }
   /* Rangée d'un bord à l'autre de l'écran : même retrait que la page, à l'arrêt comme au défilement. Sans scroll-padding, elle s'ouvre déjà décalée et la première carte touche le bord. */
@@ -292,6 +361,11 @@
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 .animate-arch { animation: arch-in 1s var(--ease-out-soft) both; }
+/* Accueil : la porte se lève, puis l'animal en sort. Il est visible dès la première image, seulement plus bas. */
+@keyframes porte-in { from { clip-path: inset(60% 0 0 0 round 999px 999px 0 0); } to { clip-path: inset(0 0 0 0 round 999px 999px 0 0); } }
+@keyframes bete-in { from { transform: translate(var(--bete-x), 26%); } to { transform: translate(var(--bete-x), 0); } }
+.animate-porte .porte-fond { animation: porte-in 0.8s var(--porte-delai, 0ms) var(--ease-out-soft) backwards; }
+.animate-porte .porte-vue > img { animation: bete-in 0.9s var(--porte-delai, 0ms) var(--ease-out-soft) backwards; }
 .animate-bob { animation: bob 5.5s ease-in-out infinite; }
 .animate-spin-slow { animation: spin-slow 40s linear infinite; }
 @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }

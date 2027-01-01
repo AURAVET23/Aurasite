@@ -11,6 +11,7 @@ export function BottomNav() {
   const hydrated = useHydrated();
   const count = useCart((s) => s.lines.reduce((n, l) => n + l.qty, 0));
   if (pathname.startsWith("/commande")) return null; // tunnel de commande sans distraction
+  if (pathname.startsWith("/p/")) return null; // fiche produit : la barre d'achat prend cette place, une seule barre en bas
   const item = "flex flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold";
   const on = (p: string) => (p === "/" ? pathname === "/" : pathname.startsWith(p)) ? "text-coral-700" : "text-navy-700";
   return (

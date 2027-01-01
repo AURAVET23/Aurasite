@@ -40,7 +40,12 @@ export function QuickPick({ p, only, onClose, onPick }: {
     window.addEventListener("keydown", onKey);
     return () => { window.removeEventListener("keydown", onKey); previous?.focus?.(); };
   }, [onClose]);
-  const variants = useMemo(() => (index ? Object.entries(index).filter(([sku, e]) => e.s === p.slug && (!only || only.includes(sku))) : null), [index, p.slug, only]);
+  // Même ordre que sur la fiche : ce qu'on peut commander d'abord, puis du plus petit au plus grand quand tous les poids sont connus.
+  const variants = useMemo(() => {
+    if (!index) return null;
+    const list = Object.entries(index).filter(([sku, e]) => e.s === p.slug && (!only || only.includes(sku))), weighed = list.every(([, e]) => e.w != null);
+    return list.sort(([, a], [, b]) => Number(!!a.off) - Number(!!b.off) || (weighed ? a.w! - b.w! : 0));
+  }, [index, p.slug, only]);
   const href = `/p/${p.slug}/`;
   const pick = (sku: string, price: number, from: Element) => {
     if (onPick) onPick(sku);

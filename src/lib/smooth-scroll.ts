@@ -62,6 +62,12 @@ export function scrollToElement(el: Element | null, block: "start" | "center" = 
   lenis.scrollTo(window.scrollY + r.top - Math.max(0, (window.innerHeight - r.height) / 2));
 }
 
+/** Amène la page à une hauteur donnée (px). */
+export function scrollToY(y: number) {
+  if (lenis && !locks) { lenis.reset(); lenis.scrollTo(y); }
+  else window.scrollTo({ top: y, behavior: wantsCalm() ? "instant" : "smooth" });
+}
+
 export function scrollToTop() {
   if (lenis && !locks) { lenis.reset(); lenis.scrollTo(0); }
   else window.scrollTo({ top: 0, behavior: wantsCalm() ? "instant" : "smooth" });

@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+/* eslint-disable @next/next/no-img-element */
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
@@ -11,7 +12,7 @@ import { useCart } from "@/store/cart";
 import { usePrefs } from "@/store/prefs";
 import { useHydrated, useLockBody } from "@/lib/hooks";
 import { Logo } from "@/components/ui/Logo";
-import { SitePhoto } from "@/components/ui/SitePhoto";
+import { petCutout } from "@/lib/pets";
 import { SearchBox } from "./SearchBox";
 import { useDialogFocus } from "./useDialogFocus";
 
@@ -21,8 +22,34 @@ const EXTRA = [
   { name: "La clinique", href: "/clinique/" },
 ];
 
+/** Téléphone et tablette : l'en-tête se retire quand on descend, et revient dès qu'on remonte ou qu'on l'utilise.
+ *  Sur un petit écran, il prenait sinon un quart de la hauteur pendant toute la visite. */
+function useRetreat(header: RefObject<HTMLElement | null>, pathname: string) {
+  const [away, setAway] = useState(false);
+  useEffect(() => { setAway(false); }, [pathname]);
+  useEffect(() => {
+    const small = window.matchMedia("(max-width: 63.99rem)");
+    let last = window.scrollY, run = 0;
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY), d = y - last;
+      last = y;
+      if (!small.matches || y < 160) { run = 0; setAway(false); return; }
+      if (!d) return;
+      run = d > 0 === run > 0 ? run + d : d;   // distance parcourue dans le même sens
+      if (run > 28) setAway(!header.current?.querySelector(":focus-visible"));
+      else if (run < -12) setAway(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [header]);
+  return [away, () => setAway(false)] as const;
+}
+
 export function Header({ nav }: { nav: NavNode[] }) {
   const pathname = usePathname();
+  const self = useRef<HTMLElement>(null);
+  const [away, comeBack] = useRetreat(self, pathname);
+  const atHome = pathname === "/";
   const hydrated = useHydrated();
   const count = useCart((s) => s.lines.reduce((n, l) => n + l.qty, 0));
   const openCart = useCart((s) => s.setOpen);
@@ -55,9 +82,9 @@ export function Header({ nav }: { nav: NavNode[] }) {
   const current = nav.find((n) => n.path === mega);
 
   return (
-    <header className="sticky -top-9 z-40 bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/90 lg:top-0 [@media(max-height:480px)]:relative [@media(max-height:480px)]:top-0">
-      {/* Barre d'annonce : uniquement des informations vraies et utiles */}
-      <div className="bg-navy-900 text-white">
+    <header ref={self} onFocusCapture={comeBack} className={`sticky ${atHome ? "-top-9" : "top-0"} z-40 bg-cream/95 backdrop-blur transition-transform duration-300 ease-out-soft supports-[backdrop-filter]:bg-cream/90 lg:top-0 [@media(max-height:480px)]:relative [@media(max-height:480px)]:top-0 ${away ? "max-lg:-translate-y-full" : ""}`}>
+      {/* Barre d'annonce : uniquement des informations vraies et utiles. Sur téléphone, à l'accueil seulement : ailleurs, le produit d'abord. */}
+      <div className={`bg-navy-900 text-white ${atHome ? "" : "max-lg:hidden"}`}>
         <ul className="container-page flex h-9 items-center justify-center gap-x-8 overflow-hidden text-[0.8125rem] font-medium">
           <li className="flex items-center gap-2 whitespace-nowrap"><Truck size={15} aria-hidden /> Livraison partout en Tunisie</li>
           <li className="hidden items-center gap-2 whitespace-nowrap sm:flex"><Banknote size={15} aria-hidden /> Paiement à la livraison</li>
@@ -155,15 +182,14 @@ export function Header({ nav }: { nav: NavNode[] }) {
                   </div>
                 ))}
               </div>
-              <Link href={current.href} className={`group relative flex min-h-48 flex-col justify-between overflow-hidden rounded-[var(--radius-tile)] p-5 ${current.path === "chien" ? "bg-mist" : "bg-peach"}`}>
-                <span className="font-display text-lg font-extrabold leading-tight text-navy-900">
+              {/* Le texte garde la moitié gauche : l'animal ne passe jamais dessus. */}
+              <Link href={current.href} className={`group relative flex flex-col gap-2 self-start rounded-[var(--radius-tile)] p-5 ${current.path === "chien" ? "min-h-48 bg-navy-900 text-white" : current.path === "chat" ? "min-h-48 bg-coral-500 text-navy-950" : "bg-peach text-navy-900"}`}>
+                <span className={`font-display text-xl font-extrabold leading-tight ${current.path === "chat" || current.path === "chien" ? "max-w-[7.5rem]" : ""}`}>
                   {current.path === "chat" ? "Tout pour votre chat" : current.path === "chien" ? "Tout pour votre chien" : `Tout le rayon ${current.name}`}
                 </span>
-                <span className="inline-flex items-center gap-1 text-sm font-bold text-navy-900">{current.count > 1 ? `Voir les ${current.count} produits` : "Voir le produit"} <ChevronRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>
+                <span className="inline-flex max-w-[7.5rem] items-center gap-1 text-sm font-bold">{current.count} produit{current.count > 1 ? "s" : ""} <ChevronRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>
                 {(current.path === "chat" || current.path === "chien") && (
-                  <span className="arch absolute bottom-0 right-3 block h-32 w-24 !rounded-b-none">
-                    <SitePhoto name={current.path === "chat" ? "chat-portrait" : "chien-portrait"} sizes="96px" className="object-[50%_60%] transition-transform duration-500 group-hover:scale-105" />
-                  </span>
+                  <span aria-hidden className="bandeau-vue"><img {...petCutout(current.path)} sizes="180px" alt="" loading="lazy" className="!right-[2%] !top-[-1rem] !h-[17rem] origin-bottom transition-transform duration-500 group-hover:scale-[1.03]" /></span>
                 )}
               </Link>
             </div>

@@ -13,7 +13,7 @@ export function Footer() {
   const wa = whatsappLink("Bonjour AURA PET SHOP, j'ai une question.");
   return (
     <footer className="mt-20 bg-navy-900 pb-24 text-navy-100 lg:pb-0">
-      <div className="container-page grid gap-10 border-b border-white/10 py-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <div className="container-page grid gap-6 border-b border-white/10 py-10 lg:gap-10 lg:py-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
           <h2 className="text-2xl font-extrabold text-white sm:text-[1.75rem]">Des conseils utiles, pas de spam</h2>
           <p className="mt-2 max-w-md text-[0.9375rem] text-navy-200">Guides d'achat, rappels de renouvellement et offres du moment. Un e-mail de temps en temps, désinscription en un clic.</p>
@@ -21,8 +21,9 @@ export function Footer() {
         <NewsletterForm />
       </div>
 
-      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
-        <div>
+      {/* Téléphone : les listes de liens sur deux colonnes, le pied de page est plus court. */}
+      <div className="container-page grid grid-cols-2 gap-x-5 gap-y-10 py-12 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-x-10">
+        <div className="max-sm:col-span-2">
           <p className="font-display text-2xl font-extrabold tracking-tight text-white"><span className="text-coral-400">AURA</span> PET SHOP</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-navy-200">L'animalerie en ligne des chats et des chiens en Tunisie.</p>
           <ul className="mt-5 space-y-2.5 text-sm">
@@ -39,7 +40,7 @@ export function Footer() {
             <h3 className="font-display text-[0.9375rem] font-bold text-white">{c.title}</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               {c.links.map(([label, href]) => (
-                <li key={href}><Link href={href} className="text-navy-200 transition hover:text-white">{label}</Link></li>
+                <li key={href}><Link href={href} className="text-navy-200 transition hover:text-white">{label.endsWith("e-mail") ? <>{label.slice(0, -6)}<span className="whitespace-nowrap">e-mail</span></> : label}</Link></li>
               ))}
             </ul>
           </nav>

@@ -78,13 +78,13 @@ await test("Accueil : titre, H1 unique, sections clés", async () => {
 
 await test("Accueil : la clinique n'y est citée que pour le retrait et la mention de la gamme vétérinaire ; accroche et bandeaux", async () => {
   // Le menu et le pied de page gardent leur lien « La clinique ». Le contenu de l'accueil ne nomme la clinique que comme lieu
-  // du retrait et dans la mention obligatoire, placée dans les deux blocs « Nutrition vétérinaire ».
+  // du retrait et dans la mention obligatoire, dite une fois, dans le bloc « Nutrition vétérinaire ».
   const MENTION = "Nutrition vétérinaire – sous l’accompagnement d’AURA Clinique Vétérinaire Hammamet.";
   const body = await page.locator("main").innerText();
   assert((await page.locator("header").innerText()).includes("Retrait gratuit à la clinique vétérinaire AURA"), "bandeau du haut : retrait à la clinique vétérinaire AURA");
   assert(body.includes("sur recommandation de votre vétérinaire"), "rappel « sur recommandation de votre vétérinaire » absent");
-  assert(body.split(MENTION).length - 1 === 2, "accueil : la mention obligatoire doit figurer dans les deux blocs « Nutrition vétérinaire »");
-  assert(body.split("Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s'utilisent sur recommandation de votre vétérinaire.").length - 1 === 2 && !body.includes("Des aliments formulés"), "accueil : texte attendu dans les blocs « Nutrition vétérinaire »");
+  assert(body.split(MENTION).length - 1 === 1, "accueil : la mention obligatoire doit figurer une fois, dans le bloc « Nutrition vétérinaire »");
+  assert(body.split("Les aliments Royal Canin Veterinary et Virbac Veterinary HPM s'utilisent sur recommandation de votre vétérinaire.").length - 1 === 1 && !body.includes("Des aliments formulés"), "accueil : texte attendu dans les blocs « Nutrition vétérinaire »");
   assert(!/sous (la )?(supervision|expertise)/i.test(body), "formulation interdite présente");
   assert(body.includes("Retrait gratuit à la clinique vétérinaire AURA") && !/Retrait (gratuit )?à Hammamet/.test(body), "accueil : le retrait se fait « à la clinique vétérinaire AURA »");
   assert(!/clini/i.test(body.replace(/à la clinique vétérinaire AURA/g, "").split(MENTION).join("")), "accueil : la clinique n'est nommée que pour le retrait et la mention obligatoire");
@@ -1507,8 +1507,8 @@ await test("Coordonnées : téléphone cliquable, adresse du retrait, itinérair
     await page.goto(BASE + "/mentions-legales/", { waitUntil: "networkidle" });
     const legal = await page.locator("main").innerText();
     assert(!legal.includes("Siège social") && legal.includes("Point de retrait"), "mentions légales : pas de siège social déduit de l'adresse du retrait");
-    // Photos d'ambiance : les quatre photos de la boutique, toutes chargées ; aucune ne vient de la clinique.
-    const real = /\/media\/site\/(chat-portrait|chien-portrait|chat-maison|chien-promenade)(-s)?\.webp$/;
+    // Photos d'ambiance : celles de la boutique (le chat et le chien détourés compris), toutes chargées ; aucune ne vient de la clinique.
+    const real = /\/media\/site\/(chat-porte|chien-porte|chat-maison|chien-promenade)(-s)?\.webp$/;
     for (const url of ["/", "/chat/", "/chien/"]) {
       await page.setViewportSize({ width: 1366, height: 850 });
       await page.goto(BASE + url, { waitUntil: "networkidle" });
@@ -1821,11 +1821,11 @@ await test("Réseau coupé : la page s'affiche, prévient, et retrouve tout au r
     assert((await width(p)) === (await width(fresh)), "les titres ont gardé la police d'attente"); await fresh.close();
     assert(!(await (await ctx.request.get(BASE + "/")).text()).match(/<link rel="preload" as="(script|image)"/), "des scripts ou des images sont encore annoncés d'avance dans la page");
     await ctx.route(scripts, perdre);
-    await p.locator('main a[href$="/trouver-son-alimentation/"]').first().click();
+    await p.locator('main a[href$="/trouver-son-alimentation/?animal=chat"]').first().click();
     await p.getByRole("heading", { name: "Cette page n'a pas pu s'afficher" }).waitFor();
     await ctx.unroute(scripts, perdre);
     await p.getByRole("button", { name: "Recharger la page" }).click();
-    await p.getByRole("heading", { name: "Pour qui cherchez-vous ?" }).waitFor();
+    await p.getByRole("heading", { name: "Quel âge a votre chat ?" }).waitFor();
   } finally { await ctx.close(); }
 });
 
@@ -2244,6 +2244,184 @@ await test("Réseau lent : l'appui sur un lien montre tout de suite un filet d'a
     await until(async () => { const drawn = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.body, "::after").transform).a); return (drawn > 0.1 && drawn < 1) || drawn; }, (last) => `le filet n'avance pas (${last})`, 1200);
     await p.waitForURL(/\/chien\//); await p.locator("main h1").waitFor();
     await until(async () => !(await waiting()), "le filet d'attente reste après l'arrivée de la page");
+  } finally { await ctx.close(); }
+});
+
+const TOUCH = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+/** Fait défiler la page comme un doigt : par petits pas, une image à la fois. */
+const glisse = (p, total) => p.evaluate(async (d) => { const pas = Math.sign(d) * 40; for (let fait = 0; Math.abs(fait) < Math.abs(d); fait += pas) { window.scrollBy({ top: pas, behavior: "instant" }); await new Promise((ok) => requestAnimationFrame(ok)); } await new Promise((ok) => setTimeout(ok, 400)); }, total);
+const calques = (p) => p.evaluate(() => [...document.body.children].filter((e) => e.style.position === "fixed" && e.style.zIndex === "29").length);
+
+await test("Accueil, les deux portes : visibles dès l'ouverture sur tous les écrans, chacune mène à son rayon, rien ne reste par-dessus la page", async () => {
+  for (const [w, h] of [[390, 844], [360, 740], [1024, 768], [1280, 720], [1366, 768], [1920, 1080]]) {
+    const ctx = await browser.newContext(w < 900 ? { ...TOUCH, viewport: { width: w, height: h } } : { viewport: { width: w, height: h } }), p = await ctx.newPage();
+    try {
+      await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(1200);
+      const r = await p.evaluate(() => {
+        const menu = document.querySelector("header").getBoundingClientRect().bottom, bas = [...document.querySelectorAll("nav")].filter((n) => getComputedStyle(n).position === "fixed" && n.offsetHeight).map((n) => n.getBoundingClientRect().top)[0] ?? innerHeight;
+        return { bas, menu, portes: [...document.querySelectorAll("[data-porte]")].map((d) => { const e = d.querySelector(".porte-nom"), i = d.querySelector("img"), b = e.getBoundingClientRect(); return { nom: e.textContent.trim(), fin: b.bottom, coupe: e.scrollWidth > e.clientWidth + 1, tete: i.getBoundingClientRect().top, photo: i.complete && i.naturalWidth > 0, mene: d.pathname }; }) };
+      });
+      assert(r.portes.length === 2 && r.portes.every((d) => d.photo), `${w} × ${h} : deux portes, avec leur animal`);
+      for (const d of r.portes) {
+        assert(d.fin <= r.bas, `${w} × ${h} : « ${d.nom} » est sous l'écran (${Math.round(d.fin)} px pour ${Math.round(r.bas)})`);
+        assert(!d.coupe, `${w} × ${h} : « ${d.nom} » est coupé`);
+        assert(d.tete >= r.menu - 1, `${w} × ${h} : ${d.nom}, la tête de l'animal passe sous le menu`);
+      }
+    } finally { await ctx.close(); }
+  }
+  const ctx = await browser.newContext(TOUCH), p = await ctx.newPage();
+  try {
+    for (const [animal, titre] of [["chat", "Tout pour votre chat"], ["chien", "Tout pour votre chien"]]) {
+      await p.goto(BASE + "/", { waitUntil: "networkidle" });
+      await p.locator(`[data-porte="${animal}"]`).tap();
+      await p.waitForURL(new RegExp(`/${animal}/$`));
+      await p.getByRole("heading", { level: 1, name: titre }).waitFor();
+      await until(async () => (await calques(p)) === 0, `${animal} : la couleur de la porte reste sur la page`);
+      assert(await p.evaluate(() => scrollY) === 0, `${animal} : la page du rayon doit s'ouvrir en haut`);
+      const libre = await p.locator("main article a").first().evaluate((a) => { a.scrollIntoView({ block: "center" }); const b = a.closest("article").getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + 40); return !!t && a.closest("article").contains(t); });
+      assert(libre, `${animal} : quelque chose couvre les produits après l'ouverture`);
+    }
+    // Page longue à venir : la couleur se retire d'elle-même, l'accueil reste utilisable, et la page finit par arriver.
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    await p.route(/\.txt(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 4000)); await r.continue(); });
+    await p.locator('[data-porte="chat"]').tap();
+    await until(async () => (await calques(p)) > 0, "la porte ne s'ouvre pas", 1500);
+    await until(async () => (await calques(p)) === 0, "page lente : la couleur reste à l'écran", 4500);
+    await p.waitForURL(/\/chat\/$/);
+  } finally { await ctx.close(); }
+  // « Animations réduites » : le lien ouvre la page, sans aucun calque. Nouvel onglet demandé : l'accueil ne bouge pas.
+  for (const reducedMotion of ["reduce", "no-preference"]) {
+    const ctx2 = await browser.newContext({ viewport: { width: 1366, height: 850 }, reducedMotion }), q = await ctx2.newPage();
+    try {
+      await q.goto(BASE + "/", { waitUntil: "networkidle" });
+      await q.evaluate(() => { window.poses = 0; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n.style?.zIndex === "29") window.poses++; }))).observe(document.body, { childList: true }); });
+      if (reducedMotion === "reduce") { await q.locator('[data-porte="chien"]').click(); await q.waitForURL(/\/chien\/$/); }
+      else if (ENGINE === "chromium") { const [onglet] = await Promise.all([ctx2.waitForEvent("page"), q.locator('[data-porte="chien"]').click({ modifiers: ["ControlOrMeta"] })]); await onglet.close(); }
+      assert((await q.evaluate(() => window.poses)) === 0, reducedMotion === "reduce" ? "« animations réduites » : la porte ne doit pas s'animer" : "nouvel onglet : la porte ne doit pas s'ouvrir sur l'accueil");
+    } finally { await ctx2.close(); }
+  }
+});
+
+await test("Une journée avec lui : le défilement fait avancer l'heure, les boutons et le clavier mènent au bon moment ; au doigt, la rangée glisse ; sans script, tout est là", async () => {
+  const ctx = await browser.newContext(LARGE), p = await ctx.newPage();
+  const droit = (i) => p.evaluate((k) => { const l = document.querySelectorAll(".jour-moment")[k], b = l.getBoundingClientRect(), h = [...document.querySelectorAll(".jour-heures > button")].findIndex((x) => x.hasAttribute("aria-current")); return Math.abs(b.left) < 2 && Math.abs(b.right - document.documentElement.clientWidth) < 2 && h === k; }, i);
+  try {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(800);
+    const [debut, course] = await p.evaluate(() => { const s = document.querySelector(".jour"), c = document.querySelector(".jour-cadre"); return [s.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).top), s.offsetHeight - c.offsetHeight]; });
+    assert(course > 600, "sur ordinateur, la scène doit rester à l'écran pendant le défilement");
+    for (const i of [0, 1, 2, 3]) {
+      await p.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), debut + (course * i) / 3);
+      await until(() => droit(i), `moment ${i + 1} : il doit être seul à l'écran, son heure marquée`, 3000);
+      const coupe = await p.evaluate((k) => { const c = document.querySelector(".jour-cadre").getBoundingClientRect(); return [...document.querySelectorAll(".jour-moment")[k].querySelectorAll("p, h3, a, img")].filter((e) => { const b = e.getBoundingClientRect(); return b.top < c.top - 1 || b.bottom > c.bottom + 1; }).map((e) => e.textContent || "photo"); }, i);
+      assert(!coupe.length, `moment ${i + 1} : coupé par la scène (${coupe.join(", ")})`);
+    }
+    await until(() => p.locator("#t-jour").evaluate((h) => getComputedStyle(h).color === "rgb(255, 249, 243)"), "la nuit, le texte doit devenir clair");
+    await p.getByRole("button", { name: "11 h, la litière" }).click();
+    await until(() => droit(1), "le bouton « 11 h » doit amener à la litière", 4000);
+    await p.locator(".jour-moment").nth(2).getByRole("link").first().focus();
+    await until(() => droit(2), "au clavier, le moment du lien visé doit venir à l'écran", 4000);
+  } finally { await ctx.close(); }
+  const doigt = await browser.newContext(TOUCH), q = await doigt.newPage();
+  try {
+    await q.goto(BASE + "/", { waitUntil: "networkidle" });
+    await q.locator(".jour-piste").scrollIntoViewIfNeeded(); await q.waitForTimeout(500);
+    assert(await q.evaluate(() => { const r = document.querySelector(".jour-piste"); return r.scrollWidth > r.clientWidth * 2 && document.querySelector(".jour").offsetHeight < 900; }), "au doigt : une rangée qui glisse, sans longue scène à traverser");
+    await q.getByRole("button", { name: "21 h, le repos" }).tap();
+    await until(() => q.evaluate(() => document.querySelectorAll(".jour-heures > button")[3].hasAttribute("aria-current") && document.querySelector(".jour").hasAttribute("data-nuit")), "au doigt : le bouton « 21 h » doit amener à la nuit", 4000);
+    await until(async () => { const b = await q.locator(".jour-moment").nth(3).boundingBox(); return (b.x >= 0 && b.x + b.width <= 391) || `${Math.round(b.x)} à ${Math.round(b.x + b.width)} px`; }, (ou) => `au doigt : le dernier moment doit être entier (${ou})`);
+  } finally { await doigt.close(); }
+  const sans = await browser.newContext({ ...LARGE, javaScriptEnabled: false }), n = await sans.newPage();
+  try {
+    await n.goto(BASE + "/"); assert((await n.locator(".jour-moment h3").count()) === 4 && await n.locator(".jour-moment").first().isVisible(), "sans script, les quatre moments restent dans la page");
+  } finally { await sans.close(); }
+});
+
+await test("Téléphone : l'en-tête se retire quand on descend, revient dès qu'on remonte, et reste tant qu'on cherche ; une seule barre en bas sur une fiche", async () => {
+  const ctx = await browser.newContext(TOUCH), p = await ctx.newPage(), entete = () => p.evaluate(() => { const b = document.querySelector("header").getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; });
+  try {
+    await p.goto(BASE + "/chien/", { waitUntil: "networkidle" });
+    assert(!(await p.getByText("Livraison partout en Tunisie", { exact: true }).first().isVisible()), "hors de l'accueil, la barre d'annonce laisse la place aux produits");
+    await glisse(p, 900); assert((await entete())[1] <= 0, `en descendant, l'en-tête doit se retirer (${await entete()})`);
+    await glisse(p, -80); assert((await entete())[0] === 0, `en remontant, l'en-tête doit revenir (${await entete()})`);
+    await p.getByRole("combobox").locator("visible=true").first().fill("croquettes"); await p.getByRole("option").first().waitFor();
+    await glisse(p, 400); assert((await entete())[1] > 0, "pendant une recherche, l'en-tête et ses suggestions doivent rester");
+    await p.goto(BASE + "/p/royal-canin-mini-adult-croquettes-et-patee-pour-petit-chien/", { waitUntil: "networkidle" });
+    const barres = () => p.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => getComputedStyle(e).position === "fixed" && e.offsetHeight > 30 && e.offsetWidth > 300 && Math.abs(e.getBoundingClientRect().bottom - innerHeight) < 2).length);
+    await p.getByRole("region", { name: "Ajout rapide au panier" }).waitFor();
+    assert((await barres()) === 1, `fiche produit : ${await barres()} barres en bas de l'écran`);
+  } finally { await ctx.close(); }
+});
+
+await test("Fiche produit sur téléphone : nom, prix et formats dès l'ouverture ; ce qu'on peut commander d'abord, du plus petit au plus grand ; vignette entière", async () => {
+  const slug = "royal-canin-mini-adult-croquettes-et-patee-pour-petit-chien";
+  const ctx = await boutiqueReliee({ ...TOUCH }, { "AURA-0317-02": "out_of_stock", "AURA-0317-05": "out_of_stock" }), p = await ctx.newPage();
+  const formats = async () => (await p.locator('main [role="radiogroup"] [role="radio"] > span > span:first-child').allInnerTexts()).map((t) => t.trim());
+  try {
+    await p.goto(`${BASE}/p/${slug}/`, { waitUntil: "networkidle" });
+    const bar = p.getByRole("region", { name: "Ajout rapide au panier" }); await bar.waitFor();
+    const fin = (await bar.boundingBox()).y, sous = async (l, quoi) => { const b = await l.boundingBox(); assert(b && b.y + Math.min(b.height, 30) <= fin, `${quoi} doit se voir sans défiler`); };
+    await sous(p.getByRole("heading", { level: 1 }), "le nom"); await sous(p.locator("main").getByText("À partir de").first(), "le prix"); await sous(p.locator('main [role="radio"]').first(), "le premier format");
+    await until(async () => (await formats()).join(" | ") === "800 g | 8+ 2 kg | Sterilised 3 kg | 8 kg | 2 kg | 4 kg", async () => "ordre des formats");
+    const cadre = await p.locator('ul[aria-label="Photos du produit"]').evaluate((u) => { const a = u.getBoundingClientRect(), b = u.querySelector('[aria-current="true"]').getBoundingClientRect(); return [b.left - a.left, b.top - a.top, a.bottom - b.bottom]; });
+    assert(cadre.every((d) => d >= 2), `le cadre de la vignette choisie est coupé (${cadre.map(Math.round)})`);
+    // Le choix rapide suit le même ordre.
+    await bar.getByRole("button", { name: "Choisir" }).click();
+    const volet = p.getByRole("dialog", { name: /^Choisir un format/ }); await until(async () => (await volet.locator("li button").count()) === 6, "les six formats sont attendus dans la liste");
+    const noms = (await volet.locator("li button > span:nth-of-type(1)").allInnerTexts()).map((t) => t.trim());
+    assert(noms.slice(0, 4).join(" | ") === "800 g | 8+ 2 kg | Sterilised 3 kg | 8 kg", `choix rapide : ordre ${noms.join(" | ")}`);
+  } finally { await ctx.close(); }
+  // Le client a déjà choisi quand les disponibilités arrivent : sa liste ne bouge plus sous son doigt.
+  let repondre; const lent = await boutiqueReliee({ ...TOUCH }, { "AURA-0317-08": "out_of_stock" }, new Promise((ok) => { repondre = ok; })), q = await lent.newPage();
+  try {
+    await q.goto(`${BASE}/p/${slug}/`, { waitUntil: "domcontentloaded" });
+    await q.waitForFunction(() => Object.keys(document.querySelector('main [role="radio"]') ?? {}).some((k) => k.startsWith("__react")));
+    const lus = async () => (await q.locator('main [role="radiogroup"] [role="radio"] > span > span:first-child').allInnerTexts()).join(" | ");
+    const avant = await lus(); await q.getByRole("radio", { name: /^4 kg/ }).tap(); repondre();
+    await q.getByRole("radio", { name: /^800 g/ }).getByText("En rupture").waitFor();
+    assert((await lus()) === avant, "la liste a bougé après le choix du client");
+  } finally { await lent.close(); }
+});
+
+await test("Rayons : chaque rubrique derrière sa petite porte, photo au milieu, aucun mot coupé en deux ; les produits se voient dès l'ouverture", async () => {
+  const racines = ["/", "/chat/", "/chien/", "/oiseaux-et-rongeurs/", "/hygiene-et-soins/", "/sante/", "/transport/"];
+  await Promise.all([[390, 844], [820, 1180], [1024, 768], [1280, 800], [1440, 900]].map(async ([width, height]) => {
+    const ctx = await browser.newContext({ viewport: { width, height } }), p = await ctx.newPage();
+    try {
+      for (const url of racines) {
+        await p.goto(BASE + url, { waitUntil: "networkidle" });
+        const fautes = await p.evaluate(() => {
+          const l = [], coupes = (e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) for (const m of t.data.matchAll(/[^\s\u00a0’'-]+/g)) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size > 1) l.push(`« ${m[0]} » coupé`); } };
+          for (const d of document.querySelectorAll(".petite-porte")) { const a = d.getBoundingClientRect(), b = d.querySelector("img").getBoundingClientRect(); if (Math.abs(a.left + a.width / 2 - b.left - b.width / 2) > 1.5) l.push(`photo décentrée de ${Math.round(b.left + b.width / 2 - a.left - a.width / 2)} px`); coupes(d.parentElement); }
+          return { l, portes: document.querySelectorAll(".petite-porte").length, produit: document.querySelector("main article")?.getBoundingClientRect().top };
+        });
+        assert(fautes.portes > 0 && !fautes.l.length, `${url} à ${width} px : ${fautes.portes} portes ; ${fautes.l.slice(0, 3).join(", ")}`);
+        if ((url === "/chat/" || url === "/chien/") && width !== 1024) assert(fautes.produit < height - 60, `${url} à ${width} px : premier produit à ${Math.round(fautes.produit)} px, sous l'écran`);
+      }
+    } finally { await ctx.close(); }
+  }));
+  // Menu : l'animal ne passe ni sur le texte, ni sur la flèche.
+  const ctx = await browser.newContext(LARGE), p = await ctx.newPage();
+  try {
+    await p.goto(BASE + "/marques/", { waitUntil: "networkidle" });
+    for (const nom of ["Chat", "Chien"]) {
+      await p.getByRole("navigation", { name: "Rayons" }).getByRole("button", { name: nom }).click();
+      const ecart = await p.locator("#mega-panel a", { hasText: `Tout pour votre ${nom.toLowerCase()}` }).evaluate((a) => a.querySelector("img").getBoundingClientRect().left - Math.max(...[...a.querySelectorAll(":scope > span:not([aria-hidden])")].map((s) => { const r = document.createRange(); r.selectNodeContents(s); return Math.max(...[...r.getClientRects()].map((c) => c.right)); })));
+      assert(ecart >= 0, `menu ${nom} : l'animal couvre le texte de ${Math.round(-ecart)} px`);
+      await p.keyboard.press("Escape");
+    }
+  } finally { await ctx.close(); }
+});
+
+await test("Images : les réponses de l'assistant, les 38 marques et « Qui sommes-nous » ont leurs photos, et des chiffres tirés du catalogue", async () => {
+  const ctx = await browser.newContext(TOUCH), p = await ctx.newPage();
+  const chargees = async (zone, n, quoi) => { await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 40)); } scrollTo(0, 0); }); await until(async () => { const l = await p.locator(`${zone} img`).evaluateAll((i) => i.filter((x) => x.getBoundingClientRect().width > 0).map((x) => x.complete && x.naturalWidth > 0)); return l.length >= n && l.every(Boolean); }, `${quoi} : ${n} photos attendues, toutes chargées`); };
+  try {
+    for (const [q, n, quoi] of [["", 2, "assistant, première question"], ["?animal=chat", 4, "assistant, âge du chat"], ["?animal=chien&age=adulte", 4, "assistant, taille du chien"], ["?animal=chien&age=adulte&taille=mini", 5, "assistant, type d'aliment"]]) { await p.goto(`${BASE}/trouver-son-alimentation/${q}`, { waitUntil: "networkidle" }); await chargees('section[aria-labelledby="t-question"]', n, quoi); }
+    await p.goto(BASE + "/marques/", { waitUntil: "networkidle" }); await chargees("main ul", 38, "marques");
+    const vues = await p.locator("main ul img").evaluateAll((l) => l.map((i) => i.getAttribute("src"))); assert(new Set(vues).size === vues.length && !vues.some((v) => v.includes("photo-a-venir")), "marques : chacune sa photo, sans image d'attente");
+    await p.goto(BASE + "/a-propos/", { waitUntil: "networkidle" }); await chargees("main", 4, "« Qui sommes-nous »");
+    const fiches = (await (await p.request.get(BASE + "/data/cards.json")).json()).length, chiffres = await p.locator("main dl dd").allInnerTexts();
+    assert(chiffres.join(" ") === `${fiches} ${vues.length} 24`, `« Qui sommes-nous » : chiffres ${chiffres.join(", ")} pour ${fiches} fiches et ${vues.length} marques`);
   } finally { await ctx.close(); }
 });
 

@@ -47,6 +47,12 @@ const PriceLine = ({ on, off, children }: { on: boolean; off: string | null; chi
   </span>
 );
 
+/** Ordre des formats : ceux qu'on peut commander d'abord ; entre eux, du plus petit au plus grand quand tous se pèsent. */
+function arrange(variants: Props["variants"], isOff: (v: Props["variants"][number]) => boolean): string[] {
+  const weighed = variants.every((v) => v.qty) && new Set(variants.map((v) => v.qty!.unit)).size === 1;
+  return variants.map((v, i) => ({ v, i })).sort((a, b) => Number(isOff(a.v)) - Number(isOff(b.v)) || (weighed ? a.v.qty!.value - b.v.qty!.value : 0) || a.i - b.i).map(({ v }) => v.sku);
+}
+
 export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props) {
   const hydrated = useHydrated();
   const add = useCart((s) => s.add);
@@ -67,6 +73,9 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   const [needVet, setNeedVet] = useState(false);
   const [live, setLive] = useState<Live>({});
   const [liveLoaded, setLiveLoaded] = useState(false);
+  // L'ordre suit les disponibilités du moment dès qu'elles arrivent, sauf si le client a déjà posé le doigt sur la liste.
+  const [order, setOrder] = useState(() => arrange(variants, (v) => !!offLabel([v.state ?? "on_order"])));
+  const touched = useRef(false);
   const { account } = useAccount();
   const [alertContact, setAlertContact] = useState("");
   const [alertState, setAlertState] = useState<{ done: boolean; error: string | null }>({ done: false, error: null });
@@ -93,6 +102,11 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   const availabilityOf = (v: Props["variants"][number] | null): Availability => (v && live[v.sku]?.availability) || (v && liveLoaded ? "discontinued" : v?.state ?? "on_order");
   /** « En rupture » ou « Indisponible » si aucun de ces formats ne peut être commandé, sinon null. */
   const offOf = (list: Props["variants"]) => offLabel(list.map(availabilityOf));
+  useEffect(() => {
+    if (liveLoaded && !touched.current) setOrder(arrange(variants, (v) => !!offOf([v])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveLoaded, live]);
+  const listed = order.map((id) => variants.find((v) => v.sku === id)).filter((v) => v !== undefined);
   // Rien n'est encore choisi et rien ne peut l'être : la fiche le dit d'emblée, avec le même mot que la carte.
   const soldOut = selected ? null : offOf(variants);
   const avail = !soldOut ? AVAILABILITY[availabilityOf(selected)] : {
@@ -125,7 +139,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   const otherPhoto = !!selected && !selected.image && !!photo;
   // Vignette active : celle de la photo affichée, ou celle qui représente sa couleur / son modèle.
   const isCurrent = (g: string) => photo === g || (photo !== null && photos.thumb[photo] === g);
-  const choose = (v: Variant) => { setSku(v.sku); setNeedChoice(false); setAdded(false); setAlertState({ done: false, error: null }); if (v.image) setPhoto(photos.shown[v.image] ?? v.image); if (v.axes) { setAxis({ color: v.axes.color, size: v.axes.size }); setAxisNote(null); } };
+  const choose = (v: Variant) => { touched.current = true; setSku(v.sku); setNeedChoice(false); setAdded(false); setAlertState({ done: false, error: null }); if (v.image) setPhoto(photos.shown[v.image] ?? v.image); if (v.axes) { setAxis({ color: v.axes.color, size: v.axes.size }); setAxisNote(null); } };
   const askAlert = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selected) return;
@@ -178,22 +192,36 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+    <div className="grid gap-y-4 lg:grid-cols-[1.05fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0">
+      {/* Nom et prix d'abord : sur téléphone, ils sont au-dessus de la photo, visibles dès l'ouverture. */}
+      <div className="lg:col-start-2 lg:row-start-1">
+        {product.brand && <Link href={`/marques/${product.brandSlug}/`} className="-my-2 inline-flex min-h-10 min-w-10 items-center text-sm font-bold text-coral-700 hover:underline">{product.brand}</Link>}
+        <h1 className="mt-0.5 text-2xl font-extrabold leading-tight sm:mt-1 sm:text-[2.125rem]"><ProductName name={product.name} /></h1>
+
+        <div className="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 lg:mt-5">
+          {!selected && variants.length > 1 && <span className="text-sm font-medium text-navy-600">À partir de</span>}
+          <Price value={price} size="xl" />
+          {compareAt && compareAt > price && <span className="text-base font-semibold text-navy-500 line-through">{formatPrice(compareAt)}</span>}
+          {unit && <span className="text-sm text-navy-600">soit {formatPrice(unit.value)} / {unit.label}</span>}
+        </div>
+      </div>
+
       {/* Galerie */}
-      <div className="min-w-0 lg:sticky lg:top-44 lg:self-start">
+      <div className="min-w-0 lg:sticky lg:top-44 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
         <div className="relative overflow-hidden rounded-[var(--radius-tile)] bg-white shadow-[var(--shadow-card)]">
-          <button ref={zoomButton} type="button" onClick={() => photo && setZoom(true)} className="block aspect-square w-full cursor-zoom-in" aria-label="Agrandir la photo" disabled={!photo}>
-            <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={otherPhoto ? product.alt : selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" data-fly-source className="h-full w-full object-contain p-6 sm:p-10" />
+          <button ref={zoomButton} type="button" onClick={() => photo && setZoom(true)} className="block aspect-[8/5] w-full cursor-zoom-in lg:aspect-square" aria-label="Agrandir la photo" disabled={!photo}>
+            <img src={photo ? url(photo) : asset("/brand/photo-a-venir.webp")} alt={otherPhoto ? product.alt : selected?.alt ?? product.alt} width={900} height={900} fetchPriority="high" data-fly-source className="h-full w-full object-contain p-3 sm:p-10" />
           </button>
           {otherPhoto && <p className="absolute inset-x-4 bottom-4 mr-14 w-fit rounded-full bg-navy-900 px-3 py-1.5 text-xs font-semibold text-white">Photo d'un autre modèle de la gamme</p>}
           {product.isVet && <span className="badge badge-vet absolute left-4 top-4"><Stethoscope size={13} aria-hidden /> Gamme vétérinaire</span>}
           {photo && <span className="pointer-events-none absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-navy-700 shadow ring-1 ring-navy-100"><ZoomIn size={18} aria-hidden /></span>}
         </div>
         {gallery.length > 1 && (
-          <ul className="scroll-row mt-3 !gap-2" aria-label="Photos du produit">
+          // Une marge tout autour : sans elle, la rangée coupait le cadre de la photo choisie.
+          <ul className="scroll-row -mx-1 mt-1.5 !gap-2 px-1 pt-1 [scroll-padding-inline:0.25rem] sm:mt-2" aria-label="Photos du produit">
             {gallery.map((g, i) => (
               <li key={g}>
-                <button type="button" onClick={() => setPhoto(g)} aria-label={`Photo ${i + 1}`} aria-current={isCurrent(g) ? "true" : undefined} className={`block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-xl bg-white p-1 transition ${isCurrent(g) ? "ring-2 ring-navy-900" : "ring-1 ring-navy-100 hover:ring-navy-300"}`}>
+                <button type="button" onClick={() => setPhoto(g)} aria-label={`Photo ${i + 1}`} aria-current={isCurrent(g) ? "true" : undefined} className={`block h-14 w-14 overflow-hidden rounded-xl bg-white p-1 transition sm:h-[4.5rem] sm:w-[4.5rem] ${isCurrent(g) ? "ring-2 ring-navy-900" : "ring-1 ring-navy-100 hover:ring-navy-300"}`}>
                   <img src={url(g, "s")} alt="" width={72} height={72} loading="lazy" className="h-full w-full object-contain" />
                 </button>
               </li>
@@ -203,19 +231,9 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
       </div>
 
       {/* Achat */}
-      <div>
-        {product.brand && <Link href={`/marques/${product.brandSlug}/`} className="-my-2 inline-flex min-h-10 min-w-10 items-center text-sm font-bold text-coral-700 hover:underline">{product.brand}</Link>}
-        <h1 className="mt-1 text-[1.75rem] font-extrabold leading-tight sm:text-[2.125rem]"><ProductName name={product.name} /></h1>
-
-        <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          {!selected && variants.length > 1 && <span className="text-sm font-medium text-navy-600">À partir de</span>}
-          <Price value={price} size="xl" />
-          {compareAt && compareAt > price && <span className="text-base font-semibold text-navy-500 line-through">{formatPrice(compareAt)}</span>}
-          {unit && <span className="text-sm text-navy-600">soit {formatPrice(unit.value)} / {unit.label}</span>}
-        </div>
-
+      <div className="min-w-0 lg:col-start-2 lg:row-start-2">
         {twoAxes ? (
-          <div id="choix-variante" className={`mt-6 scroll-mt-48 space-y-5 ${needChoice ? ALERT_BOX : ""}`}>
+          <div id="choix-variante" className={`lg:mt-6 scroll-mt-48 space-y-5 ${needChoice ? ALERT_BOX : ""}`}>
             {needChoice && <p className="field-error !mt-0" role="alert">Choisissez une couleur et une taille avant d'ajouter au panier.</p>}
             <fieldset>
               <legend className="mb-2.5 text-sm font-bold">Couleur : <span className={`font-medium ${axis.color ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{axis.color ?? "à choisir"}</span></legend>
@@ -253,14 +271,14 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
             {axisNote && <p className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-600" role="status">{axisNote}</p>}
           </div>
         ) : variants.length > 1 && (
-          <fieldset id="choix-variante" className={`mt-6 scroll-mt-48 ${needChoice ? ALERT_BOX : ""}`}>
+          <fieldset id="choix-variante" onPointerDown={() => { touched.current = true; }} className={`lg:mt-6 scroll-mt-48 ${needChoice ? ALERT_BOX : ""}`}>
             <legend className={`mb-2.5 text-sm font-bold ${needChoice ? "float-left w-full" : ""}`}>
               {optionTitle} : <span className={`font-medium ${selected ? "text-navy-700" : needChoice ? "text-coral-700" : "text-navy-500"}`}>{selected ? selected.label : "à choisir"}</span>
             </legend>
             {needChoice && <p className="field-error clear-both !mt-0 mb-2.5" role="alert">Choisissez une option avant d'ajouter au panier.</p>}
             {/* Avec le prix au kilo, un choix occupe plus d'une demi-largeur de téléphone : deux colonnes égales plutôt qu'une longue liste. */}
             <div className={variants.some((v) => unitOf(v) != null) ? "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" : "flex flex-wrap gap-2"} role="radiogroup" aria-label={optionTitle}>
-              {variants.map((v) => {
+              {listed.map((v) => {
                 const on = v.sku === sku;
                 const off = offOf([v]);
                 return (
@@ -352,7 +370,7 @@ export function BuyBox({ product, variants, gallery, photos = NO_PHOTOS }: Props
 
       {/* Barre d'achat collante sur mobile : présente tant que le bouton principal n'est pas à l'écran, jamais pour un article indisponible. */}
       {hydrated && ctaHidden && avail.orderable && (
-        <div className="fixed inset-x-0 bottom-16 z-20 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2.5 shadow-[0_-8px_24px_rgba(15,42,77,0.08)] backdrop-blur lg:hidden" role="region" aria-label="Ajout rapide au panier">
+        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-line bg-white/95 px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_rgba(15,42,77,0.08)] backdrop-blur lg:hidden" role="region" aria-label="Ajout rapide au panier">
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-xs leading-tight text-navy-600">{selected ? (selected.label === "Format unique" ? product.name : selected.label) : `${variants.length} choix`}</p>
             <Price value={price} size="md" />
