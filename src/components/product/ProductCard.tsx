@@ -58,9 +58,9 @@ export function ProductCard({ p, priority = false, compact = false }: { p: ShopC
             decoding="async"
             className="h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.06]"
           />
-          {/* Carte étroite (deux par ligne sur téléphone) : les pastilles passent en bas pour ne pas glisser sous le cœur. */}
+          {/* Carte étroite : les pastilles passent en bas pour ne pas glisser sous le cœur, avec un mot plus court pour laisser sa place à la balance, même avant l'arrivée de la police. */}
           <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1 @min-[13rem]:bottom-auto @min-[13rem]:top-2">
-            {p.isVet && <span className="badge badge-vet whitespace-nowrap"><Stethoscope size={12} aria-hidden className="@max-[6.5rem]:hidden" /> <span className="@min-[12.5rem]:hidden">Vétérinaire</span><span className="hidden @min-[12.5rem]:inline">Gamme vétérinaire</span></span>}
+            {p.isVet && <span className="badge badge-vet whitespace-nowrap"><Stethoscope size={12} aria-hidden className="@max-[6.5rem]:hidden" /> <span className="@min-[13rem]:hidden">Vétérinaire</span><span className="hidden @min-[13rem]:inline">Gamme vétérinaire</span></span>}
             {now.discount > 0 && <span className="badge bg-coral-500 font-bold text-navy-950">− {now.discount} %</span>}
             {now.off && <span className="badge badge-mute">{now.off}</span>}
           </div>

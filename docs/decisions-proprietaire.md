@@ -22,7 +22,6 @@ Liste à jour au 01/01/2027. Rien de ce qui suit n'a été décidé à votre pla
 
 | # | Question | Ce que cela débloque |
 |---|---|---|
-| 27 | Quels points de la revue du design du 1er janvier faire ? Conseil : d'abord 1 à 11 (défauts, téléphone, les deux portes de l'accueil), puis 12 à 15. La liste est dans `docs/journal.md` | Un accueil et des fiches plus forts sur téléphone |
 | 28 | Une photo du comptoir ou de l'équipe, et trois phrases : qui vous êtes, depuis quand, pourquoi | La page « Qui sommes-nous » |
 | 29 | Allumer l'e-mail qui demande un avis cinq jours après la livraison ? | De vrais avis sur les fiches |
 

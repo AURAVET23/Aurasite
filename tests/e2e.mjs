@@ -1664,8 +1664,10 @@ async function boutiqueReliee(options, etats, attente = null) {
   const etat = (sku) => { const e = etats[sku] ?? etats[ref[formats[sku].s]]; return { prix: typeof e === "number" ? e : formats[sku].p, dispo: typeof e === "string" ? e : "in_stock" }; };
   const ctx = await browser.newContext(options);
   await ctx.route(/\/_next\/static\/chunks\/[^?]+\.js/, async (r) => {
-    const res = await r.fetch();
-    await r.fulfill({ response: res, body: (await res.text()).replace(/\{url:[^,{}]*,anonKey:[^,{}]*\}/, '{url:"https://base.simulee",anonKey:"essai"}') });
+    try {
+      const res = await r.fetch();
+      await r.fulfill({ response: res, body: (await res.text()).replace(/\{url:[^,{}]*,anonKey:[^,{}]*\}/, '{url:"https://base.simulee",anonKey:"essai"}') });
+    } catch (e) { if (!/disposed|closed/.test(e.message)) throw e; } // la page s'est fermée pendant la lecture d'un fichier : rien à rendre
   });
   await ctx.route("https://base.simulee/**", async (r) => {
     await attente;
@@ -2499,7 +2501,7 @@ await test("Rayons : chaque rubrique a sa vitrine ou sa petite porte, son produi
     const ctx = await browser.newContext({ viewport: { width, height: 900 } }), p = await ctx.newPage();
     try {
       for (const url of ["/chien/gamelles-et-distributeurs/", "/nutrition-veterinaire/", "/"]) {
-        await p.goto(BASE + url, { waitUntil: "networkidle" });
+        await p.goto(BASE + url, { waitUntil: "networkidle" }); await p.evaluate(() => document.fonts.ready.then(() => true));
         const { petits, chocs, vus } = await p.evaluate(async () => {
           const cartes = [...document.querySelectorAll("main article")].filter((a) => a.querySelector(".bg-frame > img")).slice(0, 12), petits = [], chocs = [], N = 140, toile = Object.assign(document.createElement("canvas"), { width: N, height: N }), c = toile.getContext("2d", { willReadFrequently: true });
           for (const a of cartes) {
