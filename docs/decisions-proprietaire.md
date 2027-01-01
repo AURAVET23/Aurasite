@@ -50,7 +50,7 @@ Qui traite les commandes et sur quel téléphone ; colis refusés et rembourseme
 
 ## Fait
 
-30/12 : domaine `aura-petshop.com` relié, nouvelle boutique en ligne à la place de l'ancienne (WordPress effacé à votre demande, sauvegarde prise juste avant). 31/12 : boîte `commandes@aura-petshop.com`, adresse de l'équipe, « Send Email hook » et adresses de retour de connexion réglés ; deux commandes d'essai réelles reçues par l'équipe et par le client ; relevé du stock du fournisseur remis en marche le soir, une fois par jour, à votre demande.
+30/12 : domaine `aura-petshop.com` relié, nouvelle boutique en ligne à la place de l'ancienne (WordPress effacé à votre demande, sauvegarde prise juste avant). 31/12 : boîte `commandes@aura-petshop.com`, adresse de l'équipe, « Send Email hook » et adresses de retour de connexion réglés ; deux commandes d'essai réelles reçues par l'équipe et par le client ; relevé du stock du fournisseur remis en marche le soir, une fois par jour, à votre demande. 01/01 : nouveau design en ligne (les quinze points, le chat et le chien en 3D, les produits en grand), après votre vérification.
 
 ## Ce qui tourne tout seul
 
