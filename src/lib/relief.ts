@@ -62,13 +62,22 @@ function build(img: HTMLImageElement, map: HTMLImageElement): Relief | null {
   const sheet = document.createElement("canvas"), pen = sheet.getContext("2d")!, n = COLS + 1;
   sheet.width = n; sheet.height = ROWS + 1;
   pen.drawImage(map, 0, 0, n, ROWS + 1);
-  const px = pen.getImageData(0, 0, n, ROWS + 1).data;
-  const z = (i: number, j: number) => px[(Math.min(ROWS, Math.max(0, j)) * n + Math.min(COLS, Math.max(0, i))) * 4] / 255;
-  const points = new Float32Array(n * (ROWS + 1) * 5), cells = new Uint16Array(COLS * ROWS * 6);
-  for (let j = 0, k = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++, k += 5) points.set([i / COLS, j / ROWS, z(i, j), z(i - 1, j) - z(i + 1, j), z(i, j - 1) - z(i, j + 1)], k);
+  const px = pen.getImageData(0, 0, n, ROWS + 1).data, near = new Uint8Array(n * (ROWS + 1));
+  for (let c = 0; c < near.length; c++) near[c] = px[c * 4];
+  const points = new Float32Array(near.length * 5), cells = new Uint16Array(COLS * ROWS * 6);
+  for (let j = 0, c = 0, k = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++, c++) {
+    points[k++] = i / COLS; points[k++] = j / ROWS; points[k++] = near[c] / 255;
+    points[k++] = (near[i ? c - 1 : c] - near[i < COLS ? c + 1 : c]) / 255; points[k++] = (near[j ? c - n : c] - near[j < ROWS ? c + n : c]) / 255;
+  }
   // Les carreaux du fond d'abord, ceux de devant ensuite : en tournant, la poitrine passe devant le dos, et jamais l'inverse.
-  const order = Array.from({ length: COLS * ROWS }, (_, c) => c), depth = (c: number) => points[(Math.floor(c / COLS) * n + (c % COLS)) * 5 + 2];
-  order.sort((a, b) => depth(a) - depth(b)).forEach((c, k) => { const a = Math.floor(c / COLS) * n + (c % COLS); cells.set([a, a + 1, a + n, a + 1, a + n + 1, a + n], k * 6); });
+  // Rangés par casiers de profondeur (256), en deux passages : un téléphone modeste n'y passe que quelques millisecondes.
+  const shelf = new Uint32Array(257);
+  for (let c = 0; c < COLS * ROWS; c++) shelf[near[c + Math.floor(c / COLS)] + 1]++;
+  for (let d = 0; d < 256; d++) shelf[d + 1] += shelf[d];
+  for (let c = 0; c < COLS * ROWS; c++) {
+    const a = c + Math.floor(c / COLS), k = shelf[near[a]]++ * 6;   // deux triangles : a, a+1, a+n puis a+1, a+n+1, a+n
+    cells[k] = a; cells[k + 1] = cells[k + 3] = a + 1; cells[k + 2] = cells[k + 5] = a + n; cells[k + 4] = a + n + 1;
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cells, gl.STATIC_DRAW);
   for (const [name, size, at] of [["point", 3, 0], ["slope", 2, 12]] as const) { const a = gl.getAttribLocation(program, name); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, 20, at); }

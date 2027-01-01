@@ -36,7 +36,7 @@ export function doorsInRelief(portes: HTMLElement): () => void {
   const pets = [...portes.querySelectorAll<HTMLImageElement>(".porte-vue > img")].map((img, i) => ({ img, side: i ? -1 : 1, relief: null as Relief | null }));
   const open = spring(95, 12), nod = spring(70, 10), lookX = spring(60, 13), lookY = spring(60, 13), mouse = { x: 0, y: 0 };
   let over = false;
-  const stage = scene(portes, () => later(() => pets.forEach(async (pet) => { const r = await relief(pet.img); if (over) r?.stop(); else { pet.relief = r; stage.wake(); } })), (dt, speed) => {
+  const stage = scene(portes, () => pets.forEach((pet) => later(async () => { const r = await relief(pet.img); if (over) r?.stop(); else { pet.relief = r; stage.wake(); } })), (dt, speed) => {
     // Ordinateur : le temps que la scène reste à l'écran. Téléphone : le temps que les portes montent du bas vers le haut de l'écran.
     const held = portes.closest(".scene")?.querySelector<HTMLElement>(".scene-course")?.offsetHeight, course = held ? held * 0.92 : (portes.getBoundingClientRect().bottom + window.scrollY) * 0.5, moving = [
       open.to(between(window.scrollY / course), dt), nod.to(between(speed / 2600, -1, 1), dt), lookX.to(mouse.x, dt), lookY.to(mouse.y, dt),
