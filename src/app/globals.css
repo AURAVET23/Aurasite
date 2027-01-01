@@ -269,8 +269,8 @@
      La tête dépasse de l'arche ; plus bas, le corps s'arrête aux montants (la découpe s'y raccorde en biais, sans marche). */
   .portes { display: flex; gap: 0.75rem; }
   .porte { position: relative; display: block; flex: 1 1 0; min-width: 0; height: var(--porte-h); container-type: inline-size; transition: flex-grow 0.5s var(--ease-out-soft); -webkit-tap-highlight-color: transparent; }
-  .porte-chat { --porte-c: var(--color-coral-500); --bete-x: -55%; --repere: var(--color-navy-900); }
-  .porte-chien { --porte-c: var(--color-navy-900); --bete-x: -63%; --repere: var(--color-coral-500); }
+  .porte-chat { --sens: 1; --tranche: #b9503f; --porte-c: var(--color-coral-500); --bete-x: -55%; --repere: var(--color-navy-900); }
+  .porte-chien { --sens: -1; --tranche: #234a7d; --porte-c: var(--color-navy-900); --bete-x: -63%; --repere: var(--color-coral-500); }
   .porte-fond { position: absolute; inset: 0; border-radius: 999px 999px 0 0; background: var(--porte-c); }
   .porte-vue { position: absolute; inset: 0; clip-path: polygon(-9% -60%, 109% -60%, 109% 28%, 100% 48%, 100% 100%, 0 100%, 0 48%, -9% 28%); }
   .porte-vue > img { position: absolute; bottom: 0; left: 50%; height: 116%; width: auto; max-width: none; transform: translate(var(--bete-x), 0); transform-origin: 50% 100%; transition: transform 0.5s var(--ease-out-soft); }
@@ -289,7 +289,40 @@
     .portes:hover > .porte { flex-grow: 0.88; }
     .portes > .porte:hover { flex-grow: 1.2; }
     .porte:hover .porte-vue > img { transform: translate(var(--bete-x), 0) scale(1.04); }
+    .porte:hover .porte-vue > .en-relief { transform: translate(calc((var(--bete-x) - 16%) / 1.32), 0) scale(1.04); }
     .porte:hover .porte-nom > svg { transform: translateX(4px); }
+  }
+
+  /* ── Les portes en trois dimensions, au défilement (lib/au-defilement) ── `--p` va de 0 (au repos) à 1, `--sort` dit si l'animal
+     est sorti. Comme dans un livre animé : la porte bascule en arrière, l'animal en sort et reste debout, face au visiteur.
+     `data-relief` n'existe que pendant le mouvement : au repos, rien de tout ceci ne s'applique.
+     Chaque porte a sa perspective, vue du milieu des deux, et ses plans restent dans l'ordre de la page. Pas de `preserve-3d` : en triant des plans
+     qui se touchent, Chrome coupait les têtes et passait la porte devant l'animal. L'épaisseur est une pile d'ombres nettes. */
+  .porte-ombre { display: none; }
+  .portes[data-relief] > .porte { perspective: calc(var(--porte-h) * 2); perspective-origin: calc(50% + var(--sens) * 55%) 20%; }
+  .portes[data-relief] .porte-fond { --dx: calc(var(--p) * var(--sens) * -0.16rem); --dy: calc(var(--p) * 0.13rem); overflow: hidden; transform-origin: 50% 100%;
+    transform: rotateX(calc(var(--p) * 36deg)) rotateY(calc(var(--p) * var(--sens) * 32deg));
+    box-shadow: var(--dx) var(--dy) var(--tranche), calc(var(--dx) * 2) calc(var(--dy) * 2) var(--tranche), calc(var(--dx) * 3) calc(var(--dy) * 3) var(--tranche), calc(var(--dx) * 4) calc(var(--dy) * 4) var(--tranche), calc(var(--dx) * 5) calc(var(--dy) * 5) var(--tranche), calc(var(--dx) * 6) calc(var(--dy) * 6) var(--tranche), calc(var(--dx) * 7) calc(var(--dy) * 7) var(--tranche); }
+  /* La queue du chien passe derrière la porte du chat : elle ne cache pas son nom. */
+  .portes[data-relief] > .porte-chat { z-index: 1; }
+  /* La lumière glisse sur la porte quand elle tourne. */
+  .portes[data-relief] .porte-fond::after { content: ""; position: absolute; inset: 0; background: linear-gradient(calc(90deg * var(--sens)), rgb(255 255 255 / 0.28), transparent 45%, rgb(6 18 37 / 0.3)); opacity: var(--p); }
+  .portes[data-relief] .porte-ombre { display: block; position: absolute; bottom: -11%; left: 50%; height: 133%; aspect-ratio: 113 / 184; background: var(--ombre) center / 100% 100% no-repeat; opacity: calc(var(--sort) * 0.42); transform: translate(calc(var(--bete-x) + var(--p) * var(--sens) * 24%), calc(var(--p) * 4%)); }
+  .portes[data-relief] .porte-chien .porte-ombre { aspect-ratio: 121 / 184; opacity: calc(var(--sort) * 0.7); }
+  /* L'animal avance vers le visiteur (il grandit), son nom reste à sa place. La découpe des montants se fait dans le dessin (lib/relief). */
+  .portes[data-relief] .porte-vue { clip-path: none; transform-origin: calc(50% + var(--sens) * 30%) var(--appui, 62%); transform: scale(calc(1 + var(--p) * 0.15)); }
+  .portes[data-relief] .porte-nom { box-shadow: 0 calc(0.25rem + var(--p) * 0.75rem) calc(1rem + var(--p) * 1.25rem) -0.25rem rgb(6 18 37 / 0.35); }
+  /* Le dessin en relief, posé sur la photo avec 16 % de marge de chaque côté. */
+  .en-relief { position: absolute; max-width: none; pointer-events: none; }
+  .porte-vue > .en-relief { bottom: -18.56%; left: 50%; height: 153.12%; width: auto; transform: translate(calc((var(--bete-x) - 16%) / 1.32), 0); transform-origin: 50% 87.9%; transition: transform 0.5s var(--ease-out-soft); }
+
+  /* Ordinateur : l'accueil tient l'écran (entre le menu et le bas de la fenêtre) pendant que les portes s'ouvrent, puis la page continue. */
+  .scene-course { display: none; }
+  @media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    .js .scene-cadre { position: sticky; top: 9.875rem; display: flex; flex-direction: column; min-height: calc(100vh - 9.875rem); }
+    .js .scene-cadre > section:first-child { flex: 1 0 auto; display: grid; align-items: end; }
+    .js .scene-course { display: block; height: 55vh; }
+    .js .scene { --appui: 0%; }
   }
 
   /* Haut de l'accueil. Téléphone tenu droit : le titre et les portes tiennent ensemble dans la hauteur vraiment visible
@@ -309,7 +342,8 @@
 
   /* Bandeau d'un grand rayon : la porte ouverte. L'animal s'y penche, ses oreilles dépassent du cadre. */
   .bandeau { position: relative; border-radius: var(--radius-tile); min-height: 7.25rem; }
-  .bandeau-vue { position: absolute; inset: 0; clip-path: inset(-3rem 0 0 0 round 0 0 var(--radius-tile) var(--radius-tile)); }
+  /* `overflow-x` : le dessin en relief est plus large que la photo, il ne doit pas élargir la page. */
+  .bandeau-vue { position: absolute; inset: 0; overflow-x: clip; clip-path: inset(-3rem 0 0 0 round 0 0 var(--radius-tile) var(--radius-tile)); }
   .bandeau-vue > img { position: absolute; top: -1rem; right: 2%; height: 15.5rem; width: auto; max-width: none; }
   @media (min-width: 40rem) { .bandeau { min-height: 11rem; } .bandeau-vue > img { right: 4%; height: 20rem; } }
   @media (min-width: 64rem) { .bandeau { min-height: clamp(9rem, 20vh, 13.5rem); } .bandeau-vue > img { top: -1.75rem; right: 6%; height: 27rem; } }

@@ -6,12 +6,13 @@ import { ArrowRight, Banknote, MapPin, MessageCircle, Truck } from "lucide-react
 import { ROW, VET, homeData } from "@/lib/home";
 import { guideCover, guides } from "@/lib/guides";
 import { asset, site } from "@/lib/config";
-import { petCutout } from "@/lib/pets";
 import { Reveal } from "@/components/motion/Reveal";
 import { Marquee } from "@/components/motion/Marquee";
 import { Parallax } from "@/components/motion/Parallax";
 import { ProductRow } from "@/components/product/ProductRow";
+import { Bete } from "@/components/ui/Bete";
 import { PorteLien } from "@/components/home/Porte";
+import { Portes } from "@/components/home/Portes";
 import { Journee } from "@/components/home/Journee";
 import { VetPicks } from "@/components/home/VetPicks";
 import { ForYourPet } from "@/components/product/ForYourPet";
@@ -54,7 +55,10 @@ export default function HomePage() {
 
   return (
     <>
-      {/* ───── Haut de page : deux portes, le chat et le chien en sortent ───── */}
+      {/* ───── Haut de page : deux portes, le chat et le chien en sortent ─────
+          Ordinateur : la scène reste à l'écran pendant que les portes basculent (`.scene` dans globals.css), puis la page continue. */}
+      <div className="scene">
+      <div className="scene-cadre">
       <section className="relative overflow-hidden">
         <Parallax decorative speed={0.14} className="pointer-events-none absolute -left-48 top-[44%] h-[30rem] w-[30rem] rounded-full bg-mist/70" />
         <Parallax decorative speed={0.26} className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-saffron-100 lg:-right-28 lg:h-64 lg:w-64" />
@@ -70,10 +74,10 @@ export default function HomePage() {
           </div>
           <div className="seuil-portes relative mx-auto w-full max-w-[38rem] self-end lg:max-w-none">
             <div aria-hidden className="animate-bob absolute right-[9%] top-[-22%] hidden h-28 w-28 rounded-full bg-saffron-300 lg:block" />
-            <div className="portes">
+            <Portes>
               <PorteLien animal="chat" label="Le rayon chat" delay={80} />
               <PorteLien animal="chien" label="Le rayon chien" delay={200} />
-            </div>
+            </Portes>
           </div>
         </div>
         <p className={`container-page animate-rise ${hand} py-4 text-center text-[1.3125rem] text-coral-700 sm:text-[1.625rem] lg:hidden`} style={{ animationDelay: "420ms" }}>Commandez en quelques clics, on s'occupe du reste</p>
@@ -83,6 +87,9 @@ export default function HomePage() {
       <section aria-label="Nos engagements en bref" className="bg-navy-900 py-4 text-white">
         <Marquee control label="Nos engagements" speed={42} items={promises.map((t) => <span key={t} className="flex items-center gap-4 px-5 font-display text-base font-bold sm:text-lg"><Crescent className="text-coral-400" /> {t}</span>)} />
       </section>
+      </div>
+      <div aria-hidden className="scene-course" />
+      </div>
 
       {/* ───── Grands rayons : chaque rayon derrière sa petite porte ───── */}
       <section className="container-page mt-12 lg:mt-20" aria-labelledby="t-cats">
@@ -124,7 +131,7 @@ export default function HomePage() {
             </ul>
           </Reveal>
           <Reveal delay={100} className="relative mt-5 rounded-[var(--radius-tile)] bg-saffron-300 p-6 sm:p-9 lg:mt-0">
-            <span aria-hidden className="bandeau-vue"><img {...petCutout("chat")} sizes="220px" alt="" loading="lazy" className="!right-[-3%] !top-auto !h-[13.5rem] bottom-[-3.5rem] sm:!right-[24%] sm:!h-[19rem]" /><img {...petCutout("chien")} sizes="240px" alt="" loading="lazy" className="!right-[1%] !top-auto !hidden !h-[21rem] bottom-[-3.5rem] sm:!block" /></span>
+            <span aria-hidden className="bandeau-vue"><Bete animal="chat" sizes="220px" className="!right-[-3%] !top-auto !h-[13.5rem] bottom-[-3.5rem] sm:!right-[24%] sm:!h-[19rem]" /><Bete animal="chien" sizes="240px" className="!right-[1%] !top-auto !hidden !h-[21rem] bottom-[-3.5rem] sm:!block" /></span>
             <div className="relative max-w-[15rem] sm:max-w-[17rem]">
               <h2 className="title-xl">Vous hésitez ?</h2>
               <p className="mt-2 text-navy-800">Quelques questions sur votre compagnon, et vous voyez les aliments qui lui correspondent.</p>

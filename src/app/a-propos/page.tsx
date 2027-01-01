@@ -4,7 +4,7 @@ import Link from "@/components/ui/Link";
 import { Banknote, PhoneCall, ShoppingBag } from "lucide-react";
 import { brands, products } from "@/lib/catalog";
 import { asset } from "@/lib/config";
-import { petCutout } from "@/lib/pets";
+import { Bete } from "@/components/ui/Bete";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SitePhoto } from "@/components/ui/SitePhoto";
 
@@ -24,8 +24,8 @@ export default function Page() {
       <Breadcrumb items={[{ name: "Qui sommes-nous" }]} />
       <header className="bandeau mt-4 flex !min-h-[17rem] flex-col justify-start bg-saffron-300 px-5 pb-[10.5rem] pt-7 sm:!min-h-[20rem] sm:justify-center sm:px-10 sm:py-10 lg:mt-6 lg:px-14">
         <span aria-hidden className="bandeau-vue">
-          <img {...petCutout("chat")} sizes="(min-width: 640px) 260px, 160px" alt="" className="!right-[38%] !top-auto !h-[13rem] bottom-[-2.5rem] sm:!right-[25%] sm:!h-[20.5rem] lg:!right-[24%] lg:!h-[22rem]" />
-          <img {...petCutout("chien")} sizes="(min-width: 640px) 290px, 170px" alt="" className="!right-[2%] !top-auto !h-[14rem] bottom-[-2.5rem] sm:!h-[23rem] lg:!right-[4%] lg:!h-[24.5rem]" />
+          <Bete animal="chat" sizes="(min-width: 640px) 260px, 160px" priority className="!right-[38%] !top-auto !h-[13rem] bottom-[-2.5rem] sm:!right-[25%] sm:!h-[20.5rem] lg:!right-[24%] lg:!h-[22rem]" />
+          <Bete animal="chien" sizes="(min-width: 640px) 290px, 170px" priority className="!right-[2%] !top-auto !h-[14rem] bottom-[-2.5rem] sm:!h-[23rem] lg:!right-[4%] lg:!h-[24.5rem]" />
         </span>
         <h1 className="relative whitespace-nowrap text-[2.125rem] font-extrabold leading-none sm:text-[2.5rem] lg:text-[3.5rem]">Qui sommes-nous</h1>
         <p className="relative mt-3 max-w-[22rem] text-[1.0625rem] leading-relaxed sm:max-w-[17rem] lg:max-w-[24rem] lg:text-lg">AURA PET SHOP est une animalerie en ligne tunisienne, pour les chats et les chiens.</p>

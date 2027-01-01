@@ -36,7 +36,8 @@ async function until(fn, msg, timeout = 6000) {
   throw new Error(typeof msg === "function" ? msg(last) : msg);
 }
 
-const browser = await playwright[ENGINE].launch();
+// Sans carte graphique (machine d'essai), Chrome ne dessine le relief du chat et du chien que si on le lui demande.
+const browser = await playwright[ENGINE].launch(ENGINE === "chromium" ? { args: ["--enable-unsafe-swiftshader"] } : {});
 if (ENGINE !== "chromium") {
   const open = browser.newContext.bind(browser);
   browser.newContext = async ({ isMobile, permissions, ...o } = {}) => {
@@ -2302,6 +2303,45 @@ await test("Accueil, les deux portes : visibles dès l'ouverture sur tous les é
       assert((await q.evaluate(() => window.poses)) === 0, reducedMotion === "reduce" ? "« animations réduites » : la porte ne doit pas s'animer" : "nouvel onglet : la porte ne doit pas s'ouvrir sur l'accueil");
     } finally { await ctx2.close(); }
   }
+});
+
+await test("Accueil en trois dimensions : en descendant, les portes basculent, le chat et le chien en sortent ; en remontant, tout reprend sa place ; rien en « animations réduites »", async () => {
+  const etat = (p) => p.evaluate(() => {
+    const portes = document.querySelector(".portes"), rect = (e) => { const r = e.getBoundingClientRect(); return [r.width, r.height].map((v) => Math.round(v)).join("×"); };
+    return { p: parseFloat(portes.style.getPropertyValue("--p")) || 0, bouge: portes.hasAttribute("data-relief"), fonds: [...portes.querySelectorAll(".porte-fond")].map(rect).join(" "), photos: [...portes.querySelectorAll(".porte-vue > img")].map((i) => getComputedStyle(i).visibility).join(" "), dessins: [...portes.querySelectorAll(".en-relief")].map((c) => getComputedStyle(c).visibility).join(" "), large: document.documentElement.scrollWidth - innerWidth };
+  });
+  for (const [nom, opts, y] of [["téléphone", { ...TOUCH, viewport: { width: 390, height: 664 } }, 200], ["ordinateur", { viewport: { width: 1366, height: 768 } }, 330]]) {
+    const ctx = await browser.newContext(opts), p = await ctx.newPage();
+    try {
+      await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(1800);   // le relief se prépare quand la page a fini de s'afficher
+      const repos = await etat(p), webgl = await p.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
+      assert(!repos.bouge && repos.photos === "visible visible" && !/visible/.test(repos.dessins), `${nom}, au repos : la photo seule (${JSON.stringify(repos)})`);
+      assert(!webgl || repos.dessins === "hidden hidden", `${nom} : deux dessins en relief attendus (${repos.dessins})`);
+      await p.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y);
+      await until(async () => (await etat(p)).p > 0.6, `${nom} : les portes ne basculent pas`, 4000);
+      const ouvert = await etat(p);
+      assert(ouvert.bouge && ouvert.fonds !== repos.fonds && ouvert.large <= 0, `${nom}, ouvert : portes basculées sans élargir la page (${JSON.stringify(ouvert)})`);
+      assert(webgl ? ouvert.dessins === "visible visible" && ouvert.photos === "hidden hidden" : ouvert.photos === "visible visible", `${nom}, ouvert : l'animal se voit une seule fois (${JSON.stringify(ouvert)})`);
+      // Le nom du rayon reste lisible et se clique, même ouvert.
+      const dessus = await p.evaluate(() => [...document.querySelectorAll(".porte-nom")].map((n) => { const r = n.getBoundingClientRect(), t = [0.1, 0.5, 0.9].map((k) => document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2)); return t.every((e) => e && n.contains(e)); }));
+      assert(dessus.every(Boolean), `${nom} : un nom de rayon est couvert pendant le mouvement`);
+      if (nom === "ordinateur") {
+        const scene = await p.evaluate(() => { const s = document.querySelector(".scene-cadre").getBoundingClientRect(), h = document.querySelector("header").getBoundingClientRect(); return [Math.round(s.top - h.bottom), document.querySelector(".scene-course").offsetHeight]; });
+        assert(Math.abs(scene[0]) <= 1 && scene[1] > 300, `ordinateur : l'accueil doit rester à l'écran pendant la scène (${scene})`);
+        await p.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), scene[1] + 200); await p.waitForTimeout(300);
+        assert(await p.evaluate(() => document.querySelector(".scene-cadre").getBoundingClientRect().top < document.querySelector("header").getBoundingClientRect().bottom - 150), "ordinateur : après la scène, la page doit continuer");
+      }
+      await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await until(async () => { const r = await etat(p); return (!r.bouge && r.fonds === repos.fonds && r.photos === "visible visible" && !/visible/.test(r.dessins)) || JSON.stringify(r); }, (r) => `${nom}, en haut : tout doit reprendre sa place (${r})`, 6000);
+      await p.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y / 2); await p.waitForTimeout(400);
+      await p.locator('[data-porte="chien"] .porte-nom').click(); await p.waitForURL(/\/chien\/$/); await until(async () => (await calques(p)) === 0, `${nom} : la couleur de la porte reste sur la page`);
+    } finally { await ctx.close(); }
+  }
+  const ctx = await browser.newContext({ ...LARGE, reducedMotion: "reduce" }), p = await ctx.newPage();
+  try {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(1200); await p.evaluate(() => scrollTo({ top: 200, behavior: "instant" })); await p.waitForTimeout(500);
+    const r = await etat(p); assert(!r.bouge && !r.dessins && await p.evaluate(() => document.querySelector(".scene-course").offsetHeight === 0), "« animations réduites » : ni mouvement, ni scène tenue à l'écran");
+  } finally { await ctx.close(); }
 });
 
 /** Ce qu'un téléphone montre vraiment à l'ouverture, barres du navigateur affichées : iPhone récents, grand iPhone, Android courants, iPhone SE. */
