@@ -1,6 +1,6 @@
 # Ce qui attend une décision du propriétaire
 
-Liste à jour au 31/12/2026. Rien de ce qui suit n'a été décidé à votre place. Les réglages eux-mêmes sont expliqués dans `docs/mise-en-route.md`.
+Liste à jour au 01/01/2027. Rien de ce qui suit n'a été décidé à votre place. Les réglages eux-mêmes sont expliqués dans `docs/mise-en-route.md`.
 
 ## Avant d'annoncer la boutique
 
@@ -17,6 +17,14 @@ Liste à jour au 31/12/2026. Rien de ce qui suit n'a été décidé à votre pla
 |---|---|---|
 | 25 | Prévenir le fournisseur, ou lui demander un fichier de stock ? | Un relevé sans risque de blocage, ou plus de relevé du tout |
 | 14 | Rayon poissons : à ouvrir plus tard (183 articles gardés « à trier »). « Barre à lancer » à 110 DT : demander au fournisseur si c'est une barre ou un disque | Rien pour le moment |
+
+## Design
+
+| # | Question | Ce que cela débloque |
+|---|---|---|
+| 27 | Quels points de la revue du design du 1er janvier faire ? Conseil : d'abord 1 à 11 (défauts, téléphone, les deux portes de l'accueil), puis 12 à 15. La liste est dans `docs/journal.md` | Un accueil et des fiches plus forts sur téléphone |
+| 28 | Une photo du comptoir ou de l'équipe, et trois phrases : qui vous êtes, depuis quand, pourquoi | La page « Qui sommes-nous » |
+| 29 | Allumer l'e-mail qui demande un avis cinq jours après la livraison ? | De vrais avis sur les fiches |
 
 ## Catalogue et photos
 

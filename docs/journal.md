@@ -881,3 +881,12 @@ Choix du propriétaire, à la question « à quel rythme relire le stock du four
 - **Réglage** : 80 articles toutes les 48 minutes, soit environ 2 400 lectures par jour (57 600 au rythme d'avant la pause). Un tour complet prend un peu moins de 24 heures.
 - **Premier passage surveillé** : 80 articles lus sur 80 en une minute, aucun échec, aucun changement ; aucun autre passage avant l'heure prévue.
 - **Correction d'une phrase dite au propriétaire** : les disponibilités affichées pendant la pause dataient presque toutes du 30/12 après-midi ; seuls les 80 articles de l'essai avaient été relus le 31/12.
+
+### Revue du design, sans rien modifier (1er janvier 2027, nuit)
+Demande du propriétaire : passer le site au crible de trois méthodes (ga14ctic/awwwards-skill, wondelai/skills top-design, Masalale/awwwards-designer) et des composants de 21st.dev, puis dire quoi changer ou ajouter. **Aucune modification du site avant son accord.** 13 pages regardées sur ordinateur et téléphone, plus tablette, grand écran et petit iPhone. Une page privée avec captures, maquettes et démonstration lui a été remise.
+- **Note** : 7 sur 10 (couleurs 8, typographie 7, mouvement 7, détails 7, mise en page 6). Bases solides ; il manque un moment qu'on retient.
+- **Mesuré sur téléphone (390 x 844)** : première photo de l'accueil à 903 px, sous l'écran ; premier produit après 4 écrans ; accueil de 12 écrans ; premier produit du rayon chien à 1 282 px ; nom du produit caché sous la barre d'achat. Petit iPhone (375 x 553) : en-tête et barre du bas prennent 192 px, soit 35 % de l'écran.
+- **À corriger** : 1. photos décentrées dans les arches des grands rayons (`!w-auto` annule la largeur donnée à l'image) ; 2. trait du titre qui passe sur « Tunisie » ; 3. flèche du menu cachée par la photo ; 4. trois cases de l'accueil de hauteurs différentes ; 5. cadre de la vignette choisie coupé ; 6. formats en rupture avant les formats en stock.
+- **À changer** : 7. accueil en deux portes, le chat et le chien en sortent ; 8. fiche : nom, prix et formats dès l'ouverture, une seule barre ; 9. rayon : rubriques en petites portes, produits dès l'ouverture ; 10. en-tête qui se replie ; 11. accueil plus court, sans répétition ; 12. « Qui sommes-nous » et « Marques » en images.
+- **À ajouter** : 13. une journée avec lui (la lumière suit le défilement) ; 14. l'assistant en images ; 15. l'e-mail de demande d'avis, prêt et éteint.
+- **Déconseillé** : 3D, écran de chargement, curseur spécial, défilement bloqué.
