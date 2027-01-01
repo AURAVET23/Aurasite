@@ -2304,6 +2304,32 @@ await test("Accueil, les deux portes : visibles dès l'ouverture sur tous les é
   }
 });
 
+/** Ce qu'un téléphone montre vraiment à l'ouverture, barres du navigateur affichées : iPhone récents, grand iPhone, Android courants, iPhone SE. */
+const VISIBLES = [[390, 664], [430, 739], [412, 727], [360, 640], [375, 553]];
+await test("Téléphone, barres du navigateur affichées : les portes et leur nom, les premiers produits d'un grand rayon, le prix et le bouton d'une fiche se voient sans défiler", async () => {
+  await Promise.all(VISIBLES.map(async ([width, height]) => {
+    const ctx = await browser.newContext({ ...TOUCH, viewport: { width, height } }), p = await ctx.newPage();
+    // Le bandeau « Version de test » n'existe pas sur le vrai site : on le retire avant de mesurer. `bas` : haut de la barre du bas.
+    const voir = async (url) => {
+      await p.goto(BASE + url, { waitUntil: "networkidle" });
+      await p.evaluate(async () => { [...document.querySelectorAll("p")].find((x) => x.textContent.startsWith("Version de test"))?.remove(); await document.fonts.ready; }); await p.waitForTimeout(1000);
+      return p.evaluate(() => {
+        const fin = (e) => e?.getBoundingClientRect().bottom ?? Infinity, barres = [...document.querySelectorAll("nav, [aria-label='Ajout rapide au panier']")].filter((n) => getComputedStyle(n).position === "fixed" && n.offsetHeight);
+        return { bas: Math.min(...barres.map((n) => n.getBoundingClientRect().top)), noms: [...document.querySelectorAll(".porte-nom")].map(fin), produit: document.querySelector("main article")?.getBoundingClientRect().top, h1: fin(document.querySelector("h1")), prix: fin(document.querySelector("h1")?.nextElementSibling), photo: fin(document.querySelector("[data-fly-source]")), acheter: [...document.querySelectorAll("[aria-label='Ajout rapide au panier'] button")].map((b) => b.textContent.trim()).join() };
+      });
+    };
+    const ici = `${width} × ${height}`;
+    try {
+      for (const url of ["/", "/trouver-son-alimentation/"]) { const r = await voir(url); assert(r.noms.length === 2 && r.noms.every((y) => y <= r.bas), `${ici}, ${url} : le nom des portes finit à ${r.noms.map(Math.round)} px, la barre du bas commence à ${Math.round(r.bas)}`); }
+      // Sur l'iPhone SE, le premier écran d'un rayon s'arrête au tri : les produits suivent.
+      for (const url of ["/chat/", "/chien/"]) { const r = await voir(url); assert(height < 600 || r.produit + 50 <= r.bas, `${ici}, ${url} : premier produit à ${Math.round(r.produit)} px pour ${Math.round(r.bas)}`); }
+      const f = await voir("/p/royal-canin-mini-adult-croquettes-et-patee-pour-petit-chien/");
+      assert(f.h1 < f.bas && f.prix < f.bas && f.acheter === "Choisir", `${ici}, fiche : nom, prix et bouton d'achat (${Math.round(f.prix)} px pour ${Math.round(f.bas)}, « ${f.acheter} »)`);
+      assert(height < 600 || f.photo <= f.bas, `${ici}, fiche : la photo finit à ${Math.round(f.photo)} px pour ${Math.round(f.bas)}`);
+    } finally { await ctx.close(); }
+  }));
+});
+
 await test("Une journée avec lui : le défilement fait avancer l'heure, les boutons et le clavier mènent au bon moment ; au doigt, la rangée glisse ; sans script, tout est là", async () => {
   const ctx = await browser.newContext(LARGE), p = await ctx.newPage();
   const droit = (i) => p.evaluate((k) => { const l = document.querySelectorAll(".jour-moment")[k], b = l.getBoundingClientRect(), h = [...document.querySelectorAll(".jour-heures > button")].findIndex((x) => x.hasAttribute("aria-current")); return Math.abs(b.left) < 2 && Math.abs(b.right - document.documentElement.clientWidth) < 2 && h === k; }, i);

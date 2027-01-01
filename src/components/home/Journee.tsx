@@ -51,7 +51,9 @@ export function Journee() {
       last = t;
       scene.style.setProperty("--moment", String(t));
       skies.forEach((el, k) => { el.style.opacity = String(unit(t - k)); });
-      sun.style.transform = `translate(${(0.5 + (t / LAST) * 0.42) * box.clientWidth}px, ${(0.3 - Math.sin((Math.PI * t) / LAST) * 0.2) * box.clientHeight}px)`;
+      // Ordinateur : l'astre monte, puis redescend. Au doigt : il longe le haut de la photo, sans passer derrière le texte.
+      const height = pinned.matches ? 0.3 - Math.sin((Math.PI * t) / LAST) * 0.2 : 0.3 + (t / LAST) * 0.03;
+      sun.style.transform = `translate(${(0.5 + (t / LAST) * 0.42) * box.clientWidth}px, ${height * box.clientHeight}px)`;
       moon.style.opacity = String(unit((t - 2.1) / 0.7));
       scene.toggleAttribute("data-nuit", t > 2.5);
       setActive(Math.round(t));
@@ -80,6 +82,11 @@ export function Journee() {
           <p className="mt-2 max-w-xl text-[0.9375rem] leading-relaxed opacity-85">Du premier repas au dernier câlin : ce qu'il lui faut, au bon moment.</p>
         </div>
 
+        {/* Au doigt, les heures sont au-dessus de la photo : on voit ce qu'on vient de choisir, même sur un petit écran. */}
+        <div className="container-page jour-heures" role="group" aria-label="Aller à un moment">
+          {MOMENTS.map((m, i) => <button key={m.hour} type="button" aria-current={i === active ? "true" : undefined} aria-label={`${m.hour}, ${m.title.toLowerCase()}`} onClick={() => goTo(i)}>{m.hour}</button>)}
+        </div>
+
         <ol ref={track} className="jour-piste" aria-label="Les moments de la journée">
           {MOMENTS.map((m, i) => (
             <li key={m.hour} className="jour-moment" onFocus={() => { if (i !== active && window.matchMedia(PINNED).matches) goTo(i); }}>
@@ -93,10 +100,6 @@ export function Journee() {
             </li>
           ))}
         </ol>
-
-        <div className="container-page jour-heures" role="group" aria-label="Aller à un moment">
-          {MOMENTS.map((m, i) => <button key={m.hour} type="button" aria-current={i === active ? "true" : undefined} aria-label={`${m.hour}, ${m.title.toLowerCase()}`} onClick={() => goTo(i)}>{m.hour}</button>)}
-        </div>
       </div>
     </section>
   );

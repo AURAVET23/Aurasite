@@ -5,7 +5,7 @@ import { site } from "@/lib/config";
 export interface Crumb { name: string; href?: string }
 
 /** Fil d'Ariane + données structurées BreadcrumbList. */
-export function Breadcrumb({ items }: { items: Crumb[] }) {
+export function Breadcrumb({ items, className = "" }: { items: Crumb[]; className?: string }) {
   const all = [{ name: "Accueil", href: "/" }, ...items];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -13,7 +13,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
     itemListElement: all.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, ...(c.href ? { item: `${site.url}${c.href}` } : {}) })),
   };
   return (
-    <nav aria-label="Fil d'Ariane" className="py-2">
+    <nav aria-label="Fil d'Ariane" className={`py-2 ${className}`}>
       <ol className="flex flex-wrap items-center gap-x-1.5 text-[0.8125rem] text-navy-600">
         {all.map((c, i) => (
           <li key={i} className={`items-center gap-1.5 ${i === all.length - 1 && all.length > 2 ? "hidden sm:flex" : "flex"}`}>

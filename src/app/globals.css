@@ -168,6 +168,11 @@
     background: #fff; color: var(--color-navy-900); box-shadow: inset 0 0 0 1.5px var(--color-navy-200);
     transition: box-shadow 0.15s;
   }
+  /* Listes déroulantes : même forme et même flèche partout. Sans ceci, Safari dessine les siennes, coins carrés et dégradé. */
+  select, select.field {
+    -webkit-appearance: none; appearance: none; padding-right: 2.375rem;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23243a5c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.875rem center / 1rem;
+  }
   .field::placeholder { color: var(--color-navy-400); }
   .field:hover { box-shadow: inset 0 0 0 1.5px var(--color-navy-300); }
   .field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--color-navy-900); }
@@ -287,8 +292,23 @@
     .porte:hover .porte-nom > svg { transform: translateX(4px); }
   }
 
+  /* Haut de l'accueil. Téléphone tenu droit : le titre et les portes tiennent ensemble dans la hauteur vraiment visible
+     (svh : barres du navigateur affichées), entre l'en-tête et la barre du bas. Le titre garde sa taille, les portes prennent
+     la place qui reste : « Le rayon chat » se lit dès l'ouverture, sur un petit écran comme sur un grand. */
+  .seuil { display: grid; --titre: clamp(2.2rem, 11.3vw, 4.25rem); --porte-h: clamp(14rem, 74vw, 22rem); row-gap: clamp(3.25rem, 16vw, 5rem); }
+  @media (min-width: 64rem) { .seuil { --titre: clamp(3.75rem, min(6.45vw, 10.2vh), 5.75rem); --porte-h: clamp(18rem, min(56vh, 36.5vw), 33rem); } }
+  @supports (height: 1svh) {
+    @media (max-width: 63.99rem) and (orientation: portrait) {
+      .seuil { --titre: clamp(2.2rem, min(11.3vw, 6.6svh), 4.25rem); display: flex; flex-direction: column; row-gap: clamp(2.25rem, 8svh, 4.75rem); max-height: calc(100svh - 14.75rem - env(safe-area-inset-bottom, 0px)); }
+      .seuil > * { flex: none; }
+      .seuil > .seuil-portes { display: flex; flex: 0 1 var(--porte-h); min-height: 10rem; }
+      .seuil-portes > .portes { flex: 1; }
+      .seuil .porte { height: auto; }
+    }
+  }
+
   /* Bandeau d'un grand rayon : la porte ouverte. L'animal s'y penche, ses oreilles dépassent du cadre. */
-  .bandeau { position: relative; border-radius: var(--radius-tile); min-height: 8.25rem; }
+  .bandeau { position: relative; border-radius: var(--radius-tile); min-height: 7.25rem; }
   .bandeau-vue { position: absolute; inset: 0; clip-path: inset(-3rem 0 0 0 round 0 0 var(--radius-tile) var(--radius-tile)); }
   .bandeau-vue > img { position: absolute; top: -1rem; right: 2%; height: 15.5rem; width: auto; max-width: none; }
   @media (min-width: 40rem) { .bandeau { min-height: 11rem; } .bandeau-vue > img { right: 4%; height: 20rem; } }
@@ -327,6 +347,7 @@
     .js .jour-piste { overflow: visible; gap: 0; padding-inline: 0; transform: translateX(calc(var(--moment, 0) * -100%)); }
     .js .jour-moment { flex-basis: 100%; max-width: none; grid-template-columns: 1fr 1.05fr; align-items: center; align-content: center; column-gap: 4rem; padding-inline: max(2rem, calc(50% - 39rem)); }
     .js .jour-photo { order: 1; height: clamp(15rem, 46vh, 27rem); aspect-ratio: auto; }
+    .js .jour-heures { order: 1; }
     .js .jour-heure { font-size: clamp(4.5rem, 14vh, 8.5rem); }
   }
 

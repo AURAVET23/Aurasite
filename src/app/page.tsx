@@ -58,9 +58,9 @@ export default function HomePage() {
       <section className="relative overflow-hidden">
         <Parallax decorative speed={0.14} className="pointer-events-none absolute -left-48 top-[44%] h-[30rem] w-[30rem] rounded-full bg-mist/70" />
         <Parallax decorative speed={0.26} className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-saffron-100 lg:-right-28 lg:h-64 lg:w-64" />
-        <div className="container-page relative grid gap-y-[clamp(3.25rem,16vw,5rem)] pt-5 [--porte-h:clamp(14rem,74vw,22rem)] sm:pt-8 lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)] lg:gap-x-12 lg:pt-[clamp(2rem,8vh,5rem)] lg:[--porte-h:clamp(18rem,min(56vh,36.5vw),33rem)]">
+        <div className="seuil container-page relative pt-5 sm:pt-8 lg:grid-cols-[minmax(0,1.16fr)_minmax(0,1fr)] lg:gap-x-12 lg:pt-[clamp(2rem,8vh,5rem)]">
           <div className="self-center lg:pb-[clamp(1.25rem,5vh,3rem)]">
-            <h1 className="hero-title animate-rise text-[clamp(2.2rem,11.3vw,4.25rem)] font-extrabold leading-[0.97] lg:text-[clamp(3.75rem,min(6.45vw,10.2vh),5.75rem)]">
+            <h1 className="hero-title animate-rise text-[length:var(--titre)] font-extrabold leading-[0.97]">
               Tout pour votre chat et votre chien, livré <span className="crescent-underline">partout en Tunisie<Underline /></span>
             </h1>
             <p className="animate-rise mt-9 hidden max-w-lg text-lg leading-relaxed text-navy-700 sm:block lg:mt-[clamp(2.25rem,5.4vh,3rem)]" style={{ animationDelay: "140ms" }}>
@@ -68,7 +68,7 @@ export default function HomePage() {
             </p>
             <p className={`animate-rise ${hand} mt-[clamp(1rem,3vh,1.75rem)] hidden text-[1.75rem] text-coral-700 lg:block`} style={{ animationDelay: "420ms" }}>Commandez en quelques clics, on s'occupe du reste</p>
           </div>
-          <div className="relative mx-auto w-full max-w-[38rem] self-end lg:max-w-none">
+          <div className="seuil-portes relative mx-auto w-full max-w-[38rem] self-end lg:max-w-none">
             <div aria-hidden className="animate-bob absolute right-[9%] top-[-22%] hidden h-28 w-28 rounded-full bg-saffron-300 lg:block" />
             <div className="portes">
               <PorteLien animal="chat" label="Le rayon chat" delay={80} />

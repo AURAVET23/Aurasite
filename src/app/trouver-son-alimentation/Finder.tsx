@@ -88,11 +88,11 @@ export function Finder({ pictures }: { pictures: FoodPictures }) {
   const query = inAisle ? filters.toString() : "";
 
   return (
-    <div className="container-page pb-14 pt-8">
+    <div className="container-page pb-14 pt-6 sm:pt-8">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">Trouver la bonne alimentation</h1>
-        {/* Téléphone : une fois les questions commencées, la place revient aux réponses. */}
-        <p className={`mt-2 text-navy-700 sm:text-lg ${a.animal ? "max-sm:hidden" : ""}`}>Quelques questions sur votre compagnon, et nous vous montrons ce qui lui correspond dans le catalogue.</p>
+        <h1 className="text-[clamp(1.375rem,7vw,1.875rem)] font-extrabold sm:text-4xl">Trouver la bonne alimentation</h1>
+        {/* Téléphone : une fois les questions commencées, ou si l'écran est très court, la place revient aux réponses. */}
+        <p className={`mt-2 text-navy-700 sm:text-lg ${a.animal ? "max-sm:hidden" : "max-sm:[@media(max-height:37.5rem)]:hidden"}`}>Quelques questions sur votre compagnon, et nous vous montrons ce qui lui correspond.</p>
 
         {steps.some((s) => a[s.key]) && (
           <ul className="mt-5 flex flex-wrap items-center gap-2" aria-label="Vos réponses">
@@ -113,7 +113,8 @@ export function Finder({ pictures }: { pictures: FoodPictures }) {
             {current.help && <p className="mt-1.5 text-[0.9375rem] text-navy-600 sm:text-base">{current.help}</p>}
           </div>
           {current.key === "animal" ? (
-            <div className="portes mt-[clamp(3.25rem,14vw,5rem)] [--porte-h:clamp(14rem,70vw,24rem)] lg:[--porte-h:clamp(14rem,calc(100vh-33rem),24rem)]">
+            // La porte entière, son nom compris, tient au-dessus de la barre du bas (svh : barres du navigateur affichées).
+            <div className="portes mt-[calc(0.16*var(--porte-h)+0.875rem)] [--porte-h:clamp(14rem,70vw,24rem)] supports-[height:1svh]:[--porte-h:clamp(10rem,min(70vw,calc(100svh-29.25rem)),24rem)] lg:[--porte-h:clamp(14rem,calc(100vh-33rem),24rem)]">
               {current.options.map(([value, label]) => <PorteBouton key={value} animal={value as Animal} label={label} sizes="(min-width: 768px) 380px, 50vw" onClick={() => answer("animal", value)} />)}
             </div>
           ) : (

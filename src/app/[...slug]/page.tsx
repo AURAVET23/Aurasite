@@ -60,10 +60,11 @@ export default async function CategoryPage({ params }: Props) {
 
   return (
     <div className="container-page pb-8">
-      <Breadcrumb items={trail.map((c) => ({ name: c.name, href: `/${c.path}/` }))} />
+      {/* Téléphone : sous le nom du rayon écrit en grand, « Accueil > Chat » n'apprend rien ; sa place revient aux produits. */}
+      <Breadcrumb items={trail.map((c) => ({ name: c.name, href: `/${c.path}/` }))} className={pet ? "max-sm:hidden" : ""} />
 
       {pet ? (
-        <header data-bandeau={pet} className={`bandeau mt-3 flex flex-col justify-center px-5 py-6 sm:px-10 lg:mt-4 lg:px-14 lg:py-5 ${pet === "chat" ? "bg-coral-500 text-navy-950" : "bg-navy-900 text-white"}`}>
+        <header data-bandeau={pet} className={`bandeau mt-6 flex flex-col justify-center px-5 py-5 sm:mt-3 sm:px-10 sm:py-6 lg:mt-4 lg:px-14 lg:py-5 ${pet === "chat" ? "bg-coral-500 text-navy-950" : "bg-navy-900 text-white"}`}>
           <span aria-hidden className="bandeau-vue"><img {...petCutout(pet)} sizes="(min-width: 1024px) 360px, 50vw" alt="" fetchPriority="high" /></span>
           <h1 className={`relative max-w-[9ch] text-[2.125rem] font-extrabold leading-none sm:max-w-none sm:text-5xl lg:text-[clamp(2.75rem,6.3vh,3.5rem)] ${pet === "chien" ? "text-white" : ""}`}>{copy?.h1 ?? cat.name}</h1>
           <p className={`relative mt-3 hidden max-w-[30rem] text-[1.0625rem] leading-relaxed sm:block lg:max-w-[42rem] ${pet === "chien" ? "text-navy-200" : ""}`}>{intro}</p>
@@ -85,7 +86,7 @@ export default async function CategoryPage({ params }: Props) {
       )}
 
       {kids.length > 0 && (
-        <nav aria-label={`Sous-rayons de ${cat.name}`} className="mt-5 lg:mt-6">
+        <nav aria-label={`Sous-rayons de ${cat.name}`} className="mt-4 sm:mt-5 lg:mt-6">
           {isRoot ? (
             // Une rangée de petites portes : on la fait glisser au doigt ; sur un grand écran, tout tient sur une ligne. Chaque
             // porte est assez large pour le mot le plus long (« Antiparasitaires ») : aucun nom n'est coupé en deux.
@@ -95,9 +96,9 @@ export default async function CategoryPage({ params }: Props) {
                 return (
                   <li key={k.path} className="w-[6.625rem] lg:w-auto">
                     <Link href={`/${k.path}/`} className="group block text-center">
-                      <span className={`petite-porte aspect-[6/7] transition-transform duration-300 group-hover:-translate-y-1 ${TINTS[i % 4]}`}><img src={thumb(first?.image ?? null)} alt="" width={96} height={96} loading="lazy" /></span>
+                      <span className={`petite-porte aspect-square transition-transform sm:aspect-[6/7] duration-300 group-hover:-translate-y-1 ${TINTS[i % 4]}`}><img src={thumb(first?.image ?? null)} alt="" width={96} height={96} loading="lazy" /></span>
                       <span className="mt-1.5 block font-display text-[0.8125rem] font-bold leading-tight group-hover:text-coral-700">{k.name}</span>
-                      <span className="text-xs text-navy-500">{k.count} produit{k.count > 1 ? "s" : ""}</span>
+                      <span className="text-xs text-navy-500 max-sm:hidden">{k.count} produit{k.count > 1 ? "s" : ""}</span>
                     </Link>
                   </li>
                 );

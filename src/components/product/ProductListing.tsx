@@ -165,9 +165,9 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
       )}
 
       <div className={groups.length ? "" : "lg:col-span-2"}>
-        {/* Téléphone : « Filtrer » et le tri se partagent une ligne, le nombre de produits passe dessous. */}
+        {/* Téléphone : « Filtrer » et le tri se partagent une ligne ; le nombre de produits s'écrit dessous dès qu'on filtre. */}
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mb-4">
-          <p className="mr-auto text-sm font-medium text-navy-700 max-sm:order-last max-sm:basis-full" aria-live="polite">{plural(result.length, "produit", "produits")}</p>
+          <p className={`mr-auto text-sm font-medium text-navy-700 ${active.length ? "max-sm:order-last max-sm:basis-full" : "max-sm:sr-only"}`} aria-live="polite">{plural(result.length, "produit", "produits")}</p>
           {groups.length > 0 && (
             <button type="button" className="chip justify-center max-sm:px-5 lg:hidden" onClick={() => setSheet(true)}>
               <SlidersHorizontal size={16} aria-hidden /> Filtrer{active.length ? ` (${active.length})` : ""}
@@ -175,7 +175,7 @@ export function ProductListing({ items: staticItems, showSpecies = false, emptyH
           )}
           <label className="flex items-center gap-2 text-sm max-sm:flex-1">
             <span className="hidden font-medium text-navy-700 sm:inline">Trier par</span>
-            <select value={sort} onChange={(e) => change(f, e.target.value)} className="h-11 rounded-full bg-white pl-3.5 pr-8 text-sm font-semibold max-sm:w-full lg:h-9 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" aria-label="Trier les produits">
+            <select value={sort} onChange={(e) => change(f, e.target.value)} className="h-11 rounded-full pl-4 pr-9 text-sm font-semibold text-navy-900 max-sm:w-full lg:h-9 shadow-[inset_0_0_0_1.5px_var(--color-navy-200)]" aria-label="Trier les produits">
               {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
