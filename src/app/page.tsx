@@ -18,8 +18,6 @@ import { VetPicks } from "@/components/home/VetPicks";
 import { ForYourPet } from "@/components/product/ForYourPet";
 import { hand } from "@/components/ui/hand";
 
-const thumb = (file: string | null) => (file ? asset(`/media/p/s/${file.replace(/\.[^.]+$/, "")}.webp`) : asset("/brand/photo-a-venir.webp"));
-
 /** Le croissant du logo, en soulignement : il se trace à l'arrivée sur la page. */
 function Underline() {
   return <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden><path d="M1 7 Q 50 -3 99 6" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>;
@@ -44,8 +42,6 @@ function SectionHead({ id, title, sub, href, link }: { id?: string; title: strin
     </Reveal>
   );
 }
-/** Fonds des petites portes, à tour de rôle. */
-const TINTS = ["bg-peach", "bg-mist", "bg-saffron-100", "bg-lagoon-100"];
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -85,18 +81,18 @@ export default function HomePage() {
         <Marquee control label="Nos engagements" speed={42} items={promises.map((t) => <span key={t} className="flex items-center gap-4 px-5 font-display text-base font-bold sm:text-lg"><Crescent className="text-coral-400" /> {t}</span>)} />
       </section>
 
-      {/* ───── Grands rayons : chaque rayon derrière sa petite porte ───── */}
+      {/* ───── Grands rayons : une vitrine par rayon, son produit phare en grand ───── */}
       <section className="container-page mt-12 lg:mt-20" aria-labelledby="t-cats">
         <SectionHead id="t-cats" title="Les grands rayons de la boutique" />
-        <ul className="scroll-row scroll-row-bleed lg:grid lg:grid-cols-8 lg:gap-4 lg:overflow-visible">
+        <ul className="scroll-row scroll-row-bleed !gap-3 sm:!gap-4 lg:grid lg:grid-cols-4 lg:!gap-5 lg:overflow-visible">
           {d.popular.map((c, i) => (
-            <Reveal as="li" key={c.path} delay={i * 50} className="w-[7.5rem] lg:w-auto">
-              <Link href={`/${c.path}/`} className="group block text-center">
-                <span className={`petite-porte aspect-[4/5] transition-transform duration-300 group-hover:-translate-y-1.5 ${TINTS[i % 4]}`}>
-                  <img src={thumb(c.image)} alt="" width={160} height={160} loading="lazy" className="transition-transform duration-300 group-hover:scale-110" />
+            <Reveal as="li" key={c.path} delay={i * 50} className="w-[10.5rem] sm:w-[12.5rem] lg:w-auto">
+              <Link href={`/${c.path}/`} className="vitrine group">
+                <span aria-hidden className={`vitrine-niche ${c.tint}`}><img src={c.star} alt="" loading="lazy" /></span>
+                <span className="flex flex-1 items-center justify-between gap-2 px-2 py-3 lg:px-3 lg:py-4">
+                  <span><span className="block font-display text-[0.9375rem] font-bold leading-tight lg:text-lg">{c.label}</span><span className="text-xs text-navy-500 lg:text-sm">{c.count} produit{c.count > 1 ? "s" : ""}</span></span>
+                  <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-navy-900 transition group-hover:bg-coral-500 group-hover:text-navy-950 max-lg:hidden"><ArrowRight size={17} /></span>
                 </span>
-                <span className="mt-2.5 block font-display text-[0.9375rem] font-bold leading-tight">{c.label}</span>
-                <span className="text-xs text-navy-500">{c.count} produit{c.count > 1 ? "s" : ""}</span>
               </Link>
             </Reveal>
           ))}

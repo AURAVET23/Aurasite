@@ -340,9 +340,21 @@
   @media (min-width: 40rem) { .bandeau { min-height: 11rem; } .bandeau-vue > img { right: 4%; height: 20rem; } }
   @media (min-width: 64rem) { .bandeau { min-height: clamp(9rem, 20vh, 13.5rem); } .bandeau-vue > img { top: -1.75rem; right: 6%; height: 27rem; } }
 
-  /* Petite porte d'une rubrique : la photo du produit, posée au milieu de son arche. */
-  .petite-porte { position: relative; display: grid; place-items: center; width: 100%; padding-top: 12%; border-radius: 999px 999px 0.75rem 0.75rem; overflow: hidden; isolation: isolate; }
-  .petite-porte > img { width: 68%; height: 62%; object-fit: contain; mix-blend-mode: multiply; }
+  /* Vitrine d'un grand rayon : un cadre blanc, une arche de couleur, et le produit phare debout dedans, en grand ; il dépasse un
+     peu du haut, comme le chat et le chien de leurs portes. */
+  .vitrine { --bord: 0.5rem; container-type: inline-size; display: flex; flex-direction: column; height: 100%; padding: 1.125rem var(--bord) 0; border-radius: 1.75rem; background: #fff; box-shadow: var(--shadow-card); transition: transform 0.3s var(--ease-out-soft), box-shadow 0.3s; }
+  .vitrine-niche { position: relative; display: block; height: 10.5rem; border-radius: 50cqw 50cqw 1.25rem 1.25rem; }
+  .vitrine-niche::before { content: ""; position: absolute; inset: auto 14% 0.625rem; height: 0.875rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(6 18 37 / 0.42), transparent); }
+  .vitrine-niche > img { position: absolute; bottom: 1rem; left: 3%; width: 94%; height: calc(100% - 0.5rem); object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; transition: transform 0.4s var(--ease-out-soft); }
+  @media (min-width: 64rem) { .vitrine { --bord: 0.75rem; padding-top: 1.375rem; } .vitrine-niche { height: 13.25rem; } }
+  @media (hover: hover) { .vitrine:hover { transform: translateY(-5px); box-shadow: var(--shadow-pop); } .vitrine:hover .vitrine-niche > img { transform: scale(1.04); } }
+
+  /* Petite porte d'une rubrique : le produit remplit son arche, posé sur le seuil. Une photo garde ses marges blanches (le mélange
+     les efface) : elle est donc plus grande que son produit ; un produit détouré n'en a pas. */
+  .petite-porte { position: relative; display: block; width: 100%; border-radius: 50% 50% 0.875rem 0.875rem / 50% 50% 0.875rem 0.875rem; overflow: hidden; isolation: isolate; }
+  .petite-porte > img { position: absolute; bottom: 0; left: 4%; width: 92%; height: 86%; object-fit: contain; mix-blend-mode: multiply; }
+  .petite-porte > img.detoure { bottom: 7%; left: 11%; width: 78%; height: 76%; object-position: 50% 100%; mix-blend-mode: normal; }
+  @media (min-width: 40rem) { .petite-porte { border-radius: 50% 50% 0.875rem 0.875rem / 42.86% 42.86% 0.875rem 0.875rem; } }
 
   /* ── Une journée avec lui ── le ciel change par couches superposées (seule leur opacité bouge).
      Au doigt : une rangée qu'on fait glisser. Ordinateur : la scène reste à l'écran et la page fait avancer l'heure. */

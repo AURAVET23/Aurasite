@@ -1,6 +1,7 @@
 import { cards, getCategory, products, listCard, brands, type ShopCard } from "./catalog";
 import { hasImage } from "./media";
 import type { Product } from "./types";
+import { star } from "./vitrines";
 
 const withPhoto = (list: Product[]) => list.filter((p) => hasImage(p.image));
 const inCat = (path: string) => products.filter((p) => p.category === path || p.category.startsWith(path + "/"));
@@ -82,19 +83,17 @@ export function homeData() {
   const dog = composed(DOG_ROW, diversify(cards(withPhoto(products.filter((p) => p.species.includes("chien") && !p.isVet && p.category.startsWith("chien/")))), ROW + SPARE));
   const vet = diversify(cards(withPhoto(products.filter((p) => p.isVet))), VET + SPARE, 2);
 
+  // Les grands rayons : chacun dans sa vitrine, sur une couleur qui détache son produit phare.
   const popular = [
-    ["chat/alimentation/croquettes", "Croquettes chat"],
-    ["chien/alimentation/croquettes", "Croquettes chien"],
-    ["chat/litieres-et-accessoires", "Litières"],
-    ["chat/arbres-a-chat-et-griffoirs", "Arbres à chat"],
-    ["chien/friandises-et-os-a-macher", "Friandises chien"],
-    ["chien/colliers-harnais-et-laisses", "Harnais & laisses"],
-    ["chat/alimentation/patees", "Pâtées chat"],
-    ["chien/couchage", "Couchages"],
-  ].map(([path, label]) => {
-    const first = cards(withPhoto(inCat(path)))[0];
-    return { path, label, count: getCategory(path)?.count ?? 0, image: first?.image ?? null };
-  }).filter((c) => c.count > 0);
+    ["chat/alimentation/croquettes", "Croquettes chat", "bg-lagoon-300"],
+    ["chien/alimentation/croquettes", "Croquettes chien", "bg-navy-900"],
+    ["chat/litieres-et-accessoires", "Litières", "bg-saffron-300"],
+    ["chat/arbres-a-chat-et-griffoirs", "Arbres à chat", "bg-coral-500"],
+    ["chien/friandises-et-os-a-macher", "Friandises chien", "bg-navy-900"],
+    ["chien/colliers-harnais-et-laisses", "Harnais & laisses", "bg-saffron-300"],
+    ["chat/alimentation/patees", "Pâtées chat", "bg-coral-500"],
+    ["chien/couchage", "Couchages", "bg-lagoon-300"],
+  ].map(([path, label, tint]) => ({ path, label, tint, star: star(path)!, count: getCategory(path)?.count ?? 0 })).filter((c) => c.count > 0);
 
   // « Acheter par besoin » : entrées vers les rayons d'alimentation déjà filtrés. Un besoin n'apparaît
   // que si au moins trois fiches du catalogue y répondent explicitement.

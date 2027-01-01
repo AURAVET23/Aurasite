@@ -44,43 +44,47 @@ export function ProductCard({ p, priority = false, compact = false }: { p: ShopC
   const single = p.singleSku ?? only?.s;
 
   return (
-    <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)] sm:p-4">
-      <div className="@container relative aspect-square overflow-hidden rounded-2xl bg-frame">
-        <img
-          src={img(p.image)}
-          alt={p.alt || p.name}
-          width={420}
-          height={420}
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-          className="h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.06]"
-        />
-        {/* Carte étroite (deux par ligne sur téléphone) : les pastilles passent en bas pour ne pas glisser sous le cœur. */}
-        <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1 @min-[13rem]:bottom-auto @min-[13rem]:top-2">
-          {p.isVet && <span className="badge badge-vet whitespace-nowrap"><Stethoscope size={12} aria-hidden className="@max-[6.5rem]:hidden" /> <span className="@min-[10rem]:hidden">Vétérinaire</span><span className="hidden @min-[10rem]:inline">Gamme vétérinaire</span></span>}
-          {now.discount > 0 && <span className="badge bg-coral-500 font-bold text-navy-950">− {now.discount} %</span>}
-          {now.off && <span className="badge badge-mute">{now.off}</span>}
+    <article className="group @container/carte relative flex h-full flex-col rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)] sm:p-4">
+      {/* Le cœur en haut, la balance en bas : aux coins de la photo, que ni un sac (haut) ni une laisse (large) n'occupe. Sur une carte
+          très étroite, la balance laisse la place au produit : elle reste dans les rayons et sur la fiche. */}
+      <div className="relative">
+        <div className="@container relative aspect-square overflow-hidden rounded-2xl bg-frame">
+          <img
+            src={img(p.image)}
+            alt={p.alt || p.name}
+            width={420}
+            height={420}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            className="h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.06]"
+          />
+          {/* Carte étroite (deux par ligne sur téléphone) : les pastilles passent en bas pour ne pas glisser sous le cœur. */}
+          <div className="absolute bottom-2 left-2 flex flex-col items-start gap-1 @min-[13rem]:bottom-auto @min-[13rem]:top-2">
+            {p.isVet && <span className="badge badge-vet whitespace-nowrap"><Stethoscope size={12} aria-hidden className="@max-[6.5rem]:hidden" /> <span className="@min-[12.5rem]:hidden">Vétérinaire</span><span className="hidden @min-[12.5rem]:inline">Gamme vétérinaire</span></span>}
+            {now.discount > 0 && <span className="badge bg-coral-500 font-bold text-navy-950">− {now.discount} %</span>}
+            {now.off && <span className="badge badge-mute">{now.off}</span>}
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={() => { toggleFav(p.id); if (!fav) track("add_to_wishlist", { item_id: p.id }); }}
+          aria-pressed={fav}
+          aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`}
+          className="tap absolute right-2 top-2 z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-navy-700 shadow-sm ring-1 ring-navy-100 transition hover:text-coral-600"
+        >
+          <Heart size={18} className={fav ? "animate-pop fill-coral-500 text-coral-500" : ""} aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={() => toggleCompare(p.id)}
+          aria-pressed={comparing}
+          aria-label={comparing ? `Retirer ${p.name} du comparateur` : `Comparer ${p.name}`}
+          title={comparing ? "Retirer du comparateur" : "Comparer"}
+          className={`absolute bottom-2 right-2 z-10 hidden h-9 w-9 place-items-center rounded-full shadow-sm ring-1 transition sm:@min-[12rem]/carte:grid ${comparing ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-700 ring-navy-100 hover:text-navy-900"}`}
+        >
+          <Scale size={17} aria-hidden />
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={() => { toggleFav(p.id); if (!fav) track("add_to_wishlist", { item_id: p.id }); }}
-        aria-pressed={fav}
-        aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`}
-        className="tap absolute right-5 top-5 z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-navy-700 shadow-sm ring-1 ring-navy-100 transition hover:text-coral-600 sm:right-6 sm:top-6"
-      >
-        <Heart size={18} className={fav ? "animate-pop fill-coral-500 text-coral-500" : ""} aria-hidden />
-      </button>
-      <button
-        type="button"
-        onClick={() => toggleCompare(p.id)}
-        aria-pressed={comparing}
-        aria-label={comparing ? `Retirer ${p.name} du comparateur` : `Comparer ${p.name}`}
-        title={comparing ? "Retirer du comparateur" : "Comparer"}
-        className={`absolute right-5 top-16 z-10 hidden h-9 w-9 place-items-center rounded-full shadow-sm ring-1 transition sm:right-6 sm:top-[4.25rem] sm:grid ${comparing ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-700 ring-navy-100 hover:text-navy-900"}`}
-      >
-        <Scale size={17} aria-hidden />
-      </button>
 
       <div className="mt-3 flex flex-1 flex-col">
         {p.brand && <p className="text-xs font-semibold text-navy-500">{p.brand}</p>}

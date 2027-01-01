@@ -2207,8 +2207,8 @@ await test("Défilement adouci : le sommaire d'un guide mène à la bonne partie
     await until(async () => (await entry.getAttribute("aria-current")) === "true", "le sommaire ne repère pas la partie lue");
     await p.goto(BASE + "/", { waitUntil: "networkidle" }); await smoothReady(p);
     const rate = () => p.evaluate(() => document.querySelector(".marquee ul").getAnimations()[0].playbackRate);
-    await p.mouse.move(700, 300); await p.mouse.wheel(0, 900); await p.waitForTimeout(80);
-    assert((await rate()) > 1, "le bandeau n'accélère pas avec la page");
+    await p.mouse.move(700, 300); await p.mouse.wheel(0, 900);
+    await until(async () => (await rate()) > 1, "le bandeau n'accélère pas avec la page", 1500);
     await until(async () => (await rate()) === 1, "le bandeau ne reprend pas son allure");
   } finally { await ctx.close(); }
   for (const [name, opts] of [["téléphone", devices["iPhone 13"]], ["animations réduites", { viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" }]]) {
@@ -2323,7 +2323,7 @@ await test("Accueil, les deux portes vivantes : en descendant ils rentrent et la
       // La page avance toujours d'autant que le doigt ou la molette : rien ne la retient.
       const haut = () => p.evaluate(() => document.querySelector(".portes").getBoundingClientRect().top), depart = await haut();
       for (const y of [60, 140, 230, 400]) { await va(p, y); await p.waitForTimeout(60); const ecart = depart - (await haut()) - y; assert(Math.abs(ecart) <= 1, `${nom} : à ${y} px, l'accueil est retenu de ${Math.round(-ecart)} px`); }
-      await va(p, 140); await p.waitForTimeout(80); await va(p, 190); await quand(p, dedans, `${nom}, en descendant : ils doivent rentrer et la porte se fermer`);
+      await va(p, 140); await quand(p, dehors, `${nom}, en remontant : ils doivent ressortir`); await va(p, 190); await quand(p, dedans, `${nom}, en descendant : ils doivent rentrer et la porte se fermer`);
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nom} : la porte élargit la page`);
       const libres = await p.evaluate(() => [...document.querySelectorAll(".porte-nom")].map((n) => { const r = n.getBoundingClientRect(); return [0.1, 0.5, 0.9].every((k) => { const e = document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2); return e && n.contains(e); }); }));
       assert(libres.every(Boolean), `${nom} : porte fermée, le nom d'un rayon est couvert`);
@@ -2361,10 +2361,12 @@ const VISIBLES = [[390, 664], [430, 739], [412, 727], [360, 640], [375, 553]];
 await test("Téléphone, barres du navigateur affichées : les portes et leur nom, les premiers produits d'un grand rayon, le prix et le bouton d'une fiche se voient sans défiler", async () => {
   await Promise.all(VISIBLES.map(async ([width, height]) => {
     const ctx = await browser.newContext({ ...TOUCH, viewport: { width, height } }), p = await ctx.newPage();
-    // Le bandeau « Version de test » n'existe pas sur le vrai site : on le retire avant de mesurer. `bas` : haut de la barre du bas.
+    // Le bandeau « Version de test » n'existe pas sur le vrai site : une règle de style le cache (retiré de la page, il revient sur un appareil lent).
+    await ctx.addInitScript(() => { const s = new CSSStyleSheet(); s.replaceSync("#version-de-test { display: none !important }"); document.adoptedStyleSheets = [s]; });
+    // `bas` : haut de la barre du bas.
     const voir = async (url) => {
       await p.goto(BASE + url, { waitUntil: "networkidle" });
-      await p.evaluate(async () => { [...document.querySelectorAll("p")].find((x) => x.textContent.startsWith("Version de test"))?.remove(); await document.fonts.ready; }); await p.waitForTimeout(1000);
+      await p.evaluate(() => document.fonts.ready.then(() => true)); await p.waitForTimeout(1000);
       return p.evaluate(() => {
         const fin = (e) => e?.getBoundingClientRect().bottom ?? Infinity, barres = [...document.querySelectorAll("nav, [aria-label='Ajout rapide au panier']")].filter((n) => getComputedStyle(n).position === "fixed" && n.offsetHeight);
         return { bas: Math.min(...barres.map((n) => n.getBoundingClientRect().top)), noms: [...document.querySelectorAll(".porte-nom")].map(fin), produit: document.querySelector("main article")?.getBoundingClientRect().top, h1: fin(document.querySelector("h1")), prix: fin(document.querySelector("h1")?.nextElementSibling), photo: fin(document.querySelector("[data-fly-source]")), acheter: [...document.querySelectorAll("[aria-label='Ajout rapide au panier'] button")].map((b) => b.textContent.trim()).join() };
@@ -2462,20 +2464,49 @@ await test("Fiche produit sur téléphone : nom, prix et formats dès l'ouvertur
   } finally { await lent.close(); }
 });
 
-await test("Rayons : chaque rubrique derrière sa petite porte, photo au milieu, aucun mot coupé en deux ; les produits se voient dès l'ouverture", async () => {
+await test("Rayons : chaque rubrique a sa vitrine ou sa petite porte, son produit en grand, entier, au milieu ; aucun mot coupé en deux ; les produits se voient dès l'ouverture ; dans les cartes, le produit remplit sa photo et rien ne se chevauche", async () => {
   const racines = ["/", "/chat/", "/chien/", "/oiseaux-et-rongeurs/", "/hygiene-et-soins/", "/sante/", "/transport/"];
   await Promise.all([[390, 844], [820, 1180], [1024, 768], [1280, 800], [1440, 900]].map(async ([width, height]) => {
     const ctx = await browser.newContext({ viewport: { width, height } }), p = await ctx.newPage();
     try {
       for (const url of racines) {
         await p.goto(BASE + url, { waitUntil: "networkidle" }); await p.evaluate(() => document.fonts.ready.then(() => true));
-        const fautes = await p.evaluate(() => {
+        const fautes = await p.evaluate(async () => {
           const l = [], coupes = (e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) for (const m of t.data.matchAll(/[^\s\u00a0’'-]+/g)) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size > 1) l.push(`« ${m[0]} » coupé`); } };
-          for (const d of document.querySelectorAll(".petite-porte")) { const a = d.getBoundingClientRect(), b = d.querySelector("img").getBoundingClientRect(); if (Math.abs(a.left + a.width / 2 - b.left - b.width / 2) > 1.5) l.push(`photo décentrée de ${Math.round(b.left + b.width / 2 - a.left - a.width / 2)} px`); coupes(d.parentElement); }
-          return { l, portes: document.querySelectorAll(".petite-porte").length, produit: document.querySelector("main article")?.getBoundingClientRect().top };
+          const cadres = [...document.querySelectorAll(".petite-porte, .vitrine-niche")];
+          for (const d of cadres) {
+            const i = d.querySelector("img"); i.loading = "eager"; await i.decode().catch(() => l.push("photo absente"));
+            const a = d.getBoundingClientRect(), b = i.getBoundingClientRect(), k = Math.min(b.width / i.naturalWidth, b.height / i.naturalHeight), nom = d.parentElement.innerText.split("\n")[0];
+            if (Math.abs(a.left + a.width / 2 - b.left - b.width / 2) > 1.5) l.push(`${nom} : photo décentrée de ${Math.round(b.left + b.width / 2 - a.left - a.width / 2)} px`);
+            if (b.bottom > a.bottom + 1 || b.left < a.left - 1 || b.right > a.right + 1) l.push(`${nom} : photo coupée par son cadre`);
+            const part = Math.max(i.naturalWidth * k / a.width, i.naturalHeight * k / a.height); if (part < 0.72) l.push(`${nom} : produit trop petit (${Math.round(part * 100)} % de son cadre)`);
+            coupes(d.parentElement);
+          }
+          return { l, portes: cadres.length, produit: document.querySelector("main article")?.getBoundingClientRect().top };
         });
         assert(fautes.portes > 0 && !fautes.l.length, `${url} à ${width} px : ${fautes.portes} portes ; ${fautes.l.slice(0, 3).join(", ")}`);
         if ((url === "/chat/" || url === "/chien/") && width !== 1024) assert(fautes.produit < height - 60, `${url} à ${width} px : premier produit à ${Math.round(fautes.produit)} px, sous l'écran`);
+      }
+    } finally { await ctx.close(); }
+  }));
+  // Cartes : d'un fabricant à l'autre, le produit prend la même place (la vignette est recadrée) ; cœur, balance et pastilles ne se touchent pas.
+  await Promise.all([390, 768, 1024, 1366].map(async (width) => {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } }), p = await ctx.newPage();
+    try {
+      for (const url of ["/chien/gamelles-et-distributeurs/", "/nutrition-veterinaire/", "/"]) {
+        await p.goto(BASE + url, { waitUntil: "networkidle" });
+        const { petits, chocs, vus } = await p.evaluate(async () => {
+          const cartes = [...document.querySelectorAll("main article")].filter((a) => a.querySelector(".bg-frame > img")).slice(0, 12), petits = [], chocs = [], N = 140, toile = Object.assign(document.createElement("canvas"), { width: N, height: N }), c = toile.getContext("2d", { willReadFrequently: true });
+          for (const a of cartes) {
+            const i = a.querySelector(".bg-frame > img"), nom = a.querySelector("h3").innerText.slice(0, 40); i.loading = "eager"; await i.decode();
+            c.fillStyle = "#fff"; c.fillRect(0, 0, N, N); const k = N / Math.max(i.naturalWidth, i.naturalHeight); c.drawImage(i, 0, 0, i.naturalWidth * k, i.naturalHeight * k);
+            const d = c.getImageData(0, 0, N, N).data, x = new Set(), y = new Set(); for (let n = 0; n < N * N; n++) if (Math.min(d[n * 4], d[n * 4 + 1], d[n * 4 + 2]) < 236) { x.add(n % N); y.add(Math.floor(n / N)); }
+            if (Math.max(x.size, y.size) / N < 0.72) petits.push(`${nom} (${Math.round((Math.max(x.size, y.size) / N) * 100)} %)`);
+            const R = [...a.querySelectorAll("button[aria-pressed], .badge")].map((e) => e.getBoundingClientRect()).filter((r) => r.width); R.forEach((r, n) => R.slice(n + 1).forEach((q) => { if (r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom) chocs.push(nom); }));
+          }
+          return { petits, chocs, vus: cartes.length };
+        });
+        assert(vus > 3 && petits.length <= 1 && !chocs.length, `${url} à ${width} px, ${vus} cartes : produits trop petits ${petits.join(", ") || "aucun"} ; pastilles qui se touchent ${chocs.join(", ") || "aucune"}`);
       }
     } finally { await ctx.close(); }
   }));

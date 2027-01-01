@@ -8,6 +8,7 @@ import { cards, categories, categoryTrail, childCategories, getCategory, product
 import { CATEGORY_COPY } from "@/lib/category-copy";
 import { guideCover, guides } from "@/lib/guides";
 import { hasImage } from "@/lib/media";
+import { star } from "@/lib/vitrines";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProductListing } from "@/components/product/ProductListing";
 import { Bete } from "@/components/ui/Bete";
@@ -96,7 +97,7 @@ export default async function CategoryPage({ params }: Props) {
                 return (
                   <li key={k.path} className="w-[6.625rem] lg:w-auto">
                     <Link href={`/${k.path}/`} className="group block text-center">
-                      <span className={`petite-porte aspect-square transition-transform sm:aspect-[6/7] duration-300 group-hover:-translate-y-1 ${TINTS[i % 4]}`}><img src={thumb(first?.image ?? null)} alt="" width={96} height={96} loading="lazy" /></span>
+                      <span className={`petite-porte aspect-square transition-transform sm:aspect-[6/7] duration-300 group-hover:-translate-y-1 ${TINTS[i % 4]}`}><img src={star(k.path) ?? thumb(first?.image ?? null)} alt="" width={96} height={96} loading="lazy" className={star(k.path) ? "detoure" : undefined} /></span>
                       <span className="mt-1.5 block font-display text-[0.8125rem] font-bold leading-tight group-hover:text-coral-700">{k.name}</span>
                       <span className="text-xs text-navy-500 max-sm:hidden">{k.count} produit{k.count > 1 ? "s" : ""}</span>
                     </Link>

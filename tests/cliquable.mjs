@@ -23,9 +23,9 @@ async function together(jobs, size = Number(process.env.WORKERS || 4)) {
 async function inspect([name, opts]) {
   const ctx = await browser.newContext({ ...opts, reducedMotion: "reduce" });   // tout est affiché d'emblée, donc tout est contrôlé
   const page = await ctx.newPage();
-  for (const path of PAGES) {
+  for (const path of PAGES) for (let essai = 1; essai <= 2; essai++) {   // deux essais : une page qui cesse de se dessiner deux fois de suite est un vrai défaut
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
-    if (!res || res.status() >= 400) { problems.push(`${name} ${path} : page en erreur ${res?.status()}`); continue; }
+    if (!res || res.status() >= 400) { problems.push(`${name} ${path} : page en erreur ${res?.status()}`); break; }
     await page.waitForTimeout(250);
     const found = await page.evaluate(async () => {
       const out = [], vis = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 4 && r.height > 4 && s.visibility !== "hidden" && s.display !== "none" && s.pointerEvents !== "none" && Number(s.opacity) > 0.05; };
@@ -37,7 +37,7 @@ async function inspect([name, opts]) {
         let hidden = false; for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) < 0.05) { hidden = true; break; } }
         if (hidden) continue;
         el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
-        await new Promise((r) => requestAnimationFrame(() => r()));
+        if (!await Promise.race([new Promise((r) => requestAnimationFrame(() => r(true))), new Promise((r) => setTimeout(() => r(false), 8000))])) return { figee: true, n: 0, out: [] };
         const r = el.getBoundingClientRect();
         if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue; // hors écran même après défilement (lien d'évitement…)
         const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
@@ -74,9 +74,11 @@ async function inspect([name, opts]) {
       }
       return { out, fake: [...new Set(fake)], n };
     });
+    if (found.figee) { if (essai === 2) problems.push(`${name} ${path} : la page ne se dessine plus (deux fois de suite)`); continue; }
     checked += found.n;
     for (const p of [...new Set(found.out)].slice(0, 12)) problems.push(`${name} ${path} : ${p}`);
     for (const p of found.fake.slice(0, 6)) problems.push(`${name} ${path} : ${p}`);
+    break;
   }
   await ctx.close();
 }

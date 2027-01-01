@@ -16,13 +16,14 @@ const DEPTH = 0.36, MARGIN = 0.16;
 /** Où l'animal recule dans sa porte : même point que `transform-origin` de .porte-vue (globals.css), en part de la hauteur de la porte. */
 const BACK = 0.8;
 
+/* `follow` vaut 1 sur la tête, 0 sur le corps, et passe doucement de l'un à l'autre le long du cou. */
 const VERTEX = `
 attribute vec3 point; attribute vec2 slope;
 uniform vec3 head; uniform vec4 neck; uniform vec2 form; uniform float day;
 varying vec2 uv; varying float lit;
 void main() {
   uv = point.xy;
-  float follow = 1. - smoothstep(neck.y, neck.z, point.y);          // 1 : la tête ; 0 : le corps ; entre les deux : le cou
+  float follow = 1. - smoothstep(neck.y, neck.z, point.y);
   vec3 pivot = vec3((neck.x - .5) * form.x, .5 - mix(neck.y, neck.z, .5), 0.), a = head * follow, c = cos(a), s = sin(a);
   vec3 q = vec3((point.x - .5) * form.x, .5 - point.y, (point.z - neck.w) * ${DEPTH}) - pivot;
   q = vec3(q.x * c.x + q.z * s.x, q.y, q.z * c.x - q.x * s.x);
@@ -32,14 +33,14 @@ void main() {
   gl_Position = vec4(vec2(q.x / form.x, q.y) * form.y, 0., 1.);
 }`;
 /* Les montants de la porte : même découpe que .porte-vue dans globals.css (la tête dépasse de 9 %, le corps s'arrête aux côtés).
-   Quand l'animal recule, il rétrécit entre eux : sa queue, cachée au repos, apparaît. */
+   Quand l'animal recule, il rétrécit entre eux : sa queue, cachée au repos, apparaît. Hors d'une porte (`door.x` à 0), rien n'est coupé. */
 const FRAGMENT = `
 precision mediump float;
 uniform sampler2D photo; uniform vec3 door; varying vec2 uv; varying float lit;
 void main() {
   vec4 c = texture2D(photo, uv);
   float x = .5 + (uv.x * door.x + door.y - .5) * door.z, y = ${BACK} + (uv.y * 1.16 - .16 - ${BACK}) * door.z;
-  float past = door.x == 0. ? -1. : max(-x, x - 1.) - .09 * (1. - clamp((y - .28) / .2, 0., 1.));
+  float past = max(-x, x - 1.) - .09 * (1. - clamp((y - .28) / .2, 0., 1.)) - step(door.x, 0.) * 9.;
   gl_FragColor = vec4(min(c.rgb * lit, c.a), c.a) * (1. - smoothstep(-.004, .004, past));
 }`;
 
