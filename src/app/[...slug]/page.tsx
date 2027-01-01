@@ -59,12 +59,12 @@ export default async function CategoryPage({ params }: Props) {
   const [lead, more] = [intro.slice(0, intro.indexOf(". ") + 1) || intro, intro.includes(". ") ? intro.slice(intro.indexOf(". ") + 1) : ""];
 
   return (
-    <div className="container-page pb-8">
+    <div className={`container-page pb-8 ${pet ? "max-sm:pt-6" : ""}`}>
       {/* Téléphone : sous le nom du rayon écrit en grand, « Accueil > Chat » n'apprend rien ; sa place revient aux produits. */}
       <Breadcrumb items={trail.map((c) => ({ name: c.name, href: `/${c.path}/` }))} className={pet ? "max-sm:hidden" : ""} />
 
       {pet ? (
-        <header data-bandeau={pet} className={`bandeau mt-6 flex flex-col justify-center px-5 py-5 sm:mt-3 sm:px-10 sm:py-6 lg:mt-4 lg:px-14 lg:py-5 ${pet === "chat" ? "bg-coral-500 text-navy-950" : "bg-navy-900 text-white"}`}>
+        <header data-bandeau={pet} className={`bandeau flex flex-col justify-center px-5 py-5 sm:mt-3 sm:px-10 sm:py-6 lg:mt-4 lg:px-14 lg:py-5 ${pet === "chat" ? "bg-coral-500 text-navy-950" : "bg-navy-900 text-white"}`}>
           <span aria-hidden className="bandeau-vue"><img {...petCutout(pet)} sizes="(min-width: 1024px) 360px, 50vw" alt="" fetchPriority="high" /></span>
           <h1 className={`relative max-w-[9ch] text-[2.125rem] font-extrabold leading-none sm:max-w-none sm:text-5xl lg:text-[clamp(2.75rem,6.3vh,3.5rem)] ${pet === "chien" ? "text-white" : ""}`}>{copy?.h1 ?? cat.name}</h1>
           <p className={`relative mt-3 hidden max-w-[30rem] text-[1.0625rem] leading-relaxed sm:block lg:max-w-[42rem] ${pet === "chien" ? "text-navy-200" : ""}`}>{intro}</p>
