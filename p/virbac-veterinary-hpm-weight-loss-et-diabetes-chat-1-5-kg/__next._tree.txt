@@ -1,7 +1,8 @@
-:HL["/_next/static/chunks/3869dai3_d98z.css","style"]
+:HL["/_next/static/chunks/3bwksgy5wq3ap.css","style"]
+:HL["/_next/static/chunks/2vathjjwhpgc9.css","style"]
 :HL["/_next/static/media/412d22d82d9fccc4-s.p.1jake7ccbq8_p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/cb4b92673aedbbad-s.p.0-95eo-012xnf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"virbac-veterinary-hpm-weight-loss-et-diabetes-chat-1-5-kg","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"p","h":131136,"c":"$Q2"}]]
-0:{"b":"GVK7-SRWZFJRp3ParFSly","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"71umrgcnkaFxEFy68tjlh","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
