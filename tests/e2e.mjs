@@ -2246,10 +2246,10 @@ await test("Réseau lent : l'appui sur un lien montre tout de suite un filet d'a
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
     const waiting = () => p.evaluate(() => document.documentElement.hasAttribute("data-nav-pending"));
     assert(!(await waiting()), "le filet d'attente est affiché sans raison");
-    await p.route(/\.txt(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+    await p.route(/\.txt(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 4000)); await r.continue().catch(() => {}); });
     await p.locator('main a[href$="/chien/"]').first().tap();
     await until(waiting, "rien ne montre que l'appui a compté", 1000);
-    await until(async () => { const drawn = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.body, "::after").transform).a); return (drawn > 0.1 && drawn < 1) || drawn; }, (last) => `le filet n'avance pas (${last})`, 1200);
+    await until(async () => { const drawn = await p.evaluate(() => new DOMMatrix(getComputedStyle(document.body, "::after").transform).a); return (drawn > 0.1 && drawn < 1) || drawn; }, (last) => `le filet n'avance pas (${last})`, 3500);   // la page met quatre secondes à venir : le filet a le temps d'avancer, même sur une machine lente
     await p.waitForURL(/\/chien\//); await p.locator("main h1").waitFor();
     await until(async () => !(await waiting()), "le filet d'attente reste après l'arrivée de la page");
   } finally { await ctx.close(); }
