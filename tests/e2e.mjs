@@ -11,7 +11,7 @@ const BASE = (process.env.BASE || "http://localhost:4173").replace(/\/$/, "");
 // Site servi dans un sous-dossier (BASE=http://localhost:4173/aurasite) : les liens lus dans la page le contiennent déjà.
 const PREFIX = new URL(BASE).pathname.replace(/\/$/, "");
 const bare = (href) => (PREFIX && href && href.startsWith(PREFIX) ? href.slice(PREFIX.length) || "/" : href);
-const results = [];
+const results = [], failed = [];
 let failures = 0;
 // ONLY="mot du titre" ne lance que les parcours dont le titre le contient (ceux qui ouvrent leur propre fenêtre).
 const ONLY = process.env.ONLY;
@@ -23,7 +23,7 @@ async function test(name, fn) {
   if ((ONLY && !name.includes(ONLY)) || rank < FROM || rank > TO) return;
   const start = Date.now(), took = () => `(${((Date.now() - start) / 1000).toFixed(1)} s)`;   // pour équilibrer les tranches de tests/e2e.sh
   try { await fn(); results.push(`  ok   ${name} ${took()}`); }
-  catch (e) { failures++; results.push(`  FAIL ${name} ${took()}\n       ${String(e.message || e).split("\n").filter((l) => l.trim() && !/^Call log/.test(l)).slice(0, 2).join(" ")}`); }
+  catch (e) { failures++; failed.push(rank); results.push(`  FAIL ${name} ${took()}\n       ${String(e.message || e).split("\n").filter((l) => l.trim() && !/^Call log/.test(l)).slice(0, 2).join(" ")}`); }
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 // Noms complets des cartes : la marque, déjà écrite au-dessus du nom, n'y est lue que par les lecteurs d'écran.
@@ -2551,4 +2551,5 @@ console.log(results.join("\n"));
 console.log(`\n${results.length - failures}/${results.length} tests réussis`);
 // Hors de test() : chaque tranche a son propre navigateur, donc sa propre liste d'erreurs à contrôler.
 console.log(consoleErrors.length ? `Erreurs JavaScript pendant le parcours (${consoleErrors.length}) :\n  ${consoleErrors.slice(0, 6).join("\n  ")}` : "Aucune erreur JavaScript pendant le parcours.");
-process.exit(failures || consoleErrors.length ? 1 : 0);
+if (failed.length) console.log(`À rejouer : ${failed.join(" ")}`);   // lu par tests/e2e.sh
+process.exit(consoleErrors.length ? 2 : failures ? 1 : 0);

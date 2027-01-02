@@ -1,6 +1,6 @@
 # Ce qui attend une décision du propriétaire
 
-Liste à jour au 01/01/2027. Rien de ce qui suit n'a été décidé à votre place. Les réglages eux-mêmes sont expliqués dans `docs/mise-en-route.md`.
+Liste à jour au 02/01/2027. Rien de ce qui suit n'a été décidé à votre place. Les réglages eux-mêmes sont expliqués dans `docs/mise-en-route.md`.
 
 ## Avant d'annoncer la boutique
 
@@ -23,7 +23,6 @@ Liste à jour au 01/01/2027. Rien de ce qui suit n'a été décidé à votre pla
 | # | Question | Ce que cela débloque |
 |---|---|---|
 | 28 | Une photo du comptoir ou de l'équipe, et trois phrases : qui vous êtes, depuis quand, pourquoi | La page « Qui sommes-nous » |
-| 29 | Allumer l'e-mail qui demande un avis cinq jours après la livraison ? | De vrais avis sur les fiches |
 
 ## Catalogue et photos
 
@@ -50,10 +49,11 @@ Qui traite les commandes et sur quel téléphone ; colis refusés et rembourseme
 
 ## Fait
 
-30/12 : domaine `aura-petshop.com` relié, nouvelle boutique en ligne à la place de l'ancienne (WordPress effacé à votre demande, sauvegarde prise juste avant). 31/12 : boîte `commandes@aura-petshop.com`, adresse de l'équipe, « Send Email hook » et adresses de retour de connexion réglés ; deux commandes d'essai réelles reçues par l'équipe et par le client ; relevé du stock du fournisseur remis en marche le soir, une fois par jour, à votre demande. 01/01 : nouveau design en ligne (les quinze points, le chat et le chien en 3D, les produits en grand), après votre vérification.
+30/12 : domaine `aura-petshop.com` relié, nouvelle boutique en ligne à la place de l'ancienne (WordPress effacé à votre demande, sauvegarde prise juste avant). 31/12 : boîte `commandes@aura-petshop.com`, adresse de l'équipe, « Send Email hook » et adresses de retour de connexion réglés ; deux commandes d'essai réelles reçues par l'équipe et par le client ; relevé du stock du fournisseur remis en marche le soir, une fois par jour, à votre demande. 01/01 : nouveau design en ligne (les quinze points, le chat et le chien en 3D, les produits en grand), après votre vérification. 02/01 : e-mail de demande d'avis activé à votre demande.
 
 ## Ce qui tourne tout seul
 
 - **Relevé du stock du fournisseur** : actif, une fois par jour (2 400 lectures) ; les articles d'une vraie commande sont relus dans les deux minutes. Page Réglages, rubrique « Stock du fournisseur » : rythme et mise en pause.
 - **Recherche quotidienne des nouveaux articles** : active. Page Nouveautés fournisseur.
 - **Alerte de nouvelle commande** : pastille, titre de l'onglet et signal sonore dans l'administration.
+- **Demande d'avis** : active. Un e-mail cinq jours après la livraison, une seule fois par commande, entre 9 h et 20 h, aux clients qui ont un compte. L'équipe relit chaque avis avant de le publier (page Avis). Interrupteur : page E-mails.
